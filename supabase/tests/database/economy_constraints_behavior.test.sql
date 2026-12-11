@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(16);
 
 -- Isolated fixtures for this test transaction.
 insert into public.players (id, telegram_user_id)
@@ -18,6 +18,22 @@ insert into public.recipe_versions (
   operating_cost_coins, duration_seconds
 )
 values ('BREAD_HOUSE', 1, 'BREAD_HOUSE', 2000, 8, 300);
+
+-- Telegram identity is mandatory, numeric, and unique per real player.
+select throws_ok($
+  insert into public.players (id, telegram_user_id)
+  values ('10000000-0000-4000-8000-000000000003', null);
+$, '23502', null, 'player without Telegram identity is rejected');
+
+select throws_ok($
+  insert into public.players (id, telegram_user_id)
+  values ('10000000-0000-4000-8000-000000000003', 'not-a-telegram-id');
+$, '23514', null, 'non-numeric Telegram identity is rejected');
+
+select throws_ok($
+  insert into public.players (id, telegram_user_id)
+  values ('10000000-0000-4000-8000-000000000003', '1001');
+$, '23505', null, 'duplicate Telegram identity cannot create a second player');
 
 -- 1: a valid queued job can be inserted.
 select lives_ok($$
