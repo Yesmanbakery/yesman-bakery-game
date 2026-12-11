@@ -6,7 +6,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(83);
+select plan(86);
 
 -- 1–8: all expected tables exist.
 select has_table('public', 'players', 'players table exists');
@@ -135,6 +135,14 @@ select ok(exists (
     and c.conname = 'production_jobs_state_timestamps_check'
     and pg_get_constraintdef(c.oid) ilike '%completed_at >= ready_at%'
 ), 'production job cannot complete before it is ready');
+
+-- 84–86: balance, ledger, and order state writes are reserved for trusted RPCs.
+select ok(not has_table_privilege('service_role', 'public.economy_ledger', 'INSERT'),
+  'service_role cannot insert ledger entries directly');
+select ok(not has_table_privilege('service_role', 'public.player_wallets', 'UPDATE'),
+  'service_role cannot update wallet balances directly');
+select ok(not has_table_privilege('service_role', 'public.customer_orders', 'UPDATE'),
+  'service_role cannot fulfill orders by direct table update');
 
 select * from finish();
 rollback;
