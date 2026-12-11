@@ -26,10 +26,11 @@ export async function resolvePlayerSession(admin, token, now = new Date()) {
   const tokenHash = await hashPlayerSessionToken(token);
   const { data, error } = await admin
     .from("player_sessions")
-    .select("player_id, expires_at")
+    .select("player_id, expires_at, players!inner(status)")
     .eq("token_hash", tokenHash)
     .is("revoked_at", null)
     .gt("expires_at", now.toISOString())
+    .eq("players.status", "active")
     .maybeSingle();
 
   if (error) throw new Error("Unable to resolve player session");
