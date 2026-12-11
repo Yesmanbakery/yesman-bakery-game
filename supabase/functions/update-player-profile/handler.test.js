@@ -17,6 +17,10 @@ test("normalizes valid nicknames and rejects unsafe values", () => {
 function fixture({ session = { playerId: "player-1" }, updateError = null } = {}) {
   const state = { update: null };
   const admin = {
+    async rpc(name) {
+      assert.equal(name, "consume_rate_limit");
+      return { data: [{ allowed: true, remaining: 4, reset_at: "2026-12-11T13:00:00.000Z" }], error: null };
+    },
     from(table) {
       assert.equal(table, "players");
       return {
