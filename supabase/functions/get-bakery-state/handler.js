@@ -57,7 +57,7 @@ export function createGetBakeryStateHandler({
         throw new Error("Unable to refresh bakery state");
       }
 
-      const [playerResult, walletResult, inventoryResult, jobsResult, ordersResult] =
+      const orderRefresh = await admin.rpc("refresh_customer_orders", {\n        p_player_id: session.playerId,\n      });\n      if (orderRefresh?.error) throw new Error("Unable to refresh customer orders");\n\n      const [playerResult, walletResult, inventoryResult, jobsResult, ordersResult] =
         await Promise.all([
           admin.from("players")
             .select("telegram_username, display_name")
