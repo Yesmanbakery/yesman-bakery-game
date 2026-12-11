@@ -3,7 +3,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(27);
+select plan(29);
 
 insert into public.players (id, telegram_user_id)
 values
@@ -20,7 +20,9 @@ insert into public.recipe_versions (
   recipe_code, version, output_item_code, flour_grams,
   operating_cost_coins, duration_seconds
 )
-values ('TEST_BREAD', 1, 'TEST_BREAD', 2000, 8, 300);
+values
+  ('TEST_BREAD', 1, 'TEST_BREAD', 2000, 8, 300),
+  ('TEST_COOKIE', 1, 'TEST_COOKIE', 1000, 5, 300);
 
 insert into public.production_jobs (
   id, player_id, recipe_code, recipe_version, status,
@@ -33,6 +35,13 @@ values (
   'TEST_BREAD', 1, 'completed',
   '2026-01-01 10:00:00+00', '2026-01-01 10:05:00+00', '2026-01-01 10:05:01+00',
   2000, 8, 'atomic-test-completed-job'
+),
+(
+  '40000000-0000-4000-8000-000000000002',
+  '30000000-0000-4000-8000-000000000001',
+  'TEST_COOKIE', 1, 'completed',
+  '2026-01-01 11:00:00+00', '2026-01-01 11:05:00+00', '2026-01-01 11:05:01+00',
+  1000, 5, 'atomic-test-cookie-job'
 );
 
 insert into public.customer_orders (id, player_id, product_code, reward_coins)
@@ -40,6 +49,8 @@ values
   ('50000000-0000-4000-8000-000000000001',
    '30000000-0000-4000-8000-000000000001', 'TEST_BREAD', 25),
   ('50000000-0000-4000-8000-000000000002',
+   '30000000-0000-4000-8000-000000000001', 'TEST_BREAD', 25),
+  ('50000000-0000-4000-8000-000000000003',
    '30000000-0000-4000-8000-000000000001', 'TEST_BREAD', 25);
 
 -- Ordinary coin movement: wallet and ledger change exactly once.
@@ -228,6 +239,21 @@ select is(
      and idempotency_key = 'starter-grant-v1'),
   1,
   'starter grant creates one ledger entry'
+);
+
+select throws_ok($
+  select * from public.fulfill_customer_order(
+    '30000000-0000-4000-8000-000000000001',
+    '50000000-0000-4000-8000-000000000003',
+    '40000000-0000-4000-8000-000000000002',
+    'atomic-order-wrong-product'
+  );
+$, '23514', null, 'production of a different product cannot fulfill the order');
+
+select is(
+  (select status from public.customer_orders where id = '50000000-0000-4000-8000-000000000003'),
+  'open'::text,
+  'product mismatch leaves the customer order open'
 );
 
 select * from finish();
