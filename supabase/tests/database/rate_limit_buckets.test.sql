@@ -1,7 +1,7 @@
 -- YESMAN BAKERY — rate limit bucket behavior and permissions
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(14);
 
 select ok(to_regclass('public.rate_limit_buckets') is not null, 'rate limit table exists');
 select ok((select relrowsecurity from pg_class where oid='public.rate_limit_buckets'::regclass), 'RLS is enabled');
@@ -36,6 +36,10 @@ select is(
 select throws_ok($$
   select * from public.consume_rate_limit('bad-hash', 2, 60);
 $$, '22023', null, 'malformed scope hash is rejected');
+
+select throws_ok($
+  select * from public.consume_rate_limit(repeat('c',64), null, 60);
+$, '22023', null, 'null request limit is rejected');
 
 select * from finish();
 rollback;
