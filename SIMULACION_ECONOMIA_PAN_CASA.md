@@ -107,6 +107,26 @@ Supuestos: seis ventas completadas cada día; harina inicial gratuita de 12 kg; 
 
 La ganancia recurrente es 42 monedas por cada seis lotes, una vez agotada la harina inicial. El saldo creciente no demuestra por sí solo que la economía sea sostenible: faltan gastos de expansión, mejoras, almacenamiento y cambios de demanda. Estos sumideros deben aportar decisiones interesantes, no ser multas artificiales.
 
+## 5.1 Simulación por perfiles durante 30 y 90 días
+
+Para comparar perfiles se supone que cada jugador vende todos los lotes que produce y que la harina inicial de 12 kg es una dotación gratuita. Cuando no alcanza, compra exactamente la harina necesaria a 5 monedas/kg. Cada lote consume 2 kg y cuesta 8 monedas de operación. No se incluyen mejoras, misiones, cambios de precios, límites de capacidad adicionales ni costos de infraestructura.
+
+| Perfil de actividad | Lotes vendidos al día | Saldo al día 30 | Saldo al día 90 |
+|---|---:|---:|---:|
+| Casual | 1 | 390 | 810 |
+| Frecuente | 3 | 810 | 2.070 |
+| Intensivo | 6 | 1.440 | 3.960 |
+
+### Interpretación
+
+- Cada lote vendido deja 7 monedas después de reponer harina y cubrir el costo operativo.
+- La diferencia entre perfiles proviene principalmente de cuántos pedidos pueden completar, no de conectarse más veces.
+- El tablero de seis pedidos y su recuperación de uno cada cuatro horas establece un máximo teórico cercano a seis ventas por día, pero no garantiza que el jugador tenga ingredientes, tiempo o productos listos.
+- En el modelo actual, el jugador intensivo puede acumular 3.960 monedas al día 90, frente a 120 iniciales. Esto indica que no debemos añadir nuevas fuentes de monedas ni mejoras comprables sin diseñar antes usos atractivos y proporcionados para los saldos acumulados.
+- No conviene resolver la acumulación con gastos obligatorios o pérdidas arbitrarias. Las futuras mejoras deben ofrecer decisiones útiles y tener precios probados.
+
+**Importante:** estos resultados suponen ventas completas todos los días. No representan una predicción de comportamiento real ni prueban todavía que exista demanda suficiente.
+
 ## 6. Comparación de perfiles
 
 | Perfil | Comportamiento esperado | Resultado buscado |
