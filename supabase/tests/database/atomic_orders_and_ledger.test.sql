@@ -3,7 +3,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(28);
 
 insert into public.players (id, telegram_user_id)
 values
@@ -215,17 +215,17 @@ select throws_ok($$
 $$, '55000', null, 'ledger entries cannot be deleted');
 
 -- Starter balance is provisioned through the same ledger-backed idempotent path.
-select lives_ok($
+select lives_ok($$
   select * from public.initialize_player_wallet(
     '30000000-0000-4000-8000-000000000003'
   );
-$, 'new wallet receives its starter grant through the trusted function');
+$$, 'new wallet receives its starter grant through the trusted function');
 
-select lives_ok($
+select lives_ok($$
   select * from public.initialize_player_wallet(
     '30000000-0000-4000-8000-000000000003'
   );
-$, 'repeated wallet initialization is idempotent');
+$$, 'repeated wallet initialization is idempotent');
 
 select is(
   (select coins from public.player_wallets where player_id = '30000000-0000-4000-8000-000000000003'),
@@ -241,14 +241,14 @@ select is(
   'starter grant creates one ledger entry'
 );
 
-select throws_ok($
+select throws_ok($$
   select * from public.fulfill_customer_order(
     '30000000-0000-4000-8000-000000000001',
     '50000000-0000-4000-8000-000000000003',
     '40000000-0000-4000-8000-000000000002',
     'atomic-order-wrong-product'
   );
-$, '23514', null, 'production of a different product cannot fulfill the order');
+$$, '23514', null, 'production of a different product cannot fulfill the order');
 
 select is(
   (select status from public.customer_orders where id = '50000000-0000-4000-8000-000000000003'),
