@@ -45,9 +45,11 @@ test("accepts valid signed Telegram initData and returns a text user ID", async 
 });
 
 test("rejects tampered user data", async () => {
-  const initData = await signInitData(baseFields()).then((value) =>
-    value.replace("Panadero", "Intruso")
-  );
+  const params = new URLSearchParams(await signInitData(baseFields()));
+  const user = JSON.parse(params.get("user"));
+  user.first_name = "Intruso";
+  params.set("user", JSON.stringify(user));
+  const initData = params.toString();
   await assert.rejects(
     validateTelegramInitData(initData, botToken, { nowSeconds: fixedNow }),
     /signature is invalid/,
