@@ -10,8 +10,8 @@ select plan(16);
 -- Isolated fixtures for this test transaction.
 insert into public.players (id, telegram_user_id)
 values
-  ('10000000-0000-4000-8000-000000000001', 'test-telegram-1001'),
-  ('10000000-0000-4000-8000-000000000002', 'test-telegram-1002');
+  ('10000000-0000-4000-8000-000000000001', '1000000000000001001'),
+  ('10000000-0000-4000-8000-000000000002', '1000000000000001002');
 
 insert into public.recipe_versions (
   recipe_code, version, output_item_code, flour_grams,
