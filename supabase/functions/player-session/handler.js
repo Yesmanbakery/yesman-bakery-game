@@ -1,14 +1,15 @@
 import { createOpaquePlayerSessionToken } from "../_shared/player-session.js";
+import { consumeRateLimit } from "../_shared/rate-limit.js";
 
 const jsonHeaders = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
 };
 
-function response(status, body, corsHeaders) {
+function response(status, body, corsHeaders, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...jsonHeaders, ...corsHeaders },
+    headers: { ...jsonHeaders, ...corsHeaders, ...extraHeaders },
   });
 }
 
@@ -61,6 +62,13 @@ export function createPlayerSessionHandler({
 
     try {
       const admin = createAdminClient();
+      const loginLimit = await consumeRateLimit(
+        admin, `player-session:${telegramUser.telegramUserId}`, 5, 600,
+      );
+      if (!loginLimit.allowed) {
+        const retryAfter = Math.max(1, Math.ceil((Date.parse(loginLimit.resetAt) - Date.now()) / 1000));
+        return response(429, { error: "too_many_session_requests" }, corsHeaders, { "retry-after": String(retryAfter) });
+      }
       const { data: player, error: playerError } = await admin
         .from("players")
         .upsert({
