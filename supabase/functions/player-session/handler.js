@@ -85,6 +85,13 @@ export function createPlayerSessionHandler({
         return response(500, { error: "player_wallet_unavailable" }, corsHeaders);
       }
 
+      const { error: inventoryError } = await admin.rpc("initialize_player_inventory", {
+        p_player_id: player.id,
+      });
+      if (inventoryError) {
+        return response(500, { error: "player_inventory_unavailable" }, corsHeaders);
+      }
+
       const { data: wallet, error: balanceError } = await admin
         .from("player_wallets")
         .select("coins")
