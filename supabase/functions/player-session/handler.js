@@ -92,7 +92,7 @@ export function createPlayerSessionHandler({
         return response(500, { error: "player_inventory_unavailable" }, corsHeaders);
       }
 
-      const { data: wallet, error: balanceError } = await admin
+      const { error: ordersError } = await admin.rpc("initialize_player_orders", {\n        p_player_id: player.id,\n      });\n      if (ordersError) {\n        return response(500, { error: "player_orders_unavailable" }, corsHeaders);\n      }\n\n      const { data: wallet, error: balanceError } = await admin
         .from("player_wallets")
         .select("coins")
         .eq("player_id", player.id)
