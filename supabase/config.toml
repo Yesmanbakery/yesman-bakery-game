@@ -35,3 +35,7 @@ verify_jwt = false
 [functions.enqueue-production]
 # The function authenticates with the opaque player session in its handler.
 verify_jwt = false
+
+[functions.get-bakery-state]
+# The handler authenticates each request with the opaque player session.
+verify_jwt = false
