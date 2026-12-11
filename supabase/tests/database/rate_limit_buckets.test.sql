@@ -1,7 +1,7 @@
 -- YESMAN BAKERY — rate limit bucket behavior and permissions
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(13);
 
 select ok(to_regclass('public.rate_limit_buckets') is not null, 'rate limit table exists');
 select ok((select relrowsecurity from pg_class where oid='public.rate_limit_buckets'::regclass), 'RLS is enabled');
