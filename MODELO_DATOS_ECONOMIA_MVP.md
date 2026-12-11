@@ -14,10 +14,17 @@ Tabla propuesta: `players`.
 Campos principales:
 - `id`: UUID interno.
 - `telegram_user_id`: obligatorio, único y almacenado como texto para evitar pérdida de precisión numérica; la migración exige solo dígitos positivos.
+- `telegram_username`: opcional, sincronizado desde los datos verificados de Telegram; puede cambiar o no existir y no se usa como clave de cuenta.
+- `display_name`: apodo visible opcional elegido por el jugador, independiente del nombre de usuario de Telegram.
 - `created_at`, `updated_at`.
 - `status`: activo o bloqueado.
 
-Regla: el servidor valida el `initData` firmado de Telegram antes de crear o recuperar el perfil. No acepta como identidad confiable un nombre, ID o dato enviado libremente por el cliente. La restricción única impide dos perfiles con el mismo ID. La tabla no demuestra por sí sola que el ID fue verificado: esa garantía depende de la operación de autenticación segura que aún debe implementarse.
+Reglas:
+- El servidor valida el `initData` firmado de Telegram antes de crear o recuperar el perfil. No acepta como identidad confiable un nombre, apodo, ID o dato enviado libremente por el cliente.
+- El ID de Telegram es la identidad estable de vinculación; el nombre de usuario es un dato público opcional y cambiante.
+- El jugador puede cambiar su apodo sin crear otra cuenta ni perder su progreso.
+- La interfaz muestra el apodo elegido; si no existe, utiliza el nombre de usuario de Telegram cuando esté disponible y, como último recurso, un nombre genérico.
+- La restricción única impide dos perfiles con el mismo ID. La tabla no demuestra por sí sola que el ID fue verificado: esa garantía depende de la operación de autenticación segura que aún debe implementarse.
 
 ## 3. Estado económico
 
