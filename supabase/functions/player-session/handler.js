@@ -1,5 +1,6 @@
 import { createOpaquePlayerSessionToken } from "../_shared/player-session.js";
 import { consumeRateLimit } from "../_shared/rate-limit.js";
+import { readJsonBody } from "../_shared/request-body.js";
 
 const jsonHeaders = {
   "content-type": "application/json; charset=utf-8",
@@ -34,17 +35,11 @@ export function createPlayerSessionHandler({
       return response(405, { error: "method_not_allowed" }, corsHeaders);
     }
 
-    const contentLength = Number(request.headers.get("content-length") ?? "0");
-    if (Number.isFinite(contentLength) && contentLength > 20_000) {
-      return response(413, { error: "request_too_large" }, corsHeaders);
+    const parsedBody = await readJsonBody(request, 20_000);
+    if (!parsedBody.ok) {
+      return response(parsedBody.status, { error: parsedBody.error }, corsHeaders);
     }
-
-    let body;
-    try {
-      body = await request.json();
-    } catch {
-      return response(400, { error: "invalid_json" }, corsHeaders);
-    }
+    const body = parsedBody.value;
 
     if (!body || typeof body.initData !== "string" || body.initData.length === 0) {
       return response(400, { error: "telegram_init_data_required" }, corsHeaders);
