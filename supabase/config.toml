@@ -31,3 +31,7 @@ verify_jwt = false
 [functions.update-player-profile]
 # This function authenticates through the opaque player session token.
 verify_jwt = false
+
+[functions.enqueue-production]
+# The function authenticates with the opaque player session in its handler.
+verify_jwt = false
