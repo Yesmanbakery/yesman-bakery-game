@@ -6,7 +6,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(86);
+select plan(88);
 
 -- 1–8: all expected tables exist.
 select has_table('public', 'players', 'players table exists');
@@ -143,6 +143,11 @@ select ok(not has_table_privilege('service_role', 'public.player_wallets', 'UPDA
   'service_role cannot update wallet balances directly');
 select ok(not has_table_privilege('service_role', 'public.customer_orders', 'UPDATE'),
   'service_role cannot fulfill orders by direct table update');
+
+select ok(not has_table_privilege('service_role', 'public.player_wallets', 'INSERT'),
+  'service_role cannot create wallet balances directly');
+select ok(not has_table_privilege('service_role', 'public.player_wallets', 'DELETE'),
+  'service_role cannot delete wallet balances directly');
 
 select * from finish();
 rollback;
