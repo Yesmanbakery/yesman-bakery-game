@@ -97,9 +97,10 @@ test("uses only the player id resolved from the session", async () => {
     headers: { authorization: `Bearer ${TOKEN}` },
   }));
   assert.equal(response.status, 200);
-  assert.ok(state.filters.every((filter) => filter.value === PLAYER
-    || filter.value === "active"
-    || Array.isArray(filter.value)));
+  const ownershipFilters = state.filters.filter((filter) => filter.column === "player_id"
+    || filter.column === "id");
+  assert.ok(ownershipFilters.length >= 5);
+  assert.ok(ownershipFilters.every((filter) => filter.value === PLAYER));
   assert.equal(state.rpcCalls[0].args.p_player_id, PLAYER);
 });
 
