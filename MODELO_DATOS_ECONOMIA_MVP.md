@@ -197,3 +197,6 @@ La migración `20261211000400_player_sessions.sql` agrega la tabla `player_sessi
 El endpoint `player-session` valida primero el `initData` firmado de Telegram, recupera el perfil por el ID verificado, rechaza perfiles bloqueados, inicializa la billetera y emite la sesión opaca.
 
 **Límites actuales:** todavía no hay endpoint de revocación/cierre de sesión, renovación, rate limiting, limpieza programada de sesiones expiradas ni endpoints económicos que consuman este token. No conectar el frontend a la economía hasta completar y probar esos controles y operaciones.
+
+
+El endpoint `update-player-profile` permite cambiar el apodo usando la sesión opaca vigente. Valida entre 2 y 32 caracteres, normaliza espacios y caracteres Unicode, y modifica el perfil identificado por la sesión; el navegador no puede indicar el ID de otro jugador. El nombre de usuario de Telegram permanece como dato opcional e independiente. La unicidad de apodos no se exige en el MVP.
