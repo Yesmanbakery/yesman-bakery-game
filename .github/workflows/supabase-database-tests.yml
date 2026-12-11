@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "supabase/**"
+      - "scripts/test-concurrent-economy.sh"
       - ".github/workflows/supabase-database-tests.yml"
   workflow_dispatch:
 
@@ -53,3 +54,16 @@ jobs:
 
       - name: Run database tests
         run: supabase test db
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Export local database URL
+        run: |
+          eval "$(supabase status -o env)"
+          echo "DB_URL=$DB_URL" >> "$GITHUB_ENV"
+
+      - name: Run concurrent economy integration checks
+        run: bash scripts/test-concurrent-economy.sh
