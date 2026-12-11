@@ -95,13 +95,13 @@ $$, 'P0002', null, 'inventory cannot be initialized for a missing player');
 
 set local role service_role;
 
-select throws_ok($
+select throws_ok($$
   insert into public.player_inventory (player_id, item_code, quantity, unit)
   values (
     '70000000-0000-4000-8000-000000000001',
     'DIRECT_TEST', 1, 'units'
   );
-$, '42501', null, 'service role cannot bypass trusted inventory function');
+$$, '42501', null, 'service role cannot bypass trusted inventory function');
 
 reset role;
 
