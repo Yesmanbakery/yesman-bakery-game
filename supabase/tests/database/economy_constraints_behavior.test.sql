@@ -20,15 +20,18 @@ insert into public.recipe_versions (
 values ('BREAD_HOUSE', 1, 'BREAD_HOUSE', 2000, 8, 300);
 
 -- Telegram identity is mandatory, numeric, and unique per real player.
-select throws_ok($$1  insert into public.players (id, telegram_user_id)
+select throws_ok($
+  insert into public.players (id, telegram_user_id)
   values ('10000000-0000-4000-8000-000000000003', null);
 $, '23502', null, 'player without Telegram identity is rejected');
 
-select throws_ok($$1  insert into public.players (id, telegram_user_id)
+select throws_ok($
+  insert into public.players (id, telegram_user_id)
   values ('10000000-0000-4000-8000-000000000003', 'not-a-telegram-id');
 $, '23514', null, 'non-numeric Telegram identity is rejected');
 
-select throws_ok($$1  insert into public.players (id, telegram_user_id)
+select throws_ok($
+  insert into public.players (id, telegram_user_id)
   values ('10000000-0000-4000-8000-000000000003', '1001');
 $, '23505', null, 'duplicate Telegram identity cannot create a second player');
 
