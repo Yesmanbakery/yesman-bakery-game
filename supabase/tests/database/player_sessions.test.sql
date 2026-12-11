@@ -3,7 +3,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(14);
 
 insert into public.players (id, telegram_user_id)
 values ('60000000-0000-4000-8000-000000000001', '6000000000000000001');
