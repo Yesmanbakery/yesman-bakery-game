@@ -56,4 +56,4 @@ select ok(not has_table_privilege('anon', 'public.economy_ledger', 'SELECT'), 'a
 select ok(not has_table_privilege('authenticated', 'public.economy_ledger', 'SELECT'), 'authenticated cannot read economy_ledger');
 
 select * from finish();
-rollback();
+rollback;
