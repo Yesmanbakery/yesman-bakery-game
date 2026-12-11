@@ -1,6 +1,6 @@
 # Producción del MVP — especificación backend
 
-**Estado:** diseño preparado; todavía no implementado ni conectado a la interfaz.
+**Estado:** funciones SQL y Edge Function añadidas a la rama; pendientes de validación completa en CI. No están desplegadas ni conectadas a la interfaz.
 
 ## Objetivo
 
