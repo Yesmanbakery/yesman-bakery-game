@@ -27,6 +27,9 @@ function fixture({ status = "active", coins = 120, rpcError = null } = {}) {
       } }; } }; } };
     },
     async rpc(name, args) {
+      if (name === "consume_rate_limit") {
+        return { data: [{ allowed: true, remaining: 4, reset_at: "2026-12-11T12:10:00.000Z" }], error: null };
+      }
       state.rpcCalls += 1;
       state.rpcName = name;
       state.rpcArgs = args;
@@ -73,6 +76,7 @@ test("creates or recovers a verified profile and initializes its wallet", async 
   assert.equal(state.profile.values.telegram_user_id, "123456789");
   assert.equal(state.profile.options.onConflict, "telegram_user_id");
   assert.deepEqual(state.rpcNames.map((call) => call.name), [
+    "consume_rate_limit",
     "initialize_player_wallet",
     "initialize_player_inventory",
     "initialize_player_orders",
