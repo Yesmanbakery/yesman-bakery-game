@@ -212,3 +212,17 @@ La migración `20261211000500_starter_inventory.sql` incorpora `initialize_playe
 - El rol `service_role` no puede insertar, modificar ni borrar inventario directamente; las operaciones económicas deberán pasar por funciones SQL controladas.
 
 El inicio de sesión ahora inicializa billetera e inventario mediante funciones independientes. La producción todavía no está implementada en el servidor.
+
+
+## 12. Producción transaccional — implementación inicial en rama
+
+La migración `20261211000600_production_pipeline.sql` agrega:
+
+- Receta de referencia `BREAD_HOUSE` versión 1: 2.000 g de harina, 8 monedas de costo operativo y 300 segundos.
+- `enqueue_production`: bloquea el jugador, valida receta, capacidad, harina y saldo; reserva ingredientes, registra el costo y crea el trabajo en una transacción.
+- `refresh_bakery_state`: completa trabajos vencidos según la hora del servidor, acredita producto terminado una sola vez y hace avanzar la cola aunque el jugador haya cerrado Telegram.
+- Restricción de escrituras directas del rol de servicio sobre tablas económicas; lectura permitida para construir respuestas del servidor.
+
+La Edge Function `enqueue-production` obtiene el jugador desde el token opaco y nunca confía en un `player_id` enviado por el navegador.
+
+**Estado:** código y pruebas añadidos a la rama de desarrollo; pendientes de ejecución satisfactoria en CI. No están desplegados en Supabase remoto ni conectados al frontend.
