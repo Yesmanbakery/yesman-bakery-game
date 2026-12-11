@@ -30,7 +30,7 @@ jobs:
           node-version: 24
 
       - name: Run Telegram initData validation tests
-        run: node --test supabase/functions/_shared/telegram-init-data.test.js supabase/functions/_shared/player-session.test.js supabase/functions/player-session/handler.test.js supabase/functions/update-player-profile/handler.test.js supabase/functions/enqueue-production/handler.test.js supabase/functions/get-bakery-state/handler.test.js supabase/functions/fulfill-order/handler.test.js supabase/functions/buy-flour/handler.test.js supabase/functions/logout-player/handler.test.js
+        run: node --test supabase/functions/_shared/telegram-init-data.test.js supabase/functions/_shared/player-session.test.js supabase/functions/_shared/rate-limit.test.js supabase/functions/player-session/handler.test.js supabase/functions/update-player-profile/handler.test.js supabase/functions/enqueue-production/handler.test.js supabase/functions/get-bakery-state/handler.test.js supabase/functions/fulfill-order/handler.test.js supabase/functions/buy-flour/handler.test.js supabase/functions/logout-player/handler.test.js
 
       - name: Set up Deno for Edge Function type checks
         uses: denoland/setup-deno@v2
