@@ -155,7 +155,7 @@ returns table (ledger_id uuid, balance_after bigint)
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 begin
   insert into public.player_wallets (player_id, coins)
   values (p_player_id, 0)
@@ -171,7 +171,7 @@ begin
       'Initial player balance'
     );
 end;
-$;
+$$;
 
 -- Public server RPC for ordinary debits/credits. Sales must go through order fulfillment.
 create or replace function public.apply_coin_transaction(
