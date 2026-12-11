@@ -1,3 +1,5 @@
+import { createOpaquePlayerSessionToken } from "../_shared/player-session.js";
+
 const jsonHeaders = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
@@ -93,6 +95,20 @@ export function createPlayerSessionHandler({
         return response(500, { error: "player_wallet_unavailable" }, corsHeaders);
       }
 
+      const { token, tokenHash } = await createOpaquePlayerSessionToken();
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+      const { error: sessionError } = await admin
+        .from("player_sessions")
+        .insert({
+          player_id: player.id,
+          token_hash: tokenHash,
+          expires_at: expiresAt,
+        });
+
+      if (sessionError) {
+        return response(500, { error: "player_session_unavailable" }, corsHeaders);
+      }
+
       return response(200, {
         player: {
           id: player.id,
@@ -101,6 +117,7 @@ export function createPlayerSessionHandler({
           displayName: player.display_name,
         },
         wallet: { coins: wallet.coins },
+        session: { accessToken: token, expiresAt },
       }, corsHeaders);
     } catch {
       return response(500, { error: "player_session_unavailable" }, corsHeaders);
