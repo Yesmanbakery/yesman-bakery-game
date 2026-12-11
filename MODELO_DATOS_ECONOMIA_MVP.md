@@ -1,7 +1,7 @@
 # Modelo de datos y operaciones — economía del MVP
 
 **Versión:** 0.1  
-**Estado:** modelo de referencia; el esquema inicial y sus pruebas automatizadas existen en la rama `backend/schema-foundation`. No hay Supabase remoto conectado ni operaciones de juego implementadas.
+**Estado:** modelo de referencia; el esquema, las funciones SQL de billetera/ledger/entrega y sus pruebas están en desarrollo en la rama `backend/schema-foundation`. No hay Supabase remoto conectado ni integración con el juego.
 
 ## 1. Propósito
 
@@ -92,7 +92,6 @@ Tabla propuesta: `bakery_order_state` y `customer_orders`.
 Estado del tablero por jugador:
 - `player_id`.
 - `next_order_at` como referencia temporal para la reposición global.
-- `next_order_at`.
 - `updated_at`.
 
 Pedidos:
@@ -180,6 +179,6 @@ Estas funciones existen solo en la rama `backend/schema-foundation`; no están c
 
 ## 12. Criterio para iniciar implementación
 
-El esquema inicial ya fue creado y probado en Supabase local dentro de GitHub Actions; sigue aislado en una rama de trabajo y no está fusionado ni desplegado. Las funciones de backend y la autenticación de Telegram aún no existen. Deben implementarse en un entorno de prueba, con secretos fuera del repositorio, y cada operación debe superar sus pruebas automatizadas antes de conectar la interfaz.
+El esquema inicial y las nuevas funciones SQL se aplican en una base Supabase local desechable dentro de GitHub Actions; siguen aislados en una rama de trabajo y no están fusionados ni desplegados. La autenticación de Telegram y las operaciones de producción/reposición aún no existen. Cada migración y función debe superar las pruebas automatizadas antes de conectar la interfaz.
 
 No se debe pedir al usuario que comparta contraseñas, claves privadas, semillas de recuperación ni tokens secretos en el chat.
