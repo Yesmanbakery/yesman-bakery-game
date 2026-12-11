@@ -200,3 +200,15 @@ El endpoint `player-session` valida primero el `initData` firmado de Telegram, r
 
 
 El endpoint `update-player-profile` permite cambiar el apodo usando la sesión opaca vigente. Valida entre 2 y 32 caracteres, normaliza espacios y caracteres Unicode, y modifica el perfil identificado por la sesión; el navegador no puede indicar el ID de otro jugador. El nombre de usuario de Telegram permanece como dato opcional e independiente. La unicidad de apodos no se exige en el MVP.
+
+
+## 11. Inventario inicial del jugador
+
+La migración `20261211000500_starter_inventory.sql` incorpora `initialize_player_inventory`, una operación idempotente y exclusiva del backend:
+
+- Al crear el perfil por primera vez, entrega 12.000 gramos (12 kg) de `WHEAT_FLOUR`.
+- Registra el movimiento inicial en el ledger con una clave fija `starter-flour-v1`.
+- Si el jugador ya consumió harina, volver a inicializar no repone ni sobrescribe su cantidad.
+- El rol `service_role` no puede insertar, modificar ni borrar inventario directamente; las operaciones económicas deberán pasar por funciones SQL controladas.
+
+El inicio de sesión ahora inicializa billetera e inventario mediante funciones independientes. La producción todavía no está implementada en el servidor.
