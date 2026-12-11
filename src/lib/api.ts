@@ -1,0 +1,115 @@
+import { getTelegramInitData } from "./telegram";
+
+type SessionResponse = {
+  player: {
+    id: string;
+    telegramUserId: string;
+    username: string | null;
+    displayName: string | null;
+  };
+  wallet: { coins: number };
+  session: { accessToken: string; expiresAt: string };
+};
+
+export type BakeryState = {
+  player: { username: string | null; displayName: string | null };
+  wallet: { coins: number };
+  inventory: {
+    flourGrams: number;
+    breadUnits: number;
+    items: Record<string, { quantity: number; unit: string }>;
+  };
+  production: { jobs: Array<Record<string, unknown>> };
+  orders: Array<{
+    id: string;
+    productCode: string;
+    quantity: number;
+    rewardCoins: number;
+    createdAt: string;
+  }>;
+  serverTime: string;
+};
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, "");
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+// Session token deliberately lives only in this module's memory.
+// It is never written to localStorage, sessionStorage, or URL parameters.
+let accessToken: string | null = null;
+
+function requireConfiguration(): { url: string; anonKey: string } {
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error("game_server_not_configured");
+  }
+  return { url: supabaseUrl, anonKey: supabaseAnonKey };
+}
+
+async function request<T>(
+  functionName: string,
+  options: { method?: "GET" | "POST"; body?: unknown; authenticated?: boolean } = {},
+): Promise<T> {
+  const { url, anonKey } = requireConfiguration();
+  const headers: Record<string, string> = {
+    apikey: anonKey,
+    "content-type": "application/json",
+  };
+  if (options.authenticated) {
+    if (!accessToken) throw new Error("player_session_required");
+    headers.authorization = `Bearer ${accessToken}`;
+  }
+
+  const response = await fetch(`${url}/functions/v1/${functionName}`, {
+    method: options.method ?? "POST",
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    cache: "no-store",
+  });
+
+  const payload: unknown = response.status === 204
+    ? null
+    : await response.json().catch(() => null);
+  if (!response.ok) {
+    const code = payload && typeof payload === "object" && "error" in payload
+      ? String((payload as { error: unknown }).error)
+      : "game_server_request_failed";
+    throw new Error(code);
+  }
+  return payload as T;
+}
+
+export async function createPlayerSession(): Promise<SessionResponse> {
+  const initData = getTelegramInitData();
+  if (!initData) throw new Error("telegram_launch_required");
+
+  const result = await request<SessionResponse>("player-session", {
+    method: "POST",
+    body: { initData },
+  });
+  if (!result.session?.accessToken) throw new Error("player_session_invalid_response");
+  accessToken = result.session.accessToken;
+  return result;
+}
+
+export function getBakeryState(): Promise<BakeryState> {
+  return request<BakeryState>("get-bakery-state", {
+    method: "GET",
+    authenticated: true,
+  });
+}
+
+export async function logoutPlayer(): Promise<void> {
+  if (!accessToken) return;
+  try {
+    await request<null>("logout-player", {
+      method: "POST",
+      authenticated: true,
+    });
+  } finally {
+    accessToken = null;
+  }
+}
+
+/** Clears the in-memory credential after an authentication failure. */
+export function clearPlayerSession(): void {
+  accessToken = null;
+}
