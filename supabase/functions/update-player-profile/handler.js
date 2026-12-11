@@ -1,5 +1,6 @@
 import { resolvePlayerSession } from "../_shared/player-session.js";
 import { consumeRateLimit } from "../_shared/rate-limit.js";
+import { readJsonBody } from "../_shared/request-body.js";
 
 const jsonHeaders = {
   "content-type": "application/json; charset=utf-8",
@@ -45,12 +46,11 @@ export function createUpdatePlayerProfileHandler({
     const match = authorization.match(/^Bearer ([a-f0-9]{64})$/);
     if (!match) return response(401, { error: "player_session_required" }, corsHeaders);
 
-    let body;
-    try {
-      body = await request.json();
-    } catch {
-      return response(400, { error: "invalid_json" }, corsHeaders);
+    const parsedBody = await readJsonBody(request);
+    if (!parsedBody.ok) {
+      return response(parsedBody.status, { error: parsedBody.error }, corsHeaders);
     }
+    const body = parsedBody.value;
 
     const displayName = normalizeDisplayName(body?.displayName);
     if (!displayName) {
