@@ -32,7 +32,7 @@ $$, '23514', null, 'non-numeric Telegram identity is rejected');
 
 select throws_ok($$
   insert into public.players (id, telegram_user_id)
-  values ('10000000-0000-4000-8000-000000000003', '1001');
+  values ('10000000-0000-4000-8000-000000000003', '1000000000000001001');
 $$, '23505', null, 'duplicate Telegram identity cannot create a second player');
 
 -- Public Telegram username is optional; the player may also choose a display nickname.
