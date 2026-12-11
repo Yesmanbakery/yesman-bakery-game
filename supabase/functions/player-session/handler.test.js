@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createPlayerSessionHandler } from "./handler.js";
+import { hashPlayerSessionToken } from "../_shared/player-session.js";
 
 function fixture({ status = "active", coins = 120, rpcError = null } = {}) {
-  const state = { profile: null, rpcCalls: 0, reads: 0 };
+  const state = { profile: null, session: null, rpcCalls: 0, reads: 0 };
   const admin = {
     from(table) {
       if (table === "players") return {
@@ -13,6 +14,12 @@ function fixture({ status = "active", coins = 120, rpcError = null } = {}) {
             state.reads += 1;
             return { data: { id: "player-uuid", status, display_name: "Panadero" }, error: null };
           } }; } };
+        },
+      };
+      if (table === "player_sessions") return {
+        insert(values) {
+          state.session = values;
+          return { error: null };
         },
       };
       return { select() { return { eq() { return { async single() {
@@ -69,6 +76,11 @@ test("creates or recovers a verified profile and initializes its wallet", async 
   const data = await response.json();
   assert.equal(data.player.telegramUserId, "123456789");
   assert.equal(data.wallet.coins, 120);
+  assert.match(data.session.accessToken, /^[a-f0-9]{64}$/);
+  assert.equal(state.session.player_id, "player-uuid");
+  assert.equal(state.session.token_hash, await hashPlayerSessionToken(data.session.accessToken));
+  assert.notEqual(state.session.token_hash, data.session.accessToken);
+  assert.ok(Date.parse(data.session.expiresAt) > Date.now());
 });
 
 test("blocks players whose account is not active", async () => {
