@@ -28,7 +28,7 @@ set search_path = public, pg_temp
 as $$
 declare
   v_player_status text;
-  v_now timestamptz := clock_timestamp();
+  v_now timestamptz;
   v_job public.production_jobs%rowtype;
   v_next_job public.production_jobs%rowtype;
   v_recipe public.recipe_versions%rowtype;
@@ -44,6 +44,8 @@ begin
   if not found or v_player_status <> 'active' then
     raise exception 'active player not found' using errcode = 'P0002';
   end if;
+
+  v_now := clock_timestamp();
 
   loop
     select j.* into v_job
@@ -191,6 +193,8 @@ begin
   if not found or v_player_status <> 'active' then
     raise exception 'active player not found' using errcode = 'P0002';
   end if;
+
+  v_now := clock_timestamp();
 
   select j.* into v_existing
   from public.production_jobs j
