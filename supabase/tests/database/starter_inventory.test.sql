@@ -3,7 +3,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(13);
 
 insert into public.players (id, telegram_user_id)
 values ('70000000-0000-4000-8000-000000000001', '7000000000000000001');
@@ -21,6 +21,11 @@ select ok(
 select ok(
   not has_table_privilege('service_role', 'public.player_inventory', 'DELETE'),
   'service role cannot delete inventory directly'
+);
+
+select ok(
+  not has_table_privilege('service_role', 'public.player_inventory', 'TRUNCATE'),
+  'service role cannot truncate inventory directly'
 );
 
 select lives_ok($$
