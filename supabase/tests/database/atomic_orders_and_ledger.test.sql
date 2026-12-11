@@ -11,7 +11,11 @@ values
   ('30000000-0000-4000-8000-000000000002', '3000000000000000002'),
   ('30000000-0000-4000-8000-000000000003', '3000000000000000003');
 
-insert into public.player_inventory (player_id, item_code, quantity, unit)\nvalues ('30000000-0000-4000-8000-000000000001', 'TEST_BREAD', 2, 'units');\n\ninsert into public.player_wallets (player_id, coins)\nvalues
+insert into public.player_inventory (player_id, item_code, quantity, unit)
+values ('30000000-0000-4000-8000-000000000001', 'TEST_BREAD', 2, 'units');
+
+insert into public.player_wallets (player_id, coins)
+values
   ('30000000-0000-4000-8000-000000000001', 100),
   ('30000000-0000-4000-8000-000000000002', 50);
 
@@ -150,6 +154,14 @@ select is(
   (select coins from public.player_wallets where player_id = '30000000-0000-4000-8000-000000000001'),
   117::bigint,
   'order reward is credited to wallet'
+);
+
+select is(
+  (select quantity from public.player_inventory
+   where player_id = '30000000-0000-4000-8000-000000000001'
+     and item_code = 'TEST_BREAD'),
+  1::bigint,
+  'fulfillment consumes the finished product from inventory'
 );
 
 select is(
