@@ -22,3 +22,8 @@ enabled = false
 [studio]
 enabled = true
 port = 54323
+
+[functions.player-session]
+# Telegram Mini Apps authenticate with signed initData, not a Supabase user JWT.
+# The Edge Function validates Telegram's HMAC before trusting the player identity.
+verify_jwt = false
