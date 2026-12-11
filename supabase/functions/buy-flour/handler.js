@@ -1,5 +1,6 @@
 import { resolvePlayerSession } from "../_shared/player-session.js";
 import { consumeRateLimit } from "../_shared/rate-limit.js";
+import { readJsonBody } from "../_shared/request-body.js";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -35,12 +36,11 @@ export function createBuyFlourHandler({
     const match = authorization.match(/^Bearer ([a-f0-9]{64})$/);
     if (!match) return reply(401, { error: "player_session_required" }, corsHeaders);
 
-    let body;
-    try {
-      body = await request.json();
-    } catch {
-      return reply(400, { error: "invalid_json" }, corsHeaders);
+    const parsedBody = await readJsonBody(request);
+    if (!parsedBody.ok) {
+      return reply(parsedBody.status, { error: parsedBody.error }, corsHeaders);
     }
+    const body = parsedBody.value;
 
     const kilograms = body?.kilograms;
     const idempotencyKey = body?.idempotencyKey;
