@@ -6,7 +6,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+select plan(80);
 
 -- 1–8: all expected tables exist.
 select has_table('public', 'players', 'players table exists');
@@ -54,6 +54,57 @@ select ok(not has_table_privilege('anon', 'public.customer_orders', 'SELECT'), '
 select ok(not has_table_privilege('authenticated', 'public.customer_orders', 'SELECT'), 'authenticated cannot read customer_orders');
 select ok(not has_table_privilege('anon', 'public.economy_ledger', 'SELECT'), 'anon cannot read economy_ledger');
 select ok(not has_table_privilege('authenticated', 'public.economy_ledger', 'SELECT'), 'authenticated cannot read economy_ledger');
+
+
+-- 33–80: browser-facing roles cannot mutate economic tables directly.
+select ok(not has_table_privilege('anon', 'public.players', 'INSERT'), 'anon cannot insert players');
+select ok(not has_table_privilege('anon', 'public.players', 'UPDATE'), 'anon cannot update players');
+select ok(not has_table_privilege('anon', 'public.players', 'DELETE'), 'anon cannot delete players');
+select ok(not has_table_privilege('authenticated', 'public.players', 'INSERT'), 'authenticated cannot insert players');
+select ok(not has_table_privilege('authenticated', 'public.players', 'UPDATE'), 'authenticated cannot update players');
+select ok(not has_table_privilege('authenticated', 'public.players', 'DELETE'), 'authenticated cannot delete players');
+select ok(not has_table_privilege('anon', 'public.player_wallets', 'INSERT'), 'anon cannot insert player_wallets');
+select ok(not has_table_privilege('anon', 'public.player_wallets', 'UPDATE'), 'anon cannot update player_wallets');
+select ok(not has_table_privilege('anon', 'public.player_wallets', 'DELETE'), 'anon cannot delete player_wallets');
+select ok(not has_table_privilege('authenticated', 'public.player_wallets', 'INSERT'), 'authenticated cannot insert player_wallets');
+select ok(not has_table_privilege('authenticated', 'public.player_wallets', 'UPDATE'), 'authenticated cannot update player_wallets');
+select ok(not has_table_privilege('authenticated', 'public.player_wallets', 'DELETE'), 'authenticated cannot delete player_wallets');
+select ok(not has_table_privilege('anon', 'public.player_inventory', 'INSERT'), 'anon cannot insert player_inventory');
+select ok(not has_table_privilege('anon', 'public.player_inventory', 'UPDATE'), 'anon cannot update player_inventory');
+select ok(not has_table_privilege('anon', 'public.player_inventory', 'DELETE'), 'anon cannot delete player_inventory');
+select ok(not has_table_privilege('authenticated', 'public.player_inventory', 'INSERT'), 'authenticated cannot insert player_inventory');
+select ok(not has_table_privilege('authenticated', 'public.player_inventory', 'UPDATE'), 'authenticated cannot update player_inventory');
+select ok(not has_table_privilege('authenticated', 'public.player_inventory', 'DELETE'), 'authenticated cannot delete player_inventory');
+select ok(not has_table_privilege('anon', 'public.recipe_versions', 'INSERT'), 'anon cannot insert recipe_versions');
+select ok(not has_table_privilege('anon', 'public.recipe_versions', 'UPDATE'), 'anon cannot update recipe_versions');
+select ok(not has_table_privilege('anon', 'public.recipe_versions', 'DELETE'), 'anon cannot delete recipe_versions');
+select ok(not has_table_privilege('authenticated', 'public.recipe_versions', 'INSERT'), 'authenticated cannot insert recipe_versions');
+select ok(not has_table_privilege('authenticated', 'public.recipe_versions', 'UPDATE'), 'authenticated cannot update recipe_versions');
+select ok(not has_table_privilege('authenticated', 'public.recipe_versions', 'DELETE'), 'authenticated cannot delete recipe_versions');
+select ok(not has_table_privilege('anon', 'public.production_jobs', 'INSERT'), 'anon cannot insert production_jobs');
+select ok(not has_table_privilege('anon', 'public.production_jobs', 'UPDATE'), 'anon cannot update production_jobs');
+select ok(not has_table_privilege('anon', 'public.production_jobs', 'DELETE'), 'anon cannot delete production_jobs');
+select ok(not has_table_privilege('authenticated', 'public.production_jobs', 'INSERT'), 'authenticated cannot insert production_jobs');
+select ok(not has_table_privilege('authenticated', 'public.production_jobs', 'UPDATE'), 'authenticated cannot update production_jobs');
+select ok(not has_table_privilege('authenticated', 'public.production_jobs', 'DELETE'), 'authenticated cannot delete production_jobs');
+select ok(not has_table_privilege('anon', 'public.bakery_order_state', 'INSERT'), 'anon cannot insert bakery_order_state');
+select ok(not has_table_privilege('anon', 'public.bakery_order_state', 'UPDATE'), 'anon cannot update bakery_order_state');
+select ok(not has_table_privilege('anon', 'public.bakery_order_state', 'DELETE'), 'anon cannot delete bakery_order_state');
+select ok(not has_table_privilege('authenticated', 'public.bakery_order_state', 'INSERT'), 'authenticated cannot insert bakery_order_state');
+select ok(not has_table_privilege('authenticated', 'public.bakery_order_state', 'UPDATE'), 'authenticated cannot update bakery_order_state');
+select ok(not has_table_privilege('authenticated', 'public.bakery_order_state', 'DELETE'), 'authenticated cannot delete bakery_order_state');
+select ok(not has_table_privilege('anon', 'public.customer_orders', 'INSERT'), 'anon cannot insert customer_orders');
+select ok(not has_table_privilege('anon', 'public.customer_orders', 'UPDATE'), 'anon cannot update customer_orders');
+select ok(not has_table_privilege('anon', 'public.customer_orders', 'DELETE'), 'anon cannot delete customer_orders');
+select ok(not has_table_privilege('authenticated', 'public.customer_orders', 'INSERT'), 'authenticated cannot insert customer_orders');
+select ok(not has_table_privilege('authenticated', 'public.customer_orders', 'UPDATE'), 'authenticated cannot update customer_orders');
+select ok(not has_table_privilege('authenticated', 'public.customer_orders', 'DELETE'), 'authenticated cannot delete customer_orders');
+select ok(not has_table_privilege('anon', 'public.economy_ledger', 'INSERT'), 'anon cannot insert economy_ledger');
+select ok(not has_table_privilege('anon', 'public.economy_ledger', 'UPDATE'), 'anon cannot update economy_ledger');
+select ok(not has_table_privilege('anon', 'public.economy_ledger', 'DELETE'), 'anon cannot delete economy_ledger');
+select ok(not has_table_privilege('authenticated', 'public.economy_ledger', 'INSERT'), 'authenticated cannot insert economy_ledger');
+select ok(not has_table_privilege('authenticated', 'public.economy_ledger', 'UPDATE'), 'authenticated cannot update economy_ledger');
+select ok(not has_table_privilege('authenticated', 'public.economy_ledger', 'DELETE'), 'authenticated cannot delete economy_ledger');
 
 select * from finish();
 rollback;
