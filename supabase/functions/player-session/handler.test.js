@@ -4,7 +4,7 @@ import { createPlayerSessionHandler } from "./handler.js";
 import { hashPlayerSessionToken } from "../_shared/player-session.js";
 
 function fixture({ status = "active", coins = 120, rpcError = null } = {}) {
-  const state = { profile: null, session: null, rpcCalls: 0, reads: 0 };
+  const state = { profile: null, session: null, rpcCalls: 0, rpcNames: [], reads: 0 };
   const admin = {
     from(table) {
       if (table === "players") return {
@@ -30,6 +30,7 @@ function fixture({ status = "active", coins = 120, rpcError = null } = {}) {
       state.rpcCalls += 1;
       state.rpcName = name;
       state.rpcArgs = args;
+      state.rpcNames.push({ name, args });
       return { error: rpcError };
     },
   };
@@ -71,8 +72,11 @@ test("creates or recovers a verified profile and initializes its wallet", async 
   assert.equal(response.status, 200);
   assert.equal(state.profile.values.telegram_user_id, "123456789");
   assert.equal(state.profile.options.onConflict, "telegram_user_id");
-  assert.equal(state.rpcName, "initialize_player_wallet");
-  assert.equal(state.rpcArgs.p_player_id, "player-uuid");
+  assert.deepEqual(state.rpcNames.map((call) => call.name), [
+    "initialize_player_wallet",
+    "initialize_player_inventory",
+  ]);
+  assert.ok(state.rpcNames.every((call) => call.args.p_player_id === "player-uuid"));
   const data = await response.json();
   assert.equal(data.player.telegramUserId, "123456789");
   assert.equal(data.wallet.coins, 120);
