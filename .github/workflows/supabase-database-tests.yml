@@ -38,7 +38,7 @@ jobs:
           deno-version: v2.x
 
       - name: Type-check Edge Functions
-        run: deno check supabase/functions/player-session/index.ts supabase/functions/update-player-profile/index.ts supabase/functions/enqueue-production/index.ts supabase/functions/get-bakery-state/index.ts supabase/functions/fulfill-order/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/player-session/index.ts supabase/functions/update-player-profile/index.ts supabase/functions/enqueue-production/index.ts supabase/functions/get-bakery-state/index.ts supabase/functions/fulfill-order/index.ts
 
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v3
