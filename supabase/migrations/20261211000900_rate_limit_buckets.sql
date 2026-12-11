@@ -41,7 +41,7 @@ begin
   end if;
 
   v_window_start := pg_catalog.to_timestamp(
-    pg_catalog.floor(pg_catalog.extract(epoch from v_now) / p_window_seconds) * p_window_seconds
+    pg_catalog.floor(extract(epoch from v_now) / p_window_seconds) * p_window_seconds
   );
   v_reset_at := v_window_start + pg_catalog.make_interval(secs => p_window_seconds);
 
