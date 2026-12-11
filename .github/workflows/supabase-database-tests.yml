@@ -7,12 +7,6 @@ on:
     paths:
       - "supabase/**"
       - ".github/workflows/supabase-database-tests.yml"
-  push:
-    branches:
-      - backend/schema-foundation
-    paths:
-      - "supabase/**"
-      - ".github/workflows/supabase-database-tests.yml"
   workflow_dispatch:
 
 permissions:
