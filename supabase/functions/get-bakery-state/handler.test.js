@@ -40,6 +40,9 @@ function fixture({ session = { playerId: PLAYER }, refreshError = null } = {}) {
   };
   const admin = {
     async rpc(name, args) {
+      if (name === "consume_rate_limit") {
+        return { data: [{ allowed: true, remaining: 59, reset_at: "2026-12-11T12:01:00.000Z" }], error: null };
+      }
       state.rpcCalls.push({ name, args });
       return { data: 0, error: refreshError };
     },
