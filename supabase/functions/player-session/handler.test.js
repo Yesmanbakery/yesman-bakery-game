@@ -75,6 +75,7 @@ test("creates or recovers a verified profile and initializes its wallet", async 
   assert.deepEqual(state.rpcNames.map((call) => call.name), [
     "initialize_player_wallet",
     "initialize_player_inventory",
+    "initialize_player_orders",
   ]);
   assert.ok(state.rpcNames.every((call) => call.args.p_player_id === "player-uuid"));
   const data = await response.json();
