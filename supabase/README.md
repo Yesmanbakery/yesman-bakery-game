@@ -30,3 +30,24 @@ The database tests are under `supabase/tests/database/`. They check that the exp
 - Never expose a Supabase service-role key in the browser.
 - Do not connect the game frontend until trusted Telegram initData verification, player ownership, and server-side economic operations are implemented and tested.
 - The migration is a proposed foundation. It has not yet been applied to a local or hosted database in this repository's workflow.
+
+
+## Telegram player session Edge Function
+
+The `player-session` function is an initial server-side authentication step:
+
+1. The Telegram Mini App sends the original `Telegram.WebApp.initData` string.
+2. The function validates its HMAC signature and `auth_date` using the server-only `TELEGRAM_BOT_TOKEN`.
+3. It creates or recovers the player using the verified Telegram ID.
+4. It rejects blocked profiles and initializes the starter wallet through the ledger-backed SQL function.
+5. It returns the player's public profile fields and current coin balance.
+
+Required Edge Function secrets (set only in the Supabase project secret store):
+
+- `TELEGRAM_BOT_TOKEN`
+- Supabase-provided `SUPABASE_URL`
+- Supabase-provided `SUPABASE_SERVICE_ROLE_KEY`
+
+Never place the bot token or service-role key in frontend code or Git.
+
+This function is not yet a complete game session system: it does not issue a short-lived application access token, implement rate limiting, or provide production/inventory/order APIs. Do not connect economic frontend actions until those protections and server-side operations are implemented and tested. The function is not deployed to a hosted Supabase project by this repository workflow.
