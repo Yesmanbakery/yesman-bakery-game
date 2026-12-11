@@ -12,7 +12,7 @@ function loadGame(): GameSave {
     const saved: unknown = JSON.parse(raw);
     if (!saved || typeof saved !== 'object') return initial;
     const data = saved as Record<string, unknown>;
-    const valid = (value: unknown) =>
+    const valid = (value: unknown): value is number =>
       typeof value === 'number' && Number.isFinite(value) && value >= 0;
     if (!valid(data.coins) || !valid(data.flour) || !valid(data.bread)) return initial;
     return { coins: data.coins, flour: data.flour, bread: data.bread };
