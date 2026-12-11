@@ -11,8 +11,7 @@ values
   ('30000000-0000-4000-8000-000000000002', '3000000000000000002'),
   ('30000000-0000-4000-8000-000000000003', '3000000000000000003');
 
-insert into public.player_wallets (player_id, coins)
-values
+insert into public.player_inventory (player_id, item_code, quantity, unit)\nvalues ('30000000-0000-4000-8000-000000000001', 'TEST_BREAD', 2, 'units');\n\ninsert into public.player_wallets (player_id, coins)\nvalues
   ('30000000-0000-4000-8000-000000000001', 100),
   ('30000000-0000-4000-8000-000000000002', 50);
 
