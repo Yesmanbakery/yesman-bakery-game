@@ -6,7 +6,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(80);
+select plan(83);
 
 -- 1–8: all expected tables exist.
 select has_table('public', 'players', 'players table exists');
@@ -105,6 +105,36 @@ select ok(not has_table_privilege('anon', 'public.economy_ledger', 'DELETE'), 'a
 select ok(not has_table_privilege('authenticated', 'public.economy_ledger', 'INSERT'), 'authenticated cannot insert economy_ledger');
 select ok(not has_table_privilege('authenticated', 'public.economy_ledger', 'UPDATE'), 'authenticated cannot update economy_ledger');
 select ok(not has_table_privilege('authenticated', 'public.economy_ledger', 'DELETE'), 'authenticated cannot delete economy_ledger');
+
+
+-- 81–83: production job timestamps must follow a valid lifecycle.
+select ok(exists (
+  select 1 from pg_constraint c
+  join pg_class r on r.oid = c.conrelid
+  join pg_namespace n on n.oid = r.relnamespace
+  where n.nspname = 'public'
+    and r.relname = 'production_jobs'
+    and c.conname = 'production_jobs_state_timestamps_check'
+    and pg_get_constraintdef(c.oid) ilike '%started_at IS NOT NULL%'
+), 'production job lifecycle requires a start timestamp for active/completed work');
+select ok(exists (
+  select 1 from pg_constraint c
+  join pg_class r on r.oid = c.conrelid
+  join pg_namespace n on n.oid = r.relnamespace
+  where n.nspname = 'public'
+    and r.relname = 'production_jobs'
+    and c.conname = 'production_jobs_state_timestamps_check'
+    and pg_get_constraintdef(c.oid) ilike '%ready_at >= started_at%'
+), 'production job ready time cannot precede its start');
+select ok(exists (
+  select 1 from pg_constraint c
+  join pg_class r on r.oid = c.conrelid
+  join pg_namespace n on n.oid = r.relnamespace
+  where n.nspname = 'public'
+    and r.relname = 'production_jobs'
+    and c.conname = 'production_jobs_state_timestamps_check'
+    and pg_get_constraintdef(c.oid) ilike '%completed_at >= ready_at%'
+), 'production job cannot complete before it is ready');
 
 select * from finish();
 rollback;
