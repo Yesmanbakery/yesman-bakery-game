@@ -182,3 +182,18 @@ Estas funciones existen solo en la rama `backend/schema-foundation`; no están c
 El esquema inicial y las nuevas funciones SQL se aplican en una base Supabase local desechable dentro de GitHub Actions; siguen aislados en una rama de trabajo y no están fusionados ni desplegados. La autenticación de Telegram y las operaciones de producción/reposición aún no existen. Cada migración y función debe superar las pruebas automatizadas antes de conectar la interfaz.
 
 No se debe pedir al usuario que comparta contraseñas, claves privadas, semillas de recuperación ni tokens secretos en el chat.
+
+
+## 10. Sesiones autenticadas del juego
+
+La migración `20261211000400_player_sessions.sql` agrega la tabla `player_sessions`:
+
+- Cada sesión pertenece a un perfil interno `player_id`.
+- El cliente recibe un token opaco aleatorio de 256 bits con vigencia inicial de 24 horas.
+- La base de datos guarda únicamente el SHA-256 del token, nunca el token en claro.
+- La tabla tiene RLS y no concede permisos a `anon` ni `authenticated`; solo el backend confiable puede consultarla o modificarla.
+- `resolvePlayerSession` permite que futuras Edge Functions resuelvan el jugador a partir del token, comprobando hash, revocación y vencimiento.
+
+El endpoint `player-session` valida primero el `initData` firmado de Telegram, recupera el perfil por el ID verificado, rechaza perfiles bloqueados, inicializa la billetera y emite la sesión opaca.
+
+**Límites actuales:** todavía no hay endpoint de revocación/cierre de sesión, renovación, rate limiting, limpieza programada de sesiones expiradas ni endpoints económicos que consuman este token. No conectar el frontend a la economía hasta completar y probar esos controles y operaciones.
