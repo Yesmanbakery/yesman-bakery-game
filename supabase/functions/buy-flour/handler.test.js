@@ -8,6 +8,9 @@ function fixture({ session = { playerId: "trusted-player-id" }, rpcError = null 
   const state = { rpcName: null, rpcArgs: null };
   const admin = {
     async rpc(name, args) {
+      if (name === "consume_rate_limit") {
+        return { data: [{ allowed: true, remaining: 19, reset_at: "2026-12-11T12:01:00.000Z" }], error: null };
+      }
       state.rpcName = name;
       state.rpcArgs = args;
       return {
