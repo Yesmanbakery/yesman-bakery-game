@@ -21,7 +21,7 @@ insert into public.player_wallets (player_id, coins) values
 insert into public.player_inventory (player_id, item_code, quantity, unit) values
   ('91000000-0000-4000-8000-000000000001', 'WHEAT_FLOUR', 0, 'grams'),
   ('92000000-0000-4000-8000-000000000001', 'WHEAT_FLOUR', 2000, 'grams'),
-  ('93000000-0000-4000-8000-000000000001', 'TEST_BREAD_CONCURRENT', 1, 'units');
+  ('93000000-0000-4000-8000-000000000001', 'CONCURRENT_BREAD', 1, 'units');
 
 insert into public.recipe_versions (
   recipe_code, version, output_item_code, flour_grams,
@@ -48,7 +48,7 @@ insert into public.customer_orders (
 ) values (
   '95000000-0000-4000-8000-000000000001',
   '93000000-0000-4000-8000-000000000001',
-  'TEST_BREAD_CONCURRENT', 1, 25
+  'CONCURRENT_BREAD', 1, 25
 );
 SQL
 
@@ -125,7 +125,7 @@ wait "$fulfillment_b"
 do $$
 begin
   if (select coins from public.player_wallets where player_id = '93000000-0000-4000-8000-000000000001') <> 125
-    or (select quantity from public.player_inventory where player_id = '93000000-0000-4000-8000-000000000001' and item_code = 'TEST_BREAD_CONCURRENT') <> 0
+    or (select quantity from public.player_inventory where player_id = '93000000-0000-4000-8000-000000000001' and item_code = 'CONCURRENT_BREAD') <> 0
     or (select status from public.customer_orders where id = '95000000-0000-4000-8000-000000000001') <> 'fulfilled'
     or (select count(*) from public.economy_ledger where player_id = '93000000-0000-4000-8000-000000000001' and idempotency_key = 'parallel-fulfillment-same-key' and operation_type = 'sale_revenue') <> 1 then
     raise exception 'concurrent duplicate fulfillment paid or consumed inventory more than once';
