@@ -3,12 +3,13 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(27);
 
 insert into public.players (id, telegram_user_id)
 values
   ('30000000-0000-4000-8000-000000000001', '3000000000000000001'),
-  ('30000000-0000-4000-8000-000000000002', '3000000000000000002');
+  ('30000000-0000-4000-8000-000000000002', '3000000000000000002'),
+  ('30000000-0000-4000-8000-000000000003', '3000000000000000003');
 
 insert into public.player_wallets (player_id, coins)
 values
@@ -201,6 +202,33 @@ select throws_ok($$
   where player_id = '30000000-0000-4000-8000-000000000001'
     and idempotency_key = 'atomic-debit-1';
 $$, '55000', null, 'ledger entries cannot be deleted');
+
+-- Starter balance is provisioned through the same ledger-backed idempotent path.
+select lives_ok($
+  select * from public.initialize_player_wallet(
+    '30000000-0000-4000-8000-000000000003'
+  );
+$, 'new wallet receives its starter grant through the trusted function');
+
+select lives_ok($
+  select * from public.initialize_player_wallet(
+    '30000000-0000-4000-8000-000000000003'
+  );
+$, 'repeated wallet initialization is idempotent');
+
+select is(
+  (select coins from public.player_wallets where player_id = '30000000-0000-4000-8000-000000000003'),
+  120::bigint,
+  'starter grant is credited exactly once'
+);
+
+select is(
+  (select count(*)::integer from public.economy_ledger
+   where player_id = '30000000-0000-4000-8000-000000000003'
+     and idempotency_key = 'starter-grant-v1'),
+  1,
+  'starter grant creates one ledger entry'
+);
 
 select * from finish();
 rollback;
