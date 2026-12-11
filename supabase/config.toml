@@ -43,3 +43,7 @@ verify_jwt = false
 [functions.fulfill-order]
 # The handler authenticates with the opaque player session.
 verify_jwt = false
+
+[functions.buy-flour]
+# The handler authenticates with the opaque player session.
+verify_jwt = false
