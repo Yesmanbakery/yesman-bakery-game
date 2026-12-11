@@ -38,7 +38,7 @@ jobs:
           version: 3.6.0
 
       - name: Start local Supabase
-        run: supabase start -x studio,imgproxy
+        run: supabase start -x studio,imgproxy,inbucket
 
       - name: Apply migrations to local database
         run: supabase db reset
