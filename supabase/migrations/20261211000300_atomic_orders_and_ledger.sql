@@ -215,6 +215,7 @@ as $$
 declare
   v_order public.customer_orders%rowtype;
   v_job public.production_jobs%rowtype;
+  v_recipe public.recipe_versions%rowtype;
   v_ledger_id uuid;
   v_balance bigint;
 begin
@@ -263,6 +264,17 @@ begin
 
   if not found or v_job.status <> 'completed' then
     raise exception 'completed production job for this player is required'
+      using errcode = '23514';
+  end if;
+
+  select r.* into v_recipe
+  from public.recipe_versions r
+  where r.recipe_code = v_job.recipe_code
+    and r.version = v_job.recipe_version;
+
+  if v_recipe.output_item_code is distinct from v_order.product_code
+    or v_recipe.output_quantity < v_order.quantity then
+    raise exception 'completed production output does not match customer order'
       using errcode = '23514';
   end if;
 
