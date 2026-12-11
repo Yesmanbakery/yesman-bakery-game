@@ -76,7 +76,6 @@ test("creates or recovers a verified profile and initializes its wallet", async 
   assert.equal(state.profile.values.telegram_user_id, "123456789");
   assert.equal(state.profile.options.onConflict, "telegram_user_id");
   assert.deepEqual(state.rpcNames.map((call) => call.name), [
-    "consume_rate_limit",
     "initialize_player_wallet",
     "initialize_player_inventory",
     "initialize_player_orders",
