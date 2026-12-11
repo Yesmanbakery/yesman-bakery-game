@@ -47,3 +47,7 @@ verify_jwt = false
 [functions.buy-flour]
 # The handler authenticates with the opaque player session.
 verify_jwt = false
+
+[functions.logout-player]
+# The handler revokes the current opaque session token using its stored hash.
+verify_jwt = false
