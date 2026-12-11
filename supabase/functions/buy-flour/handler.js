@@ -55,6 +55,7 @@ export function createBuyFlourHandler({
       const session = await resolveSession(admin, match[1]);
       if (!session) {
         return reply(401, { error: "player_session_invalid_or_expired" }, corsHeaders);
+      }
 
       const rateLimit = await consumeRateLimit(
         admin, `buy:${session.playerId}`, 10, 60,
@@ -62,7 +63,6 @@ export function createBuyFlourHandler({
       if (!rateLimit.allowed) {
         const retryAfter = Math.max(1, Math.ceil((Date.parse(rateLimit.resetAt) - Date.now()) / 1000));
         return reply(429, { error: "too_many_requests" }, corsHeaders, { "retry-after": String(retryAfter) });
-      }
       }
 
       const { data, error } = await admin.rpc("purchase_flour", {
