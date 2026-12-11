@@ -18,6 +18,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: supabase-db-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
   database-tests:
     name: Migration and database security tests
