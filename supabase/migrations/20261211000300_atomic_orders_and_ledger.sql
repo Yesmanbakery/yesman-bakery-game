@@ -57,7 +57,7 @@ for each row execute function public.reject_economy_ledger_mutation();
 
 -- Only trusted SECURITY DEFINER functions may write balances, ledger entries, or fulfill orders.
 revoke insert, update, delete, truncate on public.economy_ledger from service_role;
-revoke update on public.player_wallets from service_role;
+revoke insert, update, delete on public.player_wallets from service_role;
 revoke update, delete on public.customer_orders from service_role;
 
 -- Internal helper. It serializes coin changes per player, checks idempotency payloads,
@@ -146,6 +146,32 @@ begin
   return query select v_ledger_id, v_balance;
 end;
 $$;
+
+-- New player wallets start at zero; the initial grant is always recorded in the ledger.
+alter table public.player_wallets alter column coins set default 0;
+
+create or replace function public.initialize_player_wallet(p_player_id uuid)
+returns table (ledger_id uuid, balance_after bigint)
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+begin
+  insert into public.player_wallets (player_id, coins)
+  values (p_player_id, 0)
+  on conflict (player_id) do nothing;
+
+  return query
+    select * from public.apply_coin_transaction_internal(
+      p_player_id,
+      'starter_grant',
+      120,
+      'starter-grant-v1',
+      null,
+      'Initial player balance'
+    );
+end;
+$;
 
 -- Public server RPC for ordinary debits/credits. Sales must go through order fulfillment.
 create or replace function public.apply_coin_transaction(
@@ -265,9 +291,11 @@ $$;
 
 revoke all on function public.reject_economy_ledger_mutation() from public, anon, authenticated, service_role;
 revoke all on function public.apply_coin_transaction_internal(uuid, text, bigint, text, uuid, text) from public, anon, authenticated, service_role;
+revoke all on function public.initialize_player_wallet(uuid) from public, anon, authenticated;
 revoke all on function public.apply_coin_transaction(uuid, text, bigint, text, uuid, text) from public, anon, authenticated;
 revoke all on function public.fulfill_customer_order(uuid, uuid, uuid, text) from public, anon, authenticated;
 
+grant execute on function public.initialize_player_wallet(uuid) to service_role;
 grant execute on function public.apply_coin_transaction(uuid, text, bigint, text, uuid, text) to service_role;
 grant execute on function public.fulfill_customer_order(uuid, uuid, uuid, text) to service_role;
 
