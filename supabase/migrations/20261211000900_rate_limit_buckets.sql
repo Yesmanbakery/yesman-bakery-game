@@ -41,7 +41,7 @@ begin
   end if;
 
   v_window_start := pg_catalog.to_timestamp(
-    pg_catalog.floor(extract(epoch from v_now) / p_window_seconds) * p_window_seconds
+    (pg_catalog.floor(extract(epoch from v_now) / p_window_seconds) * p_window_seconds)::double precision
   );
   v_reset_at := v_window_start + pg_catalog.make_interval(secs => p_window_seconds);
 
@@ -51,14 +51,14 @@ begin
   where scope_hash = p_scope_hash
     and expires_at <= v_now;
 
-  insert into public.rate_limit_buckets (
+  insert into public.rate_limit_buckets as bucket (
     scope_hash, window_start, hit_count, expires_at
   )
   values (
     p_scope_hash, v_window_start, 1, v_reset_at + pg_catalog.make_interval(secs => p_window_seconds)
   )
   on conflict (scope_hash, window_start)
-  do update set hit_count = least(public.rate_limit_buckets.hit_count + 1, p_limit + 1)
+  do update set hit_count = least(bucket.hit_count + 1, p_limit + 1)
   returning hit_count into v_count;
 
   return query select
