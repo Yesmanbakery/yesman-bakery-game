@@ -24,7 +24,7 @@ create or replace function public.refresh_bakery_state(p_player_id uuid)
 returns integer
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_player_status text;
@@ -156,7 +156,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_player_status text;
