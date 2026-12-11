@@ -4,12 +4,12 @@ import { createBuyFlourHandler } from "./handler.js";
 
 const TOKEN = "c".repeat(64);
 
-function fixture({ session = { playerId: "trusted-player-id" }, rpcError = null } = {}) {
+function fixture({ session = { playerId: "trusted-player-id" }, rpcError = null, rateLimitAllowed = true } = {}) {
   const state = { rpcName: null, rpcArgs: null };
   const admin = {
     async rpc(name, args) {
       if (name === "consume_rate_limit") {
-        return { data: [{ allowed: true, remaining: 19, reset_at: "2026-12-11T12:01:00.000Z" }], error: null };
+        return { data: [{ allowed: rateLimitAllowed, remaining: 0, reset_at: "2026-12-11T12:01:00.000Z" }], error: null };
       }
       state.rpcName = name;
       state.rpcArgs = args;
@@ -97,4 +97,12 @@ test("supports preflight and rejects unsupported methods", async () => {
   const { handler } = fixture();
   assert.equal((await handler(new Request("https://example.test", { method: "OPTIONS" }))).status, 200);
   assert.equal((await handler(new Request("https://example.test", { method: "GET" }))).status, 405);
+});
+
+test("blocks purchases when the player's request limit is exceeded", async () => {
+  const { handler, state } = fixture({ rateLimitAllowed: false });
+  const response = await handler(post(validBody));
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get("retry-after"), "1");
+  assert.equal(state.rpcName, null);
 });
