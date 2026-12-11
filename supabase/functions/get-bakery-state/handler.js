@@ -1,14 +1,15 @@
 import { resolvePlayerSession } from "../_shared/player-session.js";
+import { consumeRateLimit } from "../_shared/rate-limit.js";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
 };
 
-function reply(status, body, corsHeaders) {
+function reply(status, body, corsHeaders, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...JSON_HEADERS, ...corsHeaders },
+    headers: { ...JSON_HEADERS, ...corsHeaders, ...extraHeaders },
   });
 }
 
@@ -44,6 +45,14 @@ export function createGetBakeryStateHandler({
       const session = await resolveSession(admin, match[1]);
       if (!session) {
         return reply(401, { error: "player_session_invalid_or_expired" }, corsHeaders);
+      }
+
+      const rateLimit = await consumeRateLimit(
+        admin, `state:${session.playerId}`, 60, 60,
+      );
+      if (!rateLimit.allowed) {
+        const retryAfter = Math.max(1, Math.ceil((Date.parse(rateLimit.resetAt) - Date.now()) / 1000));
+        return reply(429, { error: "too_many_requests" }, corsHeaders, { "retry-after": String(retryAfter) });
       }
 
       // Refresh using server time before reading, so offline production is authoritative.
