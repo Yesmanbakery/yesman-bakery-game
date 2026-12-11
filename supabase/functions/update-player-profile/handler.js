@@ -1,14 +1,15 @@
 import { resolvePlayerSession } from "../_shared/player-session.js";
+import { consumeRateLimit } from "../_shared/rate-limit.js";
 
 const jsonHeaders = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
 };
 
-function response(status, body, corsHeaders) {
+function response(status, body, corsHeaders, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...jsonHeaders, ...corsHeaders },
+    headers: { ...jsonHeaders, ...corsHeaders, ...extraHeaders },
   });
 }
 
@@ -60,6 +61,14 @@ export function createUpdatePlayerProfileHandler({
       const admin = createAdminClient();
       const session = await resolveSession(admin, match[1]);
       if (!session) return response(401, { error: "player_session_invalid_or_expired" }, corsHeaders);
+
+      const rateLimit = await consumeRateLimit(
+        admin, `profile:${session.playerId}`, 5, 3600,
+      );
+      if (!rateLimit.allowed) {
+        const retryAfter = Math.max(1, Math.ceil((Date.parse(rateLimit.resetAt) - Date.now()) / 1000));
+        return response(429, { error: "too_many_requests" }, corsHeaders, { "retry-after": String(retryAfter) });
+      }
 
       const { data: player, error } = await admin
         .from("players")
