@@ -55,7 +55,10 @@ create trigger economy_ledger_no_update_delete
 before update or delete on public.economy_ledger
 for each row execute function public.reject_economy_ledger_mutation();
 
-revoke update, delete, truncate on public.economy_ledger from service_role;
+-- Only trusted SECURITY DEFINER functions may write balances, ledger entries, or fulfill orders.
+revoke insert, update, delete, truncate on public.economy_ledger from service_role;
+revoke update on public.player_wallets from service_role;
+revoke update, delete on public.customer_orders from service_role;
 
 -- Internal helper. It serializes coin changes per player, checks idempotency payloads,
 -- prevents negative balances, and commits wallet + ledger together.
