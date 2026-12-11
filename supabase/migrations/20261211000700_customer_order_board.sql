@@ -89,7 +89,7 @@ begin
 end;
 $$;
 
-create or replace function public.fulfill_customer_order(
+drop function public.fulfill_customer_order(uuid, uuid, uuid, text);\n\ncreate function public.fulfill_customer_order(
   p_player_id uuid,
   p_order_id uuid,
   p_production_job_id uuid,
