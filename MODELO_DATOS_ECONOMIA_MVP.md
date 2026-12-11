@@ -1,7 +1,7 @@
 # Modelo de datos y operaciones — economía del MVP
 
 **Versión:** 0.1  
-**Estado:** diseño técnico propuesto; no hay backend configurado ni migraciones ejecutadas.
+**Estado:** modelo de referencia; el esquema inicial y sus pruebas automatizadas existen en la rama `backend/schema-foundation`. No hay Supabase remoto conectado ni operaciones de juego implementadas.
 
 ## 1. Propósito
 
@@ -13,11 +13,11 @@ Tabla propuesta: `players`.
 
 Campos principales:
 - `id`: UUID interno.
-- `telegram_user_id`: identificador de Telegram almacenado como texto para evitar pérdida de precisión numérica.
+- `telegram_user_id`: obligatorio, único y almacenado como texto para evitar pérdida de precisión numérica; la migración exige solo dígitos positivos.
 - `created_at`, `updated_at`.
 - `status`: activo o bloqueado.
 
-Regla: el servidor valida el `initData` firmado de Telegram. No acepta como identidad confiable un nombre, ID o dato enviado libremente por el cliente. La cuenta se vincula a la identidad validada.
+Regla: el servidor valida el `initData` firmado de Telegram antes de crear o recuperar el perfil. No acepta como identidad confiable un nombre, ID o dato enviado libremente por el cliente. La restricción única impide dos perfiles con el mismo ID. La tabla no demuestra por sí sola que el ID fue verificado: esa garantía depende de la operación de autenticación segura que aún debe implementarse.
 
 ## 3. Estado económico
 
@@ -84,7 +84,7 @@ Tabla propuesta: `bakery_order_state` y `customer_orders`.
 
 Estado del tablero por jugador:
 - `player_id`.
-- `available_slots` o contador de pedidos abiertos, máximo 6.
+- `next_order_at` como referencia temporal para la reposición global.
 - `next_order_at`.
 - `updated_at`.
 
@@ -114,14 +114,14 @@ Tabla propuesta: `economy_ledger`.
 Cada movimiento registra:
 - `id`.
 - `player_id`.
-- `operation_type`: starter_grant, ingredient_reservation, operating_cost, production_refund (solo si se aprueba una regla futura), sale_revenue, purchase, reward u otro tipo explícito.
+- `operation_type`: starter_grant, ingredient_reservation, operating_cost, sale_revenue, purchase, reward o adjustment.
 - `amount_coins`: entero con signo.
 - `item_code`, `quantity_delta` cuando aplique.
 - `reference_id`: ID del trabajo, pedido u operación.
 - `idempotency_key`.
 - `created_at`.
 
-No se editan movimientos históricos para corregir saldos. Una corrección se registra como un movimiento compensatorio con motivo. El saldo y el ledger deben actualizarse dentro de la misma transacción.
+La restricción actual de idempotencia es única por jugador y clave. No se editan movimientos históricos para corregir saldos. Una corrección se registra como un movimiento compensatorio con motivo. El saldo y el ledger deben actualizarse dentro de la misma transacción.
 
 ## 8. Operaciones transaccionales del servidor
 
@@ -171,6 +171,6 @@ Los nombres son descriptivos para el diseño; todavía no son funciones creadas 
 
 ## 12. Criterio para iniciar implementación
 
-Este documento habilita el diseño de migraciones y funciones de backend, pero no significa que el backend exista. La implementación debe comenzar en un entorno de prueba, con secretos fuera del repositorio, y cada operación debe superar sus pruebas automatizadas antes de conectar la interfaz.
+El esquema inicial ya fue creado y probado en Supabase local dentro de GitHub Actions; sigue aislado en una rama de trabajo y no está fusionado ni desplegado. Las funciones de backend y la autenticación de Telegram aún no existen. Deben implementarse en un entorno de prueba, con secretos fuera del repositorio, y cada operación debe superar sus pruebas automatizadas antes de conectar la interfaz.
 
 No se debe pedir al usuario que comparta contraseñas, claves privadas, semillas de recuperación ni tokens secretos en el chat.
