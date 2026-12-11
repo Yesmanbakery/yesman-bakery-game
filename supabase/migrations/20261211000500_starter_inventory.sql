@@ -46,6 +46,8 @@ begin
 end;
 $$;
 
+revoke insert, update, delete on public.player_inventory from service_role;
+
 revoke all on function public.initialize_player_inventory(uuid)
   from public, anon, authenticated;
 grant execute on function public.initialize_player_inventory(uuid) to service_role;
