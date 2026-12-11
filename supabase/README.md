@@ -60,3 +60,6 @@ The `update-player-profile` Edge Function accepts only a valid opaque bearer ses
 The Telegram username remains a separate optional field and is never used as the account key. Nicknames are not required to be unique. The function does not accept a player ID from the browser to choose whose profile to modify.
 
 This endpoint has unit tests, but it has not been deployed to a hosted Supabase project or connected to the game UI.
+
+
+New verified players receive the initial 12 kg flour stock through `initialize_player_inventory`. The grant is recorded once in the economy ledger and cannot be repeated to refill flour already consumed. The Edge Function initializes this stock alongside the starter coin wallet.
