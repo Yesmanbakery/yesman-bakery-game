@@ -63,11 +63,35 @@ create table if not exists public.production_jobs (
   foreign key (recipe_code, recipe_version)
     references public.recipe_versions(recipe_code, version) on delete restrict,
   unique (player_id, idempotency_key),
-  check (
+  constraint production_jobs_state_timestamps_check check (
     (status = 'queued' and started_at is null and ready_at is null and completed_at is null)
-    or (status = 'processing' and started_at is not null and ready_at is not null and completed_at is null)
-    or (status = 'completed' and ready_at is not null and completed_at is not null)
-    or (status = 'cancelled' and completed_at is null)
+    or (
+      status = 'processing'
+      and started_at is not null
+      and ready_at is not null
+      and completed_at is null
+      and ready_at >= started_at
+    )
+    or (
+      status = 'completed'
+      and started_at is not null
+      and ready_at is not null
+      and completed_at is not null
+      and ready_at >= started_at
+      and completed_at >= ready_at
+    )
+    or (
+      status = 'cancelled'
+      and completed_at is null
+      and (
+        (started_at is null and ready_at is null)
+        or (
+          started_at is not null
+          and ready_at is not null
+          and ready_at >= started_at
+        )
+      )
+    )
   )
 );
 
