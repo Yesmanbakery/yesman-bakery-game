@@ -1,0 +1,176 @@
+# Modelo de datos y operaciones — economía del MVP
+
+**Versión:** 0.1  
+**Estado:** diseño técnico propuesto; no hay backend configurado ni migraciones ejecutadas.
+
+## 1. Propósito
+
+Definir cómo guardar de forma confiable el progreso individual, la producción y los pedidos de YESMAN BAKERY. La interfaz React nunca será la autoridad sobre monedas, ingredientes, tiempos ni ventas.
+
+## 2. Identidad del jugador
+
+Tabla propuesta: `players`.
+
+Campos principales:
+- `id`: UUID interno.
+- `telegram_user_id`: identificador de Telegram almacenado como texto para evitar pérdida de precisión numérica.
+- `created_at`, `updated_at`.
+- `status`: activo o bloqueado.
+
+Regla: el servidor valida el `initData` firmado de Telegram. No acepta como identidad confiable un nombre, ID o dato enviado libremente por el cliente. La cuenta se vincula a la identidad validada.
+
+## 3. Estado económico
+
+### `player_wallets`
+- `player_id` (PK/FK).
+- `coins`: entero no negativo.
+- `version`: entero para control de concurrencia.
+- `updated_at`.
+
+### `player_inventory`
+- `player_id`.
+- `item_code`: por ejemplo `WHEAT_FLOUR` o `BREAD_HOUSE`.
+- `quantity`: entero no negativo.
+- `unit`: gramos o unidades.
+- Clave única compuesta por jugador e item.
+
+Un lote de pan se representa como una unidad. La harina se almacena en gramos para evitar decimales flotantes: 2 kg = 2.000 g.
+
+## 4. Recetas versionadas
+
+Tabla propuesta: `recipe_versions`.
+
+Campos:
+- `recipe_code`.
+- `version`.
+- `output_item_code`.
+- `output_quantity`.
+- `flour_grams`: 2.000 en la receta inicial.
+- `operating_cost_coins`: 8 en el balance de prueba.
+- `duration_seconds`: 300 en la hipótesis de cinco minutos.
+- `active_from`, `active_until`.
+
+Los trabajos guardan una copia de los costos, ingredientes y duración usados al comenzar. Cambiar una receta no altera trabajos que ya están en cola.
+
+## 5. Producción
+
+Tabla propuesta: `production_jobs`.
+
+Campos:
+- `id`: UUID.
+- `player_id`.
+- `recipe_code` y `recipe_version`.
+- `status`: queued, processing, completed o cancelled.
+- `queue_position`.
+- `started_at`, `ready_at`, `completed_at`.
+- `reserved_flour_grams`.
+- `reserved_operating_cost_coins`.
+- `idempotency_key`: único por jugador y operación.
+
+Reglas:
+1. La solicitud para iniciar un lote se procesa en una transacción de base de datos.
+2. Se comprueba saldo, harina y capacidad de cola antes de reservar.
+3. Se descuentan/reservan los recursos una sola vez al aceptar el trabajo.
+4. Los trabajos se programan secuencialmente; el siguiente comienza cuando corresponde según el fin previsto del anterior.
+5. El servidor calcula `ready_at`; el reloj del navegador solo muestra una cuenta regresiva informativa.
+6. Un trabajo terminado solo se acredita una vez. La finalización puede calcularse al consultar el estado o mediante un proceso programado; ambas rutas deben ser idempotentes.
+7. No se devuelve el costo automáticamente por cerrar la aplicación ni por repetir la solicitud.
+
+La regla exacta para cancelar un lote en cola queda fuera de la primera implementación y no debe ofrecerse en la interfaz hasta que se diseñe.
+
+## 6. Pedidos
+
+Tabla propuesta: `bakery_order_state` y `customer_orders`.
+
+Estado del tablero por jugador:
+- `player_id`.
+- `available_slots` o contador de pedidos abiertos, máximo 6.
+- `next_order_at`.
+- `updated_at`.
+
+Pedidos:
+- `id`.
+- `player_id`.
+- `product_code`.
+- `quantity` (1 lote en la primera prueba).
+- `reward_coins` (25 en la primera prueba).
+- `status`: open o fulfilled.
+- `created_at`, `fulfilled_at`.
+
+Regla de recuperación propuesta:
+- Capacidad máxima: seis pedidos abiertos.
+- Si el tablero está lleno, no se acumulan pedidos invisibles.
+- Cuando hay un espacio libre, se programa el siguiente pedido para cuatro horas después.
+- Si hay más espacios libres y el tiempo sigue avanzando, puede aparecer un pedido por cada intervalo completo de cuatro horas, sin superar seis.
+- Al volver a llenarse el tablero, se detiene la regeneración.
+- Los pedidos abiertos no caducan en esta primera versión.
+
+Esta regla debe implementarse usando hora del servidor y actualizarse de manera transaccional al consultar o entregar pedidos.
+
+## 7. Historial contable
+
+Tabla propuesta: `economy_ledger`.
+
+Cada movimiento registra:
+- `id`.
+- `player_id`.
+- `operation_type`: starter_grant, ingredient_reservation, operating_cost, production_refund (solo si se aprueba una regla futura), sale_revenue, purchase, reward u otro tipo explícito.
+- `amount_coins`: entero con signo.
+- `item_code`, `quantity_delta` cuando aplique.
+- `reference_id`: ID del trabajo, pedido u operación.
+- `idempotency_key`.
+- `created_at`.
+
+No se editan movimientos históricos para corregir saldos. Una corrección se registra como un movimiento compensatorio con motivo. El saldo y el ledger deben actualizarse dentro de la misma transacción.
+
+## 8. Operaciones transaccionales del servidor
+
+Funciones o endpoints previstos:
+1. `initialize_player`: crea el perfil, saldo y recursos iniciales una sola vez.
+2. `refresh_bakery_state`: actualiza pedidos vencidos y trabajos listos según hora del servidor.
+3. `enqueue_production`: valida receta, recursos, saldo, capacidad e idempotencia; reserva recursos.
+4. `claim_completed_production`: acredita el lote completado una sola vez.
+5. `fulfill_customer_order`: comprueba pedido abierto e inventario; descuenta producto, acredita monedas y marca pedido completado de forma atómica.
+6. `get_bakery_snapshot`: devuelve saldo, inventario, cola, pedidos y próximos tiempos.
+
+Los nombres son descriptivos para el diseño; todavía no son funciones creadas ni endpoints publicados.
+
+## 9. Seguridad y concurrencia
+
+- Activar Row Level Security en tablas expuestas.
+- El jugador solo puede leer sus propios datos.
+- El cliente no puede escribir directamente saldos, inventarios, estados de producción ni pedidos.
+- Las escrituras económicas se ejecutan mediante funciones controladas en servidor.
+- Usar claves de idempotencia y restricciones únicas para evitar dobles cobros y dobles ventas.
+- Bloquear o serializar filas de estado del jugador durante cambios económicos.
+- No confiar en totales calculados por React.
+- No guardar claves privadas, service-role keys ni secretos en frontend o repositorio.
+- Registrar errores sin exponer tokens de autenticación.
+
+## 10. Pruebas obligatorias antes de la prueba móvil
+
+1. Dos solicitudes simultáneas para iniciar el último lote permitido: solo una debe prosperar.
+2. Dos solicitudes iguales con la misma clave idempotente: una sola reserva.
+3. Intento de vender antes de que termine el lote: rechazado.
+4. Dos entregas simultáneas del mismo pedido: una sola venta.
+5. Recarga y reapertura después de cinco minutos: el estado debe ser correcto.
+6. Cambio manual de reloj o zona horaria del teléfono: no altera el resultado.
+7. Cierre de Telegram durante la producción: el trabajo continúa.
+8. Harina o monedas insuficientes: no hay saldo ni inventario negativo.
+9. Fallo a mitad de una operación: la transacción completa se revierte.
+10. Un usuario no puede consultar ni modificar datos de otro jugador.
+
+## 11. Decisiones que siguen abiertas
+
+- Configuración real del proyecto Supabase y sus cuotas/costos.
+- Diseño definitivo del inicio de sesión Telegram y vinculación de cuentas.
+- Política de cancelación de lotes.
+- Si la finalización se actualiza al consultar o mediante tarea programada.
+- Tratamiento de mantenimiento o indisponibilidad del backend.
+- Migración o reinicio del progreso local de prueba.
+
+## 12. Criterio para iniciar implementación
+
+Este documento habilita el diseño de migraciones y funciones de backend, pero no significa que el backend exista. La implementación debe comenzar en un entorno de prueba, con secretos fuera del repositorio, y cada operación debe superar sus pruebas automatizadas antes de conectar la interfaz.
+
+No se debe pedir al usuario que comparta contraseñas, claves privadas, semillas de recuperación ni tokens secretos en el chat.
