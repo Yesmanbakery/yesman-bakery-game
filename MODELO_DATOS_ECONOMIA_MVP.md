@@ -102,7 +102,11 @@ Pedidos:
 - `quantity` (1 lote en la primera prueba).
 - `reward_coins` (25 en la primera prueba).
 - `status`: open o fulfilled.
+- `fulfilled_job_id`: trabajo completado que entrega el producto; único para impedir que un lote complete dos pedidos.
+- `fulfillment_idempotency_key`: clave única por jugador para repetir una solicitud sin pagar dos veces.
 - `created_at`, `fulfilled_at`.
+
+La función transaccional de entrega comprueba que el pedido pertenece al jugador, que el trabajo está completado y que el producto/cantidad de la receta coincide con el pedido. Vincula el trabajo y el pedido y acredita la recompensa en una sola transacción. No se permite modificar directamente el estado del pedido con el rol de servicio.
 
 Regla de recuperación propuesta:
 - Capacidad máxima: seis pedidos abiertos.
@@ -128,19 +132,17 @@ Cada movimiento registra:
 - `idempotency_key`.
 - `created_at`.
 
-La restricción actual de idempotencia es única por jugador y clave. No se editan movimientos históricos para corregir saldos. Una corrección se registra como un movimiento compensatorio con motivo. El saldo y el ledger deben actualizarse dentro de la misma transacción.
+La restricción de idempotencia es única por jugador y clave. La tabla es append-only: no se permiten actualizaciones ni eliminaciones; las correcciones se registran como movimientos compensatorios con motivo. Las funciones de servidor bloquean la fila de la billetera, validan la clave y el saldo disponible y actualizan billetera y ledger dentro de la misma transacción. Una repetición idéntica devuelve el resultado existente; reutilizar la clave con datos distintos se rechaza. Las ventas solo se registran mediante la función de entrega de pedidos. El saldo inicial también se acredita mediante una entrada `starter_grant` idempotente; la billetera comienza en cero.
 
 ## 8. Operaciones transaccionales del servidor
 
-Funciones o endpoints previstos:
-1. `initialize_player`: crea el perfil, saldo y recursos iniciales una sola vez.
-2. `refresh_bakery_state`: actualiza pedidos vencidos y trabajos listos según hora del servidor.
-3. `enqueue_production`: valida receta, recursos, saldo, capacidad e idempotencia; reserva recursos.
-4. `claim_completed_production`: acredita el lote completado una sola vez.
-5. `fulfill_customer_order`: comprueba pedido abierto e inventario; descuenta producto, acredita monedas y marca pedido completado de forma atómica.
-6. `get_bakery_snapshot`: devuelve saldo, inventario, cola, pedidos y próximos tiempos.
+Funciones SQL creadas en la rama de trabajo:
+1. `initialize_player_wallet`: crea la billetera en cero y acredita el saldo inicial de 120 monedas con una entrada de ledger idempotente.
+2. `apply_coin_transaction`: registra débitos/créditos permitidos y actualiza el saldo dentro de la misma transacción. No acepta ventas directas.
+3. `fulfill_customer_order`: valida pedido, jugador, trabajo completado y producto de receta; enlaza pedido y trabajo y acredita la venta una sola vez.
+4. `apply_coin_transaction_internal`: helper interno sin permiso de ejecución para roles cliente/servicio; serializa movimientos mediante bloqueo de billetera.
 
-Los nombres son descriptivos para el diseño; todavía no son funciones creadas ni endpoints publicados.
+Estas funciones existen solo en la rama `backend/schema-foundation`; no están conectadas a Supabase remoto ni al frontend. Siguen pendientes `refresh_bakery_state`, `enqueue_production`, `claim_completed_production`, `get_bakery_snapshot` y la autenticación verificada de Telegram.
 
 ## 9. Seguridad y concurrencia
 
