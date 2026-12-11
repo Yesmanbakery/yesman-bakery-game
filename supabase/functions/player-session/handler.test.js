@@ -1,0 +1,85 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createPlayerSessionHandler } from "./handler.js";
+
+function fixture({ status = "active", coins = 120, rpcError = null } = {}) {
+  const state = { profile: null, rpcCalls: 0, reads: 0 };
+  const admin = {
+    from(table) {
+      if (table === "players") return {
+        upsert(values, options) {
+          state.profile = { values, options };
+          return { select() { return { async single() {
+            state.reads += 1;
+            return { data: { id: "player-uuid", status, display_name: "Panadero" }, error: null };
+          } }; } };
+        },
+      };
+      return { select() { return { eq() { return { async single() {
+        return { data: { coins }, error: null };
+      } }; } }; } };
+    },
+    async rpc(name, args) {
+      state.rpcCalls += 1;
+      state.rpcName = name;
+      state.rpcArgs = args;
+      return { error: rpcError };
+    },
+  };
+  const handler = createPlayerSessionHandler({
+    validateInitData: async (value) => {
+      if (value !== "valid") throw new Error("invalid");
+      return { telegramUserId: "123456789", username: "panadero_1" };
+    },
+    createAdminClient: () => admin,
+    getBotToken: () => "server-secret",
+  });
+  return { handler, state };
+}
+
+function post(body) {
+  return new Request("https://example.test", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+test("rejects requests without signed Telegram data", async () => {
+  const { handler } = fixture();
+  const response = await handler(post({}));
+  assert.equal(response.status, 400);
+});
+
+test("rejects forged Telegram data before touching player storage", async () => {
+  const { handler, state } = fixture();
+  const response = await handler(post({ initData: "forged" }));
+  assert.equal(response.status, 401);
+  assert.equal(state.profile, null);
+});
+
+test("creates or recovers a verified profile and initializes its wallet", async () => {
+  const { handler, state } = fixture();
+  const response = await handler(post({ initData: "valid" }));
+  assert.equal(response.status, 200);
+  assert.equal(state.profile.values.telegram_user_id, "123456789");
+  assert.equal(state.profile.options.onConflict, "telegram_user_id");
+  assert.equal(state.rpcName, "initialize_player_wallet");
+  assert.equal(state.rpcArgs.p_player_id, "player-uuid");
+  const data = await response.json();
+  assert.equal(data.player.telegramUserId, "123456789");
+  assert.equal(data.wallet.coins, 120);
+});
+
+test("blocks players whose account is not active", async () => {
+  const { handler, state } = fixture({ status: "blocked" });
+  const response = await handler(post({ initData: "valid" }));
+  assert.equal(response.status, 403);
+  assert.equal(state.rpcCalls, 0);
+});
+
+test("does not open a session if wallet initialization fails", async () => {
+  const { handler } = fixture({ rpcError: new Error("database unavailable") });
+  const response = await handler(post({ initData: "valid" }));
+  assert.equal(response.status, 500);
+});
