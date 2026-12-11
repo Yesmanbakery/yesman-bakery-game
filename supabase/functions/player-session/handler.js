@@ -1,0 +1,109 @@
+const jsonHeaders = {
+  "content-type": "application/json; charset=utf-8",
+  "cache-control": "no-store",
+};
+
+function response(status, body, corsHeaders) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...jsonHeaders, ...corsHeaders },
+  });
+}
+
+export function createPlayerSessionHandler({
+  validateInitData,
+  createAdminClient,
+  getBotToken,
+  corsOrigin = "*",
+}) {
+  const corsHeaders = {
+    "access-control-allow-origin": corsOrigin,
+    "access-control-allow-methods": "POST, OPTIONS",
+    "access-control-allow-headers": "authorization, x-client-info, apikey, content-type",
+    "vary": "Origin",
+  };
+
+  return async function handlePlayerSession(request) {
+    if (request.method === "OPTIONS") {
+      return new Response("ok", { headers: corsHeaders });
+    }
+    if (request.method !== "POST") {
+      return response(405, { error: "method_not_allowed" }, corsHeaders);
+    }
+
+    const contentLength = Number(request.headers.get("content-length") ?? "0");
+    if (Number.isFinite(contentLength) && contentLength > 20_000) {
+      return response(413, { error: "request_too_large" }, corsHeaders);
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return response(400, { error: "invalid_json" }, corsHeaders);
+    }
+
+    if (!body || typeof body.initData !== "string" || body.initData.length === 0) {
+      return response(400, { error: "telegram_init_data_required" }, corsHeaders);
+    }
+    if (body.initData.length > 16_384) {
+      return response(413, { error: "request_too_large" }, corsHeaders);
+    }
+
+    let telegramUser;
+    try {
+      telegramUser = await validateInitData(body.initData, getBotToken());
+    } catch {
+      return response(401, { error: "telegram_authentication_failed" }, corsHeaders);
+    }
+
+    try {
+      const admin = createAdminClient();
+      const { data: player, error: playerError } = await admin
+        .from("players")
+        .upsert({
+          telegram_user_id: telegramUser.telegramUserId,
+          telegram_username: telegramUser.username,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "telegram_user_id" })
+        .select("id, status, display_name")
+        .single();
+
+      if (playerError || !player) {
+        return response(500, { error: "player_profile_unavailable" }, corsHeaders);
+      }
+      if (player.status !== "active") {
+        return response(403, { error: "player_access_blocked" }, corsHeaders);
+      }
+
+      const { error: walletError } = await admin.rpc("initialize_player_wallet", {
+        p_player_id: player.id,
+      });
+      if (walletError) {
+        return response(500, { error: "player_wallet_unavailable" }, corsHeaders);
+      }
+
+      const { data: wallet, error: balanceError } = await admin
+        .from("player_wallets")
+        .select("coins")
+        .eq("player_id", player.id)
+        .single();
+
+      if (balanceError || !wallet) {
+        return response(500, { error: "player_wallet_unavailable" }, corsHeaders);
+      }
+
+      return response(200, {
+        player: {
+          id: player.id,
+          telegramUserId: telegramUser.telegramUserId,
+          username: telegramUser.username,
+          displayName: player.display_name,
+        },
+        wallet: { coins: wallet.coins },
+      }, corsHeaders);
+    } catch {
+      return response(500, { error: "player_session_unavailable" }, corsHeaders);
+    }
+  };
+}
