@@ -8,7 +8,21 @@ begin;
 create table if not exists public.players (
   id uuid primary key default gen_random_uuid(),
   telegram_user_id text not null unique
-    check (telegram_user_id ~ '^[1-9][0-9]{0,19}
+    check (telegram_user_id ~ '^[1-9][0-9]{0,19}$'),
+  telegram_username text
+    check (
+      telegram_username is null
+      or (
+        char_length(telegram_username) between 5 and 32
+        and telegram_username ~ '^[A-Za-z0-9_]+$'
+      )
+    ),
+  display_name text
+    check (
+      display_name is null
+      or char_length(btrim(display_name)) between 2 and 32
+    ),
+  status text not null default 'active'
     check (status in ('active', 'blocked')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
