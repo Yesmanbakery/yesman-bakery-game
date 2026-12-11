@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(19);
 
 -- Isolated fixtures for this test transaction.
 insert into public.players (id, telegram_user_id)
@@ -34,6 +34,26 @@ select throws_ok($$
   insert into public.players (id, telegram_user_id)
   values ('10000000-0000-4000-8000-000000000003', '1001');
 $$, '23505', null, 'duplicate Telegram identity cannot create a second player');
+
+-- Public Telegram username is optional; the player may also choose a display nickname.
+select lives_ok($
+  update public.players
+  set telegram_username = 'panadero123',
+      display_name = 'Panadero Estrella'
+  where id = '10000000-0000-4000-8000-000000000001';
+$, 'valid Telegram username and player nickname are accepted');
+
+select throws_ok($
+  update public.players
+  set telegram_username = 'bad-name!'
+  where id = '10000000-0000-4000-8000-000000000002';
+$, '23514', null, 'invalid Telegram username format is rejected');
+
+select throws_ok($
+  update public.players
+  set display_name = ' '
+  where id = '10000000-0000-4000-8000-000000000002';
+$, '23514', null, 'blank player nickname is rejected');
 
 -- 1: a valid queued job can be inserted.
 select lives_ok($$
