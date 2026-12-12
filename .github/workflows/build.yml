@@ -2,9 +2,9 @@ name: Build and publish web prototype
 
 on:
   push:
-    branches: [main, integration/staging-candidate-v1]
-  pull_request:
     branches: [main]
+  pull_request:
+    branches: [main, integration/staging-candidate-v1]
 
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
       - name: Build production bundle
         run: npm run build
       - name: Upload GitHub Pages artifact
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
