@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createPlayerSessionHandler } from "./handler.js";
 import { hashPlayerSessionToken } from "../_shared/player-session.js";
 
-function fixture({ status = "active", coins = 120, rpcError = null } = {}) {
+function fixture({ status = "active", coins = 120, rpcError = null, sessionRpcError = null } = {}) {
   const state = { profile: null, session: null, rpcCalls: 0, rpcNames: [], reads: 0 };
   const admin = {
     from(table) {
@@ -34,7 +34,7 @@ function fixture({ status = "active", coins = 120, rpcError = null } = {}) {
           token_hash: args.p_token_hash,
           expires_at: args.p_expires_at,
         };
-        return { data: "session-uuid", error: rpcError };
+        return { data: null, error: sessionRpcError };
       }
       return { data: null, error: rpcError };
     },
@@ -109,4 +109,14 @@ test("does not open a session if wallet initialization fails", async () => {
   const { handler } = fixture({ rpcError: new Error("database unavailable") });
   const response = await handler(post({ initData: "valid" }));
   assert.equal(response.status, 500);
+});
+
+test("does not return a bearer token if atomic session creation fails", async () => {
+  const { handler, state } = fixture({ sessionRpcError: new Error("database unavailable") });
+  const response = await handler(post({ initData: "valid" }));
+  assert.equal(response.status, 500);
+  assert.equal(state.session.token_hash?.length, 64);
+  assert.notEqual(state.session.token_hash, undefined);
+  const body = await response.json();
+  assert.equal(body.session, undefined);
 });
