@@ -118,3 +118,39 @@ button{font:inherit;cursor:pointer}
 .play-scene-label,.play-scene-caption{z-index:3}
 @media(max-width:430px){.play-scene{height:280px}.play-scene .bakery-3d-stage{min-height:0}}
 @media(prefers-reduced-motion:reduce){.bakery-3d-canvas{animation:none}}
+
+
+/* Immersive bakery polish — responsive, tactile and legible on mobile. */
+.play-shell{background:radial-gradient(ellipse at 50% -12%,#fff8e9 0%,#f8f0e3 42%,#efe2cf 100%);box-shadow:0 22px 70px #50341d12}
+.play-header{padding-bottom:16px}
+.play-logo{box-shadow:0 9px 20px #8c5c3530,inset 0 1px 0 #ffffffa8;transform:rotate(-4deg)}
+.play-brand b{letter-spacing:.5px;text-shadow:0 1px 0 #fff}
+.play-level{box-shadow:0 5px 14px #79502a18,inset 0 1px 0 #ffffff}
+.play-wallet>div{position:relative;overflow:hidden;border:1px solid #eadbc6;background:linear-gradient(145deg,#fffdf8,#f4e8d7);box-shadow:0 5px 14px #6747260d,inset 0 1px 0 #fff}
+.play-wallet>div:after{content:"";position:absolute;inset:auto -18px -26px auto;width:66px;height:66px;border-radius:50%;background:#d8ad7630;pointer-events:none}
+.play-xp{border:1px solid #eadcc8;background:linear-gradient(120deg,#fffaf1,#f5ead9);box-shadow:0 5px 14px #6747260b}
+.play-scene{border:1px solid #fff1d8;box-shadow:0 18px 34px #55371f28,inset 0 1px 0 #ffffff80}
+.play-scene-label{background:linear-gradient(90deg,#3f2b20d9,#60432bc9);backdrop-filter:blur(8px)}
+.play-scene-caption{background:linear-gradient(90deg,#3f2b20d9,#60432bc9);backdrop-filter:blur(8px)}
+.play-notice{border:1px solid #e8d5b9;background:linear-gradient(110deg,#fffaf1,#f5e8d5);box-shadow:0 5px 15px #6b48220d}
+.play-tabs{border:1px solid #e9dac5;background:#fffaf2;box-shadow:0 8px 20px #65432214}
+.play-tabs button.selected{background:linear-gradient(145deg,#986b45,#6f482f);box-shadow:0 5px 12px #6f482f35,inset 0 1px 0 #ffffff35}
+.play-panel{border:1px solid #eadbc6;background:linear-gradient(145deg,#fffdf8,#faf2e7);box-shadow:0 12px 28px #68452112,inset 0 1px 0 #fff}
+.play-action{border:1px solid #eadbc6;background:linear-gradient(145deg,#fffdf8,#f5eadb);box-shadow:0 7px 16px #68452110}
+.play-action.main-action{background:linear-gradient(145deg,#b98555,#805436);border-color:#765035}
+.play-mission{transition:background .2s ease,border-color .2s ease}
+.play-mission:has(.mission-done){background:linear-gradient(90deg,#f2f7ec,#ffffff00);border-radius:10px}
+.play-primary{background:linear-gradient(145deg,#c18a56,#765035);box-shadow:0 8px 18px #79502a35,inset 0 1px 0 #ffffff4a}
+.play-scene .bakery-3d-stage{background:radial-gradient(ellipse at 50% 22%,#fff0d0 0%,#e7bd88 48%,#9d6946 100%)}
+.bakery-3d-canvas{filter:saturate(1.06) contrast(1.015)}
+@media(max-width:430px){
+ .play-shell{padding-top:11px}
+ .play-scene{height:294px;border-radius:18px}
+ .play-wallet>div{border-radius:13px}
+ .play-tabs{position:sticky;bottom:8px;z-index:5;backdrop-filter:blur(12px)}
+ .play-panel{border-radius:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .play-logo{transform:none}
+ .play-mission{transition:none}
+}
