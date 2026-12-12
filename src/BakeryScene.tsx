@@ -92,7 +92,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 80);
     camera.position.set(8.8, 7.2, 11.8);
-    camera.lookAt(0, 1.35, 0);
+    camera.lookAt(0, 1.25, 0.75);
 
     const world = new THREE.Group();
     scene.add(world);
@@ -377,7 +377,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
 
     // A friendly customer waits by the counter; subtle idle motion makes the shop feel inhabited.
     const customer = new THREE.Group();
-    customer.position.set(-1.9, 0, 2.05);
+    customer.position.set(-4.45, 0, 1.25);
     customer.rotation.y = -0.2;
     world.add(customer);
     const customerCoat = new THREE.MeshStandardMaterial({ color: "#397fce", roughness: 0.72 });
@@ -416,6 +416,149 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
       customer.add(leg);
       customerLegs.push(leg);
     }
+
+
+    // Illustrated character builder: expressive eyes, cheeks, uniforms and articulated limbs.
+    const makeStaff = (coatColor: string, apronColor: string, hairColor: string, hatColor?: string) => {
+      const group = new THREE.Group();
+      const coat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.78 });
+      const apronMat = new THREE.MeshStandardMaterial({ color: apronColor, roughness: 0.76 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: "#e7ad83", roughness: 0.82 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.9 });
+      const white = new THREE.MeshStandardMaterial({ color: "#fff9ed", roughness: 0.65 });
+      const pupil = new THREE.MeshStandardMaterial({ color: "#342d35", roughness: 0.4 });
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.29, 0.52, 6, 12), coat);
+      body.position.y = 0.94; group.add(body);
+      const apronShape = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.54, 0.075), apronMat);
+      apronShape.position.set(0, 0.9, 0.245); group.add(apronShape);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.29, 24, 20), skinMat);
+      head.position.y = 1.68; group.add(head);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), hairMat);
+      hair.scale.set(1.02, 0.55, 0.94); hair.position.set(0, 1.83, -0.055); group.add(hair);
+      for (const side of [-1, 1]) {
+        const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), white);
+        eyeWhite.position.set(side * 0.105, 1.69, 0.245); group.add(eyeWhite);
+        const eyePupil = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 10), pupil);
+        eyePupil.position.set(side * 0.105, 1.685, 0.307); group.add(eyePupil);
+        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshBasicMaterial({ color: "#f18b83", transparent: true, opacity: 0.55 }));
+        cheek.position.set(side * 0.19, 1.55, 0.22); group.add(cheek);
+      }
+      if (hatColor) {
+        const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.29, 0.13, 20), new THREE.MeshStandardMaterial({ color: hatColor }));
+        hat.position.y = 1.98; group.add(hat);
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 14), new THREE.MeshStandardMaterial({ color: hatColor }));
+        puff.scale.y = 0.72; puff.position.y = 2.08; group.add(puff);
+      }
+      const arms: THREE.Group[] = [];
+      for (const side of [-1, 1]) {
+        const arm = new THREE.Group(); arm.position.set(side * 0.31, 1.18, 0);
+        const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.34, 5, 10), coat);
+        sleeve.position.y = -0.18; arm.add(sleeve);
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 12), skinMat);
+        hand.position.set(0, -0.4, 0.025); arm.add(hand);
+        group.add(arm); arms.push(arm);
+      }
+      const legs: THREE.Group[] = [];
+      for (const side of [-1, 1]) {
+        const leg = new THREE.Group(); leg.position.set(side * 0.15, 0.62, 0);
+        const pants = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.34, 5, 9), apronMat);
+        pants.position.y = -0.17; leg.add(pants);
+        const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), new THREE.MeshStandardMaterial({ color: "#433447" }));
+        shoe.scale.set(1.25, 0.62, 1.5); shoe.position.set(0, -0.39, 0.07); leg.add(shoe);
+        group.add(leg); legs.push(leg);
+      }
+      return { group, arms, legs };
+    };
+
+    // Move the baker beside the oven, where the baking action is visible.
+    baker.position.set(-2.05, 0, -0.05);
+    baker.rotation.y = -Math.PI / 2;
+    baker.scale.setScalar(1.16);
+
+    // Cashier station: a large colorful till, display screen and receipt roll.
+    const register = new THREE.Group();
+    register.position.set(2.65, 1.27, 0.42);
+    const tillBase = roundedBox(0.82, 0.22, 0.58, "#ed7654");
+    tillBase.position.y = 0.05; register.add(tillBase);
+    const tillScreen = roundedBox(0.68, 0.48, 0.12, "#39456e");
+    tillScreen.position.set(0, 0.38, -0.08); tillScreen.rotation.x = -0.18; register.add(tillScreen);
+    const screenGlow = roundedBox(0.56, 0.34, 0.025, "#73e3d3");
+    screenGlow.position.set(0, 0.39, -0.005); screenGlow.rotation.x = -0.18; register.add(screenGlow);
+    const tillKeys = roundedBox(0.48, 0.045, 0.24, "#ffd76b");
+    tillKeys.position.set(0, 0.19, 0.18); register.add(tillKeys);
+    const receipt = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.18, 16), new THREE.MeshStandardMaterial({ color: "#fff8e9" }));
+    receipt.rotation.z = Math.PI / 2; receipt.position.set(0.43, 0.27, -0.13); register.add(receipt);
+    world.add(register);
+
+    const cashier = makeStaff("#6fbed0", "#e85b68", "#593b35", "#fff3d7");
+    cashier.group.position.set(2.35, 0, -0.55);
+    cashier.group.rotation.y = Math.PI;
+    cashier.group.scale.setScalar(1.18);
+    world.add(cashier.group);
+
+    const server = makeStaff("#f5d16a", "#3b9e91", "#6a4035");
+    server.group.position.set(4.35, 0, 2.2);
+    server.group.rotation.y = -0.42;
+    server.group.scale.setScalar(1.12);
+    world.add(server.group);
+    const tray = new THREE.Group();
+    const trayPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.045, 24), new THREE.MeshStandardMaterial({ color: "#d9e7f1", metalness: 0.25, roughness: 0.35 }));
+    tray.add(trayPlate);
+    const trayCup = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.17, 16), new THREE.MeshStandardMaterial({ color: "#fff6df" }));
+    trayCup.position.set(0.08, 0.1, 0); tray.add(trayCup);
+    tray.position.set(0.32, 1.25, 0.18); server.group.add(tray);
+
+    // Café seating area: two larger round tables, colorful chairs and seated guests.
+    const tables: THREE.Group[] = [];
+    const chairs: THREE.Group[] = [];
+    const seatedGuests: THREE.Group[] = [];
+    for (const [tx, tz] of [[-1.45, 3.55], [2.0, 3.75]] as number[][]) {
+      const table = new THREE.Group();
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.16, 32), new THREE.MeshStandardMaterial({ color: "#ffcf70", roughness: 0.6 }));
+      top.position.y = 1.0; table.add(top);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.045, 8, 32), new THREE.MeshStandardMaterial({ color: "#e87957" }));
+      rim.rotation.x = Math.PI / 2; rim.position.y = 1.08; table.add(rim);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 0.92, 16), new THREE.MeshStandardMaterial({ color: "#8c5c47" }));
+      stem.position.y = 0.52; table.add(stem);
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.09, 20), new THREE.MeshStandardMaterial({ color: "#8c5c47" }));
+      foot.position.y = 0.08; table.add(foot);
+      table.position.set(tx, 0, tz); world.add(table); tables.push(table);
+      for (const side of [-1, 1]) {
+        const chair = new THREE.Group();
+        const seat = roundedBox(0.62, 0.13, 0.58, side < 0 ? "#68cabb" : "#ed8b70");
+        seat.position.y = 0.57; chair.add(seat);
+        const back = roundedBox(0.62, 0.68, 0.12, side < 0 ? "#68cabb" : "#ed8b70");
+        back.position.set(0, 0.91, -0.23); chair.add(back);
+        for (const lx of [-0.22, 0.22]) for (const lz of [-0.2, 0.2]) {
+          const leg = roundedBox(0.07, 0.56, 0.07, "#80543e");
+          leg.position.set(lx, 0.28, lz); chair.add(leg);
+        }
+        chair.position.set(tx + side * 1.0, 0, tz + 0.1);
+        world.add(chair); chairs.push(chair);
+        const guest = makeStaff(side < 0 ? "#8d82d7" : "#f08d70", "#f2c86b", side < 0 ? "#4c3441" : "#49352b");
+        guest.group.position.set(tx + side * 1.0, 0.42, tz + 0.1);
+        guest.group.rotation.y = side < 0 ? -Math.PI / 2 : Math.PI / 2;
+        guest.group.scale.setScalar(0.88);
+        guest.group.children.forEach((part) => { if (part.position.y > 0.6) part.position.y -= 0.18; });
+        world.add(guest.group); seatedGuests.push(guest.group);
+      }
+    }
+
+    // Small table details make the café area feel used and welcoming.
+    for (const [x, z] of [[-1.45, 3.55], [2.0, 3.75]] as number[][]) {
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.025, 24), new THREE.MeshStandardMaterial({ color: "#fff9ec" }));
+      plate.position.set(x - 0.12, 1.1, z);
+      world.add(plate);
+      const pastry = loaf("#d98b45"); pastry.scale.set(0.35, 0.3, 0.35); pastry.position.set(x - 0.12, 1.22, z); world.add(pastry);
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.16, 16), new THREE.MeshStandardMaterial({ color: "#f7f1e7" }));
+      cup.position.set(x + 0.25, 1.18, z - 0.12); world.add(cup);
+    }
+
+    // Another guest waits near the entrance; idle gestures keep the shop lively.
+    const waitingGuest = makeStaff("#83c5a4", "#e99b68", "#4b3430");
+    waitingGuest.group.position.set(-4.55, 0, 2.7);
+    waitingGuest.group.rotation.y = 0.35;
+    world.add(waitingGuest.group);
 
     // Decorative pastry jars and small warm details on the counter.
     for (let i = 0; i < 3; i++) {
@@ -484,7 +627,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
       camera.aspect = w / h;
       // Keep the whole bakery comfortably framed on narrow phone screens.
       camera.fov = w < 430 ? 39 : 34;
-      camera.position.set(w < 430 ? 9.8 : 8.8, w < 430 ? 7.8 : 7.2, w < 430 ? 13.1 : 11.8);
+      camera.position.set(w < 430 ? 11.7 : 10.2, w < 430 ? 8.5 : 7.8, w < 430 ? 15.4 : 13.4);
       camera.lookAt(0, 1.35, 0);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -517,6 +660,24 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
         legs[0].rotation.x = Math.sin(t * (active.isBaking ? 5.2 : 1.5)) * (active.isBaking ? 0.18 : 0.035);
         legs[1].rotation.x = -legs[0].rotation.x;
         customer.position.y = Math.sin(t * 1.45 + 1.2) * 0.018;
+
+        cashier.arms[0].rotation.z = Math.sin(t * 1.7) * 0.22 - 0.15;
+        cashier.arms[1].rotation.z = -Math.sin(t * 1.5 + 0.7) * 0.2 + 0.12;
+        cashier.group.position.y = Math.sin(t * 1.6) * 0.018;
+        server.arms[0].rotation.z = Math.sin(t * 2.2) * 0.32 - 0.28;
+        server.arms[1].rotation.z = -Math.sin(t * 1.9 + 1) * 0.24 + 0.1;
+        server.group.position.x = 4.35 + Math.sin(t * 0.42) * 0.22;
+        server.group.rotation.y = -0.42 + Math.sin(t * 0.5) * 0.16;
+        tray.rotation.z = Math.sin(t * 2.2) * 0.045;
+        seatedGuests.forEach((guest, i) => {
+          guest.position.y = 0.42 + Math.sin(t * 1.25 + i) * 0.018;
+          guest.rotation.y = Math.sin(t * 0.7 + i) * 0.05;
+        });
+        waitingGuest.group.position.x = -4.55 + Math.sin(t * 0.55) * 0.13;
+        waitingGuest.arms[0].rotation.z = Math.sin(t * 1.1) * 0.12 - 0.1;
+        waitingGuest.arms[1].rotation.z = Math.sin(t * 1.3 + 1) * 0.1 + 0.1;
+        tables.forEach((table, i) => { table.rotation.y = Math.sin(t * 0.35 + i) * 0.012; });
+
         customer.rotation.y = -0.2 + Math.sin(t * 0.65) * 0.035;
         customerArms[0].rotation.z = Math.sin(t * 1.1) * 0.07 - 0.12;
         customerArms[1].rotation.z = Math.sin(t * 0.9 + 1.5) * 0.06 + 0.1;
@@ -558,5 +719,5 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     };
   }, []);
 
-  return <div className="bakery-3d-stage" ref={host} role="img" aria-label="Escena tridimensional animada de YESMAN BAKERY" />;
+  return <div className="bakery-3d-stage" ref={host} role="img" aria-label="Panadería ilustrada con panadero, cajero, vendedor, mesero y clientes en mesas" />;
 }
