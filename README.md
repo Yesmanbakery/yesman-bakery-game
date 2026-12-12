@@ -1,41 +1,51 @@
-YESMAN BAKERY 🥖
+# YESMAN BAKERY 🥖
 
-Juego de simulación y administración de una panadería
+Juego de simulación y administración de una panadería para Telegram Mini Apps.
 
-YESMAN BAKERY será un juego para Telegram Mini Apps en el que cada jugador comenzará con una pequeña panadería y deberá convertirla en un gran negocio.
+## Visión
 
-Objetivo del juego
+Cada jugador comienza con una pequeña panadería y progresa mediante producción, abastecimiento, pedidos, ventas, mejoras y nuevos productos. El progreso será individual y persistente en el servidor.
 
-Administrar una panadería, producir alimentos, vender productos, obtener recursos, mejorar instalaciones y desbloquear nuevas oportunidades.
+## Sistemas previstos
 
-Sistemas principales
-
-- Panadería y establecimientos.
 - Producción de panes y productos de repostería.
+- Ingredientes, inventario y abastecimiento.
 - Hornos, equipos e instalaciones mejorables.
-- Ingredientes e inventario.
-- Empleados y recetas.
-- Ventas e ingresos del juego.
-- Misiones, objetivos y recompensas.
-- Progresión por niveles.
-- Guardado permanente del progreso individual.
-- Integración futura del token $PAN.
+- Empleados, recetas y administración del negocio.
+- Pedidos, ventas e ingresos ficticios del juego.
+- Misiones, objetivos, niveles y recompensas.
+- Integración futura del token $PAN, después de diseñar y probar la economía.
 
-Plataforma
+## Plataforma
 
-Telegram Mini Apps, con acceso mediante el bot oficial YESMAN BAKERY.
+Telegram Mini Apps. La identidad del jugador se obtiene de los datos firmados de Telegram y se valida en el servidor.
 
-Principios de desarrollo
+## Estado de desarrollo
 
-1. Construir por etapas.
-2. Probar cada función antes de continuar.
-3. Guardar el progreso de cada jugador en una base de datos.
-4. Proteger la seguridad de los usuarios.
-5. Mantener los costos de desarrollo bajos.
-6. No integrar depósitos ni operaciones financieras reales sin revisión y pruebas.
+**Fase: fundamentos técnicos del MVP, en revisión.**
 
-Estado del proyecto
+- Cliente inicial de Telegram Mini App: implementado en la rama `frontend/telegram-shell`.
+- Backend, esquema económico y funciones de servidor: implementados en la rama `backend/schema-foundation`.
+- Pruebas automatizadas de compilación, autenticación, migraciones, base de datos y operaciones concurrentes: aprobadas en los commits revisados.
+- Las dos ramas están propuestas mediante pull requests en borrador y todavía no se han fusionado en `main`.
+- No hay una instancia remota de Supabase configurada ni una versión de producción conectada.
+- La interfaz de Telegram necesita configuración de entorno y un backend desplegado antes de poder probarse desde el bot.
 
-Proyecto nuevo. Fase de planificación y preparación técnica.
+## Seguridad y límites del MVP
 
-Versión: 0.1
+- La identidad se valida con la firma de Telegram; el navegador no decide el ID del jugador.
+- Las sesiones usan tokens opacos y el servidor conserva únicamente su hash.
+- Las operaciones económicas se ejecutan en el servidor y en transacciones.
+- Monedas, harina, producción y ventas son valores ficticios del juego.
+- No hay depósitos, retiros, pagos, conexión de billeteras ni integración activa de $PAN.
+- No publicar, desplegar ni conectar servicios remotos sin revisión y autorización.
+
+## Principios de desarrollo
+
+1. Avanzar por etapas pequeñas y verificables.
+2. Probar cada función antes de integrarla.
+3. Proteger la identidad, las sesiones y la economía de cada jugador.
+4. Mantener los costos bajos y evitar servicios innecesarios.
+5. No habilitar operaciones financieras reales sin una revisión independiente.
+
+**Versión de trabajo:** 0.1
