@@ -87,6 +87,25 @@ function createIdempotencyKey(prefix: string): string {
   return `${prefix}:${random}`;
 }
 
+const pendingIdempotencyKeys = new Map<string, string>();
+
+async function idempotentPost<T>(
+  scope: string,
+  prefix: string,
+  functionName: string,
+  bodyForKey: (key: string) => unknown,
+): Promise<T> {
+  const key = pendingIdempotencyKeys.get(scope) ?? createIdempotencyKey(prefix);
+  pendingIdempotencyKeys.set(scope, key);
+  const result = await request<T>(functionName, {
+    method: "POST",
+    authenticated: true,
+    body: bodyForKey(key),
+  });
+  pendingIdempotencyKeys.delete(scope);
+  return result;
+}
+
 export async function createPlayerSession(): Promise<SessionResponse> {
   const initData = getTelegramInitData();
   if (!initData) throw new Error("telegram_launch_required");
@@ -108,35 +127,34 @@ export function getBakeryState(): Promise<BakeryState> {
 }
 
 export function buyFlour(kilograms: number): Promise<unknown> {
-  return request("buy-flour", {
-    method: "POST",
-    authenticated: true,
-    body: { kilograms, idempotencyKey: createIdempotencyKey("flour") },
-  });
+  return idempotentPost(
+    `buy-flour:${kilograms}`,
+    "flour",
+    "buy-flour",
+    (idempotencyKey) => ({ kilograms, idempotencyKey }),
+  );
 }
 
 export function enqueueProduction(): Promise<unknown> {
-  return request("enqueue-production", {
-    method: "POST",
-    authenticated: true,
-    body: {
+  return idempotentPost(
+    "enqueue-production:BREAD_HOUSE:1",
+    "production",
+    "enqueue-production",
+    (idempotencyKey) => ({
       recipeCode: "BREAD_HOUSE",
       recipeVersion: 1,
-      idempotencyKey: createIdempotencyKey("production"),
-    },
-  });
+      idempotencyKey,
+    }),
+  );
 }
 
 export function fulfillCustomerOrder(orderId: string, productionJobId: string): Promise<unknown> {
-  return request("fulfill-order", {
-    method: "POST",
-    authenticated: true,
-    body: {
-      orderId,
-      productionJobId,
-      idempotencyKey: createIdempotencyKey("order"),
-    },
-  });
+  return idempotentPost(
+    `fulfill-order:${orderId}:${productionJobId}`,
+    "order",
+    "fulfill-order",
+    (idempotencyKey) => ({ orderId, productionJobId, idempotencyKey }),
+  );
 }
 
 export function updatePlayerProfile(displayName: string): Promise<unknown> {
