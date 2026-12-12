@@ -211,6 +211,17 @@ export default function TelegramGame() {
         <article><span>🥖</span><small>PAN LISTO</small><strong>{bakery.inventory.breadUnits}</strong></article>
       </section>
 
+      <section className="tg-panel tg-progress-panel" aria-label="Progreso de la panadería">
+        <div className="tg-progress-heading">
+          <div><span className="tg-kicker">TU PROGRESO</span><h2>Nivel {bakery.progress.level}</h2></div>
+          <strong>{bakery.progress.totalXp.toLocaleString("es-CO")} XP</strong>
+        </div>
+        <div className="tg-xp-track" role="progressbar" aria-label="Experiencia para el siguiente nivel" aria-valuemin={0} aria-valuemax={100} aria-valuenow={bakery.progress.totalXp % 100}>
+          <div className="tg-xp-fill" style={{ width: `${bakery.progress.totalXp % 100}%` }} />
+        </div>
+        <p>{bakery.progress.totalXp % 100} / 100 XP · Faltan {100 - (bakery.progress.totalXp % 100)} XP para el siguiente nivel.</p>
+      </section>
+
       <section className="tg-panel">
         <div className="tg-section-title"><div><span className="tg-kicker">TU PERFIL</span><h2>Nombre de panadero</h2></div></div>
         <form className="tg-action-form" onSubmit={(event) => { event.preventDefault(); void refreshAfter(() => updatePlayerProfile(displayName), "Apodo actualizado."); }}>
