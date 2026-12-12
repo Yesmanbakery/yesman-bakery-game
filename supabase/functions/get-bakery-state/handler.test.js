@@ -18,7 +18,7 @@ function makeQuery(data, state, table) {
   return query;
 }
 
-function fixture({ session = { playerId: PLAYER }, refreshError = null } = {}) {
+function fixture({ session = { playerId: PLAYER }, refreshError = null, progression = { level: 2, total_xp: 120 } } = {}) {
   const state = { rpcCalls: [], reads: [], filters: [] };
   const data = {
     players: { telegram_username: "panadero", display_name: "Mi Panadería" },
@@ -37,7 +37,7 @@ function fixture({ session = { playerId: PLAYER }, refreshError = null } = {}) {
       id: "order-1", product_code: "BREAD_HOUSE", quantity: 1,
       reward_coins: 25, status: "open", created_at: "2026-12-11T09:00:00.000Z",
     }],
-    player_progress: { level: 2, total_xp: 120 },
+    player_progress: progression,
   };
   const admin = {
     async rpc(name, args) {
@@ -96,10 +96,10 @@ test("returns wallet, inventory, production, orders and progression", async () =
 });
 
 test("defaults progression for players without XP history", async () => {
-  const { handler } = fixture();
+  const { handler } = fixture({ progression: null });
   const response = await handler(get());
   const body = await response.json();
-  assert.deepEqual(body.progress, { level: 2, totalXp: 120 });
+  assert.deepEqual(body.progress, { level: 1, totalXp: 0 });
 });
 
 test("uses only the player id resolved from the session", async () => {
