@@ -55,10 +55,10 @@ function makeSignTexture() {
   return texture;
 }
 
-export default function BakeryScene({ isBaking = false, hasFreshBread = false, deliveredOrders = 0 }: { isBaking?: boolean; hasFreshBread?: boolean; deliveredOrders?: number }) {
+export default function BakeryScene({ isBaking = false, hasFreshBread = false, deliveredOrders = 0, breadCount = 0 }: { isBaking?: boolean; hasFreshBread?: boolean; deliveredOrders?: number; breadCount?: number }) {
   const host = useRef<HTMLDivElement>(null);
-  const activity = useRef({ isBaking, hasFreshBread, deliveredOrders });
-  activity.current = { isBaking, hasFreshBread, deliveredOrders };
+  const activity = useRef({ isBaking, hasFreshBread, deliveredOrders, breadCount });
+  activity.current = { isBaking, hasFreshBread, deliveredOrders, breadCount };
 
   useEffect(() => {
     const container = host.current;
@@ -768,9 +768,21 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           guest.position.y = 0.42 + Math.sin(t * 1.25 + i) * 0.018;
           guest.rotation.y = Math.sin(t * 0.7 + i) * 0.05;
         });
-        waitingGuest.group.position.x = -4.55 + Math.sin(t * 0.55) * 0.13;
-        waitingGuest.arms[0].rotation.z = Math.sin(t * 1.1) * 0.12 - 0.1;
-        waitingGuest.arms[1].rotation.z = Math.sin(t * 1.3 + 1) * 0.1 + 0.1;
+        // A recurring customer walks into the bakery, waits, then leaves.
+        const visitorCycle = t % 22;
+        const entering = visitorCycle < 3.2;
+        const waiting = visitorCycle >= 3.2 && visitorCycle < 15.5;
+        const leaving = visitorCycle >= 15.5 && visitorCycle < 18.7;
+        const walkIn = THREE.MathUtils.clamp(visitorCycle / 3.2, 0, 1);
+        const walkOut = THREE.MathUtils.clamp((visitorCycle - 15.5) / 3.2, 0, 1);
+        waitingGuest.group.visible = visitorCycle < 18.7;
+        waitingGuest.group.position.x = entering ? -5.8 + walkIn * 1.25 : leaving ? -4.55 - walkOut * 1.25 : -4.55;
+        waitingGuest.group.position.y = waiting ? Math.sin(t * 1.6) * 0.018 : 0;
+        const visitorWalking = entering || leaving;
+        waitingGuest.legs.forEach((leg, i) => { leg.rotation.x = visitorWalking ? Math.sin(t * 9 + i * Math.PI) * 0.48 : 0; });
+        waitingGuest.arms[0].rotation.z = visitorWalking ? Math.sin(t * 9) * 0.22 - 0.1 : Math.sin(t * 1.1) * 0.12 - 0.1;
+        waitingGuest.arms[1].rotation.z = visitorWalking ? -Math.sin(t * 9) * 0.22 + 0.1 : Math.sin(t * 1.3 + 1) * 0.1 + 0.1;
+        if (waiting) waitingGuest.group.rotation.y = 0.35 + Math.sin(t * 0.7) * 0.08;
         tables.forEach((table, i) => { table.rotation.y = Math.sin(t * 0.35 + i) * 0.012; });
 
         customerLegs[0].rotation.x = Math.sin(t * 1.8) * 0.025;
@@ -781,7 +793,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           puff.position.y = 1.95 + (i % 3) * 0.12 + ((t * 0.22 + i * 0.13) % 0.55);
           puff.position.x = -0.9 + (i % 5) * 0.48 + Math.sin(t * 1.2 + i) * 0.035;
         });
-        displayBreads.forEach((bread, i) => { bread.position.y = 1.65 + Math.sin(t * 1.6 + i) * 0.018; });
+        displayBreads.forEach((bread, i) => { bread.visible = i < Math.min(5, Math.max(0, active.breadCount)); bread.position.y = 1.65 + Math.sin(t * 1.6 + i) * 0.018; });
         motes.forEach((mote, i) => {
           mote.position.y += 0.0015 + (i % 3) * 0.0006;
           if (mote.position.y > 4.8) mote.position.y = 0.8;
