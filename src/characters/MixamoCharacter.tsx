@@ -11,6 +11,7 @@ export type MixamoCharacterOptions = {
   rotationY?: number;
   scale?: number;
   onLoadError?: (error: Error) => void;
+  onLoadWarning?: (message: string, error?: Error) => void;
 };
 
 /**
@@ -54,11 +55,26 @@ export class MixamoCharacter {
       this.group.add(character);
 
       const entries = Object.entries(this.options.animations ?? {}) as [BakeryCharacterMotion, string][];
+      // Animation files are optional: a missing clip must not prevent the
+      // character model or its other working animations from loading.
       await Promise.all(entries.map(async ([motion, url]) => {
-        const animationRoot = await this.loader.loadAsync(url);
-        this.animationRoots.push(animationRoot);
-        if (this.disposed || animationRoot.animations.length === 0) return;
-        this.actions[motion] = this.mixer.clipAction(animationRoot.animations[0]);
+        try {
+          const animationRoot = await this.loader.loadAsync(url);
+          if (this.disposed) {
+            this.disposeObject(animationRoot);
+            return;
+          }
+          if (animationRoot.animations.length === 0) {
+            this.disposeObject(animationRoot);
+            this.options.onLoadWarning?.(`El archivo de animación "${motion}" no contiene clips.`);
+            return;
+          }
+          this.animationRoots.push(animationRoot);
+          this.actions[motion] = this.mixer.clipAction(animationRoot.animations[0]);
+        } catch (cause) {
+          const error = cause instanceof Error ? cause : new Error(`No se pudo cargar la animación "${motion}".`);
+          this.options.onLoadWarning?.(`No se pudo cargar la animación opcional "${motion}".`, error);
+        }
       }));
 
       if (this.disposed) return;
