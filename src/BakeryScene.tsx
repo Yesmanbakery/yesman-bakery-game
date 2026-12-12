@@ -55,8 +55,10 @@ function makeSignTexture() {
   return texture;
 }
 
-export default function BakeryScene() {
+export default function BakeryScene({ isBaking = false, hasFreshBread = false }: { isBaking?: boolean; hasFreshBread?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
+  const activity = useRef({ isBaking, hasFreshBread });
+  activity.current = { isBaking, hasFreshBread };
 
   useEffect(() => {
     const container = host.current;
@@ -218,6 +220,50 @@ export default function BakeryScene() {
     ovenLight.position.set(-3.65, 1.1, -0.35);
     world.add(ovenLight);
 
+    // Original YESMAN rotary rack: three rotating trays visible through the oven window.
+    const rotaryRack = new THREE.Group();
+    rotaryRack.position.set(-3.65, 1.05, -1.12);
+    world.add(rotaryRack);
+    const rackMetal = new THREE.MeshStandardMaterial({ color: "#c6c9c3", metalness: 0.78, roughness: 0.3 });
+    const rackDark = new THREE.MeshStandardMaterial({ color: "#555b57", metalness: 0.65, roughness: 0.42 });
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.25, 16), rackMetal);
+    rotaryRack.add(axle);
+    const rotatingTrays: THREE.Group[] = [];
+    for (let level = 0; level < 3; level++) {
+      const tray = new THREE.Group();
+      tray.position.y = (level - 1) * 0.38;
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.045, 32), rackDark);
+      plate.castShadow = true;
+      tray.add(plate);
+      for (let spoke = 0; spoke < 8; spoke++) {
+        const angle = (spoke / 8) * Math.PI * 2;
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.025, 0.035), rackMetal);
+        rail.position.set(Math.cos(angle) * 0.02, 0.045, Math.sin(angle) * 0.02);
+        rail.rotation.y = angle;
+        tray.add(rail);
+      }
+      for (let item = 0; item < 4; item++) {
+        const angle = (item / 4) * Math.PI * 2 + level * 0.35;
+        const roll = loaf(item % 2 ? "#d18a43" : "#e4a85e");
+        roll.scale.set(0.34, 0.31, 0.34);
+        roll.position.set(Math.cos(angle) * 0.29, 0.11, Math.sin(angle) * 0.29);
+        tray.add(roll);
+      }
+      rotaryRack.add(tray);
+      rotatingTrays.push(tray);
+    }
+
+    const ovenFlames: THREE.Mesh[] = [];
+    for (let i = 0; i < 4; i++) {
+      const flame = new THREE.Mesh(
+        new THREE.ConeGeometry(0.11 + (i % 2) * 0.035, 0.38 + (i % 3) * 0.08, 9),
+        new THREE.MeshBasicMaterial({ color: i % 2 ? "#ffb52e" : "#ff6b24", transparent: true, opacity: 0.88 })
+      );
+      flame.position.set(-4.05 + i * 0.26, 0.52 + (i % 2) * 0.05, -1.0);
+      world.add(flame);
+      ovenFlames.push(flame);
+    }
+
     // Main counter and glass pastry display.
     const counter = roundedBox(6.0, 1.0, 1.25, "#875638");
     counter.position.set(0.75, 0.58, 0.95);
@@ -245,6 +291,66 @@ export default function BakeryScene() {
       world.add(item);
       displayBreads.push(item);
     }
+
+    // Soft steam wisps rise from fresh bread on the counter.
+    const steam: THREE.Mesh[] = [];
+    for (let i = 0; i < 9; i++) {
+      const puff = new THREE.Mesh(
+        new THREE.SphereGeometry(0.055 + (i % 3) * 0.018, 10, 8),
+        new THREE.MeshBasicMaterial({ color: "#fff4df", transparent: true, opacity: 0 })
+      );
+      puff.position.set(-0.9 + (i % 5) * 0.48, 1.95 + (i % 3) * 0.12, 0.83 + (i % 2) * 0.1);
+      puff.scale.set(0.7, 1.5, 0.7);
+      world.add(puff);
+      steam.push(puff);
+    }
+
+    // Original baker mascot, built from simple 3D forms and animated while the oven works.
+    const baker = new THREE.Group();
+    baker.position.set(3.45, 0, 1.45);
+    world.add(baker);
+    const uniform = new THREE.MeshStandardMaterial({ color: "#f3e8d5", roughness: 0.82 });
+    const apron = new THREE.MeshStandardMaterial({ color: "#a85f37", roughness: 0.76 });
+    const skin = new THREE.MeshStandardMaterial({ color: "#d99a70", roughness: 0.82 });
+    const dark = new THREE.MeshStandardMaterial({ color: "#49352b", roughness: 0.8 });
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 0.48, 5, 10), uniform);
+    torso.position.y = 0.92;
+    baker.add(torso);
+    const apronFront = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.48, 0.055), apron);
+    apronFront.position.set(0, 0.88, 0.22);
+    baker.add(apronFront);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 16), skin);
+    head.position.y = 1.62;
+    baker.add(head);
+    const hatBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.12, 18), uniform);
+    hatBase.position.y = 1.88;
+    baker.add(hatBase);
+    const hatTop = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 14), uniform);
+    hatTop.scale.set(1, 0.72, 0.9);
+    hatTop.position.y = 1.99;
+    baker.add(hatTop);
+    const eyes = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), dark);
+    const eye2 = eyes.clone();
+    eyes.position.set(-0.09, 1.66, 0.22);
+    eye2.position.set(0.09, 1.66, 0.22);
+    baker.add(eyes, eye2);
+    const arms: THREE.Group[] = [];
+    for (const side of [-1, 1]) {
+      const arm = new THREE.Group();
+      arm.position.set(side * 0.28, 1.12, 0);
+      const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.32, 4, 8), uniform);
+      upper.position.y = -0.16;
+      arm.add(upper);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), skin);
+      hand.position.set(0, -0.38, 0.02);
+      arm.add(hand);
+      baker.add(arm);
+      arms.push(arm);
+    }
+    const bakerShadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24), new THREE.MeshBasicMaterial({ color: "#4a2d1d", transparent: true, opacity: 0.15 }));
+    bakerShadow.rotation.x = -Math.PI / 2;
+    bakerShadow.position.y = 0.015;
+    baker.add(bakerShadow);
 
     // Hanging warm pendant lamps.
     for (const x of [-2.2, 2.7]) {
@@ -314,6 +420,24 @@ export default function BakeryScene() {
         ovenFlame.scale.y = 0.48 + Math.sin(t * 8) * 0.12;
         ovenFlame.scale.x = 1.35 + Math.sin(t * 5.2) * 0.18;
         ovenLight.intensity = 1.1 + Math.sin(t * 7) * 0.32;
+        const active = activity.current;
+        const ovenSpeed = active.isBaking ? 1.45 : 0.42;
+        rotaryRack.rotation.y += 0.012 * ovenSpeed;
+        rotatingTrays.forEach((tray, i) => { tray.rotation.y = Math.sin(t * 0.8 + i) * 0.08; });
+        ovenFlames.forEach((flame, i) => {
+          flame.scale.y = 0.72 + Math.sin(t * 10 + i * 1.7) * 0.28;
+          flame.scale.x = 0.82 + Math.sin(t * 7 + i) * 0.16;
+          (flame.material as THREE.MeshBasicMaterial).opacity = active.isBaking ? 0.95 : 0.62;
+        });
+        arms[0].rotation.z = Math.sin(t * (active.isBaking ? 4.5 : 1.4)) * (active.isBaking ? 0.48 : 0.12) - 0.18;
+        arms[1].rotation.z = -Math.sin(t * (active.isBaking ? 4.5 : 1.4) + 1) * (active.isBaking ? 0.42 : 0.1) + 0.18;
+        baker.position.y = Math.sin(t * 2.1) * 0.025;
+        steam.forEach((puff, i) => {
+          const material = puff.material as THREE.MeshBasicMaterial;
+          material.opacity = active.hasFreshBread ? 0.34 + (Math.sin(t * 2.5 + i) + 1) * 0.12 : 0;
+          puff.position.y = 1.95 + (i % 3) * 0.12 + ((t * 0.22 + i * 0.13) % 0.55);
+          puff.position.x = -0.9 + (i % 5) * 0.48 + Math.sin(t * 1.2 + i) * 0.035;
+        });
         displayBreads.forEach((bread, i) => { bread.position.y = 1.65 + Math.sin(t * 1.6 + i) * 0.018; });
         motes.forEach((mote, i) => {
           mote.position.y += 0.0015 + (i % 3) * 0.0006;
