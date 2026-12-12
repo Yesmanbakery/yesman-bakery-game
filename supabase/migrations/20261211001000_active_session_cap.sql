@@ -61,8 +61,8 @@ begin
     offset 4
   );
 
-  insert into public.player_sessions (player_id, token_hash, expires_at)
-  values (p_player_id, p_token_hash, p_expires_at)
+  insert into public.player_sessions (player_id, token_hash, expires_at, created_at)
+  values (p_player_id, p_token_hash, p_expires_at, v_now)
   returning id into v_session_id;
 
   return v_session_id;
