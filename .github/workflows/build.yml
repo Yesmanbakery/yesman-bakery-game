@@ -2,7 +2,7 @@ name: Build and publish web prototype
 
 on:
   push:
-    branches: [main]
+    branches: [main, integration/staging-candidate-v1]
   pull_request:
     branches: [main]
 
