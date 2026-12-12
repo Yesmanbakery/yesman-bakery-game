@@ -22,6 +22,8 @@ Son valores iniciales conservadores que se deben observar y ajustar con pruebas 
 ## Diseño técnico
 
 - Cada sesión se resuelve en el servidor; el ID de jugador nunca se acepta desde el cuerpo del cliente.
+- Cada jugador puede mantener hasta cinco sesiones activas. Al crear una sexta, una función SQL transaccional revoca las sesiones expiradas y la más antigua antes de guardar la nueva.
+- La creación de sesiones se serializa mediante un bloqueo transaccional por jugador para evitar que dos inicios de sesión simultáneos superen el límite.
 - La sesión de Telegram se crea solo después de validar la firma HMAC y la vigencia de `initData`.
 - Los contadores se guardan en `rate_limit_buckets`, protegida con RLS y sin permisos para `anon` ni `authenticated`.
 - Las Edge Functions calculan un SHA-256 del ámbito de límite. No se guarda el ID de Telegram ni el ID de jugador como clave de contador.
@@ -35,6 +37,7 @@ Son valores iniciales conservadores que se deben observar y ajustar con pruebas 
 - No se confía en cabeceras de IP reenviadas por el cliente sin confirmar primero cuáles añade y protege la infraestructura de ejecución.
 - La tabla conserva un contador por ámbito y ventana reciente; antes de crecer a gran escala se debe añadir una política de limpieza programada y monitoreo.
 - Los límites se deben revisar con telemetría real para evitar bloquear a jugadores legítimos.
+- La limpieza automática de sesiones expiradas y revocadas sigue pendiente; el límite de cinco sesiones activas no elimina todavía las filas históricas.
 - Aún faltan pruebas de carga y concurrencia contra un entorno de pruebas controlado.
 - No se añade CAPTCHA en esta etapa; primero se medirá si hace falta.
 
