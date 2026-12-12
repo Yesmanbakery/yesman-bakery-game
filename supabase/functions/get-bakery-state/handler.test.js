@@ -1,0 +1,121 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createGetBakeryStateHandler } from "./handler.js";
+
+const TOKEN = "a".repeat(64);
+const PLAYER = "trusted-player-id";
+
+function makeQuery(data, state, table) {
+  const query = {
+    select(columns) { state.reads.push({ table, columns }); return query; },
+    eq(column, value) { state.filters.push({ table, column, value }); return query; },
+    in(column, value) { state.filters.push({ table, column, value }); return query; },
+    order() { return query; },
+    limit() { return query; },
+    maybeSingle: async () => ({ data, error: null }),
+    then(resolve, reject) { return Promise.resolve({ data, error: null }).then(resolve, reject); },
+  };
+  return query;
+}
+
+function fixture({ session = { playerId: PLAYER }, refreshError = null } = {}) {
+  const state = { rpcCalls: [], reads: [], filters: [] };
+  const data = {
+    players: { telegram_username: "panadero", display_name: "Mi Panadería" },
+    player_wallets: { coins: 112 },
+    player_inventory: [
+      { item_code: "WHEAT_FLOUR", quantity: 10000, unit: "grams" },
+      { item_code: "BREAD_HOUSE", quantity: 2, unit: "units" },
+    ],
+    production_jobs: [{
+      id: "job-1", recipe_code: "BREAD_HOUSE", recipe_version: 1,
+      status: "processing", queue_position: 1,
+      started_at: "2026-12-11T10:00:00.000Z",
+      ready_at: "2026-12-11T10:05:00.000Z", completed_at: null,
+    }],
+    customer_orders: [{
+      id: "order-1", product_code: "BREAD_HOUSE", quantity: 1,
+      reward_coins: 25, status: "open", created_at: "2026-12-11T09:00:00.000Z",
+    }],
+  };
+  const admin = {
+    async rpc(name, args) {
+      if (name === "consume_rate_limit") {
+        return { data: [{ allowed: true, remaining: 59, reset_at: "2026-12-11T12:01:00.000Z" }], error: null };
+      }
+      state.rpcCalls.push({ name, args });
+      return { data: 0, error: refreshError };
+    },
+    from(table) { return makeQuery(data[table], state, table); },
+  };
+  const handler = createGetBakeryStateHandler({
+    createAdminClient: () => admin,
+    resolveSession: async () => session,
+  });
+  return { handler, state };
+}
+
+function get(token = TOKEN) {
+  return new Request("https://example.test", {
+    method: "GET",
+    headers: { authorization: `Bearer ${token}` },
+  });
+}
+
+test("requires an opaque player session", async () => {
+  const { handler } = fixture();
+  assert.equal((await handler(get("invalid"))).status, 401);
+});
+
+test("rejects expired or unknown sessions", async () => {
+  const { handler } = fixture({ session: null });
+  assert.equal((await handler(get())).status, 401);
+});
+
+test("refreshes server-side production before reading player state", async () => {
+  const { handler, state } = fixture();
+  const response = await handler(get());
+  assert.equal(response.status, 200);
+  assert.equal(state.rpcCalls[0].name, "refresh_bakery_state");
+  assert.deepEqual(state.rpcCalls[0].args, { p_player_id: PLAYER });
+  assert.equal(state.reads.length, 5);
+});
+
+test("returns wallet, inventory, production and open orders", async () => {
+  const { handler } = fixture();
+  const response = await handler(get());
+  const body = await response.json();
+  assert.equal(body.wallet.coins, 112);
+  assert.equal(body.inventory.flourGrams, 10000);
+  assert.equal(body.inventory.breadUnits, 2);
+  assert.equal(body.production.jobs[0].status, "processing");
+  assert.equal(body.orders[0].rewardCoins, 25);
+  assert.ok(body.serverTime);
+});
+
+test("uses only the player id resolved from the session", async () => {
+  const { handler, state } = fixture();
+  const response = await handler(new Request("https://example.test?playerId=attacker", {
+    method: "GET",
+    headers: { authorization: `Bearer ${TOKEN}` },
+  }));
+  assert.equal(response.status, 200);
+  const ownershipFilters = state.filters.filter((filter) => filter.column === "player_id"
+    || filter.column === "id");
+  assert.ok(ownershipFilters.length >= 5);
+  assert.ok(ownershipFilters.every((filter) => filter.value === PLAYER));
+  assert.equal(state.rpcCalls[0].args.p_player_id, PLAYER);
+});
+
+test("does not return state when server refresh fails", async () => {
+  const { handler, state } = fixture({ refreshError: { code: "XX000" } });
+  const response = await handler(get());
+  assert.equal(response.status, 500);
+  assert.equal(state.reads.length, 0);
+});
+
+test("supports preflight and rejects unsupported methods", async () => {
+  const { handler } = fixture();
+  assert.equal((await handler(new Request("https://example.test", { method: "OPTIONS" }))).status, 200);
+  assert.equal((await handler(new Request("https://example.test", { method: "POST" }))).status, 405);
+});
