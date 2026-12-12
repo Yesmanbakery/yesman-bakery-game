@@ -2,9 +2,9 @@ name: Build and publish web prototype
 
 on:
   push:
-    branches: [main]
+    branches: [main, integration/staging-candidate-v1]
   pull_request:
-    branches: [main, frontend/telegram-shell, integration/frontend-shell-staging-v1]
+    branches: [main]
 
 permissions:
   contents: read
@@ -24,13 +24,13 @@ jobs:
       - name: Build production bundle
         run: npm run build
       - name: Upload GitHub Pages artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
     permissions:
