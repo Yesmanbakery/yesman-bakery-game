@@ -30,7 +30,7 @@ export type BakeryState = {
   serverTime: string;
 };
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\\/$/, "");
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, "");
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 // Session token deliberately lives only in this module's memory.
