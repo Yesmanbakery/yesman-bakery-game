@@ -89,19 +89,28 @@ export default function TelegramGame() {
     if (busy) return;
     setBusy(true);
     setNotice("");
+    let actionCompleted = false;
     try {
       await action();
+      actionCompleted = true;
       const bakery = await getBakeryState();
       setDisplayName(bakery.player.displayName ?? "");
       setView({ status: "ready", bakery });
       setNotice(successMessage);
     } catch (error) {
-      const message = friendlyError(error);
-      if (error instanceof Error && error.message === "player_session_invalid_or_expired") {
+      if (actionCompleted) {
+        // The server accepted the mutation. Force a fresh authenticated load
+        // instead of inviting the player to repeat a potentially paid action.
         clearPlayerSession();
         bootstrapPromise = null;
+        setView({ status: "error", message: "La operación se realizó, pero no pudimos actualizar la pantalla. Vuelve a cargar para consultar el saldo confirmado; no repitas la operación." });
+      } else {
+        setNotice(friendlyError(error));
+        if (error instanceof Error && error.message === "player_session_invalid_or_expired") {
+          clearPlayerSession();
+          bootstrapPromise = null;
+        }
       }
-      setNotice(message);
     } finally {
       setBusy(false);
     }
