@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, frontend/telegram-shell]
   pull_request:
-    branches: [main]
+    branches: [main, frontend/telegram-shell]
 
 permissions:
   contents: read
