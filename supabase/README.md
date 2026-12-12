@@ -1,65 +1,63 @@
 # Supabase local development
 
-This folder contains the database foundation for YESMAN BAKERY. It is not connected to a hosted Supabase project yet.
-
-## Requirements
-
-- Supabase CLI installed on a development computer.
-- Docker running.
-- Use a disposable local development database first.
+This folder contains the backend and database foundation for the YESMAN BAKERY Telegram Mini App. It is still under review and is not connected to a hosted Supabase project.
 
 ## Local validation
+
+Requirements: Supabase CLI 3.6.0 and Docker.
 
 From the repository root:
 
 ```sh
-supabase start
+supabase start -x studio,imgproxy,mailpit
 supabase db reset
 supabase test db
 supabase stop
 ```
 
-`supabase db reset` recreates the local database and applies migrations in order. It deletes local database data, so do not use it against a hosted project.
+`supabase db reset` recreates the local database and applies all migrations in order. It deletes local database data. Never point this command at a hosted project.
 
-The database tests are under `supabase/tests/database/`. They check that the expected tables exist, RLS is enabled, and browser-facing roles do not have direct SELECT privileges.
+The GitHub Actions workflow runs the Edge Function unit tests, Deno type checks, local migrations, pgTAP database tests, and concurrent economy integration checks.
 
-## Important safety boundaries
+## What is implemented
 
-- Do not run `supabase db push` against production.
-- Do not add project passwords, access tokens, service-role keys, or Telegram bot tokens to this repository.
-- Never expose a Supabase service-role key in the browser.
-- Do not connect the game frontend until trusted Telegram initData verification, player ownership, and server-side economic operations are implemented and tested.
-- The migration is a proposed foundation. It has not yet been applied to a local or hosted database in this repository's workflow.
+- Telegram `initData` HMAC and freshness validation before accepting player identity.
+- Player profiles keyed by the verified Telegram user ID.
+- Opaque 256-bit bearer sessions with a 24-hour expiry. Only SHA-256 token hashes are stored.
+- Atomic session creation with a maximum of five active sessions per player. Older or expired sessions are revoked when a new session exceeds the cap.
+- Session resolution and logout revocation on the server.
+- Server-side profile nickname updates.
+- Starter wallet, 12 kg flour inventory, and six initial customer orders.
+- Atomic flour purchases, production queue operations, and customer-order fulfillment.
+- Server-authoritative state refresh, including offline production completion and customer-order replenishment.
+- Per-player rate limits for session creation, state reads, production, purchases, fulfillment, and nickname updates.
+- RLS and grants that prevent browser roles from directly reading or modifying economic tables.
 
+## Edge Function configuration
 
-## Telegram player session Edge Function
+The frontend uses these public build-time settings:
 
-The `player-session` function is an initial server-side authentication step:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
 
-1. The Telegram Mini App sends the original `Telegram.WebApp.initData` string.
-2. The function validates its HMAC signature and `auth_date` using the server-only `TELEGRAM_BOT_TOKEN`.
-3. It creates or recovers the player using the verified Telegram ID.
-4. It rejects blocked profiles and initializes the starter wallet through the ledger-backed SQL function.
-5. It returns the player's public profile fields and current coin balance.
+They identify the Supabase project and its public anon key; they are not substitutes for server credentials.
 
-Required Edge Function secrets (set only in the Supabase project secret store):
+The Edge Functions require server-side secrets:
 
 - `TELEGRAM_BOT_TOKEN`
 - Supabase-provided `SUPABASE_URL`
 - Supabase-provided `SUPABASE_SERVICE_ROLE_KEY`
 
-Never place the bot token or service-role key in frontend code or Git.
+The bot token and service-role key must only exist in the Supabase project secret store. Never put either in frontend code, build-time `VITE_` variables, or Git.
 
-This function is not yet a complete game session system: it does not issue a short-lived application access token, implement rate limiting, or provide production/inventory/order APIs. Do not connect economic frontend actions until those protections and server-side operations are implemented and tested. The function issues a random 256-bit opaque bearer token with a 24-hour expiry after successful verification. Only its SHA-256 hash is stored in `player_sessions`; the raw token is returned once. The session table is protected by RLS and unavailable to browser roles. The shared `resolvePlayerSession` helper validates a token by hash and expiry for future server endpoints.\n\nThe function is not deployed to a hosted Supabase project by this repository workflow.
+## Security and release boundaries
 
+- The browser never chooses a player ID for an economic operation. The server resolves it from the authenticated opaque session.
+- Economic balances, inventory, production, and orders are read from and mutated by trusted Edge Functions and SQL transactions.
+- The browser stores the session token only in module memory; it is not written to localStorage, sessionStorage, or URLs.
+- Rate limits are per verified player. IP/global controls, scheduled cleanup of historical session and rate-limit rows, and load testing remain follow-up work.
+- CORS must be restricted to the final Mini App origin before public deployment.
+- No hosted Supabase project has been connected, no remote migrations have been applied, and no Edge Function has been deployed.
+- No $PAN token integration, wallet connection, deposit, withdrawal, real payment, or real-money reward is included.
 
-## Player nickname updates
-
-The `update-player-profile` Edge Function accepts only a valid opaque bearer session token. It resolves the session server-side, verifies that the associated player remains active, normalizes the requested nickname, enforces 2–32 characters, and updates only the authenticated player's `display_name`.
-
-The Telegram username remains a separate optional field and is never used as the account key. Nicknames are not required to be unique. The function does not accept a player ID from the browser to choose whose profile to modify.
-
-This endpoint has unit tests, but it has not been deployed to a hosted Supabase project or connected to the game UI.
-
-
-New verified players receive the initial 12 kg flour stock through `initialize_player_inventory`. The grant is recorded once in the economy ledger and cannot be repeated to refill flour already consumed. The Edge Function initializes this stock alongside the starter coin wallet.
+Keep both pull requests in draft until the local checks pass and the code has been reviewed. Do not merge or deploy without explicit approval.
