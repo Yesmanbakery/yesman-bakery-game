@@ -60,10 +60,12 @@ export default function TelegramGame() {
   async function signOut() {
     try {
       await logoutPlayer();
+      setView({ status: "logged-out" });
+    } catch {
+      setView({ status: "error", message: "No pudimos confirmar el cierre de sesión con el servidor. Inténtalo de nuevo." });
     } finally {
       clearPlayerSession();
       bootstrapPromise = null;
-      setView({ status: "logged-out" });
     }
   }
 
