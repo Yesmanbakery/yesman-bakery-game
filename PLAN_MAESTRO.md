@@ -134,7 +134,7 @@ Cambios abiertos para revisión, todavía sin integrar en main:
 - PR #1: https://github.com/Yesmanbakery/yesman-bakery-game/pull/1 — backend y economía.
 - PR #2: https://github.com/Yesmanbakery/yesman-bakery-game/pull/2 — cliente Telegram.
 - PR #3: https://github.com/Yesmanbakery/yesman-bakery-game/pull/3 — preparación de pruebas y parámetros económicos.
-- PR #4: https://github.com/Yesmanbakery/yesman-bakery-game/pull/4 — recuperación de errores del cliente; depende del PR #2.
+- La recuperación ante errores inesperados y el aviso de demo local quedaron incorporados directamente en el PR #2 para mantener los cambios del cliente en una sola revisión.
 
 Pendiente antes de una prueba real desde Telegram:
 
