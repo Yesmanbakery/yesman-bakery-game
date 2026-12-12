@@ -114,15 +114,13 @@ export function createPlayerSessionHandler({
 
       const { token, tokenHash } = await createOpaquePlayerSessionToken();
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-      const { error: sessionError } = await admin
-        .from("player_sessions")
-        .insert({
-          player_id: player.id,
-          token_hash: tokenHash,
-          expires_at: expiresAt,
-        });
+      const { data: sessionId, error: sessionError } = await admin.rpc("create_player_session", {
+        p_player_id: player.id,
+        p_token_hash: tokenHash,
+        p_expires_at: expiresAt,
+      });
 
-      if (sessionError) {
+      if (sessionError || !sessionId) {
         return response(500, { error: "player_session_unavailable" }, corsHeaders);
       }
 
