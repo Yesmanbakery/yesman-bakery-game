@@ -56,7 +56,9 @@ The bot token and service-role key must only exist in the Supabase project secre
 - The browser never chooses a player ID for an economic operation. The server resolves it from the authenticated opaque session.
 - Economic balances, inventory, production, and orders are read from and mutated by trusted Edge Functions and SQL transactions.
 - The browser stores the session token only in module memory; it is not written to localStorage, sessionStorage, or URLs.
-- Rate limits are per verified player. IP/global controls, scheduled cleanup of historical session and rate-limit rows, and load testing remain follow-up work.
+- Rate limits are per verified player. IP/global controls and load testing remain follow-up work.
+- `cleanup_security_retention()` is a service-role-only, bounded cleanup operation: each call deletes at most 1,000 session rows after a 30-day expiry/revocation grace period and at most 1,000 rate-limit buckets one day after expiry. Active sessions and recent revocation records are retained.
+- The cleanup function is not scheduled automatically. Before production, configure a trusted scheduled invocation (for example, a Supabase Cron job or external scheduler) and monitor its results; do not expose it as a public Edge Function.
 - All seven Edge Functions now require `GAME_CORS_ORIGIN` and reject wildcard, missing, malformed, non-HTTPS, or path-bearing values at startup. Configure the exact final Mini App origin before deploying.
 - No hosted Supabase project has been connected, no remote migrations have been applied, and no Edge Function has been deployed.
 - No $PAN token integration, wallet connection, deposit, withdrawal, real payment, or real-money reward is included.
