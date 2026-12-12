@@ -1,5 +1,15 @@
 import { useEffect, useState } from "react";
-import { BakeryState, clearPlayerSession, createPlayerSession, getBakeryState, logoutPlayer } from "./lib/api";
+import {
+  BakeryState,
+  buyFlour,
+  clearPlayerSession,
+  createPlayerSession,
+  enqueueProduction,
+  fulfillCustomerOrder,
+  getBakeryState,
+  logoutPlayer,
+  updatePlayerProfile,
+} from "./lib/api";
 import "./telegram-game.css";
 
 type ViewState =
@@ -30,18 +40,35 @@ function friendlyError(error: unknown): string {
     player_session_required: "Necesitamos iniciar tu sesión de Telegram.",
     too_many_session_requests: "Has intentado entrar varias veces. Espera un momento y vuelve a intentarlo.",
     too_many_requests: "Hay muchas consultas en este momento. Espera un momento.",
+    insufficient_funds: "No tienes monedas suficientes para esta operación.",
+    flour_purchase_not_available: "No fue posible comprar esa cantidad de harina.",
+    production_not_available: "No hay harina suficiente o la cola de producción está llena.",
+    order_not_fulfillable: "Ese pedido todavía no se puede entregar. Comprueba que el pan esté terminado.",
+    customer_order_not_found: "Ese pedido ya no está disponible.",
+    invalid_display_name: "El apodo debe tener entre 2 y 32 caracteres válidos.",
+    secure_random_unavailable: "Este dispositivo no ofrece el generador seguro necesario. Actualiza Telegram e inténtalo de nuevo.",
   };
-  return messages[code] ?? "No pudimos conectar con tu panadería. Inténtalo de nuevo.";
+  return messages[code] ?? "No pudimos completar la operación. Revisa tus recursos e inténtalo de nuevo.";
 }
 
 export default function TelegramGame() {
   const [view, setView] = useState<ViewState>({ status: "loading" });
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [displayName, setDisplayName] = useState("");
 
   useEffect(() => {
     let active = true;
     loadPlayerState()
-      .then((bakery) => { if (active) setView({ status: "ready", bakery }); })
-      .catch((error: unknown) => { if (active) setView({ status: "error", message: friendlyError(error) }); });
+      .then((bakery) => {
+        if (active) {
+          setDisplayName(bakery.player.displayName ?? "");
+          setView({ status: "ready", bakery });
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) setView({ status: "error", message: friendlyError(error) });
+      });
     return () => { active = false; };
   }, []);
 
@@ -51,13 +78,38 @@ export default function TelegramGame() {
     clearPlayerSession();
     try {
       const bakery = await loadPlayerState();
+      setDisplayName(bakery.player.displayName ?? "");
       setView({ status: "ready", bakery });
     } catch (error) {
       setView({ status: "error", message: friendlyError(error) });
     }
   }
 
+  async function refreshAfter(action: () => Promise<unknown>, successMessage: string) {
+    if (busy) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      await action();
+      const bakery = await getBakeryState();
+      setDisplayName(bakery.player.displayName ?? "");
+      setView({ status: "ready", bakery });
+      setNotice(successMessage);
+    } catch (error) {
+      const message = friendlyError(error);
+      if (error instanceof Error && error.message === "player_session_invalid_or_expired") {
+        clearPlayerSession();
+        bootstrapPromise = null;
+      }
+      setNotice(message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function signOut() {
+    if (busy) return;
+    setBusy(true);
     try {
       await logoutPlayer();
       setView({ status: "logged-out" });
@@ -66,6 +118,7 @@ export default function TelegramGame() {
     } finally {
       clearPlayerSession();
       bootstrapPromise = null;
+      setBusy(false);
     }
   }
 
@@ -84,12 +137,13 @@ export default function TelegramGame() {
   const bakery = view.bakery;
   const flourKg = (bakery.inventory.flourGrams / 1000).toLocaleString("es-CO", { maximumFractionDigits: 2 });
   const activeJobs = bakery.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
+  const completedJobs = bakery.production.jobs.filter((job) => job.status === "completed" && typeof job.id === "string");
 
   return (
     <main className="tg-shell">
       <header className="tg-header">
         <div className="tg-brand">🥐 YESMAN <i>BAKERY</i></div>
-        <button className="tg-logout" onClick={signOut}>Salir</button>
+        <button className="tg-logout" onClick={signOut} disabled={busy}>Salir</button>
       </header>
       <section className="tg-welcome">
         <span className="tg-kicker">TU NEGOCIO, TU HISTORIA</span>
@@ -101,18 +155,47 @@ export default function TelegramGame() {
         <article><span>🌾</span><small>HARINA</small><strong>{flourKg} kg</strong></article>
         <article><span>🥖</span><small>PAN LISTO</small><strong>{bakery.inventory.breadUnits}</strong></article>
       </section>
+
       <section className="tg-panel">
-        <div className="tg-section-title"><div><span className="tg-kicker">EL OBRADOR</span><h2>Tu producción</h2></div><b>{activeJobs} en proceso</b></div>
+        <div className="tg-section-title"><div><span className="tg-kicker">TU PERFIL</span><h2>Nombre de panadero</h2></div></div>
+        <form className="tg-action-form" onSubmit={(event) => { event.preventDefault(); void refreshAfter(() => updatePlayerProfile(displayName), "Apodo actualizado."); }}>
+          <input aria-label="Apodo" value={displayName} onChange={(event) => setDisplayName(event.target.value)} minLength={2} maxLength={32} placeholder="Escribe tu apodo" disabled={busy} />
+          <button className="tg-secondary" type="submit" disabled={busy || displayName.trim().length < 2}>Guardar</button>
+        </form>
+      </section>
+
+      <section className="tg-panel">
+        <div className="tg-section-title"><div><span className="tg-kicker">ABASTECIMIENTO</span><h2>Comprar harina</h2></div><b>5 monedas / kg</b></div>
+        <p>La harina se descuenta de tus monedas y se acredita en tu inventario al confirmar el servidor.</p>
+        <div className="tg-action-buttons">
+          <button className="tg-secondary" disabled={busy || bakery.wallet.coins < 5} onClick={() => void refreshAfter(() => buyFlour(1), "Compraste 1 kg de harina.")}>+1 kg · 5 🪙</button>
+          <button className="tg-secondary" disabled={busy || bakery.wallet.coins < 25} onClick={() => void refreshAfter(() => buyFlour(5), "Compraste 5 kg de harina.")}>+5 kg · 25 🪙</button>
+        </div>
+      </section>
+
+      <section className="tg-panel">
+        <div className="tg-section-title"><div><span className="tg-kicker">EL OBRADOR</span><h2>Tu producción</h2></div><b>{activeJobs} en cola</b></div>
+        <p>Un lote de pan consume 2 kg de harina y 8 monedas. La preparación tarda 5 minutos de tiempo real.</p>
+        <button className="tg-primary" disabled={busy || bakery.inventory.flourGrams < 2000 || bakery.wallet.coins < 8 || activeJobs >= 6} onClick={() => void refreshAfter(() => enqueueProduction(), "Lote añadido a producción.")}>🥐 Preparar un lote</button>
         {bakery.production.jobs.length === 0
           ? <p className="tg-empty">Todavía no tienes lotes en producción.</p>
-          : bakery.production.jobs.map((job, index) => <div className="tg-list-row" key={String(job.id ?? index)}><span>🥐</span><div><strong>{String(job.recipeCode ?? "Lote de pan")}</strong><small>{String(job.status ?? "pendiente")}</small></div></div>)}
+          : bakery.production.jobs.map((job, index) => <div className="tg-list-row" key={String(job.id ?? index)}><span>🥐</span><div><strong>{String(job.recipeCode ?? "Lote de pan")}</strong><small>{String(job.status ?? "pendiente")}{job.readyAt ? " · " + new Date(String(job.readyAt)).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }) : ""}</small></div></div>)}
       </section>
+
       <section className="tg-panel">
         <div className="tg-section-title"><div><span className="tg-kicker">VENTAS</span><h2>Pedidos de clientes</h2></div><b>{bakery.orders.length} abiertos</b></div>
         {bakery.orders.length === 0
           ? <p className="tg-empty">Cuando lleguen pedidos, aparecerán aquí.</p>
-          : bakery.orders.map((order) => <div className="tg-list-row" key={order.id}><span>🛍️</span><div><strong>{order.productCode} × {order.quantity}</strong><small>Recompensa: {order.rewardCoins} monedas</small></div></div>)}
+          : bakery.orders.map((order) => (
+            <div className="tg-order" key={order.id}>
+              <div className="tg-list-row"><span>🛍️</span><div><strong>{order.productCode} × {order.quantity}</strong><small>Recompensa: {order.rewardCoins} monedas</small></div></div>
+              {completedJobs.length > 0 && <div className="tg-order-actions">{completedJobs.map((job) => <button className="tg-secondary" key={String(job.id)} disabled={busy || bakery.inventory.breadUnits < order.quantity} onClick={() => void refreshAfter(() => fulfillCustomerOrder(order.id, String(job.id)), "Pedido entregado. Recibiste tus monedas.")}>Entregar con lote terminado</button>)}</div>}
+            </div>
+          ))}
+        {completedJobs.length === 0 && bakery.orders.length > 0 && <p className="tg-empty">Termina un lote de pan para poder entregar pedidos.</p>}
       </section>
+
+      {notice && <p className="tg-notice" role="status">{notice}</p>}
       <footer className="tg-footer">PROGRESO GUARDADO EN EL SERVIDOR · SESIÓN SEGURA</footer>
     </main>
   );
