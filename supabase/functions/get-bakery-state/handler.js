@@ -71,7 +71,7 @@ export function createGetBakeryStateHandler({
       });
       if (orderRefresh?.error) throw new Error("Unable to refresh customer orders");
 
-      const [playerResult, walletResult, inventoryResult, jobsResult, ordersResult] =
+      const [playerResult, walletResult, inventoryResult, jobsResult, ordersResult, progressResult] =
         await Promise.all([
           admin.from("players")
             .select("telegram_username, display_name")
@@ -96,6 +96,10 @@ export function createGetBakeryStateHandler({
             .eq("status", "open")
             .order("created_at", { ascending: true })
             .limit(6),
+          admin.from("player_progress")
+            .select("level, total_xp")
+            .eq("player_id", session.playerId)
+            .maybeSingle(),
         ]);
 
       const player = unwrap(playerResult, "player_read_failed");
@@ -103,6 +107,7 @@ export function createGetBakeryStateHandler({
       const inventory = unwrap(inventoryResult, "inventory_read_failed") ?? [];
       const jobs = unwrap(jobsResult, "jobs_read_failed") ?? [];
       const orders = unwrap(ordersResult, "orders_read_failed") ?? [];
+      const progress = unwrap(progressResult, "progress_read_failed");
 
       if (!player || !wallet) {
         return reply(409, { error: "bakery_profile_incomplete" }, corsHeaders);
@@ -116,6 +121,10 @@ export function createGetBakeryStateHandler({
         player: {
           username: player.telegram_username,
           displayName: player.display_name,
+        },
+        progress: {
+          level: progress?.level ?? 1,
+          totalXp: progress?.total_xp ?? 0,
         },
         wallet: { coins: wallet.coins },
         inventory: {
