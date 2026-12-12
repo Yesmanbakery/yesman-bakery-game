@@ -62,6 +62,7 @@ export default function App() {
 
   return (
     <main className="game-shell">
+      <aside className="demo-notice" role="note"><strong>DEMO DE NAVEGADOR</strong><span>Usa datos ficticios guardados solo en este dispositivo. Para jugar con tu cuenta, abre la Mini App desde Telegram.</span></aside>
       <header className="topbar">
         <div className="brand-mark">🥐</div>
         <div className="brand-copy"><span className="eyebrow">TU NEGOCIO, TU HISTORIA</span><strong>YESMAN <i>BAKERY</i></strong></div>
