@@ -1,3 +1,4 @@
+import { isAllowedRequestOrigin } from "../_shared/request-origin.js";
 import { hashPlayerSessionToken } from "../_shared/player-session.js";
 
 const HEADERS = {
@@ -21,6 +22,9 @@ export function createLogoutPlayerHandler({ createAdminClient, now = () => new D
   };
 
   return async function handleLogoutPlayer(request) {
+    if (!isAllowedRequestOrigin(request, corsOrigin)) {
+      return reply(403, { error: "origin_not_allowed" }, corsHeaders);
+    }
     if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
     if (request.method !== "POST") {
       return reply(405, { error: "method_not_allowed" }, corsHeaders);
