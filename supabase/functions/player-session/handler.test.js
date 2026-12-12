@@ -34,7 +34,7 @@ function fixture({ status = "active", coins = 120, rpcError = null, sessionRpcEr
           token_hash: args.p_token_hash,
           expires_at: args.p_expires_at,
         };
-        return { data: null, error: sessionRpcError };
+        return { data: sessionRpcError ? null : "session-uuid", error: sessionRpcError };
       }
       return { data: null, error: rpcError };
     },
