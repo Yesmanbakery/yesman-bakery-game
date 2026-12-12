@@ -91,7 +91,7 @@ test("returns wallet, inventory, production, orders and progression", async () =
   assert.equal(body.inventory.breadUnits, 2);
   assert.equal(body.production.jobs[0].status, "processing");
   assert.equal(body.orders[0].rewardCoins, 25);
-  assert.deepEqual(body.progress, { level: 2, totalXp: 120 });
+  assert.deepEqual(body.progress, { level: 2, totalXp: 120, xpIntoLevel: 20, xpForNextLevel: 100 });
   assert.ok(body.serverTime);
 });
 
@@ -99,7 +99,7 @@ test("defaults progression for players without XP history", async () => {
   const { handler } = fixture({ progression: null });
   const response = await handler(get());
   const body = await response.json();
-  assert.deepEqual(body.progress, { level: 1, totalXp: 0 });
+  assert.deepEqual(body.progress, { level: 1, totalXp: 0, xpIntoLevel: 0, xpForNextLevel: 100 });
 });
 
 test("uses only the player id resolved from the session", async () => {
