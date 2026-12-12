@@ -13,6 +13,7 @@ type SessionResponse = {
 
 export type BakeryState = {
   player: { username: string | null; displayName: string | null };
+  progress: { level: number; totalXp: number; xpIntoLevel: number; xpForNextLevel: number };
   wallet: { coins: number };
   inventory: {
     flourGrams: number;
