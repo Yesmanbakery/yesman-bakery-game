@@ -16,12 +16,6 @@ function fixture({ status = "active", coins = 120, rpcError = null } = {}) {
           } }; } };
         },
       };
-      if (table === "player_sessions") return {
-        insert(values) {
-          state.session = values;
-          return { error: null };
-        },
-      };
       return { select() { return { eq() { return { async single() {
         return { data: { coins }, error: null };
       } }; } }; } };
@@ -34,7 +28,15 @@ function fixture({ status = "active", coins = 120, rpcError = null } = {}) {
       state.rpcName = name;
       state.rpcArgs = args;
       state.rpcNames.push({ name, args });
-      return { error: rpcError };
+      if (name === "create_player_session") {
+        state.session = {
+          player_id: args.p_player_id,
+          token_hash: args.p_token_hash,
+          expires_at: args.p_expires_at,
+        };
+        return { data: "session-uuid", error: rpcError };
+      }
+      return { data: null, error: rpcError };
     },
   };
   const handler = createPlayerSessionHandler({
@@ -79,7 +81,12 @@ test("creates or recovers a verified profile and initializes its wallet", async 
     "initialize_player_wallet",
     "initialize_player_inventory",
     "initialize_player_orders",
+    "create_player_session",
   ]);
+  const sessionCall = state.rpcNames.find((call) => call.name === "create_player_session");
+  assert.equal(sessionCall.args.p_player_id, "player-uuid");
+  assert.equal(sessionCall.args.p_token_hash, state.session.token_hash);
+  assert.equal(sessionCall.args.p_expires_at, state.session.expires_at);
   assert.ok(state.rpcNames.every((call) => call.args.p_player_id === "player-uuid"));
   const data = await response.json();
   assert.equal(data.player.telegramUserId, "123456789");
