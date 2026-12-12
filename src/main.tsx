@@ -1,11 +1,15 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import { initializeTelegramApp } from './lib/telegram';
+import TelegramGame from './TelegramGame';
+import { initializeTelegramApp, isTelegramMiniApp } from './lib/telegram';
 import './styles.css';
 
 initializeTelegramApp();
 
+// Keep the browser preview separate from the authenticated Telegram game.
+const Root = isTelegramMiniApp() ? TelegramGame : App;
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode><App /></React.StrictMode>
+  <React.StrictMode><Root /></React.StrictMode>
 );
