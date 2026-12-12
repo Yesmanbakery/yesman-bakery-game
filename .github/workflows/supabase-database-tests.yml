@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - integration/staging-candidate-v1
+      - integration/validation-target-v1
     paths:
       - "supabase/**"
       - "scripts/test-concurrent-economy.sh"
