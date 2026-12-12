@@ -203,12 +203,16 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     const ovenTrim = roundedBox(1.72, 1.36, 0.12, "#a8aaa3");
     ovenTrim.position.set(-3.65, 1.05, -1.02);
     world.add(ovenTrim);
+    // Hinged oven door opens after a real bake cycle completes.
+    const ovenDoorHinge = new THREE.Group();
+    ovenDoorHinge.position.set(-4.39, 1.05, -0.94);
     const ovenDoor = new THREE.Mesh(
       new THREE.BoxGeometry(1.48, 1.12, 0.08),
       new THREE.MeshStandardMaterial({ color: "#273332", metalness: 0.55, roughness: 0.22, emissive: "#b84b16", emissiveIntensity: 0.18 })
     );
-    ovenDoor.position.set(-3.65, 1.05, -0.94);
-    world.add(ovenDoor);
+    ovenDoor.position.x = 0.74;
+    ovenDoorHinge.add(ovenDoor);
+    world.add(ovenDoorHinge);
     const ovenWindow = new THREE.Mesh(
       new THREE.PlaneGeometry(1.12, 0.78),
       new THREE.MeshBasicMaterial({ color: "#ff9a3d", transparent: true, opacity: 0.28 })
@@ -272,6 +276,47 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
       world.add(flame);
       ovenFlames.push(flame);
     }
+
+
+    // Dough preparation island: mixing bowl, dough portions and a rolling pin.
+    const prepIsland = new THREE.Group();
+    prepIsland.position.set(-1.25, 0, -1.05);
+    const prepTop = roundedBox(1.65, 0.16, 1.0, "#f4d59d");
+    prepTop.position.y = 1.02; prepIsland.add(prepTop);
+    const prepBody = roundedBox(1.48, 0.9, 0.86, "#4a9c91");
+    prepBody.position.y = 0.5; prepIsland.add(prepBody);
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.24, 24, 1, true), new THREE.MeshStandardMaterial({ color: "#d9e5e8", metalness: 0.35, roughness: 0.32, side: THREE.DoubleSide }));
+    bowl.position.set(-0.28, 1.2, 0.02); prepIsland.add(bowl);
+    const dough = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 16), new THREE.MeshStandardMaterial({ color: "#f2d49a", roughness: 0.92 }));
+    dough.scale.set(1.25, 0.55, 1); dough.position.set(-0.28, 1.28, 0.02); prepIsland.add(dough);
+    const rollingPin = new THREE.Group();
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.72, 16), new THREE.MeshStandardMaterial({ color: "#c58b56", roughness: 0.75 }));
+    pin.rotation.z = Math.PI / 2; rollingPin.add(pin);
+    for (const side of [-1,1]) {
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.16,12), new THREE.MeshStandardMaterial({color:"#80523c"}));
+      grip.rotation.z = Math.PI/2; grip.position.x = side * 0.42; rollingPin.add(grip);
+    }
+    rollingPin.position.set(0.38, 1.18, 0.08); prepIsland.add(rollingPin);
+    const doughBall = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), new THREE.MeshStandardMaterial({ color: "#f0cf8d" }));
+    doughBall.scale.y = 0.7; doughBall.position.set(0.48, 1.18, -0.27); prepIsland.add(doughBall);
+    world.add(prepIsland);
+
+    // Oven-side bread rack with visible warm baked loaves.
+    const coolingRack = new THREE.Group();
+    coolingRack.position.set(-4.75, 0, 1.0);
+    const rackFrame = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.5, 0.72), new THREE.MeshStandardMaterial({ color: "#647d82", metalness: 0.55, roughness: 0.4, wireframe: true }));
+    rackFrame.position.y = 0.85; coolingRack.add(rackFrame);
+    for (let level = 0; level < 3; level++) {
+      const shelf = roundedBox(0.92, 0.055, 0.76, "#b9c4bd");
+      shelf.position.y = 0.38 + level * 0.48; coolingRack.add(shelf);
+      for (let n = 0; n < 2; n++) {
+        const smallLoaf = loaf(n ? "#d68a42" : "#e6aa5d");
+        smallLoaf.scale.set(0.48,0.43,0.48);
+        smallLoaf.position.set(-0.2 + n * 0.4, 0.52 + level * 0.48, 0.02);
+        coolingRack.add(smallLoaf);
+      }
+    }
+    world.add(coolingRack);
 
     // Main counter and glass pastry display.
     const counter = roundedBox(6.0, 1.0, 1.25, "#875638");
@@ -612,7 +657,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     const clock = new THREE.Clock();
     let frame = 0;
     let targetX = 0;
-    let targetY = 0;
+    let targetY = 0;\n    let previousBaking = activity.current.isBaking;\n    let ovenOpenUntil = 0;
     const onPointerMove = (event: PointerEvent) => {
       const rect = container.getBoundingClientRect();
       targetY = ((event.clientX - rect.left) / rect.width - 0.5) * 0.08;
@@ -645,7 +690,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
         ovenFlame.scale.y = 0.48 + Math.sin(t * 8) * 0.12;
         ovenFlame.scale.x = 1.35 + Math.sin(t * 5.2) * 0.18;
         ovenLight.intensity = 1.1 + Math.sin(t * 7) * 0.32;
-        const active = activity.current;
+        const active = liveActivity;
         const ovenSpeed = active.isBaking ? 1.45 : 0.42;
         rotaryRack.rotation.y += 0.012 * ovenSpeed;
         rotatingTrays.forEach((tray, i) => { tray.rotation.y = Math.sin(t * 0.8 + i) * 0.08; });
@@ -656,7 +701,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
         });
         arms[0].rotation.z = Math.sin(t * (active.isBaking ? 4.5 : 1.4)) * (active.isBaking ? 0.48 : 0.12) - 0.18;
         arms[1].rotation.z = -Math.sin(t * (active.isBaking ? 4.5 : 1.4) + 1) * (active.isBaking ? 0.42 : 0.1) + 0.18;
-        baker.position.y = Math.sin(t * 2.1) * 0.025;
+        baker.position.y = Math.sin(t * 2.1) * 0.025;\n        prepIsland.rotation.y = Math.sin(t * 0.8) * 0.018;\n        rollingPin.position.x = 0.38 + Math.sin(t * 2.8) * 0.12;\n        rollingPin.rotation.z = Math.sin(t * 2.8) * 0.12;\n        dough.scale.x = 1.25 + Math.sin(t * 1.8) * 0.06;\n        doughBall.position.y = 1.18 + Math.abs(Math.sin(t * 2.2)) * 0.025;
         legs[0].rotation.x = Math.sin(t * (active.isBaking ? 5.2 : 1.5)) * (active.isBaking ? 0.18 : 0.035);
         legs[1].rotation.x = -legs[0].rotation.x;
         customer.position.y = Math.sin(t * 1.45 + 1.2) * 0.018;
@@ -666,9 +711,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
         cashier.group.position.y = Math.sin(t * 1.6) * 0.018;
         server.arms[0].rotation.z = Math.sin(t * 2.2) * 0.32 - 0.28;
         server.arms[1].rotation.z = -Math.sin(t * 1.9 + 1) * 0.24 + 0.1;
-        server.group.position.x = 4.35 + Math.sin(t * 0.42) * 0.22;
+        server.group.position.x = 4.35 + Math.sin(t * 0.42) * 0.22;\n        server.group.position.z = 2.2 + Math.sin(t * 0.65) * 0.34;
         server.group.rotation.y = -0.42 + Math.sin(t * 0.5) * 0.16;
-        tray.rotation.z = Math.sin(t * 2.2) * 0.045;
+        tray.rotation.z = Math.sin(t * 2.2) * 0.045;\n        tray.position.y = 1.25 + Math.sin(t * 2.2) * 0.035;
         seatedGuests.forEach((guest, i) => {
           guest.position.y = 0.42 + Math.sin(t * 1.25 + i) * 0.018;
           guest.rotation.y = Math.sin(t * 0.7 + i) * 0.05;
