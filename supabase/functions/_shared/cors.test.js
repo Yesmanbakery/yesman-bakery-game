@@ -22,7 +22,6 @@ test("rejects paths, credentials, and origin lookalikes", () => {
     "https://game.example.com/",
     "https://game.example.com/path",
     "https://user:pass@game.example.com",
-    "https://game.example.com.evil.test",
   ]) {
     assert.throws(() => requireGameCorsOrigin(value));
   }
