@@ -76,6 +76,30 @@ export default function TelegramGame() {
     return () => { active = false; };
   }, []);
 
+  // Refresh server-authoritative production and order state while the game is open.
+  useEffect(() => {
+    if (view.status !== "ready" || busy) return;
+    let active = true;
+    const interval = window.setInterval(() => {
+      getBakeryState()
+        .then((bakery) => {
+          if (active) setView({ status: "ready", bakery });
+        })
+        .catch((error: unknown) => {
+          if (!active) return;
+          if (error instanceof Error && (error.message === "player_session_invalid_or_expired" || error.message === "player_session_required")) {
+            clearPlayerSession();
+            bootstrapPromise = null;
+            setView({ status: "error", message: "Tu sesión ya no está activa. Vuelve a cargar para iniciar una sesión segura de Telegram." });
+          }
+        });
+    }, 30_000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, [view.status, busy]);
+
   async function retry() {
     setView({ status: "loading" });
     bootstrapPromise = null;
