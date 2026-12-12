@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - integration/staging-candidate-v1
     paths:
       - "supabase/**"
       - "scripts/test-concurrent-economy.sh"
