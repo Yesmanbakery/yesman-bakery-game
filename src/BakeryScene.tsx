@@ -850,6 +850,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const leaving = visitorCycle >= 15.5 && visitorCycle < 18.7;
         const walkIn = THREE.MathUtils.clamp(visitorCycle / 3.2, 0, 1);
         const walkOut = THREE.MathUtils.clamp((visitorCycle - 15.5) / 3.2, 0, 1);
+        const visitorWalking = entering || leaving;
         waitingGuest.group.visible = visitorCycle < 18.7 && !mixamoVisitorReady;
         if (mixamoVisitor && mixamoVisitorReady) {
           mixamoVisitor.group.visible = visitorCycle < 18.7;
@@ -863,7 +864,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         }
         waitingGuest.group.position.x = entering ? -5.8 + walkIn * 1.25 : leaving ? -4.55 - walkOut * 1.25 : -4.55;
         waitingGuest.group.position.y = waiting ? Math.sin(t * 1.6) * 0.018 : 0;
-        const visitorWalking = entering || leaving;
         waitingGuest.legs.forEach((leg, i) => { leg.rotation.x = visitorWalking ? Math.sin(t * 9 + i * Math.PI) * 0.48 : 0; });
         waitingGuest.arms[0].rotation.z = visitorWalking ? Math.sin(t * 9) * 0.22 - 0.1 : Math.sin(t * 1.1) * 0.12 - 0.1;
         waitingGuest.arms[1].rotation.z = visitorWalking ? -Math.sin(t * 9) * 0.22 + 0.1 : Math.sin(t * 1.3 + 1) * 0.1 + 0.1;
