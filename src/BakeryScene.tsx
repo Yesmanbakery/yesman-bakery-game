@@ -710,6 +710,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const clock = new THREE.Clock();
     let frame = 0;
+    let sceneVisible = !document.hidden;
     let targetX = 0;
     let targetY = 0;
     let previousBaking = activity.current.isBaking;
@@ -741,6 +742,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     observer.observe(container);
 
     const animate = () => {
+      if (!sceneVisible) return;
       frame = window.requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
       const liveActivity = activity.current;
@@ -841,10 +843,22 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       }
       renderer.render(scene, camera);
     };
+    const onVisibilityChange = () => {
+      sceneVisible = !document.hidden;
+      if (sceneVisible) {
+        // Avoid a large animation-time jump after returning from another app or tab.
+        clock.getDelta();
+        frame = window.requestAnimationFrame(animate);
+      } else {
+        window.cancelAnimationFrame(frame);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
     animate();
 
     return () => {
       window.cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       observer.disconnect();
       container.removeEventListener("pointermove", onPointerMove);
       scene.traverse((object) => {
