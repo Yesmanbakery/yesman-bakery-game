@@ -1,7 +1,7 @@
 -- YESMAN BAKERY — player progression XP tests
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(11);
 insert into public.players (id, telegram_user_id)
 values ('91000000-0000-4000-8000-000000000001', '9100000000000000001');
 insert into public.recipe_versions (recipe_code, version, output_item_code, output_quantity, flour_grams, operating_cost_coins, duration_seconds)
@@ -21,6 +21,8 @@ insert into public.customer_orders (id, player_id, product_code, quantity, rewar
 values ('91000000-0000-4000-8000-000000000003',
  '91000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 1, 25);
 select is((select count(*)::integer from public.player_progress where player_id = '91000000-0000-4000-8000-000000000001'), 0, 'no progress row before first fulfilled order');
+update public.customer_orders set status='open' where id='91000000-0000-4000-8000-000000000003';
+select is((select count(*)::integer from public.player_xp_events where player_id='91000000-0000-4000-8000-000000000001'), 0, 'reaffirming open status does not award XP');
 update public.customer_orders set status='fulfilled', fulfilled_at=now(),
  fulfilled_job_id='91000000-0000-4000-8000-000000000002',
  fulfillment_idempotency_key='xp-order-fulfillment-1'
@@ -34,5 +36,7 @@ select is((select count(*)::integer from public.player_xp_events where player_id
 update public.player_progress set total_xp=100 where player_id='91000000-0000-4000-8000-000000000001';
 select is((select level from public.player_progress where player_id='91000000-0000-4000-8000-000000000001'), 2, 'level advances at one-hundred-XP threshold');
 select ok((select relrowsecurity from pg_class where oid='public.player_progress'::regclass), 'progress table has row-level security enabled');
+select ok((select relrowsecurity from pg_class where oid='public.player_xp_events'::regclass), 'XP event table has row-level security enabled');
+select ok(not has_table_privilege('anon', 'public.player_progress', 'select') and not has_table_privilege('anon', 'public.player_xp_events', 'select'), 'anonymous role cannot read progression or XP events');
 select * from finish();
 rollback;
