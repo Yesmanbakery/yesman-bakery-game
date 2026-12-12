@@ -747,24 +747,21 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const deliveryProgress = serving ? THREE.MathUtils.clamp((t - saleStartedAt) / 1.65, 0, 1) : 0;
         saleBag.visible = serving;
         if (serving) {
-          saleBag.position.set(2.7 + (-6.15 * deliveryProgress), 1.35 + Math.sin(deliveryProgress * Math.PI) * 0.52, 0.55 + deliveryProgress * 0.7);
+          saleBag.position.set(2.7 - 6.15 * deliveryProgress, 1.35 + Math.sin(deliveryProgress * Math.PI) * 0.52, 0.55 + deliveryProgress * 0.7);
           saleBag.rotation.z = Math.sin(deliveryProgress * Math.PI) * -0.18;
         }
         serviceBell.rotation.z = serving ? Math.sin((t - saleStartedAt) * 22) * 0.16 : 0;
         cashier.arms[0].rotation.z = serving ? Math.sin((t - saleStartedAt) * 12) * 0.52 - 0.48 : Math.sin(t * 1.7) * 0.22 - 0.15;
         cashier.arms[1].rotation.z = serving ? -0.52 : -Math.sin(t * 1.5 + 0.7) * 0.2 + 0.12;
+        cashier.group.position.y = Math.sin(t * 1.6) * 0.018;
         customerArms[0].rotation.z = serving ? -0.42 : Math.sin(t * 1.1) * 0.07 - 0.12;
         customerArms[1].rotation.z = serving ? 0.42 : Math.sin(t * 0.9 + 1.5) * 0.06 + 0.1;
         customer.rotation.y = serving ? 0.16 : -0.2 + Math.sin(t * 0.65) * 0.035;
-        if (serving) server.group.position.x = 3.0 + Math.sin((t - saleStartedAt) * 2.2) * 0.12;
-
-        cashier.arms[1].rotation.z = -Math.sin(t * 1.5 + 0.7) * 0.2 + 0.12;
-        cashier.group.position.y = Math.sin(t * 1.6) * 0.018;
-        server.arms[0].rotation.z = Math.sin(t * 2.2) * 0.32 - 0.28;
-        server.arms[1].rotation.z = -Math.sin(t * 1.9 + 1) * 0.24 + 0.1;
-        server.group.position.x = 4.35 + Math.sin(t * 0.42) * 0.22;
-        server.group.position.z = 2.2 + Math.sin(t * 0.65) * 0.34;
-        server.group.rotation.y = -0.42 + Math.sin(t * 0.5) * 0.16;
+        server.arms[0].rotation.z = serving ? -0.62 : Math.sin(t * 2.2) * 0.32 - 0.28;
+        server.arms[1].rotation.z = serving ? 0.24 : -Math.sin(t * 1.9 + 1) * 0.24 + 0.1;
+        server.group.position.x = serving ? 3.0 + Math.sin((t - saleStartedAt) * 2.2) * 0.12 : 4.35 + Math.sin(t * 0.42) * 0.22;
+        server.group.position.z = serving ? 2.85 : 2.2 + Math.sin(t * 0.65) * 0.34;
+        server.group.rotation.y = serving ? -0.1 : -0.42 + Math.sin(t * 0.5) * 0.16;
         tray.rotation.z = Math.sin(t * 2.2) * 0.045;
         tray.position.y = 1.25 + Math.sin(t * 2.2) * 0.035;
         seatedGuests.forEach((guest, i) => {
@@ -776,9 +773,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         waitingGuest.arms[1].rotation.z = Math.sin(t * 1.3 + 1) * 0.1 + 0.1;
         tables.forEach((table, i) => { table.rotation.y = Math.sin(t * 0.35 + i) * 0.012; });
 
-        customer.rotation.y = -0.2 + Math.sin(t * 0.65) * 0.035;
-        customerArms[0].rotation.z = Math.sin(t * 1.1) * 0.07 - 0.12;
-        customerArms[1].rotation.z = Math.sin(t * 0.9 + 1.5) * 0.06 + 0.1;
         customerLegs[0].rotation.x = Math.sin(t * 1.8) * 0.025;
         customerLegs[1].rotation.x = -customerLegs[0].rotation.x;
         steam.forEach((puff, i) => {
