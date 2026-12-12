@@ -45,6 +45,7 @@ They identify the Supabase project and its public anon key; they are not substit
 The Edge Functions require server-side secrets:
 
 - `TELEGRAM_BOT_TOKEN`
+- `GAME_CORS_ORIGIN` — one exact origin for the deployed Telegram Mini App, including scheme and host (for example `https://game.example.com`), with no path or trailing slash. HTTPS is required; HTTP is accepted only for localhost development. All seven Edge Functions fail to start if this value is missing or invalid.
 - Supabase-provided `SUPABASE_URL`
 - Supabase-provided `SUPABASE_SERVICE_ROLE_KEY`
 
@@ -56,7 +57,7 @@ The bot token and service-role key must only exist in the Supabase project secre
 - Economic balances, inventory, production, and orders are read from and mutated by trusted Edge Functions and SQL transactions.
 - The browser stores the session token only in module memory; it is not written to localStorage, sessionStorage, or URLs.
 - Rate limits are per verified player. IP/global controls, scheduled cleanup of historical session and rate-limit rows, and load testing remain follow-up work.
-- CORS must be restricted to the final Mini App origin before public deployment.
+- All seven Edge Functions now require `GAME_CORS_ORIGIN` and reject wildcard, missing, malformed, non-HTTPS, or path-bearing values at startup. Configure the exact final Mini App origin before deploying.
 - No hosted Supabase project has been connected, no remote migrations have been applied, and no Edge Function has been deployed.
 - No $PAN token integration, wallet connection, deposit, withdrawal, real payment, or real-money reward is included.
 
