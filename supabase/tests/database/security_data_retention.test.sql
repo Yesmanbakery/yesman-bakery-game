@@ -35,7 +35,7 @@ values
 insert into public.rate_limit_buckets (scope_hash, window_start, hit_count, expires_at)
 values
   (repeat('f', 64), now() - interval '3 days', 1, now() - interval '2 days'),
-  (repeat('0', 64), now() - interval '1 hour', 1, now() - interval '2 hours');
+  (repeat('0', 64), now() - interval '3 hours', 1, now() - interval '2 hours');
 
 select is(
   (select deleted_sessions from public.cleanup_security_retention()),
@@ -59,6 +59,12 @@ select is(
   (select count(*)::integer from public.player_sessions where token_hash = repeat('a', 64)),
   1,
   'active session is never deleted'
+);
+
+select is(
+  (select count(*)::integer from public.player_sessions where token_hash = repeat('d', 64)),
+  1,
+  'recently revoked session is retained during the grace period'
 );
 
 select * from finish();
