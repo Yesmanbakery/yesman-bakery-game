@@ -216,10 +216,10 @@ export default function TelegramGame() {
           <div><span className="tg-kicker">TU PROGRESO</span><h2>Nivel {bakery.progress.level}</h2></div>
           <strong>{bakery.progress.totalXp.toLocaleString("es-CO")} XP</strong>
         </div>
-        <div className="tg-xp-track" role="progressbar" aria-label="Experiencia para el siguiente nivel" aria-valuemin={0} aria-valuemax={100} aria-valuenow={bakery.progress.totalXp % 100}>
-          <div className="tg-xp-fill" style={{ width: `${bakery.progress.totalXp % 100}%` }} />
+        <div className="tg-xp-track" role="progressbar" aria-label="Experiencia para el siguiente nivel" aria-valuemin={0} aria-valuemax={bakery.progress.xpForNextLevel} aria-valuenow={bakery.progress.xpIntoLevel}>
+          <div className="tg-xp-fill" style={{ width: `${Math.min(100, (bakery.progress.xpIntoLevel / bakery.progress.xpForNextLevel) * 100)}%` }} />
         </div>
-        <p>{bakery.progress.totalXp % 100} / 100 XP · Faltan {100 - (bakery.progress.totalXp % 100)} XP para el siguiente nivel.</p>
+        <p>{bakery.progress.xpIntoLevel} / {bakery.progress.xpForNextLevel} XP · Faltan {bakery.progress.xpForNextLevel - bakery.progress.xpIntoLevel} XP para el siguiente nivel.</p>
       </section>
 
       <section className="tg-panel">
