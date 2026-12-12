@@ -125,6 +125,8 @@ export function createGetBakeryStateHandler({
         progress: {
           level: progress?.level ?? 1,
           totalXp: progress?.total_xp ?? 0,
+          xpIntoLevel: (progress?.total_xp ?? 0) % 100,
+          xpForNextLevel: 100,
         },
         wallet: { coins: wallet.coins },
         inventory: {
