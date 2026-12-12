@@ -4,10 +4,10 @@ import "./browser-demo.css";
 
 type Save = {
   coins: number; flour: number; bread: number; xp: number;
-  ovenLevel: number; readyAt: number | null; sold: number;
+  ovenLevel: number; readyAt: number | null; sold: number; claimedMissions: string[];
 };
 const KEY = "yesman-bakery-playtest-v2";
-const INITIAL: Save = { coins: 120, flour: 12, bread: 0, xp: 0, ovenLevel: 1, readyAt: null, sold: 0 };
+const INITIAL: Save = { coins: 120, flour: 12, bread: 0, xp: 0, ovenLevel: 1, readyAt: null, sold: 0, claimedMissions: [] };
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 function readSave(): Save {
   try {
@@ -21,6 +21,7 @@ function readSave(): Save {
       ovenLevel: clamp(Math.floor(number(v.ovenLevel, 1)), 1, 2),
       readyAt: typeof v.readyAt === "number" && Number.isFinite(v.readyAt) ? v.readyAt : null,
       sold: number(v.sold, 0),
+      claimedMissions: Array.isArray(v.claimedMissions) ? v.claimedMissions.filter((id): id is string => typeof id === "string" && ["first-bake", "three-orders", "oven-upgrade"].includes(id)) : [],
     };
   } catch { return INITIAL; }
 }
@@ -51,10 +52,10 @@ export default function BrowserBakeryDemo() {
   const duration = game.ovenLevel > 1 ? 15 : 20;
   const progress = game.readyAt === null ? 0 : clamp(100 - (remaining / duration) * 100, 0, 100);
   const mission = useMemo(() => [
-    { label: "Hornea tu primer pan", done: game.bread > 0 || game.sold > 0, reward: "5 XP" },
-    { label: "Entrega 3 pedidos", done: game.sold >= 3, reward: "20 XP" },
-    { label: "Mejora tu horno", done: game.ovenLevel > 1, reward: "¡Nuevo equipo!" },
-  ], [game.bread, game.sold, game.ovenLevel]);
+    { id: "first-bake", label: "Hornea tu primer pan", done: game.bread > 0 || game.sold > 0, reward: 5 },
+    { id: "three-orders", label: "Entrega 3 pedidos", done: game.sold >= 3, reward: 20 },
+    { id: "oven-upgrade", label: "Mejora tu horno", done: game.ovenLevel > 1, reward: 15 },
+  ].map(m => ({ ...m, claimed: game.claimedMissions.includes(m.id) })), [game.bread, game.sold, game.ovenLevel, game.claimedMissions]);
 
   function startBake() {
     if (game.readyAt !== null) return;
@@ -80,6 +81,12 @@ export default function BrowserBakeryDemo() {
     setGame(g => ({ ...g, coins: g.coins - 50, ovenLevel: 2 }));
     setNotice("¡Horno eficiente instalado! Los siguientes lotes tardan 15 segundos en la demo.");
   }
+  function claimMission(id: string) {
+    const mission = mission.find(item => item.id === id);
+    if (!mission || !mission.done || mission.claimed) return;
+    setGame(g => g.claimedMissions.includes(id) ? g : { ...g, xp: g.xp + mission.reward, claimedMissions: [...g.claimedMissions, id] });
+    setNotice("¡Misión completada! +" + mission.reward + " XP.");
+  }
   function reset() {
     setGame(INITIAL); setShowReset(false); setNotice("Partida reiniciada. ¡A construir tu panadería!");
   }
@@ -95,7 +102,7 @@ export default function BrowserBakeryDemo() {
     <section className="play-scene"><div className="play-scene-label"><span>✦ TU PRIMER LOCAL</span><span className="play-open">● ABIERTA</span></div><BakeryScene/><div className="play-scene-caption">HORNEADO FRESCO, TODOS LOS DÍAS</div></section>
     <div className="play-notice" role="status">✦ {notice}</div>
     <nav className="play-tabs"><button className={tab==="home"?"selected":""} onClick={()=>setTab("home")}>⌂<small>Panadería</small></button><button className={tab==="workshop"?"selected":""} onClick={()=>setTab("workshop")}>♨<small>Obrador</small></button><button className={tab==="shop"?"selected":""} onClick={()=>setTab("shop")}>▧<small>Almacén</small></button></nav>
-    {tab==="home" && <section className="play-panel"><div className="play-panel-heading"><div><small>GESTIONA TU NEGOCIO</small><h2>¡Manos a la masa!</h2></div><span>01 / 03</span></div><div className="play-action-grid"><button onClick={startBake} className="play-action main-action"><span>👩‍🍳</span><b>Preparar pan</b><small>2 kg harina · 8 monedas</small></button><button onClick={deliverOrder} className="play-action"><span>🛍️</span><b>Entregar pedido</b><small>Recibe 25 monedas</small></button></div><div className="play-subheading"><b>Misiones del panadero</b><small>OBJETIVOS</small></div>{mission.map((m,i)=><div className="play-mission" key={m.label}><span className={m.done?"mission-done":"mission-icon"}>{m.done?"✓":i===0?"🥖":i===1?"📦":"🔥"}</span><div><b>{m.label}</b><small>{m.reward}</small></div><strong>{m.done?"COMPLETADA":"EN CURSO"}</strong></div>)}</section>}
+    {tab==="home" && <section className="play-panel"><div className="play-panel-heading"><div><small>GESTIONA TU NEGOCIO</small><h2>¡Manos a la masa!</h2></div><span>01 / 03</span></div><div className="play-action-grid"><button onClick={startBake} className="play-action main-action"><span>👩‍🍳</span><b>Preparar pan</b><small>2 kg harina · 8 monedas</small></button><button onClick={deliverOrder} className="play-action"><span>🛍️</span><b>Entregar pedido</b><small>Recibe 25 monedas</small></button></div><div className="play-subheading"><b>Misiones del panadero</b><small>OBJETIVOS</small></div>{mission.map((m,i)=><div className="play-mission" key={m.id}><span className={m.done?"mission-done":"mission-icon"}>{m.done?"✓":i===0?"🥖":i===1?"📦":"🔥"}</span><div><b>{m.label}</b><small>Recompensa: {m.reward} XP</small></div>{m.claimed?<strong>COBRADA</strong>:m.done?<button className="mission-claim" onClick={()=>claimMission(m.id)}>COBRAR</button>:<strong>EN CURSO</strong>}</div>)}</section>}
     {tab==="workshop" && <section className="play-panel"><div className="play-panel-heading"><div><small>PRODUCCIÓN ARTESANAL</small><h2>El obrador</h2></div><span>RECETA 01</span></div><div className="play-oven"><div className="oven-emoji">{game.readyAt!==null?"🔥":"🥖"}</div><div><b>Pan de la casa</b><small>{game.ovenLevel>1?"Horno eficiente":"Horno tradicional"} · {duration} segundos en demo</small></div></div>{game.readyAt!==null?<><div className="play-bake-row"><b>Horneando tu pan…</b><strong>{remaining}s</strong></div><div className="play-track bake-track"><i style={{width:progress+"%"}}/></div></>:<button className="play-primary" onClick={startBake}>🥐 Iniciar producción</button>}<button className="play-secondary" onClick={()=>setTab("home")}>Volver a la panadería</button></section>}
     {tab==="shop" && <section className="play-panel"><div className="play-panel-heading"><div><small>ABASTECIMIENTO</small><h2>Almacén y equipo</h2></div><span>TIENDA</span></div><div className="play-store-item"><span>🌾</span><div><b>Harina de trigo</b><small>1 kg para tus recetas</small></div><button onClick={buyFlour}>5 🪙</button></div><div className="play-store-item"><span>🔥</span><div><b>Horno eficiente I</b><small>Reduce el tiempo de producción de prueba</small></div><button disabled={game.ovenLevel>1} onClick={upgradeOven}>{game.ovenLevel>1?"COMPRADO":"50 🪙"}</button></div><div className="play-small-note">Las velocidades y precios de esta demo son valores de prueba; no representan el balance definitivo del juego.</div></section>}
     <footer className="play-footer">YESMAN BAKERY · HECHO PARA CRECER <span>✦</span><button onClick={()=>setShowReset(true)}>Reiniciar demo</button></footer>
