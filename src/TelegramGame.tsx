@@ -40,6 +40,10 @@ function friendlyError(error: unknown): string {
     player_session_required: "Necesitamos iniciar tu sesión de Telegram.",
     too_many_session_requests: "Has intentado entrar varias veces. Espera un momento y vuelve a intentarlo.",
     too_many_requests: "Hay muchas consultas en este momento. Espera un momento.",
+    player_access_blocked: "Esta cuenta no tiene permiso para entrar al juego. Contacta al equipo de soporte.",
+    player_unavailable: "Tu cuenta no está disponible en este momento. Vuelve a entrar más tarde.",
+    player_profile_unavailable: "No pudimos preparar tu perfil. Inténtalo de nuevo.",
+    player_wallet_unavailable: "No pudimos consultar tu billetera del juego. Inténtalo de nuevo.",
     insufficient_funds: "No tienes monedas suficientes para esta operación.",
     flour_purchase_not_available: "No fue posible comprar esa cantidad de harina.",
     production_not_available: "No hay harina suficiente o la cola de producción está llena.",
@@ -105,10 +109,12 @@ export default function TelegramGame() {
         bootstrapPromise = null;
         setView({ status: "error", message: "La operación se realizó, pero no pudimos actualizar la pantalla. Vuelve a cargar para consultar el saldo confirmado; no repitas la operación." });
       } else {
-        setNotice(friendlyError(error));
-        if (error instanceof Error && error.message === "player_session_invalid_or_expired") {
+        if (error instanceof Error && (error.message === "player_session_invalid_or_expired" || error.message === "player_session_required")) {
           clearPlayerSession();
           bootstrapPromise = null;
+          setView({ status: "error", message: "Tu sesión ya no está activa. Vuelve a cargar para iniciar una sesión segura de Telegram." });
+        } else {
+          setNotice(friendlyError(error));
         }
       }
     } finally {
