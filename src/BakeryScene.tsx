@@ -555,6 +555,40 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     serviceBell.position.set(2.85, 1.34, 0.45);
     world.add(serviceBell);
 
+    // Live order counter above the cashier, updated only when a real delivery is recorded.
+    const orderBoardCanvas = document.createElement("canvas");
+    orderBoardCanvas.width = 512;
+    orderBoardCanvas.height = 256;
+    const orderBoardContext = orderBoardCanvas.getContext("2d");
+    const drawOrderBoard = (count: number) => {
+      if (!orderBoardContext) return;
+      const ctx = orderBoardContext;
+      ctx.clearRect(0, 0, 512, 256);
+      ctx.fillStyle = "#315b59";
+      ctx.beginPath();
+      ctx.roundRect(12, 12, 488, 232, 28);
+      ctx.fill();
+      ctx.strokeStyle = "#f4d18a";
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffe9bd";
+      ctx.font = "bold 34px Arial";
+      ctx.fillText("PEDIDOS ENTREGADOS", 256, 82);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 104px Arial";
+      ctx.fillText(String(count), 256, 196);
+    };
+    drawOrderBoard(deliveredOrders);
+    const orderBoardTexture = new THREE.CanvasTexture(orderBoardCanvas);
+    orderBoardTexture.colorSpace = THREE.SRGBColorSpace;
+    const orderBoard = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.5, 0.75),
+      new THREE.MeshBasicMaterial({ map: orderBoardTexture, transparent: true })
+    );
+    orderBoard.position.set(3.25, 2.55, -0.18);
+    world.add(orderBoard);
+
     const cashier = makeStaff("#6fbed0", "#e85b68", "#593b35", "#fff3d7");
     cashier.group.position.set(2.35, 0, -0.55);
     cashier.group.rotation.y = Math.PI;
@@ -712,7 +746,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const liveActivity = activity.current;
       if (previousBaking && !liveActivity.isBaking) ovenOpenUntil = t + 2.8;
       previousBaking = liveActivity.isBaking;
-      if (liveActivity.deliveredOrders > previousDeliveredOrders) { saleStartedAt = t; saleUntil = t + 2.2; }
+      if (liveActivity.deliveredOrders > previousDeliveredOrders) {
+        saleStartedAt = t;
+        saleUntil = t + 2.2;
+        drawOrderBoard(liveActivity.deliveredOrders);
+        orderBoardTexture.needsUpdate = true;
+      }
       previousDeliveredOrders = liveActivity.deliveredOrders;
       ovenDoorHinge.rotation.y = THREE.MathUtils.damp(ovenDoorHinge.rotation.y, t < ovenOpenUntil ? -1.12 : 0, 5, 1 / 60);
       if (!reducedMotion) {
