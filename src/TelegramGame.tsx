@@ -64,11 +64,31 @@ function friendlyError(error: unknown): string {
   return messages[code] ?? "No pudimos completar la operación. Revisa tus recursos e inténtalo de nuevo.";
 }
 
+function formatRemaining(milliseconds: number): string {
+  const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+function productionStatusLabel(status: unknown): string {
+  if (status === "queued") return "En espera";
+  if (status === "processing") return "En el horno";
+  if (status === "completed") return "Listo para entregar";
+  return "Estado pendiente";
+}
+
 export default function TelegramGame() {
   const [view, setView] = useState<ViewState>({ status: "loading" });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [clockNow, setClockNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -211,6 +231,17 @@ export default function TelegramGame() {
         <article><span>🥖</span><small>PAN LISTO</small><strong>{bakery.inventory.breadUnits}</strong></article>
       </section>
 
+      <section className="tg-panel tg-progress-panel" aria-label="Progreso de la panadería">
+        <div className="tg-progress-heading">
+          <div><span className="tg-kicker">TU PROGRESO</span><h2>Nivel {bakery.progress.level}</h2></div>
+          <strong>{bakery.progress.totalXp.toLocaleString("es-CO")} XP</strong>
+        </div>
+        <div className="tg-xp-track" role="progressbar" aria-label="Experiencia para el siguiente nivel" aria-valuemin={0} aria-valuemax={bakery.progress.xpForNextLevel} aria-valuenow={bakery.progress.xpIntoLevel}>
+          <div className="tg-xp-fill" style={{ width: `${Math.min(100, (bakery.progress.xpIntoLevel / bakery.progress.xpForNextLevel) * 100)}%` }} />
+        </div>
+        <p>{bakery.progress.xpIntoLevel} / {bakery.progress.xpForNextLevel} XP · Faltan {bakery.progress.xpForNextLevel - bakery.progress.xpIntoLevel} XP para el siguiente nivel.</p>
+      </section>
+
       <section className="tg-panel">
         <div className="tg-section-title"><div><span className="tg-kicker">TU PERFIL</span><h2>Nombre de panadero</h2></div></div>
         <form className="tg-action-form" onSubmit={(event) => { event.preventDefault(); void refreshAfter(() => updatePlayerProfile(displayName), "Apodo actualizado."); }}>
@@ -234,7 +265,34 @@ export default function TelegramGame() {
         <button className="tg-primary" disabled={busy || bakery.inventory.flourGrams < 2000 || bakery.wallet.coins < 8 || activeJobs >= 6} onClick={() => void refreshAfter(() => enqueueProduction(), "Lote añadido a producción.")}>🥐 Preparar un lote</button>
         {bakery.production.jobs.length === 0
           ? <p className="tg-empty">Todavía no tienes lotes en producción.</p>
-          : bakery.production.jobs.map((job, index) => <div className="tg-list-row" key={String(job.id ?? index)}><span>🥐</span><div><strong>{String(job.recipeCode ?? "Lote de pan")}</strong><small>{String(job.status ?? "pendiente")}{job.readyAt ? " · " + new Date(String(job.readyAt)).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }) : ""}</small></div></div>)}
+          : bakery.production.jobs.map((job, index) => {
+            const status = String(job.status ?? "pending");
+            const startedAt = Date.parse(String(job.startedAt ?? ""));
+            const readyAt = Date.parse(String(job.readyAt ?? ""));
+            const hasTiming = Number.isFinite(startedAt) && Number.isFinite(readyAt) && readyAt > startedAt;
+            const progress = status === "completed" ? 100 : hasTiming
+              ? Math.max(0, Math.min(100, ((clockNow - startedAt) / (readyAt - startedAt)) * 100))
+              : 0;
+            const remaining = hasTiming ? Math.max(0, readyAt - clockNow) : 0;
+            return (
+              <div className="tg-production-job" key={String(job.id ?? index)}>
+                <div className="tg-list-row">
+                  <span>🥐</span>
+                  <div className="tg-job-copy">
+                    <strong>{String(job.recipeCode ?? "Lote de pan")}</strong>
+                    <small>{productionStatusLabel(status)}{status === "queued" && job.queuePosition ? ` · Puesto ${String(job.queuePosition)}` : ""}</small>
+                  </div>
+                  {status === "processing" && hasTiming && <b className="tg-countdown">{formatRemaining(remaining)}</b>}
+                  {status === "completed" && <b className="tg-ready-label">¡Listo!</b>}
+                </div>
+                {status === "processing" && hasTiming && (
+                  <div className="tg-progress-track" role="progressbar" aria-label="Progreso de producción" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
+                    <div className="tg-progress-fill" style={{ width: `${progress}%` }} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
       </section>
 
       <section className="tg-panel">
