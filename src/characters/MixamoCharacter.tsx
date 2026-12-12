@@ -1,15 +1,12 @@
-import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 
 export type BakeryCharacterMotion = "idle" | "walking" | "running" | "talking";
+export type BakeryCharacterAnimationFiles = Partial<Record<BakeryCharacterMotion, string>>;
 
-type AnimationFiles = Partial<Record<BakeryCharacterMotion, string>>;
-
-type MixamoCharacterProps = {
+export type MixamoCharacterOptions = {
   modelUrl: string;
-  animations?: AnimationFiles;
-  motion?: BakeryCharacterMotion;
+  animations?: BakeryCharacterAnimationFiles;
   position?: [number, number, number];
   rotationY?: number;
   scale?: number;
@@ -17,136 +14,113 @@ type MixamoCharacterProps = {
 };
 
 /**
- * Loads one skinned Mixamo FBX character and optional separate FBX animation
- * clips. Each instance owns its own mixer so staff can move independently.
- *
- * Keep the existing procedural character visible until the real asset files
- * have been added and tested on mobile.
+ * Imperative Mixamo FBX loader for the existing Three.js scene.
+ * One instance owns one skeleton and mixer, allowing staff to animate
+ * independently. Call update(deltaSeconds) from the scene's render loop.
  */
-export default function MixamoCharacter({
-  modelUrl,
-  animations = {},
-  motion = "idle",
-  position = [0, 0, 0],
-  rotationY = 0,
-  scale = 1,
-  onLoadError,
-}: MixamoCharacterProps) {
-  const root = useMemo(() => new THREE.Group(), []);
-  const mixerRef = useRef<THREE.AnimationMixer | null>(null);
-  const actionsRef = useRef<Partial<Record<BakeryCharacterMotion, THREE.AnimationAction>>>({});
-  const activeActionRef = useRef<THREE.AnimationAction | null>(null);
-  const errorHandlerRef = useRef(onLoadError);
-  errorHandlerRef.current = onLoadError;
+export class MixamoCharacter {
+  readonly group = new THREE.Group();
+  private readonly loader = new FBXLoader();
+  private readonly mixer: THREE.AnimationMixer;
+  private readonly actions: Partial<Record<BakeryCharacterMotion, THREE.AnimationAction>> = {};
+  private activeAction: THREE.AnimationAction | null = null;
+  private desiredMotion: BakeryCharacterMotion = "idle";
+  private disposed = false;
+  private animationRoots: THREE.Group[] = [];
 
-  const idleUrl = animations.idle;
-  const walkingUrl = animations.walking;
-  const runningUrl = animations.running;
-  const talkingUrl = animations.talking;
+  constructor(private readonly options: MixamoCharacterOptions) {
+    const { position = [0, 0, 0], rotationY = 0, scale = 1 } = options;
+    this.group.position.set(...position);
+    this.group.rotation.y = rotationY;
+    this.group.scale.setScalar(scale);
+    this.mixer = new THREE.AnimationMixer(this.group);
+  }
 
-  useEffect(() => {
-    let cancelled = false;
-    const loader = new FBXLoader();
-    const loadedAnimationRoots: THREE.Group[] = [];
-
-    root.position.set(...position);
-    root.rotation.set(0, rotationY, 0);
-    root.scale.setScalar(scale);
-
-    const disposeObject = (object: THREE.Object3D) => {
-      object.traverse((child) => {
-        if (!(child instanceof THREE.Mesh)) return;
-        child.geometry.dispose();
-        const materials = Array.isArray(child.material) ? child.material : [child.material];
-        materials.forEach((material) => material.dispose());
-      });
-    };
-
-    const load = async () => {
-      try {
-        const character = await loader.loadAsync(modelUrl);
-        if (cancelled) {
-          disposeObject(character);
-          return;
-        }
-
-        character.traverse((child) => {
-          if (child instanceof THREE.Mesh) {
-            child.castShadow = true;
-            child.receiveShadow = true;
-            child.frustumCulled = false;
-          }
-        });
-        root.add(character);
-
-        const mixer = new THREE.AnimationMixer(character);
-        mixerRef.current = mixer;
-        const files: [BakeryCharacterMotion, string | undefined][] = [
-          ["idle", idleUrl],
-          ["walking", walkingUrl],
-          ["running", runningUrl],
-          ["talking", talkingUrl],
-        ];
-
-        await Promise.all(files.map(async ([name, url]) => {
-          if (!url) return;
-          const animationRoot = await loader.loadAsync(url);
-          loadedAnimationRoots.push(animationRoot);
-          if (cancelled || animationRoot.animations.length === 0) return;
-          const clip = animationRoot.animations[0];
-          actionsRef.current[name] = mixer.clipAction(clip);
-        }));
-
-        if (cancelled) return;
-        const initial = actionsRef.current.idle ?? actionsRef.current.walking ?? actionsRef.current.talking ?? actionsRef.current.running;
-        if (initial) {
-          initial.reset().fadeIn(0.2).play();
-          activeActionRef.current = initial;
-        }
-      } catch (cause) {
-        if (!cancelled) {
-          const error = cause instanceof Error ? cause : new Error("No se pudo cargar el personaje 3D.");
-          errorHandlerRef.current?.(error);
-        }
+  async load(): Promise<void> {
+    try {
+      const character = await this.loader.loadAsync(this.options.modelUrl);
+      if (this.disposed) {
+        this.disposeObject(character);
+        return;
       }
-    };
 
-    void load();
+      character.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          child.frustumCulled = false;
+        }
+      });
+      this.group.add(character);
 
-    return () => {
-      cancelled = true;
-      mixerRef.current?.stopAllAction();
-      mixerRef.current?.uncacheRoot(root);
-      mixerRef.current = null;
-      actionsRef.current = {};
-      activeActionRef.current = null;
-      root.children.forEach(disposeObject);
-      root.clear();
-      loadedAnimationRoots.forEach(disposeObject);
-    };
-  }, [modelUrl, idleUrl, walkingUrl, runningUrl, talkingUrl, root, position[0], position[1], position[2], rotationY, scale]);
+      const entries = Object.entries(this.options.animations ?? {}) as [BakeryCharacterMotion, string][];
+      await Promise.all(entries.map(async ([motion, url]) => {
+        const animationRoot = await this.loader.loadAsync(url);
+        this.animationRoots.push(animationRoot);
+        if (this.disposed || animationRoot.animations.length === 0) return;
+        this.actions[motion] = this.mixer.clipAction(animationRoot.animations[0]);
+      }));
 
-  useEffect(() => {
-    const next = actionsRef.current[motion];
-    if (!next || next === activeActionRef.current) return;
+      if (this.disposed) return;
+      const firstAvailable = this.actions.idle ?? this.actions.walking ?? this.actions.talking ?? this.actions.running;
+      if (firstAvailable) this.play(firstAvailable);
+      this.setMotion(this.desiredMotion);
+    } catch (cause) {
+      if (!this.disposed) {
+        const error = cause instanceof Error ? cause : new Error("No se pudo cargar el personaje 3D.");
+        this.options.onLoadError?.(error);
+      }
+    }
+  }
+
+  setMotion(motion: BakeryCharacterMotion): void {
+    this.desiredMotion = motion;
+    const next = this.actions[motion];
+    if (!next || next === this.activeAction) return;
+    this.play(next);
+  }
+
+  update(deltaSeconds: number): void {
+    if (!this.disposed) this.mixer.update(Math.min(Math.max(deltaSeconds, 0), 0.05));
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.mixer.stopAllAction();
+    this.mixer.uncacheRoot(this.group);
+    this.group.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.geometry.dispose();
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach((material) => {
+          if ("map" in material && material.map) material.map.dispose();
+          material.dispose();
+        });
+      }
+    });
+    this.animationRoots.forEach((root) => this.disposeObject(root));
+    this.animationRoots = [];
+    this.actions.idle = undefined;
+    this.actions.walking = undefined;
+    this.actions.running = undefined;
+    this.actions.talking = undefined;
+    this.activeAction = null;
+    this.group.clear();
+  }
+
+  private play(next: THREE.AnimationAction): void {
     next.reset().fadeIn(0.22).play();
-    activeActionRef.current?.fadeOut(0.22);
-    activeActionRef.current = next;
-  }, [motion]);
+    this.activeAction?.fadeOut(0.22);
+    this.activeAction = next;
+  }
 
-  useEffect(() => {
-    const mixer = mixerRef.current;
-    if (!mixer) return;
-    let frame = 0;
-    let previous = 0;
-    const tick = (time: number) => {
-      frame = window.requestAnimationFrame(tick);
-      if (previous) mixer.update(Math.min((time - previous) / 1000, 0.05));
-      previous = time;
-    };
-    frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
-  }, [modelUrl]);
-
-  return <primitive object={root} />;
+  private disposeObject(object: THREE.Object3D): void {
+    object.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return;
+      child.geometry.dispose();
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      materials.forEach((material) => material.dispose());
+    });
+  }
 }
