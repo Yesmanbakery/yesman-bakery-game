@@ -27,11 +27,11 @@ Cada jugador comienza con una pequeña panadería y progresa mediante producció
 
 **Fase: fundamentos técnicos del MVP, en revisión.**
 
-- Esquema económico y operaciones de servidor implementados en esta rama.
+- Esquema económico y operaciones de servidor implementados en rama de trabajo y PR de borrador.
 - Validación HMAC de Telegram, sesiones opacas, límites de solicitudes y límite de sesiones activas por jugador.
 - Compras de harina, producción, pedidos y recompensas con transacciones e idempotencia.
+- Progresión inicial en construcción: XP por pedido completado, eventos auditables y nivel calculado por el servidor; balance provisional pendiente de simulación.
 - Función de limpieza limitada para sesiones y ventanas de rate limit antiguas; está implementada y probada, pero todavía no tiene un programador automático configurado.
-- CI del backend aprobada: pruebas Node, comprobaciones Deno, migraciones en Supabase local, pruebas de base de datos y pruebas de economía concurrente.
 - El cliente Telegram se encuentra en el PR #2.
 - Los cambios siguen en PR de borrador y todavía no se han fusionado en `main`.
 
@@ -41,7 +41,7 @@ Cada jugador comienza con una pequeña panadería y progresa mediante producció
 - Las sesiones usan tokens opacos y el servidor conserva únicamente su hash.
 - Las operaciones económicas se ejecutan en el servidor y en transacciones.
 - El libro contable es append-only; las correcciones se hacen con movimientos compensatorios.
-- Monedas, harina, producción y ventas son valores ficticios del juego.
+- Monedas, harina, producción, ventas y experiencia son valores ficticios del juego.
 - No hay depósitos, retiros, pagos, conexión de billeteras ni integración activa de $PAN.
 - No hay una instancia remota de Supabase ni un entorno de producción conectado.
 - La limpieza automática, los límites globales/IP y las pruebas manuales desde Telegram siguen pendientes antes de abrir una prueba controlada.
@@ -55,4 +55,4 @@ Cada jugador comienza con una pequeña panadería y progresa mediante producció
 5. No habilitar operaciones financieras reales sin una revisión independiente.
 6. No desplegar ni conectar servicios remotos sin revisión y autorización.
 
-**Versión de trabajo:** 0.2
+**Versión de trabajo:** 0.3
