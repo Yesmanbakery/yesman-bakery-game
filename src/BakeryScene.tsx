@@ -657,7 +657,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     const clock = new THREE.Clock();
     let frame = 0;
     let targetX = 0;
-    let targetY = 0;\n    let previousBaking = activity.current.isBaking;\n    let ovenOpenUntil = 0;
+    let targetY = 0;
+    let previousBaking = activity.current.isBaking;
+    let ovenOpenUntil = 0;
     const onPointerMove = (event: PointerEvent) => {
       const rect = container.getBoundingClientRect();
       targetY = ((event.clientX - rect.left) / rect.width - 0.5) * 0.08;
@@ -684,6 +686,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     const animate = () => {
       frame = window.requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
+      const liveActivity = activity.current;
+      if (previousBaking && !liveActivity.isBaking) ovenOpenUntil = t + 2.8;
+      previousBaking = liveActivity.isBaking;
+      ovenDoorHinge.rotation.y = THREE.MathUtils.damp(ovenDoorHinge.rotation.y, t < ovenOpenUntil ? -1.12 : 0, 5, 1 / 60);
       if (!reducedMotion) {
         world.rotation.y += (targetY - world.rotation.y) * 0.018;
         world.rotation.x += (targetX - world.rotation.x) * 0.018;
@@ -701,7 +707,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
         });
         arms[0].rotation.z = Math.sin(t * (active.isBaking ? 4.5 : 1.4)) * (active.isBaking ? 0.48 : 0.12) - 0.18;
         arms[1].rotation.z = -Math.sin(t * (active.isBaking ? 4.5 : 1.4) + 1) * (active.isBaking ? 0.42 : 0.1) + 0.18;
-        baker.position.y = Math.sin(t * 2.1) * 0.025;\n        prepIsland.rotation.y = Math.sin(t * 0.8) * 0.018;\n        rollingPin.position.x = 0.38 + Math.sin(t * 2.8) * 0.12;\n        rollingPin.rotation.z = Math.sin(t * 2.8) * 0.12;\n        dough.scale.x = 1.25 + Math.sin(t * 1.8) * 0.06;\n        doughBall.position.y = 1.18 + Math.abs(Math.sin(t * 2.2)) * 0.025;
+        baker.position.y = Math.sin(t * 2.1) * 0.025;
+        prepIsland.rotation.y = Math.sin(t * 0.8) * 0.018;
+        rollingPin.position.x = 0.38 + Math.sin(t * 2.8) * 0.12;
+        rollingPin.rotation.z = Math.sin(t * 2.8) * 0.12;
+        dough.scale.x = 1.25 + Math.sin(t * 1.8) * 0.06;
+        doughBall.position.y = 1.18 + Math.abs(Math.sin(t * 2.2)) * 0.025;
         legs[0].rotation.x = Math.sin(t * (active.isBaking ? 5.2 : 1.5)) * (active.isBaking ? 0.18 : 0.035);
         legs[1].rotation.x = -legs[0].rotation.x;
         customer.position.y = Math.sin(t * 1.45 + 1.2) * 0.018;
@@ -711,9 +722,11 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
         cashier.group.position.y = Math.sin(t * 1.6) * 0.018;
         server.arms[0].rotation.z = Math.sin(t * 2.2) * 0.32 - 0.28;
         server.arms[1].rotation.z = -Math.sin(t * 1.9 + 1) * 0.24 + 0.1;
-        server.group.position.x = 4.35 + Math.sin(t * 0.42) * 0.22;\n        server.group.position.z = 2.2 + Math.sin(t * 0.65) * 0.34;
+        server.group.position.x = 4.35 + Math.sin(t * 0.42) * 0.22;
+        server.group.position.z = 2.2 + Math.sin(t * 0.65) * 0.34;
         server.group.rotation.y = -0.42 + Math.sin(t * 0.5) * 0.16;
-        tray.rotation.z = Math.sin(t * 2.2) * 0.045;\n        tray.position.y = 1.25 + Math.sin(t * 2.2) * 0.035;
+        tray.rotation.z = Math.sin(t * 2.2) * 0.045;
+        tray.position.y = 1.25 + Math.sin(t * 2.2) * 0.035;
         seatedGuests.forEach((guest, i) => {
           guest.position.y = 0.42 + Math.sin(t * 1.25 + i) * 0.018;
           guest.rotation.y = Math.sin(t * 0.7 + i) * 0.05;
