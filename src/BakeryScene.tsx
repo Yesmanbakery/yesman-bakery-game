@@ -55,10 +55,10 @@ function makeSignTexture() {
   return texture;
 }
 
-export default function BakeryScene({ isBaking = false, hasFreshBread = false }: { isBaking?: boolean; hasFreshBread?: boolean }) {
+export default function BakeryScene({ isBaking = false, hasFreshBread = false, deliveredOrders = 0 }: { isBaking?: boolean; hasFreshBread?: boolean; deliveredOrders?: number }) {
   const host = useRef<HTMLDivElement>(null);
-  const activity = useRef({ isBaking, hasFreshBread });
-  activity.current = { isBaking, hasFreshBread };
+  const activity = useRef({ isBaking, hasFreshBread, deliveredOrders });
+  activity.current = { isBaking, hasFreshBread, deliveredOrders };
 
   useEffect(() => {
     const container = host.current;
@@ -535,6 +535,26 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     receipt.rotation.z = Math.PI / 2; receipt.position.set(0.43, 0.27, -0.13); register.add(receipt);
     world.add(register);
 
+
+    // Animated paper bread bag travels from the cashier to the waiting customer after a sale.
+    const saleBag = new THREE.Group();
+    const bagBody = roundedBox(0.34, 0.42, 0.22, "#f6d58a");
+    bagBody.position.y = 0.21; saleBag.add(bagBody);
+    const bagFront = roundedBox(0.23, 0.18, 0.018, "#e97850");
+    bagFront.position.set(0, 0.23, 0.12); saleBag.add(bagFront);
+    const bagHandle = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.018, 8, 18, Math.PI), new THREE.MeshStandardMaterial({ color: "#9c6843" }));
+    bagHandle.position.set(0, 0.43, 0); bagHandle.rotation.z = Math.PI; saleBag.add(bagHandle);
+    saleBag.visible = false;
+    world.add(saleBag);
+
+    // A small brass service bell gives the cashier a visible interaction cue.
+    const serviceBell = new THREE.Group();
+    const bellBase = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.055, 18), new THREE.MeshStandardMaterial({ color: "#e8b94f", metalness: 0.72, roughness: 0.28 }));
+    const bellDome = new THREE.Mesh(new THREE.SphereGeometry(0.12, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#f6d36f", metalness: 0.7, roughness: 0.24 }));
+    bellDome.position.y = 0.04; serviceBell.add(bellBase, bellDome);
+    serviceBell.position.set(2.85, 1.34, 0.45);
+    world.add(serviceBell);
+
     const cashier = makeStaff("#6fbed0", "#e85b68", "#593b35", "#fff3d7");
     cashier.group.position.set(2.35, 0, -0.55);
     cashier.group.rotation.y = Math.PI;
@@ -660,6 +680,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     let targetY = 0;
     let previousBaking = activity.current.isBaking;
     let ovenOpenUntil = 0;
+    let previousDeliveredOrders = activity.current.deliveredOrders;
+    let saleStartedAt = -100;
+    let saleUntil = -100;
     const onPointerMove = (event: PointerEvent) => {
       const rect = container.getBoundingClientRect();
       targetY = ((event.clientX - rect.left) / rect.width - 0.5) * 0.08;
@@ -689,6 +712,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
       const liveActivity = activity.current;
       if (previousBaking && !liveActivity.isBaking) ovenOpenUntil = t + 2.8;
       previousBaking = liveActivity.isBaking;
+      if (liveActivity.deliveredOrders > previousDeliveredOrders) { saleStartedAt = t; saleUntil = t + 2.2; }
+      previousDeliveredOrders = liveActivity.deliveredOrders;
       ovenDoorHinge.rotation.y = THREE.MathUtils.damp(ovenDoorHinge.rotation.y, t < ovenOpenUntil ? -1.12 : 0, 5, 1 / 60);
       if (!reducedMotion) {
         world.rotation.y += (targetY - world.rotation.y) * 0.018;
@@ -717,7 +742,22 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
         legs[1].rotation.x = -legs[0].rotation.x;
         customer.position.y = Math.sin(t * 1.45 + 1.2) * 0.018;
 
-        cashier.arms[0].rotation.z = Math.sin(t * 1.7) * 0.22 - 0.15;
+
+        const serving = t < saleUntil;
+        const deliveryProgress = serving ? THREE.MathUtils.clamp((t - saleStartedAt) / 1.65, 0, 1) : 0;
+        saleBag.visible = serving;
+        if (serving) {
+          saleBag.position.set(2.7 + (-6.15 * deliveryProgress), 1.35 + Math.sin(deliveryProgress * Math.PI) * 0.52, 0.55 + deliveryProgress * 0.7);
+          saleBag.rotation.z = Math.sin(deliveryProgress * Math.PI) * -0.18;
+        }
+        serviceBell.rotation.z = serving ? Math.sin((t - saleStartedAt) * 22) * 0.16 : 0;
+        cashier.arms[0].rotation.z = serving ? Math.sin((t - saleStartedAt) * 12) * 0.52 - 0.48 : Math.sin(t * 1.7) * 0.22 - 0.15;
+        cashier.arms[1].rotation.z = serving ? -0.52 : -Math.sin(t * 1.5 + 0.7) * 0.2 + 0.12;
+        customerArms[0].rotation.z = serving ? -0.42 : Math.sin(t * 1.1) * 0.07 - 0.12;
+        customerArms[1].rotation.z = serving ? 0.42 : Math.sin(t * 0.9 + 1.5) * 0.06 + 0.1;
+        customer.rotation.y = serving ? 0.16 : -0.2 + Math.sin(t * 0.65) * 0.035;
+        if (serving) server.group.position.x = 3.0 + Math.sin((t - saleStartedAt) * 2.2) * 0.12;
+
         cashier.arms[1].rotation.z = -Math.sin(t * 1.5 + 0.7) * 0.2 + 0.12;
         cashier.group.position.y = Math.sin(t * 1.6) * 0.018;
         server.arms[0].rotation.z = Math.sin(t * 2.2) * 0.32 - 0.28;
