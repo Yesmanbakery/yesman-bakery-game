@@ -318,7 +318,7 @@ export default function BakeryScene() {
         motes.forEach((mote, i) => {
           mote.position.y += 0.0015 + (i % 3) * 0.0006;
           if (mote.position.y > 4.8) mote.position.y = 0.8;
-          mote.material.opacity = 0.28 + (Math.sin(t * 2 + i) + 1) * 0.16;
+          (mote.material as THREE.MeshBasicMaterial).opacity = 0.28 + (Math.sin(t * 2 + i) + 1) * 0.16;
         });
       }
       renderer.render(scene, camera);
