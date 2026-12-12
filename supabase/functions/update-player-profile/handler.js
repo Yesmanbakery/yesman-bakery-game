@@ -1,3 +1,4 @@
+import { isAllowedRequestOrigin } from "../_shared/request-origin.js";
 import { resolvePlayerSession } from "../_shared/player-session.js";
 import { consumeRateLimit } from "../_shared/rate-limit.js";
 import { readJsonBody } from "../_shared/request-body.js";
@@ -37,6 +38,9 @@ export function createUpdatePlayerProfileHandler({
   };
 
   return async function handleUpdatePlayerProfile(request) {
+    if (!isAllowedRequestOrigin(request, corsOrigin)) {
+      return response(403, { error: "origin_not_allowed" }, corsHeaders);
+    }
     if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
     if (request.method !== "POST") {
       return response(405, { error: "method_not_allowed" }, corsHeaders);
