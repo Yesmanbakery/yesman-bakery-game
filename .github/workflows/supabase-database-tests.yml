@@ -1,0 +1,69 @@
+name: Supabase database tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/**"
+      - "scripts/test-concurrent-economy.sh"
+      - ".github/workflows/supabase-database-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-db-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  database-tests:
+    name: Migration and database security tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js for Edge Function unit tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Run Telegram initData validation tests
+        run: node --test supabase/functions/_shared/cors.test.js supabase/functions/_shared/telegram-init-data.test.js supabase/functions/_shared/player-session.test.js supabase/functions/_shared/rate-limit.test.js supabase/functions/_shared/request-body.test.js supabase/functions/player-session/handler.test.js supabase/functions/update-player-profile/handler.test.js supabase/functions/enqueue-production/handler.test.js supabase/functions/get-bakery-state/handler.test.js supabase/functions/fulfill-order/handler.test.js supabase/functions/buy-flour/handler.test.js supabase/functions/logout-player/handler.test.js
+
+      - name: Set up Deno for Edge Function type checks
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check Edge Functions
+        run: deno check --node-modules-dir=auto supabase/functions/player-session/index.ts supabase/functions/update-player-profile/index.ts supabase/functions/enqueue-production/index.ts supabase/functions/get-bakery-state/index.ts supabase/functions/fulfill-order/index.ts supabase/functions/buy-flour/index.ts supabase/functions/logout-player/index.ts
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.6.0
+
+      - name: Start local Supabase
+        run: supabase start -x studio,imgproxy,mailpit
+
+      - name: Apply migrations to local database
+        run: supabase db reset
+
+      - name: Run database tests
+        run: supabase test db
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Export local database URL
+        run: |
+          eval "$(supabase status -o env)"
+          echo "DB_URL=$DB_URL" >> "$GITHUB_ENV"
+
+      - name: Run concurrent economy integration checks
+        run: bash scripts/test-concurrent-economy.sh

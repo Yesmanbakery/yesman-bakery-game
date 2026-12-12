@@ -1,0 +1,57 @@
+project_id = "yesman-bakery-game"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+health_timeout = "2m"
+
+[db.migrations]
+enabled = true
+schema_paths = []
+
+[db.seed]
+enabled = false
+
+[studio]
+enabled = true
+port = 54323
+
+# The test workflow does not use the local email capture server.
+[local_smtp]
+enabled = false
+
+[functions.player-session]
+# Telegram Mini Apps authenticate with signed initData, not a Supabase user JWT.
+# The Edge Function validates Telegram's HMAC before trusting the player identity.
+verify_jwt = false
+
+[functions.update-player-profile]
+# This function authenticates through the opaque player session token.
+verify_jwt = false
+
+[functions.enqueue-production]
+# The function authenticates with the opaque player session in its handler.
+verify_jwt = false
+
+[functions.get-bakery-state]
+# The handler authenticates each request with the opaque player session.
+verify_jwt = false
+
+[functions.fulfill-order]
+# The handler authenticates with the opaque player session.
+verify_jwt = false
+
+[functions.buy-flour]
+# The handler authenticates with the opaque player session.
+verify_jwt = false
+
+[functions.logout-player]
+# The handler revokes the current opaque session token using its stored hash.
+verify_jwt = false

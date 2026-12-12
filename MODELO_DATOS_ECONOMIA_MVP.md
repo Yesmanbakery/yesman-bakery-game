@@ -1,7 +1,7 @@
 # Modelo de datos y operaciones — economía del MVP
 
 **Versión:** 0.1  
-**Estado:** diseño técnico propuesto; no hay backend configurado ni migraciones ejecutadas.
+**Estado:** modelo de referencia; el esquema, las funciones SQL de billetera/ledger/entrega y sus pruebas están en desarrollo en la rama `backend/schema-foundation`. No hay Supabase remoto conectado ni integración con el juego.
 
 ## 1. Propósito
 
@@ -13,11 +13,18 @@ Tabla propuesta: `players`.
 
 Campos principales:
 - `id`: UUID interno.
-- `telegram_user_id`: identificador de Telegram almacenado como texto para evitar pérdida de precisión numérica.
+- `telegram_user_id`: obligatorio, único y almacenado como texto para evitar pérdida de precisión numérica; la migración exige solo dígitos positivos.
+- `telegram_username`: opcional, sincronizado desde los datos verificados de Telegram; puede cambiar o no existir y no se usa como clave de cuenta.
+- `display_name`: apodo visible opcional elegido por el jugador, independiente del nombre de usuario de Telegram.
 - `created_at`, `updated_at`.
 - `status`: activo o bloqueado.
 
-Regla: el servidor valida el `initData` firmado de Telegram. No acepta como identidad confiable un nombre, ID o dato enviado libremente por el cliente. La cuenta se vincula a la identidad validada.
+Reglas:
+- El servidor valida el `initData` firmado de Telegram antes de crear o recuperar el perfil. No acepta como identidad confiable un nombre, apodo, ID o dato enviado libremente por el cliente.
+- El ID de Telegram es la identidad estable de vinculación; el nombre de usuario es un dato público opcional y cambiante.
+- El jugador puede cambiar su apodo sin crear otra cuenta ni perder su progreso.
+- La interfaz muestra el apodo elegido; si no existe, utiliza el nombre de usuario de Telegram cuando esté disponible y, como último recurso, un nombre genérico.
+- La restricción única impide dos perfiles con el mismo ID. La tabla no demuestra por sí sola que el ID fue verificado: esa garantía depende de la operación de autenticación segura que aún debe implementarse.
 
 ## 3. Estado económico
 
@@ -84,8 +91,7 @@ Tabla propuesta: `bakery_order_state` y `customer_orders`.
 
 Estado del tablero por jugador:
 - `player_id`.
-- `available_slots` o contador de pedidos abiertos, máximo 6.
-- `next_order_at`.
+- `next_order_at` como referencia temporal para la reposición global.
 - `updated_at`.
 
 Pedidos:
@@ -95,7 +101,11 @@ Pedidos:
 - `quantity` (1 lote en la primera prueba).
 - `reward_coins` (25 en la primera prueba).
 - `status`: open o fulfilled.
+- `fulfilled_job_id`: trabajo completado que entrega el producto; único para impedir que un lote complete dos pedidos.
+- `fulfillment_idempotency_key`: clave única por jugador para repetir una solicitud sin pagar dos veces.
 - `created_at`, `fulfilled_at`.
+
+La función transaccional de entrega comprueba que el pedido pertenece al jugador, que el trabajo está completado y que el producto/cantidad de la receta coincide con el pedido. Vincula el trabajo y el pedido y acredita la recompensa en una sola transacción. No se permite modificar directamente el estado del pedido con el rol de servicio.
 
 Regla de recuperación propuesta:
 - Capacidad máxima: seis pedidos abiertos.
@@ -114,26 +124,24 @@ Tabla propuesta: `economy_ledger`.
 Cada movimiento registra:
 - `id`.
 - `player_id`.
-- `operation_type`: starter_grant, ingredient_reservation, operating_cost, production_refund (solo si se aprueba una regla futura), sale_revenue, purchase, reward u otro tipo explícito.
+- `operation_type`: starter_grant, ingredient_reservation, operating_cost, sale_revenue, purchase, reward o adjustment.
 - `amount_coins`: entero con signo.
 - `item_code`, `quantity_delta` cuando aplique.
 - `reference_id`: ID del trabajo, pedido u operación.
 - `idempotency_key`.
 - `created_at`.
 
-No se editan movimientos históricos para corregir saldos. Una corrección se registra como un movimiento compensatorio con motivo. El saldo y el ledger deben actualizarse dentro de la misma transacción.
+La restricción de idempotencia es única por jugador y clave. La tabla es append-only: no se permiten actualizaciones ni eliminaciones; las correcciones se registran como movimientos compensatorios con motivo. Las funciones de servidor bloquean la fila de la billetera, validan la clave y el saldo disponible y actualizan billetera y ledger dentro de la misma transacción. Una repetición idéntica devuelve el resultado existente; reutilizar la clave con datos distintos se rechaza. Las ventas solo se registran mediante la función de entrega de pedidos. El saldo inicial también se acredita mediante una entrada `starter_grant` idempotente; la billetera comienza en cero.
 
 ## 8. Operaciones transaccionales del servidor
 
-Funciones o endpoints previstos:
-1. `initialize_player`: crea el perfil, saldo y recursos iniciales una sola vez.
-2. `refresh_bakery_state`: actualiza pedidos vencidos y trabajos listos según hora del servidor.
-3. `enqueue_production`: valida receta, recursos, saldo, capacidad e idempotencia; reserva recursos.
-4. `claim_completed_production`: acredita el lote completado una sola vez.
-5. `fulfill_customer_order`: comprueba pedido abierto e inventario; descuenta producto, acredita monedas y marca pedido completado de forma atómica.
-6. `get_bakery_snapshot`: devuelve saldo, inventario, cola, pedidos y próximos tiempos.
+Funciones SQL creadas en la rama de trabajo:
+1. `initialize_player_wallet`: crea la billetera en cero y acredita el saldo inicial de 120 monedas con una entrada de ledger idempotente.
+2. `apply_coin_transaction`: registra débitos/créditos permitidos y actualiza el saldo dentro de la misma transacción. No acepta ventas directas.
+3. `fulfill_customer_order`: valida pedido, jugador, trabajo completado y producto de receta; enlaza pedido y trabajo y acredita la venta una sola vez.
+4. `apply_coin_transaction_internal`: helper interno sin permiso de ejecución para roles cliente/servicio; serializa movimientos mediante bloqueo de billetera.
 
-Los nombres son descriptivos para el diseño; todavía no son funciones creadas ni endpoints publicados.
+Estas funciones existen solo en la rama `backend/schema-foundation`; no están conectadas a Supabase remoto ni al frontend. Siguen pendientes `refresh_bakery_state`, `enqueue_production`, `claim_completed_production`, `get_bakery_snapshot` y la autenticación verificada de Telegram.
 
 ## 9. Seguridad y concurrencia
 
@@ -171,6 +179,50 @@ Los nombres son descriptivos para el diseño; todavía no son funciones creadas 
 
 ## 12. Criterio para iniciar implementación
 
-Este documento habilita el diseño de migraciones y funciones de backend, pero no significa que el backend exista. La implementación debe comenzar en un entorno de prueba, con secretos fuera del repositorio, y cada operación debe superar sus pruebas automatizadas antes de conectar la interfaz.
+El esquema inicial y las nuevas funciones SQL se aplican en una base Supabase local desechable dentro de GitHub Actions; siguen aislados en una rama de trabajo y no están fusionados ni desplegados. La autenticación de Telegram y las operaciones de producción/reposición aún no existen. Cada migración y función debe superar las pruebas automatizadas antes de conectar la interfaz.
 
 No se debe pedir al usuario que comparta contraseñas, claves privadas, semillas de recuperación ni tokens secretos en el chat.
+
+
+## 10. Sesiones autenticadas del juego
+
+La migración `20261211000400_player_sessions.sql` agrega la tabla `player_sessions`:
+
+- Cada sesión pertenece a un perfil interno `player_id`.
+- El cliente recibe un token opaco aleatorio de 256 bits con vigencia inicial de 24 horas.
+- La base de datos guarda únicamente el SHA-256 del token, nunca el token en claro.
+- La tabla tiene RLS y no concede permisos a `anon` ni `authenticated`; solo el backend confiable puede consultarla o modificarla.
+- `resolvePlayerSession` permite que futuras Edge Functions resuelvan el jugador a partir del token, comprobando hash, revocación y vencimiento.
+
+El endpoint `player-session` valida primero el `initData` firmado de Telegram, recupera el perfil por el ID verificado, rechaza perfiles bloqueados, inicializa la billetera y emite la sesión opaca.
+
+**Límites actuales:** todavía no hay endpoint de revocación/cierre de sesión, renovación, rate limiting, limpieza programada de sesiones expiradas ni endpoints económicos que consuman este token. No conectar el frontend a la economía hasta completar y probar esos controles y operaciones.
+
+
+El endpoint `update-player-profile` permite cambiar el apodo usando la sesión opaca vigente. Valida entre 2 y 32 caracteres, normaliza espacios y caracteres Unicode, y modifica el perfil identificado por la sesión; el navegador no puede indicar el ID de otro jugador. El nombre de usuario de Telegram permanece como dato opcional e independiente. La unicidad de apodos no se exige en el MVP.
+
+
+## 11. Inventario inicial del jugador
+
+La migración `20261211000500_starter_inventory.sql` incorpora `initialize_player_inventory`, una operación idempotente y exclusiva del backend:
+
+- Al crear el perfil por primera vez, entrega 12.000 gramos (12 kg) de `WHEAT_FLOUR`.
+- Registra el movimiento inicial en el ledger con una clave fija `starter-flour-v1`.
+- Si el jugador ya consumió harina, volver a inicializar no repone ni sobrescribe su cantidad.
+- El rol `service_role` no puede insertar, modificar ni borrar inventario directamente; las operaciones económicas deberán pasar por funciones SQL controladas.
+
+El inicio de sesión ahora inicializa billetera e inventario mediante funciones independientes. La producción todavía no está implementada en el servidor.
+
+
+## 12. Producción transaccional — implementación inicial en rama
+
+La migración `20261211000600_production_pipeline.sql` agrega:
+
+- Receta de referencia `BREAD_HOUSE` versión 1: 2.000 g de harina, 8 monedas de costo operativo y 300 segundos.
+- `enqueue_production`: bloquea el jugador, valida receta, capacidad, harina y saldo; reserva ingredientes, registra el costo y crea el trabajo en una transacción.
+- `refresh_bakery_state`: completa trabajos vencidos según la hora del servidor, acredita producto terminado una sola vez y hace avanzar la cola aunque el jugador haya cerrado Telegram.
+- Restricción de escrituras directas del rol de servicio sobre tablas económicas; lectura permitida para construir respuestas del servidor.
+
+La Edge Function `enqueue-production` obtiene el jugador desde el token opaco y nunca confía en un `player_id` enviado por el navegador.
+
+**Estado:** código y pruebas añadidos a la rama de desarrollo; pendientes de ejecución satisfactoria en CI. No están desplegados en Supabase remoto ni conectados al frontend.
