@@ -107,3 +107,14 @@ button{font:inherit;cursor:pointer}
 @media(max-width:430px){.play-shell{padding:12px 13px 22px}.play-demo-banner{align-items:flex-start;flex-direction:column;gap:3px}.play-demo-banner span{text-align:left}.play-wallet{gap:6px}.play-wallet>div{grid-template-columns:23px 1fr;column-gap:4px;padding:10px 6px}.play-wallet span{width:23px;height:25px;font-size:17px}.play-wallet small{font-size:6px;letter-spacing:.55px}.play-wallet b{font-size:12px}.play-scene{height:260px}.play-panel{padding:14px}.play-panel-heading h2{font-size:21px}.play-action{min-height:112px;padding:11px}.play-subheading b{font-size:15px}}
 @media(max-width:350px){.play-shell{padding-left:10px;padding-right:10px}.play-brand b{font-size:17px}.play-logo{width:46px;height:46px}.play-wallet b{font-size:11px}.play-mission div b{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Real-time 3D bakery scene */
+.play-scene{background:linear-gradient(145deg,#e6c79e,#a9774d);isolation:isolate}
+.play-scene .bakery-3d-stage{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#f6e2bd,#c18d5f 76%);touch-action:pan-y}
+.bakery-3d-canvas{display:block;width:100%;height:100%;outline:none}
+.bakery-3d-fallback{display:grid;place-items:center;color:#fff5e5;font-size:12px;font-weight:700}
+.play-scene:before{z-index:2;pointer-events:none}
+.play-scene-label,.play-scene-caption{z-index:3}
+@media(max-width:430px){.play-scene{height:280px}.play-scene .bakery-3d-stage{min-height:0}}
+@media(prefers-reduced-motion:reduce){.bakery-3d-canvas{animation:none}}
