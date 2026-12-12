@@ -1,78 +1,348 @@
-export default function BakeryScene() {
-  return (
-    <svg className="bakery-art" viewBox="0 0 760 470" role="img" aria-label="Ilustración 3D de una panadería cálida con horno, vitrina y panes">
-      <defs>
-        <linearGradient id="wall" x2="0" y2="1"><stop stopColor="#f9e8cc"/><stop offset="1" stopColor="#e8c99e"/></linearGradient>
-        <linearGradient id="floor" x2="0" y2="1"><stop stopColor="#c99562"/><stop offset="1" stopColor="#93603e"/></linearGradient>
-        <linearGradient id="wood" x2="0" y2="1"><stop stopColor="#d9a46e"/><stop offset=".48" stopColor="#a96e45"/><stop offset="1" stopColor="#75452f"/></linearGradient>
-        <linearGradient id="cream" x2="0" y2="1"><stop stopColor="#fff8e9"/><stop offset="1" stopColor="#e8d4b6"/></linearGradient>
-        <linearGradient id="metal" x2="1" y2="1"><stop stopColor="#6f7775"/><stop offset=".45" stopColor="#303b3b"/><stop offset="1" stopColor="#182324"/></linearGradient>
-        <linearGradient id="glass" x2="0" y2="1"><stop stopColor="#f8ffff" stopOpacity=".76"/><stop offset="1" stopColor="#b5d6d0" stopOpacity=".25"/></linearGradient>
-        <linearGradient id="bread" x2="0" y2="1"><stop stopColor="#ffd98b"/><stop offset=".55" stopColor="#c77b35"/><stop offset="1" stopColor="#8c4d25"/></linearGradient>
-        <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".25"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
-      </defs>
-      <rect width="760" height="470" fill="url(#wall)"/>
-      <ellipse cx="380" cy="410" rx="340" ry="34" fill="#70452c" opacity=".16" filter="url(#soft)"/>
-      <path d="M0 345H760V470H0Z" fill="url(#floor)"/>
-      <path d="M0 353H760" stroke="#f3d5ac" strokeWidth="8" opacity=".55"/>
-      <path d="M25 25H245V220H25Z" rx="18" fill="#fff4df" filter="url(#shadow)"/>
-      <rect x="38" y="38" width="194" height="168" rx="8" fill="#a9c9c4"/>
-      <path d="M38 147Q88 105 138 145T232 135V206H38Z" fill="#83a78e"/>
-      <path d="M38 169Q98 126 150 169T232 157V206H38Z" fill="#668a70"/>
-      <circle cx="190" cy="75" r="23" fill="#ffe4a1"/>
-      <path d="M134 38V206M38 122H232" stroke="#fff2d9" strokeWidth="9"/>
-      <rect x="300" y="30" width="410" height="10" rx="5" fill="#b78659"/>
-      <path d="M355 40V88M650 40V88" stroke="#8d5c3b" strokeWidth="5"/>
-      <g filter="url(#shadow)">
-        <path d="M318 84Q318 68 334 68H674Q690 68 690 84V138H318Z" fill="#fff4dc"/>
-        <path d="M318 84Q318 68 334 68H674Q690 68 690 84V95H318Z" fill="#e3c49a"/>
-        <text x="504" y="116" textAnchor="middle" fontFamily="Georgia,serif" fontSize="25" fontWeight="bold" letterSpacing="3" fill="#80543a">YESMAN BAKERY</text>
-        <path d="M420 126H588" stroke="#c58d58" strokeWidth="2"/>
-        <text x="504" y="133" textAnchor="middle" fontFamily="Arial,sans-serif" fontSize="8" letterSpacing="3" fill="#a4744d">FRESH FROM OUR OVEN</text>
-      </g>
-      <g filter="url(#shadow)">
-        <rect x="300" y="178" width="385" height="12" rx="5" fill="#815235"/>
-        <rect x="310" y="151" width="365" height="8" rx="4" fill="#d8ad7b"/>
-        <g fill="url(#bread)" stroke="#995b2f" strokeWidth="2">
-          <path d="M340 151Q343 119 372 122Q400 124 401 151Z"/>
-          <path d="M424 151Q425 115 453 119Q482 121 486 151Z"/>
-          <path d="M512 151Q516 121 543 124Q570 127 573 151Z"/>
-          <path d="M595 151Q598 119 626 122Q652 124 657 151Z"/>
-        </g>
-        <g stroke="#ffe5a9" strokeWidth="4" strokeLinecap="round"><path d="M357 132l9 9m7-13 8 11m-8-4 8 11M440 132l8 10m9-15 7 12m-8-4 9 11M529 135l8 8m8-12 8 11m-8-4 8 10M610 132l8 10m8-14 8 11"/></g>
-      </g>
-      <g filter="url(#shadow)">
-        <rect x="45" y="235" width="190" height="162" rx="18" fill="url(#wood)" stroke="#75482f" strokeWidth="7"/>
-        <rect x="63" y="253" width="154" height="122" rx="12" fill="url(#metal)" stroke="#e5bc87" strokeWidth="6"/>
-        <rect x="78" y="269" width="124" height="91" rx="10" fill="#27302e" stroke="#121d1c" strokeWidth="5"/>
-        <rect x="87" y="278" width="106" height="72" rx="8" fill="#613e2d"/>
-        <ellipse cx="140" cy="342" rx="39" ry="9" fill="#d67d36"/>
-        <path d="M115 333Q124 300 141 315Q158 295 169 333Z" fill="#ffbd59"/>
-        <path d="M129 321q8-13 14 0m5-2q8-12 13 1" stroke="#fff0b4" strokeWidth="4" fill="none" strokeLinecap="round"/>
-        <circle cx="87" cy="246" r="4" fill="#ffe1a8"/><circle cx="193" cy="246" r="4" fill="#ffe1a8"/>
-        <circle cx="140" cy="385" r="5" fill="#f3d3a1"/>
-      </g>
-      <g filter="url(#shadow)">
-        <path d="M265 286H718V408H265Z" fill="url(#wood)" stroke="#75482f" strokeWidth="6"/>
-        <path d="M245 278Q245 264 261 264H719Q735 264 735 280V302H245Z" fill="#f9ead0" stroke="#bd8d5c" strokeWidth="7"/>
-        <path d="M275 282H704V356H275Z" fill="url(#glass)" stroke="#fff9ed" strokeWidth="5"/>
-        <path d="M281 340H700" stroke="#fff8e9" strokeWidth="5" opacity=".85"/>
-        <path d="M283 302H698" stroke="#ffffff" strokeWidth="3" opacity=".55"/>
-        <g fill="url(#bread)" stroke="#a26031" strokeWidth="2">
-          <ellipse cx="338" cy="330" rx="31" ry="13"/><ellipse cx="426" cy="330" rx="31" ry="13"/><ellipse cx="516" cy="330" rx="31" ry="13"/><ellipse cx="610" cy="330" rx="31" ry="13"/>
-        </g>
-        <g stroke="#ffe7b0" strokeWidth="3" strokeLinecap="round"><path d="M324 325l8 7m3-10 8 8m-2-9 8 8M412 325l8 7m3-10 8 8m-2-9 8 8M502 325l8 7m3-10 8 8m-2-9 8 8M596 325l8 7m3-10 8 8m-2-9 8 8"/></g>
-        <rect x="282" y="365" width="420" height="33" rx="5" fill="#70442e" opacity=".6"/>
-        <text x="492" y="387" textAnchor="middle" fontFamily="Georgia,serif" fontSize="18" fontWeight="bold" letterSpacing="5" fill="#fff0d4">HECHO CON AMOR</text>
-      </g>
-      <g filter="url(#shadow)">
-        <path d="M20 335Q22 305 48 306Q75 305 79 335L73 375H27Z" fill="#b9794b"/>
-        <path d="M26 324Q47 307 72 324L67 339H31Z" fill="#d69b68"/>
-        <path d="M48 312Q22 286 31 267Q52 279 52 304Q51 272 72 260Q81 286 58 310" fill="#5f8b62"/>
-        <path d="M45 309Q35 278 48 252Q65 278 53 309" fill="#7ca276"/>
-      </g>
-      <g fill="#fff3dc" opacity=".65"><circle cx="270" cy="220" r="3"/><circle cx="710" cy="218" r="4"/><circle cx="260" cy="55" r="3"/></g>
-    </svg>
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+function roundedBox(w: number, h: number, d: number, color: THREE.ColorRepresentation, radius = 0.06) {
+  const geometry = new THREE.BoxGeometry(w, h, d);
+  const material = new THREE.MeshStandardMaterial({ color, roughness: 0.72 });
+  return new THREE.Mesh(geometry, material);
+}
+
+function loaf(color = "#c9823e") {
+  const group = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.SphereGeometry(0.34, 24, 18),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.78 })
   );
+  body.scale.set(1.18, 0.68, 0.78);
+  group.add(body);
+  const crust = new THREE.MeshStandardMaterial({ color: "#f3c17a", roughness: 0.86 });
+  for (let i = -1; i <= 1; i++) {
+    const score = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.012, 6, 24, Math.PI * 0.72), crust);
+    score.rotation.x = Math.PI / 2;
+    score.rotation.z = -0.3;
+    score.position.set(i * 0.16, 0.18, 0.02);
+    score.scale.set(0.72, 0.72, 1);
+    group.add(score);
+  }
+  return group;
+}
+
+function makeSignTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const gradient = ctx.createLinearGradient(0, 0, 1024, 256);
+  gradient.addColorStop(0, "#fff0d1");
+  gradient.addColorStop(0.5, "#f6dfb8");
+  gradient.addColorStop(1, "#e8c28f");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 1024, 256);
+  ctx.strokeStyle = "#a87548";
+  ctx.lineWidth = 10;
+  ctx.strokeRect(14, 14, 996, 228);
+  ctx.fillStyle = "#69452e";
+  ctx.textAlign = "center";
+  ctx.font = "bold 94px Georgia";
+  ctx.fillText("YESMAN BAKERY", 512, 130);
+  ctx.fillStyle = "#a16d43";
+  ctx.font = "bold 25px Arial";
+  ctx.letterSpacing = "12px";
+  ctx.fillText("FRESH FROM OUR OVEN", 512, 190);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+export default function BakeryScene() {
+  const host = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = host.current;
+    if (!container) return;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    } catch {
+      container.classList.add("bakery-3d-fallback");
+      container.textContent = "Tu panadería está tomando forma…";
+      return;
+    }
+
+    const width = Math.max(1, container.clientWidth);
+    const height = Math.max(1, container.clientHeight);
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.domElement.className = "bakery-3d-canvas";
+    renderer.domElement.setAttribute("aria-label", "Panadería tridimensional YESMAN BAKERY");
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#d8b58b");
+    scene.fog = new THREE.Fog("#d8b58b", 13, 25);
+
+    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 80);
+    camera.position.set(8.8, 7.2, 11.8);
+    camera.lookAt(0, 1.35, 0);
+
+    const world = new THREE.Group();
+    scene.add(world);
+
+    scene.add(new THREE.HemisphereLight("#fff3dc", "#75503a", 2.05));
+    const key = new THREE.DirectionalLight("#fff0d4", 3.2);
+    key.position.set(-5, 10, 7);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.left = -9;
+    key.shadow.camera.right = 9;
+    key.shadow.camera.top = 9;
+    key.shadow.camera.bottom = -9;
+    scene.add(key);
+    const warm = new THREE.PointLight("#ffb65e", 2.1, 9);
+    warm.position.set(-2.2, 2.2, 1.5);
+    scene.add(warm);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(16, 13),
+      new THREE.MeshStandardMaterial({ color: "#b98558", roughness: 0.9 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.03;
+    floor.receiveShadow = true;
+    world.add(floor);
+
+    // Back and side walls form a small open-front 3D bakery diorama.
+    const backWall = roundedBox(12, 5.8, 0.28, "#ead2ad");
+    backWall.position.set(0, 2.85, -3.65);
+    backWall.castShadow = true;
+    backWall.receiveShadow = true;
+    world.add(backWall);
+    const sideWall = roundedBox(0.28, 5.8, 7.3, "#d9b98e");
+    sideWall.position.set(-6, 2.85, 0);
+    sideWall.castShadow = true;
+    world.add(sideWall);
+
+    // Warm timber floor inlays.
+    for (let z = -2.8; z <= 2.8; z += 0.8) {
+      const seam = roundedBox(11.8, 0.018, 0.018, "#8c5b3c");
+      seam.position.set(0, 0.005, z);
+      world.add(seam);
+    }
+
+    // Large window and its sunlit panes.
+    const windowFrame = roundedBox(2.65, 2.25, 0.16, "#8c5c3d");
+    windowFrame.position.set(-3.65, 3.35, -3.43);
+    world.add(windowFrame);
+    const windowGlass = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.42, 2.02),
+      new THREE.MeshStandardMaterial({ color: "#a9c9c4", emissive: "#486d68", emissiveIntensity: 0.22, roughness: 0.25 })
+    );
+    windowGlass.position.set(-3.65, 3.35, -3.33);
+    world.add(windowGlass);
+    const crossbar = roundedBox(2.48, 0.09, 0.12, "#f6e4c7");
+    crossbar.position.set(-3.65, 3.35, -3.22);
+    world.add(crossbar);
+    const upright = roundedBox(0.09, 2.05, 0.12, "#f6e4c7");
+    upright.position.set(-3.65, 3.35, -3.21);
+    world.add(upright);
+    const sun = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), new THREE.MeshBasicMaterial({ color: "#ffe4a1" }));
+    sun.position.set(-4.35, 3.95, -3.17);
+    world.add(sun);
+
+    // Brand plaque.
+    const sign = roundedBox(4.8, 1.08, 0.2, "#9a6842");
+    sign.position.set(1.45, 4.2, -3.38);
+    world.add(sign);
+    const signTexture = makeSignTexture();
+    if (signTexture) {
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(4.58, 0.88), new THREE.MeshBasicMaterial({ map: signTexture }));
+      face.position.set(1.45, 4.2, -3.265);
+      world.add(face);
+    }
+
+    // Back shelves with baskets and bread.
+    for (let y = 1.65; y <= 2.75; y += 1.1) {
+      const shelf = roundedBox(3.25, 0.12, 0.72, "#9c6843");
+      shelf.position.set(1.4, y, -2.95);
+      world.add(shelf);
+      for (let i = 0; i < 4; i++) {
+        const basket = roundedBox(0.62, 0.2, 0.5, "#c28c55");
+        basket.position.set(0.15 + i * 0.82, y + 0.15, -2.92);
+        world.add(basket);
+        const bread = loaf(i % 2 ? "#d28b43" : "#b96f36");
+        bread.scale.setScalar(0.55);
+        bread.position.set(0.15 + i * 0.82, y + 0.34, -2.9);
+        world.add(bread);
+      }
+    }
+
+    // Oven with metal body, dark glass and glowing baking chamber.
+    const ovenBase = roundedBox(2.05, 1.8, 1.55, "#493d35", 0.1);
+    ovenBase.position.set(-3.65, 0.98, -1.85);
+    ovenBase.castShadow = true;
+    ovenBase.receiveShadow = true;
+    world.add(ovenBase);
+    const ovenTrim = roundedBox(1.72, 1.36, 0.12, "#a8aaa3");
+    ovenTrim.position.set(-3.65, 1.05, -1.02);
+    world.add(ovenTrim);
+    const ovenDoor = new THREE.Mesh(
+      new THREE.BoxGeometry(1.48, 1.12, 0.08),
+      new THREE.MeshStandardMaterial({ color: "#273332", metalness: 0.55, roughness: 0.22, emissive: "#b84b16", emissiveIntensity: 0.18 })
+    );
+    ovenDoor.position.set(-3.65, 1.05, -0.94);
+    world.add(ovenDoor);
+    const ovenWindow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.12, 0.78),
+      new THREE.MeshBasicMaterial({ color: "#ff9a3d", transparent: true, opacity: 0.28 })
+    );
+    ovenWindow.position.set(-3.65, 1.08, -0.885);
+    world.add(ovenWindow);
+    const handle = roundedBox(0.72, 0.09, 0.12, "#d6c6a8");
+    handle.position.set(-3.65, 1.72, -0.82);
+    world.add(handle);
+    const ovenFlame = new THREE.Mesh(
+      new THREE.SphereGeometry(0.27, 16, 12),
+      new THREE.MeshBasicMaterial({ color: "#ffad42", transparent: true, opacity: 0.85 })
+    );
+    ovenFlame.scale.set(1.5, 0.55, 0.45);
+    ovenFlame.position.set(-3.65, 0.72, -0.82);
+    world.add(ovenFlame);
+    const ovenLight = new THREE.PointLight("#ff8a32", 1.4, 3.5);
+    ovenLight.position.set(-3.65, 1.1, -0.35);
+    world.add(ovenLight);
+
+    // Main counter and glass pastry display.
+    const counter = roundedBox(6.0, 1.0, 1.25, "#875638");
+    counter.position.set(0.75, 0.58, 0.95);
+    counter.castShadow = true;
+    counter.receiveShadow = true;
+    world.add(counter);
+    const counterTop = roundedBox(6.25, 0.16, 1.42, "#f1dfc4");
+    counterTop.position.set(0.75, 1.17, 0.95);
+    world.add(counterTop);
+    const glass = new THREE.Mesh(
+      new THREE.BoxGeometry(5.5, 0.82, 0.88),
+      new THREE.MeshPhysicalMaterial({ color: "#d9f1ed", transparent: true, opacity: 0.17, roughness: 0.08, metalness: 0.05, transmission: 0.45, thickness: 0.1 })
+    );
+    glass.position.set(0.75, 1.68, 0.88);
+    world.add(glass);
+    const displayShelf = roundedBox(5.35, 0.08, 0.76, "#ead5b6");
+    displayShelf.position.set(0.75, 1.38, 0.91);
+    world.add(displayShelf);
+
+    const displayBreads: THREE.Group[] = [];
+    for (let i = 0; i < 5; i++) {
+      const item = loaf(i % 2 ? "#c67b39" : "#e0a04d");
+      item.scale.set(0.74, 0.72, 0.74);
+      item.position.set(-1.35 + i * 1.05, 1.65, 0.88);
+      world.add(item);
+      displayBreads.push(item);
+    }
+
+    // Hanging warm pendant lamps.
+    for (const x of [-2.2, 2.7]) {
+      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.72), new THREE.MeshStandardMaterial({ color: "#725038" }));
+      cable.position.set(x, 4.15, -0.35);
+      world.add(cable);
+      const shade = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.34, 32, 1, true), new THREE.MeshStandardMaterial({ color: "#d59a59", side: THREE.DoubleSide, metalness: 0.12, roughness: 0.5 }));
+      shade.position.set(x, 3.72, -0.35);
+      shade.rotation.x = Math.PI;
+      world.add(shade);
+      const lamp = new THREE.PointLight("#ffd18b", 1.1, 5);
+      lamp.position.set(x, 3.55, -0.35);
+      world.add(lamp);
+    }
+
+    // Plant adds a little life to the corner.
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.2, 0.48, 20), new THREE.MeshStandardMaterial({ color: "#b9784c" }));
+    pot.position.set(4.85, 0.24, -2.25);
+    world.add(pot);
+    for (let i = 0; i < 7; i++) {
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), new THREE.MeshStandardMaterial({ color: i % 2 ? "#62865c" : "#789b69", roughness: 0.8 }));
+      leaf.scale.set(0.55, 1.65, 0.48);
+      leaf.position.set(4.85 + Math.cos(i * 0.9) * 0.25, 0.8 + (i % 3) * 0.12, -2.25 + Math.sin(i * 0.9) * 0.22);
+      leaf.rotation.z = Math.cos(i * 0.9) * 0.55;
+      world.add(leaf);
+    }
+
+    // Floating warm dust motes.
+    const motes: THREE.Mesh[] = [];
+    for (let i = 0; i < 18; i++) {
+      const mote = new THREE.Mesh(new THREE.SphereGeometry(0.025 + (i % 3) * 0.009, 8, 8), new THREE.MeshBasicMaterial({ color: "#fff0c5", transparent: true, opacity: 0.55 }));
+      mote.position.set(-4.5 + (i * 0.53) % 9, 1.2 + (i % 5) * 0.48, -1.6 + (i % 4) * 0.8);
+      world.add(mote);
+      motes.push(mote);
+    }
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const clock = new THREE.Clock();
+    let frame = 0;
+    let targetX = 0;
+    let targetY = 0;
+    const onPointerMove = (event: PointerEvent) => {
+      const rect = container.getBoundingClientRect();
+      targetY = ((event.clientX - rect.left) / rect.width - 0.5) * 0.08;
+      targetX = ((event.clientY - rect.top) / rect.height - 0.5) * 0.035;
+    };
+    container.addEventListener("pointermove", onPointerMove);
+
+    const resize = () => {
+      if (!container || !renderer) return;
+      const w = Math.max(1, container.clientWidth);
+      const h = Math.max(1, container.clientHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(container);
+
+    const animate = () => {
+      frame = window.requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (!reducedMotion) {
+        world.rotation.y += (targetY - world.rotation.y) * 0.018;
+        world.rotation.x += (targetX - world.rotation.x) * 0.018;
+        ovenFlame.scale.y = 0.48 + Math.sin(t * 8) * 0.12;
+        ovenFlame.scale.x = 1.35 + Math.sin(t * 5.2) * 0.18;
+        ovenLight.intensity = 1.1 + Math.sin(t * 7) * 0.32;
+        displayBreads.forEach((bread, i) => { bread.position.y = 1.65 + Math.sin(t * 1.6 + i) * 0.018; });
+        motes.forEach((mote, i) => {
+          mote.position.y += 0.0015 + (i % 3) * 0.0006;
+          if (mote.position.y > 4.8) mote.position.y = 0.8;
+          mote.material.opacity = 0.28 + (Math.sin(t * 2 + i) + 1) * 0.16;
+        });
+      }
+      renderer.render(scene, camera);
+    };
+    animate();
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      container.removeEventListener("pointermove", onPointerMove);
+      scene.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach((material) => {
+            if ("map" in material && material.map) material.map.dispose();
+            material.dispose();
+          });
+        }
+      });
+      renderer.dispose();
+      renderer.domElement.remove();
+    };
+  }, []);
+
+  return <div className="bakery-3d-stage" ref={host} role="img" aria-label="Escena tridimensional animada de YESMAN BAKERY" />;
 }
