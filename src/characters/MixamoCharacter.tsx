@@ -53,6 +53,11 @@ export class MixamoCharacter {
         }
       });
       this.group.add(character);
+      // The base FBX may already contain the Talking clip (the current Chad export does).
+      // Reuse it instead of requiring a duplicate animation-only download.
+      if (character.animations.length > 0) {
+        this.actions.talking = this.mixer.clipAction(character.animations[0]);
+      }
 
       const entries = Object.entries(this.options.animations ?? {}) as [BakeryCharacterMotion, string][];
       // Animation files are optional: a missing clip must not prevent the
@@ -78,7 +83,7 @@ export class MixamoCharacter {
       }));
 
       if (this.disposed) return;
-      const firstAvailable = this.actions.idle ?? this.actions.walking ?? this.actions.talking ?? this.actions.running;
+      const firstAvailable = this.actions.idle ?? this.actions.talking ?? this.actions.walking ?? this.actions.running;
       if (firstAvailable) this.play(firstAvailable);
       this.setMotion(this.desiredMotion);
     } catch (cause) {
