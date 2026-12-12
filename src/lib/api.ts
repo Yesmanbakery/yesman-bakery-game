@@ -30,7 +30,7 @@ export type BakeryState = {
   serverTime: string;
 };
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, "");
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\\/$/, "");
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 // Session token deliberately lives only in this module's memory.
@@ -77,6 +77,16 @@ async function request<T>(
   return payload as T;
 }
 
+function createIdempotencyKey(prefix: string): string {
+  if (!globalThis.crypto?.getRandomValues) {
+    throw new Error("secure_random_unavailable");
+  }
+  const bytes = new Uint8Array(16);
+  globalThis.crypto.getRandomValues(bytes);
+  const random = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${prefix}:${random}`;
+}
+
 export async function createPlayerSession(): Promise<SessionResponse> {
   const initData = getTelegramInitData();
   if (!initData) throw new Error("telegram_launch_required");
@@ -94,6 +104,46 @@ export function getBakeryState(): Promise<BakeryState> {
   return request<BakeryState>("get-bakery-state", {
     method: "GET",
     authenticated: true,
+  });
+}
+
+export function buyFlour(kilograms: number): Promise<unknown> {
+  return request("buy-flour", {
+    method: "POST",
+    authenticated: true,
+    body: { kilograms, idempotencyKey: createIdempotencyKey("flour") },
+  });
+}
+
+export function enqueueProduction(): Promise<unknown> {
+  return request("enqueue-production", {
+    method: "POST",
+    authenticated: true,
+    body: {
+      recipeCode: "BREAD_HOUSE",
+      recipeVersion: 1,
+      idempotencyKey: createIdempotencyKey("production"),
+    },
+  });
+}
+
+export function fulfillCustomerOrder(orderId: string, productionJobId: string): Promise<unknown> {
+  return request("fulfill-order", {
+    method: "POST",
+    authenticated: true,
+    body: {
+      orderId,
+      productionJobId,
+      idempotencyKey: createIdempotencyKey("order"),
+    },
+  });
+}
+
+export function updatePlayerProfile(displayName: string): Promise<unknown> {
+  return request("update-player-profile", {
+    method: "POST",
+    authenticated: true,
+    body: { displayName },
   });
 }
 
