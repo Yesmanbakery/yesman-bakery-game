@@ -82,10 +82,10 @@ export default function BrowserBakeryDemo() {
     setNotice("¡Horno eficiente instalado! Los siguientes lotes tardan 15 segundos en la demo.");
   }
   function claimMission(id: string) {
-    const mission = mission.find(item => item.id === id);
-    if (!mission || !mission.done || mission.claimed) return;
-    setGame(g => g.claimedMissions.includes(id) ? g : { ...g, xp: g.xp + mission.reward, claimedMissions: [...g.claimedMissions, id] });
-    setNotice("¡Misión completada! +" + mission.reward + " XP.");
+    const selectedMission = mission.find(item => item.id === id);
+    if (!selectedMission || !selectedMission.done || selectedMission.claimed) return;
+    setGame(g => g.claimedMissions.includes(id) ? g : { ...g, xp: g.xp + selectedMission.reward, claimedMissions: [...g.claimedMissions, id] });
+    setNotice("¡Misión completada! +" + selectedMission.reward + " XP.");
   }
   function reset() {
     setGame(INITIAL); setShowReset(false); setNotice("Partida reiniciada. ¡A construir tu panadería!");
