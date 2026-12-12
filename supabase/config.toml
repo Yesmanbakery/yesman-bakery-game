@@ -23,8 +23,8 @@ enabled = false
 enabled = true
 port = 54323
 
-# The test workflow does not use email capture; avoid binding the default 54324 port.
-[inbucket]
+# The test workflow does not use the local email capture server.
+[local_smtp]
 enabled = false
 
 [functions.player-session]
