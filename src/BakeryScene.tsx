@@ -87,8 +87,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#d8b58b");
-    scene.fog = new THREE.Fog("#d8b58b", 13, 25);
+    scene.background = new THREE.Color("#8fd8d1");
+    scene.fog = new THREE.Fog("#a8e5dc", 15, 28);
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 80);
     camera.position.set(8.8, 7.2, 11.8);
@@ -97,8 +97,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     const world = new THREE.Group();
     scene.add(world);
 
-    scene.add(new THREE.HemisphereLight("#fff3dc", "#75503a", 2.05));
-    const key = new THREE.DirectionalLight("#fff0d4", 3.2);
+    scene.add(new THREE.HemisphereLight("#fff7e8", "#426b68", 2.25));
+    const key = new THREE.DirectionalLight("#fff4dc", 3.5);
     key.position.set(-5, 10, 7);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
@@ -107,13 +107,13 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     key.shadow.camera.top = 9;
     key.shadow.camera.bottom = -9;
     scene.add(key);
-    const warm = new THREE.PointLight("#ffb65e", 2.1, 9);
+    const warm = new THREE.PointLight("#ff8b58", 2.35, 10);
     warm.position.set(-2.2, 2.2, 1.5);
     scene.add(warm);
 
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(16, 13),
-      new THREE.MeshStandardMaterial({ color: "#b98558", roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ color: "#d98b58", roughness: 0.86 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.03;
@@ -121,15 +121,24 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     world.add(floor);
 
     // Back and side walls form a small open-front 3D bakery diorama.
-    const backWall = roundedBox(12, 5.8, 0.28, "#ead2ad");
+    const backWall = roundedBox(12, 5.8, 0.28, "#ffe0a8");
     backWall.position.set(0, 2.85, -3.65);
     backWall.castShadow = true;
     backWall.receiveShadow = true;
     world.add(backWall);
-    const sideWall = roundedBox(0.28, 5.8, 7.3, "#d9b98e");
+    const sideWall = roundedBox(0.28, 5.8, 7.3, "#69c9bd");
     sideWall.position.set(-6, 2.85, 0);
     sideWall.castShadow = true;
     world.add(sideWall);
+
+
+    // Saturated accent lighting gives the bakery a cheerful, toy-like storybook identity.
+    const tealBounce = new THREE.PointLight("#4bd7c5", 0.9, 7);
+    tealBounce.position.set(4.4, 2.6, -1.4);
+    world.add(tealBounce);
+    const berryBounce = new THREE.PointLight("#ff6f91", 0.65, 6);
+    berryBounce.position.set(1.8, 2.4, 1.8);
+    world.add(berryBounce);
 
     // Warm timber floor inlays.
     for (let z = -2.8; z <= 2.8; z += 0.8) {
@@ -139,12 +148,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     }
 
     // Large window and its sunlit panes.
-    const windowFrame = roundedBox(2.65, 2.25, 0.16, "#8c5c3d");
+    const windowFrame = roundedBox(2.65, 2.25, 0.16, "#e97850");
     windowFrame.position.set(-3.65, 3.35, -3.43);
     world.add(windowFrame);
     const windowGlass = new THREE.Mesh(
       new THREE.PlaneGeometry(2.42, 2.02),
-      new THREE.MeshStandardMaterial({ color: "#a9c9c4", emissive: "#486d68", emissiveIntensity: 0.22, roughness: 0.25 })
+      new THREE.MeshStandardMaterial({ color: "#76dce8", emissive: "#1b8795", emissiveIntensity: 0.28, roughness: 0.2 })
     );
     windowGlass.position.set(-3.65, 3.35, -3.33);
     world.add(windowGlass);
@@ -159,7 +168,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     world.add(sun);
 
     // Brand plaque.
-    const sign = roundedBox(4.8, 1.08, 0.2, "#9a6842");
+    const sign = roundedBox(4.8, 1.08, 0.2, "#e85d52");
     sign.position.set(1.45, 4.2, -3.38);
     world.add(sign);
     const signTexture = makeSignTexture();
@@ -310,7 +319,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     baker.position.set(3.45, 0, 1.45);
     world.add(baker);
     const uniform = new THREE.MeshStandardMaterial({ color: "#f3e8d5", roughness: 0.82 });
-    const apron = new THREE.MeshStandardMaterial({ color: "#a85f37", roughness: 0.76 });
+    const apron = new THREE.MeshStandardMaterial({ color: "#e85b55", roughness: 0.72 });
     const skin = new THREE.MeshStandardMaterial({ color: "#d99a70", roughness: 0.82 });
     const dark = new THREE.MeshStandardMaterial({ color: "#49352b", roughness: 0.8 });
     const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 0.48, 5, 10), uniform);
@@ -371,7 +380,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false }:
     customer.position.set(-1.9, 0, 2.05);
     customer.rotation.y = -0.2;
     world.add(customer);
-    const customerCoat = new THREE.MeshStandardMaterial({ color: "#4c7890", roughness: 0.78 });
+    const customerCoat = new THREE.MeshStandardMaterial({ color: "#397fce", roughness: 0.72 });
     const customerSkin = new THREE.MeshStandardMaterial({ color: "#c98761", roughness: 0.82 });
     const customerHair = new THREE.MeshStandardMaterial({ color: "#4b3028", roughness: 0.9 });
     const customerBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.5, 5, 10), customerCoat);
