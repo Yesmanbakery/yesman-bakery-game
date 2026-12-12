@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - backend/schema-foundation
     paths:
       - "supabase/**"
       - "scripts/test-concurrent-economy.sh"
