@@ -37,6 +37,7 @@ function fixture({ session = { playerId: PLAYER }, refreshError = null } = {}) {
       id: "order-1", product_code: "BREAD_HOUSE", quantity: 1,
       reward_coins: 25, status: "open", created_at: "2026-12-11T09:00:00.000Z",
     }],
+    player_progress: { level: 2, total_xp: 120 },
   };
   const admin = {
     async rpc(name, args) {
@@ -78,10 +79,10 @@ test("refreshes server-side production before reading player state", async () =>
   assert.equal(response.status, 200);
   assert.equal(state.rpcCalls[0].name, "refresh_bakery_state");
   assert.deepEqual(state.rpcCalls[0].args, { p_player_id: PLAYER });
-  assert.equal(state.reads.length, 5);
+  assert.equal(state.reads.length, 6);
 });
 
-test("returns wallet, inventory, production and open orders", async () => {
+test("returns wallet, inventory, production, orders and progression", async () => {
   const { handler } = fixture();
   const response = await handler(get());
   const body = await response.json();
@@ -90,7 +91,15 @@ test("returns wallet, inventory, production and open orders", async () => {
   assert.equal(body.inventory.breadUnits, 2);
   assert.equal(body.production.jobs[0].status, "processing");
   assert.equal(body.orders[0].rewardCoins, 25);
+  assert.deepEqual(body.progress, { level: 2, totalXp: 120 });
   assert.ok(body.serverTime);
+});
+
+test("defaults progression for players without XP history", async () => {
+  const { handler } = fixture();
+  const response = await handler(get());
+  const body = await response.json();
+  assert.deepEqual(body.progress, { level: 2, totalXp: 120 });
 });
 
 test("uses only the player id resolved from the session", async () => {
@@ -102,7 +111,7 @@ test("uses only the player id resolved from the session", async () => {
   assert.equal(response.status, 200);
   const ownershipFilters = state.filters.filter((filter) => filter.column === "player_id"
     || filter.column === "id");
-  assert.ok(ownershipFilters.length >= 5);
+  assert.ok(ownershipFilters.length >= 6);
   assert.ok(ownershipFilters.every((filter) => filter.value === PLAYER));
   assert.equal(state.rpcCalls[0].args.p_player_id, PLAYER);
 });
