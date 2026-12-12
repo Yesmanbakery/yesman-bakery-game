@@ -114,12 +114,18 @@ Las herramientas y tecnologías definitivas se elegirán antes de programar.
 
 10. Estado actual
 
-Proyecto nuevo.
+- Existe una demo web jugable de prueba en una rama de integración, con datos ficticios guardados en el navegador.
+- Se realizó una prueba manual desde teléfono del flujo básico: producción, entrega, misiones, compra de harina, mejora de horno y progresión de nivel.
+- En la demo, Panadería es la pantalla de gestión, Obrador la sección de producción y Almacén la tienda de abastecimiento/equipos. Entregar pedido es una acción de Panadería, no una pestaña independiente.
+- La receta Pan de la casa mostró 20 segundos con horno tradicional y 15 segundos indicados después de comprar Horno eficiente I.
+- Los valores económicos y tiempos de la demo son provisionales y no representan el balance definitivo.
+- Hay pendientes de UX y verificación: indicador 01 / 03 sin significado confirmado, feedback visual insuficiente de botones, flujo Preparar pan que inicia producción al navegar a Obrador, medición del temporizador mejorado y contador visible de misiones.
+- La demo no está conectada a Telegram real, Supabase remoto, $PAN, wallets ni pagos.
+- No se ha autorizado merge a main ni despliegue de producción.
+
+Informe detallado de resultados y pendientes: docs/MANUAL_PLAYTEST_REPORT_V1.md
 
 Repositorio: yesman-bakery-game
-
 Rama principal: main
-
-Versión de planificación: 0.1
-
-Estado: planificación y preparación técnica.
+Versión de planificación: 0.2
+Estado: prototipo web jugable en validación manual; correcciones UX y verificaciones pendientes.
