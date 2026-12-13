@@ -398,8 +398,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         world.add(basket);
         const bread = loaf(i % 2 ? "#d28b43" : "#b96f36");
         bread.scale.setScalar(0.55);
-        // Lift each loaf fully above the basket rim so it rests visibly on the display.
-        bread.position.set(0.15 + i * 0.82, y + 0.43, -2.9);
+        // Align each loaf base with the basket rim so it visibly rests on the display without clipping.
+        bread.position.set(0.15 + i * 0.82, y + 0.377, -2.9);
         world.add(bread);
       }
     }
