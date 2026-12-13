@@ -310,3 +310,23 @@ body{background:radial-gradient(ellipse at 50% -12%,#ffbd78 0,#f36d63 38%,#4c477
  .play-demo-banner span,.play-notice{font-size:11px}
  .play-tabs button small{font-size:9px}
 }
+
+
+/* Final contrast corrections for the chocolate-and-gold interface. */
+.play-tabs button{color:#f3dfc2}
+.play-tabs button.selected{color:#fff}
+.play-level small{color:#67452d}
+.play-level b{color:#4b2d1c}
+.play-panel-heading>span{color:#f7d98b}
+.play-demo-banner span{color:#f7e4c5}
+.play-footer,.play-footer button{color:#f0d7b5}
+.play-notice{color:#fff0d8}
+.play-action:not(.main-action){color:#fff2df}
+.play-action:not(.main-action) small{color:#ead2b2}
+.play-secondary{color:#54351f}
+.play-store-item button{color:#4d301e}
+.play-shell button:focus-visible{outline-color:#ffe28a}
+@media(max-width:430px){
+  .play-tabs button{color:#f3dfc2}
+  .play-tabs button.selected{color:#fff}
+}
