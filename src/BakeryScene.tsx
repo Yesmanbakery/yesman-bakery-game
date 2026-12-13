@@ -398,7 +398,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         world.add(basket);
         const bread = loaf(i % 2 ? "#d28b43" : "#b96f36");
         bread.scale.setScalar(0.55);
-        bread.position.set(0.15 + i * 0.82, y + 0.34, -2.9);
+        // Lift each loaf fully above the basket rim so it rests visibly on the display.
+        bread.position.set(0.15 + i * 0.82, y + 0.43, -2.9);
         world.add(bread);
       }
     }
@@ -1010,17 +1011,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       world.add(lamp);
     }
 
-    // Plant adds a little life to the corner.
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.2, 0.48, 20), new THREE.MeshStandardMaterial({ color: "#b9784c" }));
-    pot.position.set(4.85, 0.24, -2.25);
-    world.add(pot);
-    for (let i = 0; i < 7; i++) {
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), new THREE.MeshStandardMaterial({ color: i % 2 ? "#62865c" : "#789b69", roughness: 0.8 }));
-      leaf.scale.set(0.55, 1.65, 0.48);
-      leaf.position.set(4.85 + Math.cos(i * 0.9) * 0.25, 0.8 + (i % 3) * 0.12, -2.25 + Math.sin(i * 0.9) * 0.22);
-      leaf.rotation.z = Math.cos(i * 0.9) * 0.55;
-      world.add(leaf);
-    }
+    // The rear display corner stays clear: the separate floor plant above is the single corner plant.
+    // Removing this overlapping duplicate keeps foliage and pot out of the pastry cabinet and shelf.
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const clock = new THREE.Clock();
