@@ -28,3 +28,18 @@
  .tg-resources article{padding:11px 7px}
  .tg-resources article strong{font-size:13px}
 }
+
+
+/* Minimum readable type sizes for narrow Telegram screens. */
+.tg-kicker,.tg-resources small,.tg-section-title>b,
+.tg-list-row small,.tg-footer,.tg-progress-panel p{
+  font-size:10px;
+  line-height:1.45;
+}
+.tg-notice{font-size:12px;line-height:1.5}
+.tg-secondary,.tg-logout{font-size:12px}
+.tg-ready-label{font-size:11px}
+@media(max-width:380px){
+  .tg-resources small,.tg-list-row small,.tg-kicker{font-size:10px}
+  .tg-resources article strong{font-size:14px}
+}
