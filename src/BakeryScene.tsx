@@ -853,7 +853,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       new THREE.PlaneGeometry(1.5, 0.75),
       new THREE.MeshBasicMaterial({ map: orderBoardTexture, transparent: true })
     );
-    orderBoard.position.set(3.25, 2.55, -0.18);
+    // Mount the live order counter flush to the rear wall, clear of the brand sign.
+    orderBoard.position.set(3.25, 2.55, -3.43);
     world.add(orderBoard);
 
     const cashier = makeStaff("#6fbed0", "#e85b68", "#593b35", "#fff3d7");
