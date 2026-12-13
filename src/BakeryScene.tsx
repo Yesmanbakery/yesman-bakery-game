@@ -664,6 +664,25 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const counterTop = roundedBox(6.25, 0.16, 1.42, "#f1dfc4");
     counterTop.position.set(0.75, 1.17, 0.95);
     world.add(counterTop);
+
+    // Three inset timber-and-teal front panels give the service counter a finished,
+    // built-in look without changing its footprint or blocking the customer area.
+    for (const x of [-1.25, 0.75, 2.75]) {
+      const panelFrame = roundedBox(1.62, 0.62, 0.055, "#d6ad78");
+      panelFrame.position.set(x, 0.58, 1.602);
+      world.add(panelFrame);
+      const panelInset = roundedBox(1.48, 0.48, 0.035, "#3e9188");
+      panelInset.position.set(x, 0.58, 1.638);
+      world.add(panelInset);
+      for (const studX of [-0.68, 0.68]) {
+        const stud = new THREE.Mesh(
+          new THREE.SphereGeometry(0.035, 10, 8),
+          new THREE.MeshStandardMaterial({ color: "#e9c16e", metalness: 0.65, roughness: 0.32 })
+        );
+        stud.position.set(x + studX, 0.58, 1.665);
+        world.add(stud);
+      }
+    }
     const glass = new THREE.Mesh(
       new THREE.BoxGeometry(5.5, 0.82, 0.88),
       new THREE.MeshPhysicalMaterial({ color: "#d9f1ed", transparent: true, opacity: 0.17, roughness: 0.08, metalness: 0.05, transmission: 0.45, thickness: 0.1 })
