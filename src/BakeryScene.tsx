@@ -237,6 +237,70 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
     world.add(pastryCabinet);
 
+
+    // Cozy hanging pendant lamps with warm glass shades and brass details.
+    const pendantLights: THREE.Group[] = [];
+    for (const [x, z] of [[-4.8, -2.5], [-1.25, -1.95], [2.15, -1.95], [4.85, -1.4]] as number[][]) {
+      const pendant = new THREE.Group();
+      pendant.position.set(x, 4.9, z);
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.62, 8), new THREE.MeshStandardMaterial({ color: "#77523a", metalness: 0.4, roughness: 0.55 }));
+      cord.position.y = -0.31;
+      pendant.add(cord);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.12, 20), new THREE.MeshStandardMaterial({ color: "#d6ad68", metalness: 0.62, roughness: 0.32 }));
+      cap.position.y = -0.67;
+      pendant.add(cap);
+      const shade = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), new THREE.MeshStandardMaterial({ color: "#f6dfad", roughness: 0.34, metalness: 0.08, emissive: "#ffca76", emissiveIntensity: 0.18, side: THREE.DoubleSide }));
+      shade.position.y = -0.72;
+      pendant.add(shade);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), new THREE.MeshBasicMaterial({ color: "#fff0b5" }));
+      bulb.position.y = -0.77;
+      pendant.add(bulb);
+      const glow = new THREE.PointLight("#ffd18a", 0.5, 3.8);
+      glow.position.y = -0.82;
+      pendant.add(glow);
+      world.add(pendant);
+      pendantLights.push(pendant);
+    }
+
+    // A leafy floor plant and ceramic pot soften the corners of the bakery.
+    const plant = new THREE.Group();
+    plant.position.set(5.15, 0, 1.95);
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.25, 0.48, 20), new THREE.MeshStandardMaterial({ color: "#d9785e", roughness: 0.82 }));
+    pot.position.y = 0.24;
+    plant.add(pot);
+    const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.035, 20), new THREE.MeshStandardMaterial({ color: "#493527", roughness: 1 }));
+    soil.position.y = 0.49;
+    plant.add(soil);
+    for (let leaf = 0; leaf < 9; leaf++) {
+      const angle = leaf * Math.PI * 2 / 9;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.78, 7), new THREE.MeshStandardMaterial({ color: "#477d4d", roughness: 0.9 }));
+      stem.position.set(Math.cos(angle) * 0.14, 0.86, Math.sin(angle) * 0.14);
+      stem.rotation.z = Math.cos(angle) * 0.42;
+      stem.rotation.x = Math.sin(angle) * 0.42;
+      plant.add(stem);
+      const leafMesh = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 10), new THREE.MeshStandardMaterial({ color: leaf % 2 ? "#65a96b" : "#3f8657", roughness: 0.78 }));
+      leafMesh.scale.set(0.62, 1.45, 0.38);
+      leafMesh.position.set(Math.cos(angle) * 0.31, 1.08 + (leaf % 3) * 0.08, Math.sin(angle) * 0.31);
+      leafMesh.rotation.z = Math.cos(angle) * 0.55;
+      leafMesh.rotation.x = Math.sin(angle) * 0.55;
+      plant.add(leafMesh);
+    }
+    world.add(plant);
+
+    // A chalkboard menu sign with a timber frame beside the service counter.
+    const menuFrame = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.42, 0.12), new THREE.MeshStandardMaterial({ color: "#a97649", roughness: 0.82 }));
+    menuFrame.position.set(5.18, 2.0, -0.15);
+    menuFrame.castShadow = true;
+    world.add(menuFrame);
+    const menuBoard = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 1.22), new THREE.MeshStandardMaterial({ color: "#315247", roughness: 0.95 }));
+    menuBoard.position.set(5.18, 2.0, -0.078);
+    world.add(menuBoard);
+    for (let line = 0; line < 3; line++) {
+      const chalk = new THREE.Mesh(new THREE.BoxGeometry(0.52 - line * 0.07, 0.025, 0.012), new THREE.MeshBasicMaterial({ color: line === 0 ? "#f7d98e" : "#f5f0d9" }));
+      chalk.position.set(5.18, 2.32 - line * 0.25, -0.06);
+      world.add(chalk);
+    }
+
     // Saturated accent lighting gives the bakery a cheerful, toy-like storybook identity.
     const tealBounce = new THREE.PointLight("#4bd7c5", 0.9, 7);
     tealBounce.position.set(4.4, 2.6, -1.4);
