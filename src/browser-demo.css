@@ -280,3 +280,33 @@ body{background:radial-gradient(ellipse at 50% -12%,#ffbd78 0,#f36d63 38%,#4c477
  .play-scene{height:294px}
  .play-tabs{position:sticky;bottom:8px;z-index:5}
 }
+
+
+/* Readability and contrast guardrail: keep every label readable over its surface. */
+.play-shell{color:#fff2dc}
+.play-demo-banner,.play-header,.play-xp,.play-notice,.play-tabs,.play-panel,.play-modal{
+  color:#fff2dc;
+}
+.play-demo-banner span,.play-brand small,.play-panel-heading small,.play-panel-heading>span,
+.play-level small,.play-wallet small,.play-notice,.play-footer,.play-footer button{
+  color:#f4dfbd;
+}
+.play-brand b,.play-panel-heading h2,.play-subheading b,.play-mission div b,
+.play-store-item b,.play-oven b,.play-modal h2{color:#fff7e9}
+.play-mission div small,.play-store-item small,.play-oven small,.play-modal p,
+.play-action small,.play-wallet small,.play-xp>small{color:#f0d8b7}
+.play-wallet b,.play-level b,.play-delivery-counter b{color:#fff7e9}
+.play-action,.play-action.main-action,.play-primary,.play-secondary,.play-store-item button,
+.mission-claim,.play-tabs button{font-weight:800}
+.play-action.main-action,.play-primary,.mission-claim{color:#392416;text-shadow:none}
+.play-action.main-action small{color:#57391f}
+.play-tabs button{color:#5a493a}
+.play-tabs button.selected{color:#fff}
+.play-open{font-weight:800;color:#24553d}
+.play-scene-label,.play-scene-caption{color:#fff8e9;text-shadow:0 1px 3px #24160f}
+.play-shell button:focus-visible{outline:3px solid #ffe17b;outline-offset:3px}
+@media(max-width:430px){
+ .play-wallet small,.play-mission div small,.play-store-item small,.play-oven small{font-size:9px}
+ .play-demo-banner span,.play-notice{font-size:11px}
+ .play-tabs button small{font-size:9px}
+}
