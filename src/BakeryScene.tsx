@@ -236,6 +236,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       post.position.set(x, 1.48, 0.42);
       pastryCabinet.add(post);
     }
+    pastryCabinet.scale.setScalar(1.06);
     world.add(pastryCabinet);
 
 
@@ -288,6 +289,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       plant.add(leafMesh);
       plantLeaves.push(leafMesh);
     }
+    plant.scale.setScalar(1.04);
     world.add(plant);
 
     // Wall-mounted chalkboard menu, placed above the pastry cabinet without covering the rear shelves.
@@ -786,7 +788,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     // Move the baker beside the oven, where the baking action is visible.
     baker.position.set(-2.05, 0, -0.05);
     baker.rotation.y = -Math.PI / 2;
-    baker.scale.setScalar(1.16);
+    baker.scale.setScalar(1.2);
 
     // Cashier station: a large colorful till, display screen and receipt roll.
     const register = new THREE.Group();
@@ -861,13 +863,13 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const cashier = makeStaff("#6fbed0", "#e85b68", "#593b35", "#fff3d7");
     cashier.group.position.set(2.35, 0, -0.55);
     cashier.group.rotation.y = Math.PI;
-    cashier.group.scale.setScalar(1.18);
+    cashier.group.scale.setScalar(1.22);
     world.add(cashier.group);
 
     const server = makeStaff("#f5d16a", "#3b9e91", "#6a4035");
     server.group.position.set(4.35, 0, 2.2);
     server.group.rotation.y = -0.42;
-    server.group.scale.setScalar(1.12);
+    server.group.scale.setScalar(1.16);
     world.add(server.group);
     const tray = new THREE.Group();
     const trayPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.045, 24), new THREE.MeshStandardMaterial({ color: "#d9e7f1", metalness: 0.25, roughness: 0.35 }));
@@ -915,6 +917,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       rugCenter.position.y = 0.018;
       rug.add(rugCenter);
       rug.position.set(tx, 0, tz);
+      rug.scale.set(1.08, 1, 1.08);
+      table.scale.set(1.08, 1, 1.08);
       world.add(rug);
       world.add(table); tables.push(table);
       for (const side of [-1, 1]) {
@@ -928,6 +932,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           leg.position.set(lx, 0.28, lz); chair.add(leg);
         }
         chair.position.set(tx + side * 1.0, 0, tz + 0.1);
+        chair.scale.set(1.06, 1, 1.06);
         world.add(chair); chairs.push(chair);
         const guest = makeStaff(side < 0 ? "#8d82d7" : "#f08d70", "#f2c86b", side < 0 ? "#4c3441" : "#49352b");
         guest.group.position.set(tx + side * 1.0, 0.42, tz + 0.1);
@@ -952,6 +957,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const waitingGuest = makeStaff("#83c5a4", "#e99b68", "#4b3430");
     waitingGuest.group.position.set(-4.55, 0, 2.7);
     waitingGuest.group.rotation.y = 0.35;
+    waitingGuest.group.scale.setScalar(1.04);
     world.add(waitingGuest.group);
 
     // Optional real Mixamo visitor. When no FBX URLs are configured, the existing
