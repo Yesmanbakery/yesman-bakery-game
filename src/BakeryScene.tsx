@@ -102,8 +102,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#35c9bd");
-    scene.fog = new THREE.Fog("#72d9cb", 18, 32);
+    scene.background = new THREE.Color("#b9e9df");
+    scene.fog = new THREE.Fog("#d9eee2", 20, 36);
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
     camera.position.set(8.8, 7.2, 11.8);
@@ -131,7 +131,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(16, 13),
-      new THREE.MeshStandardMaterial({ color: "#e96b4f", roughness: 0.86 })
+      new THREE.MeshStandardMaterial({ color: "#b98255", roughness: 0.9 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.03;
@@ -139,12 +139,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     world.add(floor);
 
     // Back and side walls form a small open-front 3D bakery diorama.
-    const backWall = roundedBox(12, 5.8, 0.28, "#ffd166");
+    const backWall = roundedBox(12, 5.8, 0.28, "#f5ead7");
     backWall.position.set(0, 2.85, -3.65);
     backWall.castShadow = true;
     backWall.receiveShadow = true;
     world.add(backWall);
-    const sideWall = roundedBox(0.28, 5.8, 7.3, "#22bda8");
+    const sideWall = roundedBox(0.28, 5.8, 7.3, "#70cfc4");
     sideWall.position.set(-6, 2.85, 0);
     sideWall.castShadow = true;
     world.add(sideWall);
