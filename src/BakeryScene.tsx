@@ -150,6 +150,93 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     world.add(sideWall);
 
 
+
+    // Cream ceramic tile backsplash, like the approved bakery reference.
+    const tileMaterial = new THREE.MeshStandardMaterial({ color: "#fff7e8", roughness: 0.52 });
+    for (let row = 0; row < 7; row++) {
+      for (let col = 0; col < 15; col++) {
+        const tile = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.48, 0.035), tileMaterial);
+        tile.position.set(-5.05 + col * 0.72, 0.72 + row * 0.52, -3.47);
+        tile.receiveShadow = true;
+        world.add(tile);
+      }
+    }
+
+    // Turquoise and cream striped awning with rounded scalloped ends.
+    const awning = new THREE.Group();
+    awning.position.set(1.35, 4.68, -2.92);
+    for (let stripe = 0; stripe < 12; stripe++) {
+      const stripeColor = stripe % 2 === 0 ? "#27bfd0" : "#fff2dc";
+      const panel = new THREE.Mesh(
+        new THREE.BoxGeometry(0.43, 0.12, 0.82),
+        new THREE.MeshStandardMaterial({ color: stripeColor, roughness: 0.76 })
+      );
+      panel.position.set(-2.36 + stripe * 0.43, 0, 0.18);
+      panel.rotation.x = -0.12;
+      panel.castShadow = true;
+      awning.add(panel);
+      const scallop = new THREE.Mesh(
+        new THREE.SphereGeometry(0.215, 16, 10),
+        new THREE.MeshStandardMaterial({ color: stripeColor, roughness: 0.78 })
+      );
+      scallop.scale.set(1, 0.48, 0.58);
+      scallop.position.set(-2.36 + stripe * 0.43, -0.075, 0.57);
+      awning.add(scallop);
+    }
+    world.add(awning);
+
+    // Wooden patisserie cabinet with glass, layered cakes and colorful pastries.
+    const pastryCabinet = new THREE.Group();
+    pastryCabinet.position.set(4.55, 0, -2.72);
+    const cabinetWood = new THREE.MeshStandardMaterial({ color: "#b98255", roughness: 0.82 });
+    const cabinetCream = new THREE.MeshStandardMaterial({ color: "#e8c99d", roughness: 0.78 });
+    const cabinetBack = new THREE.Mesh(new THREE.BoxGeometry(1.72, 2.55, 0.12), cabinetWood);
+    cabinetBack.position.y = 1.52;
+    pastryCabinet.add(cabinetBack);
+    for (let level = 0; level < 4; level++) {
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.09, 0.78), cabinetCream);
+      shelf.position.set(0, 0.48 + level * 0.64, 0.08);
+      shelf.castShadow = true;
+      pastryCabinet.add(shelf);
+      const cake = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.34, 0.38, 0.23, 28),
+        new THREE.MeshStandardMaterial({ color: ["#e6a65c", "#bd7048", "#f2c477", "#d98d55"][level], roughness: 0.68 })
+      );
+      cake.position.set(0, 0.66 + level * 0.64, 0.02);
+      pastryCabinet.add(cake);
+      const icing = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.345, 0.37, 0.075, 28),
+        new THREE.MeshStandardMaterial({ color: level % 2 ? "#fff4e5" : "#754536", roughness: 0.42 })
+      );
+      icing.position.set(0, 0.79 + level * 0.64, 0.02);
+      pastryCabinet.add(icing);
+      const berry = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), new THREE.MeshStandardMaterial({ color: "#df4c58", roughness: 0.45 }));
+      berry.position.set(0.04, 0.86 + level * 0.64, 0.02);
+      pastryCabinet.add(berry);
+      const smallCake = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.14, 0.17, 0.2, 18),
+        new THREE.MeshStandardMaterial({ color: "#d99b5e", roughness: 0.7 })
+      );
+      smallCake.position.set(-0.48, 0.6 + level * 0.64, 0.16);
+      pastryCabinet.add(smallCake);
+      const frosting = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), new THREE.MeshStandardMaterial({ color: level % 2 ? "#f7d6e1" : "#fff1d8", roughness: 0.4 }));
+      frosting.scale.y = 0.52;
+      frosting.position.set(-0.48, 0.73 + level * 0.64, 0.16);
+      pastryCabinet.add(frosting);
+    }
+    const cabinetGlass = new THREE.Mesh(
+      new THREE.BoxGeometry(1.62, 2.42, 0.025),
+      new THREE.MeshPhysicalMaterial({ color: "#e5f7f2", transparent: true, opacity: 0.16, roughness: 0.08, transmission: 0.45, thickness: 0.04 })
+    );
+    cabinetGlass.position.set(0, 1.55, 0.49);
+    pastryCabinet.add(cabinetGlass);
+    for (const x of [-0.84, 0.84]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.72, 0.12), cabinetWood);
+      post.position.set(x, 1.48, 0.42);
+      pastryCabinet.add(post);
+    }
+    world.add(pastryCabinet);
+
     // Saturated accent lighting gives the bakery a cheerful, toy-like storybook identity.
     const tealBounce = new THREE.PointLight("#4bd7c5", 0.9, 7);
     tealBounce.position.set(4.4, 2.6, -1.4);
@@ -425,6 +512,23 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     eyes.position.set(-0.09, 1.66, 0.22);
     eye2.position.set(0.09, 1.66, 0.22);
     baker.add(eyes, eye2);
+    const bakerEyeWhite = new THREE.MeshStandardMaterial({ color: "#fffaf1", roughness: 0.32 });
+    for (const side of [-1, 1]) {
+      const whiteEye = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 12), bakerEyeWhite);
+      whiteEye.position.set(side * 0.09, 1.66, 0.205);
+      baker.add(whiteEye);
+      const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), new THREE.MeshBasicMaterial({ color: "#f28f83", transparent: true, opacity: 0.48 }));
+      cheek.position.set(side * 0.17, 1.52, 0.17);
+      baker.add(cheek);
+    }
+    const bakerSmile = new THREE.Mesh(
+      new THREE.TorusGeometry(0.075, 0.018, 8, 18, Math.PI),
+      new THREE.MeshStandardMaterial({ color: "#9f3d3b", roughness: 0.48 })
+    );
+    bakerSmile.position.set(0, 1.48, 0.226);
+    bakerSmile.rotation.z = Math.PI;
+    baker.add(bakerSmile);
+
     const arms: THREE.Group[] = [];
     for (const side of [-1, 1]) {
       const arm = new THREE.Group();
