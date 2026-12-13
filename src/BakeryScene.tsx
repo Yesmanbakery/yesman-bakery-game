@@ -106,8 +106,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     scene.fog = new THREE.Fog("#d9eee2", 20, 36);
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    const cameraTarget = new THREE.Vector3(0, 1.2, 0.3);
     camera.position.set(8.8, 7.2, 11.8);
-    camera.lookAt(0, 1.2, 0.3);
+    camera.lookAt(cameraTarget);
     cameraRef.current = camera;
 
     const world = new THREE.Group();
@@ -1027,28 +1028,46 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     };
     const onPointerDown = (event: PointerEvent) => {
       activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      try { renderer.domElement.setPointerCapture(event.pointerId); } catch { /* Pointer capture may be unavailable in embedded browsers. */ }
       if (activePointers.size === 2) lastPinchDistance = getPinchDistance();
     };
     const onPointerMove = (event: PointerEvent) => {
-      if (activePointers.has(event.pointerId)) activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const previous = activePointers.get(event.pointerId);
+      if (!previous) return;
+      const dx = event.clientX - previous.x;
+      const dy = event.clientY - previous.y;
+      activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (activePointers.size >= 2) {
         const nextDistance = getPinchDistance();
         if (lastPinchDistance > 0 && nextDistance > 0) {
           const camera = cameraRef.current;
           if (camera) {
-            camera.zoom = THREE.MathUtils.clamp(camera.zoom * (nextDistance / lastPinchDistance), 0.9, 2.4);
+            camera.zoom = THREE.MathUtils.clamp(camera.zoom * (nextDistance / lastPinchDistance), 0.75, 3.2);
             camera.updateProjectionMatrix();
           }
         }
         lastPinchDistance = nextDistance;
         return;
       }
-      const rect = container.getBoundingClientRect();
-      targetY = ((event.clientX - rect.left) / rect.width - 0.5) * 0.08;
-      targetX = ((event.clientY - rect.top) / rect.height - 0.5) * 0.035;
+      // One-finger / mouse dragging pans the camera instead of rotating the diorama.
+      const camera = cameraRef.current;
+      if (camera) {
+        const direction = new THREE.Vector3();
+        camera.getWorldDirection(direction);
+        const right = new THREE.Vector3().crossVectors(direction, new THREE.Vector3(0, 1, 0)).normalize();
+        const forward = direction.clone();
+        forward.y = 0;
+        forward.normalize();
+        const scale = camera.position.distanceTo(cameraTarget) / Math.max(1, container.clientHeight) * 1.25;
+        const shift = right.multiplyScalar(-dx * scale).add(forward.multiplyScalar(dy * scale));
+        camera.position.add(shift);
+        cameraTarget.add(shift);
+        camera.lookAt(cameraTarget);
+      }
     };
     const onPointerUp = (event: PointerEvent) => {
       activePointers.delete(event.pointerId);
+      try { if (renderer.domElement.hasPointerCapture(event.pointerId)) renderer.domElement.releasePointerCapture(event.pointerId); } catch { /* Ignore unsupported pointer capture. */ }
       lastPinchDistance = activePointers.size === 2 ? getPinchDistance() : 0;
     };
     renderer.domElement.style.touchAction = "none";
@@ -1064,8 +1083,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       camera.aspect = w / h;
       // Keep the complete diorama in frame on phones and desktop from the first render.
       camera.fov = w < 430 ? 40 : 38;
-      camera.position.set(w < 430 ? 8.8 : 8.5, w < 430 ? 7.2 : 7.0, w < 430 ? 11.8 : 11.5);
-      camera.lookAt(0, 1.2, 0.3);
+      camera.position.set(w < 430 ? 8.8 : 8.5, w < 430 ? 7.2 : 7.0, w < 430 ? 11.8 : 11.5).add(cameraTarget);
+      camera.lookAt(cameraTarget);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
@@ -1240,7 +1259,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
   return (
     <div style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }}>
-      <div className="bakery-3d-stage" ref={host} role="img" aria-label="Panadería ilustrada con panadero, cajero, vendedor, mesero y clientes en mesas. Pellizca con dos dedos para acercar o alejar." style={{ touchAction: "none" }} />
+      <div className="bakery-3d-stage" ref={host} role="img" aria-label="Panadería ilustrada. Arrastra con un dedo para mover la cámara y pellizca con dos dedos para acercar o alejar." style={{ touchAction: "none" }} />
       <div style={{ position: "absolute", right: 12, top: 12, display: "flex", flexDirection: "column", gap: 8, zIndex: 5 }}>
         <button type="button" aria-label="Acercar la vista" onClick={() => adjustZoom(1.25)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>+</button>
         <button type="button" aria-label="Alejar la vista" onClick={() => adjustZoom(0.8)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>−</button>
