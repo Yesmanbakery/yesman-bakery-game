@@ -1089,6 +1089,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       camera.aspect = w / h;
       // Keep the complete diorama in frame on phones and desktop from the first render.
       camera.fov = w < 430 ? 40 : 38;
+      // A modest zoom makes the bakery and its staff easier to see without changing object placement.
+      camera.zoom = w < 430 ? 1.12 : 1.15;
       camera.position.set(w < 430 ? 8.8 : 8.5, w < 430 ? 7.2 : 7.0, w < 430 ? 11.8 : 11.5).add(cameraTarget);
       camera.lookAt(cameraTarget);
       camera.updateProjectionMatrix();
