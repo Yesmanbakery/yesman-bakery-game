@@ -330,3 +330,35 @@ body{background:radial-gradient(ellipse at 50% -12%,#ffbd78 0,#f36d63 38%,#4c477
   .play-tabs button{color:#f3dfc2}
   .play-tabs button.selected{color:#fff}
 }
+
+
+/* Accessible resource and price treatment across the demo sections. */
+.play-store-item button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-width:92px;min-height:40px;padding:9px 12px;
+  color:#3b2518;background:linear-gradient(145deg,#ffe7a0,#efbd58);
+  border:1px solid #9b682d;box-shadow:inset 0 1px 0 #fff8d9,0 3px 7px #160d0940;
+  font-size:12px;font-weight:900;line-height:1.15;text-shadow:none;
+}
+.play-store-item button:disabled{
+  color:#fff4dc;background:linear-gradient(145deg,#526d5b,#365343);
+  border-color:#9ac0a2;opacity:1;
+}
+.store-price-coin,.tg-coin-icon{
+  display:inline-grid;place-items:center;flex:0 0 auto;
+  width:23px;height:23px;border-radius:50%;
+  background:radial-gradient(circle at 32% 25%,#fff0a6 0%,#e9ad37 48%,#a96a19 100%);
+  border:1px solid #ffe5a0;box-shadow:0 1px 3px #20120770,inset 0 1px 2px #fff8;
+  font-size:14px;line-height:1;
+}
+.play-store-item button:focus-visible,.play-tabs button:focus-visible{
+  outline:3px solid #ffe28a;outline-offset:3px;
+}
+.play-mission>strong{color:#f6d58c;font-size:9px;font-weight:900;letter-spacing:.5px}
+.play-mission .mission-claim{min-height:36px;padding:8px 12px;color:#392416}
+.play-small-note{line-height:1.5}
+@media(max-width:430px){
+  .play-store-item{gap:8px}
+  .play-store-item button{min-width:82px;padding:8px 9px;font-size:11px}
+  .store-price-coin{width:22px;height:22px}
+}

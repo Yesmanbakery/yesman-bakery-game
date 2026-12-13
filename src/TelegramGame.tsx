@@ -226,7 +226,7 @@ export default function TelegramGame() {
         <p>Tu panadería está lista para seguir creciendo.</p>
       </section>
       <section className="tg-resources" aria-label="Recursos de la panadería">
-        <article><span>🪙</span><small>MONEDAS</small><strong>{bakery.wallet.coins.toLocaleString("es-CO")}</strong></article>
+        <article><span className="tg-coin-icon" aria-hidden="true">🪙</span><small>MONEDAS</small><strong>{bakery.wallet.coins.toLocaleString("es-CO")}</strong></article>
         <article><span>🌾</span><small>HARINA</small><strong>{flourKg} kg</strong></article>
         <article><span>🥖</span><small>PAN LISTO</small><strong>{bakery.inventory.breadUnits}</strong></article>
       </section>
@@ -254,8 +254,8 @@ export default function TelegramGame() {
         <div className="tg-section-title"><div><span className="tg-kicker">ABASTECIMIENTO</span><h2>Comprar harina</h2></div><b>5 monedas / kg</b></div>
         <p>La harina se descuenta de tus monedas y se acredita en tu inventario al confirmar el servidor.</p>
         <div className="tg-action-buttons">
-          <button className="tg-secondary" disabled={busy || bakery.wallet.coins < 5} onClick={() => void refreshAfter(() => buyFlour(1), "Compraste 1 kg de harina.")}>+1 kg · 5 🪙</button>
-          <button className="tg-secondary" disabled={busy || bakery.wallet.coins < 25} onClick={() => void refreshAfter(() => buyFlour(5), "Compraste 5 kg de harina.")}>+5 kg · 25 🪙</button>
+          <button className="tg-secondary" aria-label="Comprar 1 kg de harina por 5 monedas" disabled={busy || bakery.wallet.coins < 5} onClick={() => void refreshAfter(() => buyFlour(1), "Compraste 1 kg de harina.")}>+1 kg · 5 <span className="tg-coin-icon" aria-hidden="true">🪙</span></button>
+          <button className="tg-secondary" aria-label="Comprar 5 kg de harina por 25 monedas" disabled={busy || bakery.wallet.coins < 25} onClick={() => void refreshAfter(() => buyFlour(5), "Compraste 5 kg de harina.")}>+5 kg · 25 <span className="tg-coin-icon" aria-hidden="true">🪙</span></button>
         </div>
       </section>
 
