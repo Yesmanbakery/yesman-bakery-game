@@ -189,6 +189,42 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
     world.add(wallClock);
 
+    // A compact wall plaque adds a bakery identity detail beside the clock.
+    // It is mounted flush to the side wall and kept clear of the window and workstations.
+    const welcomePlaque = new THREE.Group();
+    welcomePlaque.position.set(-5.81, 3.05, -1.0);
+    welcomePlaque.rotation.y = Math.PI / 2;
+    const plaqueFrame = roundedBox(1.38, 0.82, 0.09, "#a87548");
+    welcomePlaque.add(plaqueFrame);
+    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");
+    plaqueFace.position.z = 0.055;
+    welcomePlaque.add(plaqueFace);
+    const plaqueCanvas = document.createElement("canvas");
+    plaqueCanvas.width = 768;
+    plaqueCanvas.height = 420;
+    const plaqueContext = plaqueCanvas.getContext("2d");
+    if (plaqueContext) {
+      plaqueContext.fillStyle = "#315b53";
+      plaqueContext.fillRect(0, 0, 768, 420);
+      plaqueContext.strokeStyle = "#f0cf8a";
+      plaqueContext.lineWidth = 12;
+      plaqueContext.strokeRect(18, 18, 732, 384);
+      plaqueContext.textAlign = "center";
+      plaqueContext.fillStyle = "#ffe6b5";
+      plaqueContext.font = "bold 62px Georgia";
+      plaqueContext.fillText("PAN RECIÉN", 384, 178);
+      plaqueContext.fillText("HECHO", 384, 260);
+      const plaqueTexture = new THREE.CanvasTexture(plaqueCanvas);
+      plaqueTexture.colorSpace = THREE.SRGBColorSpace;
+      const plaqueText = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.22, 0.66),
+        new THREE.MeshBasicMaterial({ map: plaqueTexture, toneMapped: false })
+      );
+      plaqueText.position.z = 0.079;
+      welcomePlaque.add(plaqueText);
+    }
+    world.add(welcomePlaque);
+
     // Cream ceramic tile backsplash, like the approved bakery reference.
     const tileMaterial = new THREE.MeshStandardMaterial({ color: "#fff7e8", roughness: 0.52 });
     for (let row = 0; row < 7; row++) {
