@@ -387,3 +387,56 @@ body{background:radial-gradient(ellipse at 50% -12%,#ffbd78 0,#f36d63 38%,#4c477
     font-size:10px;
   }
 }
+
+
+/* Phase 1: increase the visual scale while preserving the responsive layout. */
+.play-logo{width:58px;height:58px;font-size:32px}
+.play-brand b{font-size:22px}
+.play-level{min-width:74px;padding:9px 14px}
+.play-level b{font-size:22px}
+.play-wallet{gap:11px;margin-top:20px}
+.play-wallet>div{grid-template-columns:32px 1fr;column-gap:7px;padding:14px 11px}
+.play-wallet span{width:32px;height:32px;font-size:21px}
+.play-wallet b{font-size:16px}
+.play-wallet small{font-size:10px}
+.play-xp{padding:15px 17px}
+.play-xp strong{font-size:18px}
+.play-scene{height:345px}
+.play-tabs button{min-height:60px;font-size:23px}
+.play-tabs button small{font-size:10px}
+.play-panel{padding:19px}
+.play-panel-heading h2{font-size:25px}
+.play-action{min-height:132px;padding:15px}
+.play-action span{width:43px;height:43px;font-size:26px}
+.play-action b{font-size:13px}
+.play-action small{font-size:10px}
+.play-primary,.play-secondary{min-height:46px;padding:15px;font-size:12px}
+.play-store-item>span{width:44px;height:44px;font-size:25px}
+.play-store-item b,.play-mission div b,.play-oven b{font-size:12px}
+.play-store-item small,.play-mission div small,.play-oven small{font-size:10px}
+@media(min-width:600px){
+ .play-scene{height:380px}
+ .play-panel{padding:22px}
+}
+@media(max-width:430px){
+ .play-logo{width:52px;height:52px;font-size:29px}
+ .play-brand b{font-size:20px}
+ .play-wallet{gap:6px}
+ .play-wallet>div{grid-template-columns:25px 1fr;column-gap:4px;padding:11px 6px}
+ .play-wallet span{width:25px;height:27px;font-size:18px}
+ .play-wallet b{font-size:13px}
+ .play-wallet small{font-size:10px}
+ .play-scene{height:294px}
+ .play-tabs button{min-height:58px}
+ .play-panel{padding:16px}
+ .play-action{min-height:120px;padding:12px}
+ .play-action b{font-size:12px}
+ .play-action small{font-size:10px}
+}
+@media(max-width:350px){
+ .play-brand b{font-size:18px}
+ .play-wallet>div{padding:10px 4px}
+ .play-wallet b{font-size:12px}
+ .play-scene{height:280px}
+ .play-panel{padding:13px}
+}
