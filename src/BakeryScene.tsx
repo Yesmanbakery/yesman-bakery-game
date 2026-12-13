@@ -300,6 +300,19 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
     world.add(awning);
 
+    // Three timber wall brackets visibly anchor the extended canopy to the rear wall.
+    for (const bracketX of [-3.25, 0.55, 4.35]) {
+      const wallPlate = roundedBox(0.2, 0.42, 0.1, "#98633f");
+      wallPlate.position.set(bracketX, 4.72, -3.48);
+      wallPlate.castShadow = true;
+      world.add(wallPlate);
+      const supportArm = roundedBox(0.14, 0.14, 0.78, "#98633f");
+      supportArm.position.set(bracketX, 4.91, -3.1);
+      supportArm.rotation.x = -0.34;
+      supportArm.castShadow = true;
+      world.add(supportArm);
+    }
+
     // Wooden patisserie cabinet with glass, layered cakes and colorful pastries.
     const pastryCabinet = new THREE.Group();
     pastryCabinet.position.set(4.55, 0, -2.72);
