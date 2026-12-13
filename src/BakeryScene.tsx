@@ -150,7 +150,44 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     sideWall.castShadow = true;
     world.add(sideWall);
 
-
+    // A wall-mounted bakery clock adds a useful, grounded detail to the side wall.
+    // Its face points into the room and stays clear of the rear window and work areas.
+    const wallClock = new THREE.Group();
+    wallClock.position.set(-5.82, 4.35, 0.55);
+    wallClock.rotation.y = Math.PI / 2;
+    const clockRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.48, 0.075, 12, 40),
+      new THREE.MeshStandardMaterial({ color: "#b98245", metalness: 0.58, roughness: 0.34 })
+    );
+    wallClock.add(clockRim);
+    const clockFace = new THREE.Mesh(
+      new THREE.CircleGeometry(0.45, 40),
+      new THREE.MeshStandardMaterial({ color: "#fff4dc", roughness: 0.72 })
+    );
+    clockFace.position.z = 0.012;
+    wallClock.add(clockFace);
+    const clockCenter = new THREE.Mesh(
+      new THREE.SphereGeometry(0.045, 12, 10),
+      new THREE.MeshStandardMaterial({ color: "#80563b", metalness: 0.35, roughness: 0.4 })
+    );
+    clockCenter.position.z = 0.055;
+    wallClock.add(clockCenter);
+    const hourHand = roundedBox(0.045, 0.24, 0.025, "#684a38");
+    hourHand.position.set(0, 0.105, 0.05);
+    hourHand.rotation.z = -0.45;
+    wallClock.add(hourHand);
+    const minuteHand = roundedBox(0.03, 0.32, 0.022, "#684a38");
+    minuteHand.position.set(0.075, 0.025, 0.052);
+    minuteHand.rotation.z = 0.95;
+    wallClock.add(minuteHand);
+    for (let mark = 0; mark < 12; mark++) {
+      const angle = (mark / 12) * Math.PI * 2;
+      const tick = roundedBox(0.025, mark % 3 === 0 ? 0.09 : 0.055, 0.018, "#9c7048");
+      tick.position.set(Math.sin(angle) * 0.34, Math.cos(angle) * 0.34, 0.045);
+      tick.rotation.z = -angle;
+      wallClock.add(tick);
+    }
+    world.add(wallClock);
 
     // Cream ceramic tile backsplash, like the approved bakery reference.
     const tileMaterial = new THREE.MeshStandardMaterial({ color: "#fff7e8", roughness: 0.52 });
