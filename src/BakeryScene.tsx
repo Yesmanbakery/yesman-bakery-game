@@ -248,16 +248,17 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       }
     }
 
-    // Turquoise and cream striped awning with rounded scalloped ends.
+    // Raised, extended turquoise-and-cream canopy spanning the oven-to-menu work area.
     const awning = new THREE.Group();
-    awning.position.set(1.35, 4.68, -2.92);
-    for (let stripe = 0; stripe < 12; stripe++) {
+    awning.position.set(0.55, 5.08, -2.92);
+    for (let stripe = 0; stripe < 22; stripe++) {
       const stripeColor = stripe % 2 === 0 ? "#27bfd0" : "#fff2dc";
+      const localX = -4.515 + stripe * 0.43;
       const panel = new THREE.Mesh(
-        new THREE.BoxGeometry(0.43, 0.12, 0.82),
+        new THREE.BoxGeometry(0.43, 0.14, 0.9),
         new THREE.MeshStandardMaterial({ color: stripeColor, roughness: 0.76 })
       );
-      panel.position.set(-2.36 + stripe * 0.43, 0, 0.18);
+      panel.position.set(localX, 0, 0.18);
       panel.rotation.x = -0.12;
       panel.castShadow = true;
       awning.add(panel);
@@ -266,8 +267,36 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         new THREE.MeshStandardMaterial({ color: stripeColor, roughness: 0.78 })
       );
       scallop.scale.set(1, 0.48, 0.58);
-      scallop.position.set(-2.36 + stripe * 0.43, -0.075, 0.57);
+      scallop.position.set(localX, -0.085, 0.62);
       awning.add(scallop);
+    }
+    // A continuous front valance carries the bakery name at eye-catching, readable scale.
+    const awningValance = roundedBox(9.55, 0.48, 0.13, "#e8c99d");
+    awningValance.position.set(0, -0.34, 0.66);
+    awning.add(awningValance);
+    const awningNameCanvas = document.createElement("canvas");
+    awningNameCanvas.width = 1536;
+    awningNameCanvas.height = 256;
+    const awningNameContext = awningNameCanvas.getContext("2d");
+    if (awningNameContext) {
+      awningNameContext.fillStyle = "#e8c99d";
+      awningNameContext.fillRect(0, 0, 1536, 256);
+      awningNameContext.strokeStyle = "#98633f";
+      awningNameContext.lineWidth = 12;
+      awningNameContext.strokeRect(10, 10, 1516, 236);
+      awningNameContext.fillStyle = "#69452e";
+      awningNameContext.textAlign = "center";
+      awningNameContext.textBaseline = "middle";
+      awningNameContext.font = "bold 150px Georgia";
+      awningNameContext.fillText("YESMAN BAKERY", 768, 126);
+      const awningNameTexture = new THREE.CanvasTexture(awningNameCanvas);
+      awningNameTexture.colorSpace = THREE.SRGBColorSpace;
+      const awningName = new THREE.Mesh(
+        new THREE.PlaneGeometry(9.38, 0.42),
+        new THREE.MeshBasicMaterial({ map: awningNameTexture, toneMapped: false })
+      );
+      awningName.position.set(0, -0.34, 0.733);
+      awning.add(awningName);
     }
     world.add(awning);
 
