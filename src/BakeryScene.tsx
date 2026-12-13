@@ -241,7 +241,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const tileMaterial = new THREE.MeshStandardMaterial({ color: "#fff7e8", roughness: 0.52 });
     for (let row = 0; row < 7; row++) {
       for (let col = 0; col < 15; col++) {
-        const tile = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.48, 0.035), tileMaterial);
+        const tile = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.035), tileMaterial);
         tile.position.set(-5.05 + col * 0.72, 0.72 + row * 0.52, -3.47);
         tile.receiveShadow = true;
         world.add(tile);
