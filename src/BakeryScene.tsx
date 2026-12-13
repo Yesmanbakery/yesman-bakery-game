@@ -297,10 +297,47 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const menuBoard = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 1.22), new THREE.MeshStandardMaterial({ color: "#315247", roughness: 0.95 }));
     menuBoard.position.set(5.18, 2.0, -0.078);
     world.add(menuBoard);
-    for (let line = 0; line < 3; line++) {
-      const chalk = new THREE.Mesh(new THREE.BoxGeometry(0.52 - line * 0.07, 0.025, 0.012), new THREE.MeshBasicMaterial({ color: line === 0 ? "#f7d98e" : "#f5f0d9" }));
-      chalk.position.set(5.18, 2.32 - line * 0.25, -0.06);
-      world.add(chalk);
+    // High-contrast chalk lettering keeps the wall menu readable at a glance.
+    const menuCanvas = document.createElement("canvas");
+    menuCanvas.width = 512;
+    menuCanvas.height = 768;
+    const menuContext = menuCanvas.getContext("2d");
+    if (menuContext) {
+      menuContext.fillStyle = "#315247";
+      menuContext.fillRect(0, 0, 512, 768);
+      menuContext.strokeStyle = "#e8c98e";
+      menuContext.lineWidth = 12;
+      menuContext.strokeRect(18, 18, 476, 732);
+      menuContext.textAlign = "center";
+      menuContext.fillStyle = "#f7d98e";
+      menuContext.font = "bold 68px Georgia";
+      menuContext.fillText("MENU", 256, 112);
+      menuContext.strokeStyle = "#d8c9a8";
+      menuContext.lineWidth = 4;
+      menuContext.beginPath();
+      menuContext.moveTo(82, 150);
+      menuContext.lineTo(430, 150);
+      menuContext.stroke();
+      menuContext.textAlign = "left";
+      menuContext.fillStyle = "#fff4df";
+      menuContext.font = "bold 39px Arial";
+      menuContext.fillText("Pan del día", 66, 270);
+      menuContext.fillText("Croissant", 66, 410);
+      menuContext.fillText("Café", 66, 550);
+      menuContext.textAlign = "right";
+      menuContext.fillStyle = "#f7d98e";
+      menuContext.font = "bold 34px Arial";
+      menuContext.fillText("★", 442, 270);
+      menuContext.fillText("★", 442, 410);
+      menuContext.fillText("★", 442, 550);
+      const menuTexture = new THREE.CanvasTexture(menuCanvas);
+      menuTexture.colorSpace = THREE.SRGBColorSpace;
+      const menuLettering = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.94, 1.22),
+        new THREE.MeshBasicMaterial({ map: menuTexture })
+      );
+      menuLettering.position.set(5.18, 2.0, -0.045);
+      world.add(menuLettering);
     }
 
     // Saturated accent lighting gives the bakery a cheerful, toy-like storybook identity.
