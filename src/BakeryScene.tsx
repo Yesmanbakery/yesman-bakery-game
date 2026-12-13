@@ -271,6 +271,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.035, 20), new THREE.MeshStandardMaterial({ color: "#493527", roughness: 1 }));
     soil.position.y = 0.49;
     plant.add(soil);
+    const plantLeaves: THREE.Mesh[] = [];
     for (let leaf = 0; leaf < 9; leaf++) {
       const angle = leaf * Math.PI * 2 / 9;
       const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.78, 7), new THREE.MeshStandardMaterial({ color: "#477d4d", roughness: 0.9 }));
@@ -284,6 +285,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       leafMesh.rotation.z = Math.cos(angle) * 0.55;
       leafMesh.rotation.x = Math.sin(angle) * 0.55;
       plant.add(leafMesh);
+      plantLeaves.push(leafMesh);
     }
     world.add(plant);
 
@@ -1075,6 +1077,16 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         server.group.rotation.y = serving ? -0.1 : -0.42 + Math.sin(t * 0.5) * 0.16;
         tray.rotation.z = Math.sin(t * 2.2) * 0.045;
         tray.position.y = 1.25 + Math.sin(t * 2.2) * 0.035;
+        pendantLights.forEach((pendant, i) => {
+          pendant.rotation.z = Math.sin(t * 0.7 + i * 1.4) * 0.018;
+          pendant.rotation.x = Math.cos(t * 0.6 + i) * 0.012;
+          const glow = pendant.children.find((child) => child instanceof THREE.PointLight) as THREE.PointLight | undefined;
+          if (glow) glow.intensity = 0.42 + Math.sin(t * 2.2 + i) * 0.08;
+        });
+        plantLeaves.forEach((leaf, i) => {
+          leaf.rotation.z += Math.sin(t * 0.65 + i * 0.8) * 0.0008;
+          leaf.rotation.x += Math.cos(t * 0.55 + i * 0.6) * 0.0006;
+        });
         seatedGuests.forEach((guest, i) => {
           guest.position.y = 0.42 + Math.sin(t * 1.25 + i) * 0.018;
           guest.rotation.y = Math.sin(t * 0.7 + i) * 0.05;
