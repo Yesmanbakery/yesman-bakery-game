@@ -415,6 +415,53 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     sun.position.set(-4.35, 3.95, -3.17);
     world.add(sun);
 
+    // A compact flower box is fixed beneath the rear window, with brackets visibly supporting it.
+    const windowPlanter = new THREE.Group();
+    windowPlanter.position.set(-3.65, 1.88, -3.02);
+    const planterBody = roundedBox(2.18, 0.3, 0.48, "#b8794b");
+    planterBody.position.y = 0.12;
+    windowPlanter.add(planterBody);
+    const planterRim = roundedBox(2.24, 0.075, 0.53, "#e3b77c");
+    planterRim.position.y = 0.29;
+    windowPlanter.add(planterRim);
+    const planterSoil = roundedBox(2.02, 0.035, 0.34, "#59402e");
+    planterSoil.position.set(0, 0.335, 0);
+    windowPlanter.add(planterSoil);
+    for (const x of [-0.78, 0.78]) {
+      const bracket = new THREE.Mesh(
+        new THREE.BoxGeometry(0.12, 0.34, 0.16),
+        new THREE.MeshStandardMaterial({ color: "#8d6043", metalness: 0.18, roughness: 0.72 })
+      );
+      bracket.position.set(x, -0.08, -0.17);
+      windowPlanter.add(bracket);
+    }
+    const flowerColors = ["#e97882", "#f2c45e", "#a88bd5", "#f4eee0", "#e97882", "#f2c45e", "#a88bd5"];
+    const planterLeaves: THREE.Mesh[] = [];
+    for (let i = 0; i < 7; i++) {
+      const x = -0.82 + i * 0.273;
+      const stem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.018, 0.024, 0.2, 7),
+        new THREE.MeshStandardMaterial({ color: "#477d4d", roughness: 0.9 })
+      );
+      stem.position.set(x, 0.43, (i % 2 ? 0.04 : -0.06));
+      windowPlanter.add(stem);
+      const foliage = new THREE.Mesh(
+        new THREE.SphereGeometry(0.105, 12, 10),
+        new THREE.MeshStandardMaterial({ color: i % 2 ? "#65a96b" : "#3f8657", roughness: 0.82 })
+      );
+      foliage.scale.set(1.2, 0.72, 0.85);
+      foliage.position.set(x - 0.055, 0.52, 0.02);
+      windowPlanter.add(foliage);
+      const bloom = new THREE.Mesh(
+        new THREE.SphereGeometry(0.075, 12, 10),
+        new THREE.MeshStandardMaterial({ color: flowerColors[i], roughness: 0.48 })
+      );
+      bloom.position.set(x + 0.035, 0.62, 0.055);
+      windowPlanter.add(bloom);
+      planterLeaves.push(foliage);
+    }
+    world.add(windowPlanter);
+
     // Brand plaque.
     const sign = roundedBox(4.8, 1.08, 0.2, "#e85d52");
     sign.position.set(1.45, 4.2, -3.38);
