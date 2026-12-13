@@ -290,54 +290,54 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
     world.add(plant);
 
-    // A chalkboard menu sign with a timber frame beside the service counter.
-    const menuFrame = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.42, 0.12), new THREE.MeshStandardMaterial({ color: "#a97649", roughness: 0.82 }));
-    menuFrame.position.set(5.18, 2.0, -0.15);
+    // Wall-mounted chalkboard menu, placed above the pastry cabinet without covering the rear shelves.
+    const menuFrame = new THREE.Mesh(new THREE.BoxGeometry(1.92, 2.42, 0.14), new THREE.MeshStandardMaterial({ color: "#a97649", roughness: 0.82 }));
+    menuFrame.position.set(4.8, 4.25, -3.42);
     menuFrame.castShadow = true;
     world.add(menuFrame);
-    const menuBoard = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 1.22), new THREE.MeshStandardMaterial({ color: "#315247", roughness: 0.95 }));
-    menuBoard.position.set(5.18, 2.0, -0.078);
+    const menuBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 2.22), new THREE.MeshStandardMaterial({ color: "#24483d", roughness: 0.95 }));
+    menuBoard.position.set(4.8, 4.25, -3.332);
     world.add(menuBoard);
-    // High-contrast chalk lettering keeps the wall menu readable at a glance.
     const menuCanvas = document.createElement("canvas");
-    menuCanvas.width = 512;
-    menuCanvas.height = 768;
+    menuCanvas.width = 1024;
+    menuCanvas.height = 1320;
     const menuContext = menuCanvas.getContext("2d");
     if (menuContext) {
-      menuContext.fillStyle = "#315247";
-      menuContext.fillRect(0, 0, 512, 768);
-      menuContext.strokeStyle = "#e8c98e";
-      menuContext.lineWidth = 12;
-      menuContext.strokeRect(18, 18, 476, 732);
+      menuContext.fillStyle = "#24483d";
+      menuContext.fillRect(0, 0, 1024, 1320);
+      menuContext.strokeStyle = "#f0cf8a";
+      menuContext.lineWidth = 18;
+      menuContext.strokeRect(26, 26, 972, 1268);
       menuContext.textAlign = "center";
-      menuContext.fillStyle = "#f7d98e";
-      menuContext.font = "bold 68px Georgia";
-      menuContext.fillText("MENU", 256, 112);
-      menuContext.strokeStyle = "#d8c9a8";
-      menuContext.lineWidth = 4;
+      menuContext.fillStyle = "#ffd982";
+      menuContext.font = "bold 126px Georgia";
+      menuContext.fillText("MENÚ", 512, 190);
+      menuContext.strokeStyle = "#f0cf8a";
+      menuContext.lineWidth = 7;
       menuContext.beginPath();
-      menuContext.moveTo(82, 150);
-      menuContext.lineTo(430, 150);
+      menuContext.moveTo(120, 245);
+      menuContext.lineTo(904, 245);
       menuContext.stroke();
       menuContext.textAlign = "left";
-      menuContext.fillStyle = "#fff4df";
-      menuContext.font = "bold 39px Arial";
-      menuContext.fillText("Pan del día", 66, 270);
-      menuContext.fillText("Croissant", 66, 410);
-      menuContext.fillText("Café", 66, 550);
+      menuContext.fillStyle = "#fff8e9";
+      menuContext.font = "bold 86px Arial";
+      menuContext.fillText("Pan del día", 110, 470);
+      menuContext.fillText("Croissant", 110, 760);
+      menuContext.fillText("Café", 110, 1050);
       menuContext.textAlign = "right";
-      menuContext.fillStyle = "#f7d98e";
-      menuContext.font = "bold 34px Arial";
-      menuContext.fillText("★", 442, 270);
-      menuContext.fillText("★", 442, 410);
-      menuContext.fillText("★", 442, 550);
+      menuContext.fillStyle = "#ffd982";
+      menuContext.font = "bold 78px Arial";
+      menuContext.fillText("★", 900, 470);
+      menuContext.fillText("★", 900, 760);
+      menuContext.fillText("★", 900, 1050);
       const menuTexture = new THREE.CanvasTexture(menuCanvas);
       menuTexture.colorSpace = THREE.SRGBColorSpace;
+      menuTexture.anisotropy = 8;
       const menuLettering = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.94, 1.22),
-        new THREE.MeshBasicMaterial({ map: menuTexture })
+        new THREE.PlaneGeometry(1.72, 2.22),
+        new THREE.MeshBasicMaterial({ map: menuTexture, toneMapped: false })
       );
-      menuLettering.position.set(5.18, 2.0, -0.045);
+      menuLettering.position.set(4.8, 4.25, -3.292);
       world.add(menuLettering);
     }
 
@@ -404,12 +404,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
 
     // Oven with metal body, dark glass and glowing baking chamber.
-    const ovenBase = roundedBox(2.05, 1.8, 1.55, "#493d35", 0.1);
+    const ovenBase = roundedBox(2.05, 1.8, 1.55, "#77bdb2", 0.1);
     ovenBase.position.set(-3.65, 0.98, -1.85);
     ovenBase.castShadow = true;
     ovenBase.receiveShadow = true;
     world.add(ovenBase);
-    const ovenTrim = roundedBox(1.72, 1.36, 0.12, "#a8aaa3");
+    const ovenTrim = roundedBox(1.78, 1.42, 0.14, "#d7ad68");
     ovenTrim.position.set(-3.65, 1.05, -1.02);
     world.add(ovenTrim);
     // Hinged oven door opens after a real bake cycle completes.
@@ -417,7 +417,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     ovenDoorHinge.position.set(-4.39, 1.05, -0.94);
     const ovenDoor = new THREE.Mesh(
       new THREE.BoxGeometry(1.48, 1.12, 0.08),
-      new THREE.MeshStandardMaterial({ color: "#273332", metalness: 0.55, roughness: 0.22, emissive: "#b84b16", emissiveIntensity: 0.18 })
+      new THREE.MeshStandardMaterial({ color: "#183a3b", metalness: 0.38, roughness: 0.18, emissive: "#b84b16", emissiveIntensity: 0.12 })
     );
     ovenDoor.position.x = 0.74;
     ovenDoorHinge.add(ovenDoor);
@@ -428,9 +428,31 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     );
     ovenWindow.position.set(-3.65, 1.08, -0.885);
     world.add(ovenWindow);
-    const handle = roundedBox(0.72, 0.09, 0.12, "#d6c6a8");
+    const handle = roundedBox(0.82, 0.105, 0.14, "#f1d69b");
     handle.position.set(-3.65, 1.72, -0.82);
     world.add(handle);
+
+    // New mint-and-brass control fascia gives the replacement oven a distinct identity.
+    const ovenDisplay = roundedBox(0.58, 0.22, 0.055, "#183b3a");
+    ovenDisplay.position.set(-3.65, 1.82, -0.91);
+    world.add(ovenDisplay);
+    const ovenDisplayGlow = roundedBox(0.38, 0.075, 0.018, "#9ce6c9");
+    ovenDisplayGlow.position.set(-3.65, 1.83, -0.875);
+    world.add(ovenDisplayGlow);
+    for (const knobX of [-4.28, -3.02]) {
+      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.075, 24), new THREE.MeshStandardMaterial({ color: "#f2d69b", metalness: 0.62, roughness: 0.28 }));
+      knob.rotation.x = Math.PI / 2;
+      knob.position.set(knobX, 1.78, -0.91);
+      world.add(knob);
+      const knobCenter = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), new THREE.MeshStandardMaterial({ color: "#805638", metalness: 0.3 }));
+      knobCenter.position.set(knobX, 1.78, -0.855);
+      world.add(knobCenter);
+    }
+    for (const footX of [-4.35, -2.95]) {
+      const foot = roundedBox(0.34, 0.18, 0.34, "#76513a");
+      foot.position.set(footX, 0.06, -1.82);
+      world.add(foot);
+    }
     const ovenFlame = new THREE.Mesh(
       new THREE.SphereGeometry(0.27, 16, 12),
       new THREE.MeshBasicMaterial({ color: "#ffad42", transparent: true, opacity: 0.85 })
@@ -831,7 +853,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       new THREE.PlaneGeometry(1.5, 0.75),
       new THREE.MeshBasicMaterial({ map: orderBoardTexture, transparent: true })
     );
-    orderBoard.position.set(3.25, 2.55, -0.18);
+    // Mount the live order counter flush to the rear wall, clear of the brand sign.
+    orderBoard.position.set(3.25, 2.55, -3.43);
     world.add(orderBoard);
 
     const cashier = makeStaff("#6fbed0", "#e85b68", "#593b35", "#fff3d7");
@@ -999,15 +1022,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       world.add(leaf);
     }
 
-    // Floating warm dust motes.
-    const motes: THREE.Mesh[] = [];
-    for (let i = 0; i < 18; i++) {
-      const mote = new THREE.Mesh(new THREE.SphereGeometry(0.025 + (i % 3) * 0.009, 8, 8), new THREE.MeshBasicMaterial({ color: "#fff0c5", transparent: true, opacity: 0.55 }));
-      mote.position.set(-4.5 + (i * 0.53) % 9, 1.2 + (i % 5) * 0.48, -1.6 + (i % 4) * 0.8);
-      world.add(mote);
-      motes.push(mote);
-    }
-
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const clock = new THREE.Clock();
     let frame = 0;
@@ -1142,8 +1156,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const deliveryProgress = serving ? THREE.MathUtils.clamp((t - saleStartedAt) / 1.65, 0, 1) : 0;
         saleBag.visible = serving;
         if (serving) {
-          saleBag.position.set(2.7 - 6.15 * deliveryProgress, 1.35 + Math.sin(deliveryProgress * Math.PI) * 0.52, 0.55 + deliveryProgress * 0.7);
-          saleBag.rotation.z = Math.sin(deliveryProgress * Math.PI) * -0.18;
+          // Keep the order bag resting on the counter during the delivery feedback.
+          saleBag.position.set(2.7, 1.27, 0.55);
+          saleBag.rotation.set(0, 0, 0);
         }
         serviceBell.rotation.z = serving ? Math.sin((t - saleStartedAt) * 22) * 0.16 : 0;
         cashier.arms[0].rotation.z = serving ? Math.sin((t - saleStartedAt) * 12) * 0.52 - 0.48 : Math.sin(t * 1.7) * 0.22 - 0.15;
@@ -1209,11 +1224,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           puff.position.x = -0.9 + (i % 5) * 0.48 + Math.sin(t * 1.2 + i) * 0.035;
         });
         displayBreads.forEach((bread, i) => { bread.visible = i < Math.min(5, Math.max(0, active.breadCount)); bread.position.y = 1.65 + Math.sin(t * 1.6 + i) * 0.018; });
-        motes.forEach((mote, i) => {
-          mote.position.y += 0.0015 + (i % 3) * 0.0006;
-          if (mote.position.y > 4.8) mote.position.y = 0.8;
-          (mote.material as THREE.MeshBasicMaterial).opacity = 0.28 + (Math.sin(t * 2 + i) + 1) * 0.16;
-        });
       }
       renderer.render(scene, camera);
     };
