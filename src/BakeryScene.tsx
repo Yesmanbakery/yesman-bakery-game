@@ -150,6 +150,18 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     sideWall.castShadow = true;
     world.add(sideWall);
 
+    // Low timber skirting finishes the rear wall and visually joins it to the floor.
+    // It sits below the tiled backsplash and does not cover the window or work areas.
+    const rearSkirting = roundedBox(11.72, 0.18, 0.075, "#98633f");
+    rearSkirting.position.set(0, 0.12, -3.475);
+    rearSkirting.castShadow = true;
+    rearSkirting.receiveShadow = true;
+    world.add(rearSkirting);
+    const skirtingCap = roundedBox(11.76, 0.045, 0.09, "#c18b57");
+    skirtingCap.position.set(0, 0.225, -3.47);
+    skirtingCap.castShadow = true;
+    world.add(skirtingCap);
+
     // A wall-mounted bakery clock adds a useful, grounded detail to the side wall.
     // Its face points into the room and stays clear of the rear window and work areas.
     const wallClock = new THREE.Group();
