@@ -1021,15 +1021,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       world.add(leaf);
     }
 
-    // Floating warm dust motes.
-    const motes: THREE.Mesh[] = [];
-    for (let i = 0; i < 18; i++) {
-      const mote = new THREE.Mesh(new THREE.SphereGeometry(0.025 + (i % 3) * 0.009, 8, 8), new THREE.MeshBasicMaterial({ color: "#fff0c5", transparent: true, opacity: 0.55 }));
-      mote.position.set(-4.5 + (i * 0.53) % 9, 1.2 + (i % 5) * 0.48, -1.6 + (i % 4) * 0.8);
-      world.add(mote);
-      motes.push(mote);
-    }
-
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const clock = new THREE.Clock();
     let frame = 0;
@@ -1164,8 +1155,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const deliveryProgress = serving ? THREE.MathUtils.clamp((t - saleStartedAt) / 1.65, 0, 1) : 0;
         saleBag.visible = serving;
         if (serving) {
-          saleBag.position.set(2.7 - 6.15 * deliveryProgress, 1.35 + Math.sin(deliveryProgress * Math.PI) * 0.52, 0.55 + deliveryProgress * 0.7);
-          saleBag.rotation.z = Math.sin(deliveryProgress * Math.PI) * -0.18;
+          // Keep the order bag resting on the counter during the delivery feedback.
+          saleBag.position.set(2.7, 1.27, 0.55);
+          saleBag.rotation.set(0, 0, 0);
         }
         serviceBell.rotation.z = serving ? Math.sin((t - saleStartedAt) * 22) * 0.16 : 0;
         cashier.arms[0].rotation.z = serving ? Math.sin((t - saleStartedAt) * 12) * 0.52 - 0.48 : Math.sin(t * 1.7) * 0.22 - 0.15;
@@ -1231,11 +1223,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           puff.position.x = -0.9 + (i % 5) * 0.48 + Math.sin(t * 1.2 + i) * 0.035;
         });
         displayBreads.forEach((bread, i) => { bread.visible = i < Math.min(5, Math.max(0, active.breadCount)); bread.position.y = 1.65 + Math.sin(t * 1.6 + i) * 0.018; });
-        motes.forEach((mote, i) => {
-          mote.position.y += 0.0015 + (i % 3) * 0.0006;
-          if (mote.position.y > 4.8) mote.position.y = 0.8;
-          (mote.material as THREE.MeshBasicMaterial).opacity = 0.28 + (Math.sin(t * 2 + i) + 1) * 0.16;
-        });
       }
       renderer.render(scene, camera);
     };
