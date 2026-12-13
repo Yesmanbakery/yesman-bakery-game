@@ -250,15 +250,15 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Raised, extended turquoise-and-cream canopy spanning the oven-to-menu work area.
     const awning = new THREE.Group();
-    awning.position.set(0.55, 5.08, -2.92);
-    for (let stripe = 0; stripe < 22; stripe++) {
+    awning.position.set(0.55, 5.08, -3.22);
+    for (let stripe = 0; stripe < 18; stripe++) {
       const stripeColor = stripe % 2 === 0 ? "#27bfd0" : "#fff2dc";
       const localX = -4.515 + stripe * 0.43;
       const panel = new THREE.Mesh(
-        new THREE.BoxGeometry(0.43, 0.14, 0.9),
+        new THREE.BoxGeometry(0.43, 0.14, 0.62),
         new THREE.MeshStandardMaterial({ color: stripeColor, roughness: 0.76 })
       );
-      panel.position.set(localX, 0, 0.18);
+      panel.position.set(localX, 0, 0.12);
       panel.rotation.x = -0.12;
       panel.castShadow = true;
       awning.add(panel);
@@ -267,12 +267,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         new THREE.MeshStandardMaterial({ color: stripeColor, roughness: 0.78 })
       );
       scallop.scale.set(1, 0.48, 0.58);
-      scallop.position.set(localX, -0.085, 0.62);
+      scallop.position.set(localX, -0.085, 0.42);
       awning.add(scallop);
     }
     // A continuous front valance carries the bakery name at eye-catching, readable scale.
-    const awningValance = roundedBox(9.55, 0.48, 0.13, "#e8c99d");
-    awningValance.position.set(0, -0.34, 0.66);
+    const awningValance = roundedBox(6.5, 0.48, 0.13, "#e8c99d");
+    awningValance.position.set(0, -0.34, 0.48);
     awning.add(awningValance);
     const awningNameCanvas = document.createElement("canvas");
     awningNameCanvas.width = 1536;
@@ -292,22 +292,22 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const awningNameTexture = new THREE.CanvasTexture(awningNameCanvas);
       awningNameTexture.colorSpace = THREE.SRGBColorSpace;
       const awningName = new THREE.Mesh(
-        new THREE.PlaneGeometry(9.38, 0.42),
+        new THREE.PlaneGeometry(6.3, 0.42),
         new THREE.MeshBasicMaterial({ map: awningNameTexture, toneMapped: false })
       );
-      awningName.position.set(0, -0.34, 0.733);
+      awningName.position.set(0, -0.34, 0.553);
       awning.add(awningName);
     }
     world.add(awning);
 
     // Three timber wall brackets visibly anchor the extended canopy to the rear wall.
-    for (const bracketX of [-3.25, 0.55, 4.35]) {
+    for (const bracketX of [-3.25, 0.55, 3.2]) {
       const wallPlate = roundedBox(0.2, 0.42, 0.1, "#98633f");
       wallPlate.position.set(bracketX, 4.72, -3.48);
       wallPlate.castShadow = true;
       world.add(wallPlate);
-      const supportArm = roundedBox(0.14, 0.14, 0.78, "#98633f");
-      supportArm.position.set(bracketX, 4.91, -3.1);
+      const supportArm = roundedBox(0.14, 0.14, 0.56, "#98633f");
+      supportArm.position.set(bracketX, 4.91, -3.22);
       supportArm.rotation.x = -0.34;
       supportArm.castShadow = true;
       world.add(supportArm);
