@@ -217,3 +217,66 @@ body{background:radial-gradient(ellipse at 50% -12%,#ffbd78 0,#f36d63 38%,#4c477
  .play-wallet>div:hover{box-shadow:0 10px 20px #e96b4a25}
 }
 @media(prefers-reduced-motion:reduce){.bakery-3d-canvas{filter:saturate(1.15)}}
+
+
+/* YESMAN BAKERY — cozy bakery + Coffee Garden visual direction, phase 1. */
+.play-shell{
+  --ink:#f8edda;--muted:#d5bd9d;--copper:#c58b52;--gold:#f4c75f;
+  background:linear-gradient(180deg,#744a2d 0%,#4a2d20 18%,#321f19 100%);
+  color:#f8edda;
+}
+.play-demo-banner{background:linear-gradient(100deg,#6c442a,#4c2f20);border-color:#a97842;color:#f7dfb8}
+.play-demo-banner b{color:#f5c967}
+.play-header{padding:12px;border:1px solid #98663d;border-radius:15px;background:linear-gradient(180deg,#9a6538,#694126 52%,#4e3021);box-shadow:inset 0 1px 0 #ffffff30,0 5px 14px #1e120d55}
+.play-brand b{color:#fff0d6;text-shadow:0 2px 2px #382016}
+.play-brand i,.play-brand small{color:#f2c66b}
+.play-logo{background:linear-gradient(145deg,#f6dfaa,#c58a4c);border-color:#e3bd79}
+.play-level{background:linear-gradient(145deg,#f7d779,#d89c43);border-color:#e9bd60}
+.play-wallet>div{background:linear-gradient(145deg,#6a4029,#472a1e);border-color:#98663e;color:#fff0d7;box-shadow:inset 0 1px 0 #ffffff18,0 5px 12px #1d100b55}
+.play-wallet>div:after{background:#e9b75a20}
+.play-wallet span{background:#8c5935}
+.play-wallet small{color:#e4c49a}
+.play-wallet b{color:#fff0d7}
+.play-xp{background:linear-gradient(110deg,#6a4329,#3d281e);border-color:#a17443}
+.play-scene{border:4px solid #e8c99b;background:#d5eee0;box-shadow:0 14px 28px #1d100b80,inset 0 1px 0 #fff8}
+.play-scene .bakery-3d-stage{background:radial-gradient(ellipse at 50% 16%,#fff4dc 0%,#bde9dd 55%,#75bba9 100%)}
+.play-scene-label,.play-scene-caption{background:linear-gradient(90deg,#4b2d20e8,#815431df);color:#fff0d7}
+.play-notice{background:linear-gradient(100deg,#69432b,#4b2e20);border-color:#9c6c3e;border-left-color:#f0c35d;color:#ffedce}
+.play-tabs{background:#3b251b;border-color:#98663e;box-shadow:0 5px 16px #170e0a88}
+.play-tabs button{color:#d8b991}
+.play-tabs button.selected{background:linear-gradient(145deg,#2c9e9b,#176b70);border-color:#6ad0c3;color:#fff}
+.play-panel{background:linear-gradient(145deg,#563522,#392319);border-color:#95633b;color:#fff0d7;box-shadow:0 10px 24px #170e0a66,inset 0 1px 0 #ffffff12}
+.play-panel-heading h2,.play-subheading b{color:#fff0d7}
+.play-panel-heading small,.play-panel-heading>span{color:#f2c66b}
+.play-panel-heading>span{background:#6a432a;border-color:#a27545}
+.play-action{background:linear-gradient(145deg,#71472d,#4a2d20);border-color:#9c6d42;color:#fff0d7}
+.play-action span{background:#8d5a35}
+.play-action small{color:#e1c29b}
+.play-action.main-action{background:linear-gradient(145deg,#f0ca69,#d99c43);border-color:#ffdf88;color:#4a2b19}
+.play-action.main-action small{color:#68452b}
+.play-action.main-action span{background:#fff0c7;color:#5b381f}
+.play-delivery-counter,.play-small-note{background:#284b3d;border-color:#52846a;color:#d8f1db}
+.play-delivery-counter b{color:#fff0c7}
+.play-mission,.play-store-item,.play-oven{border-color:#795136}
+.play-mission div b,.play-store-item b,.play-oven b{color:#fff0d7}
+.play-mission div small,.play-store-item small,.play-oven small{color:#d5b994}
+.mission-icon,.mission-done,.oven-emoji,.play-store-item>span{background:linear-gradient(145deg,#815537,#583722);border-color:#a2764b}
+.mission-done{color:#b9efc6}
+.play-oven{background:linear-gradient(145deg,#68432b,#482c20);border-color:#9a6b40}
+.play-primary,.mission-claim{background:linear-gradient(145deg,#f5d476,#d99e42);border-color:#ffe49a;color:#4c2e1c;box-shadow:0 6px 14px #160d0955}
+.play-secondary,.play-store-item button{background:linear-gradient(145deg,#f2d17c,#d9a44c);border-color:#f8dc91;color:#4d301e}
+.play-bake-row,.play-bake-row strong{color:#f6d58c}
+.bake-track{background:#281a14}
+.play-footer{color:#e4c49b}
+.play-footer button{color:#f1d18b}
+.play-modal{background:#4b2e20;border-color:#b17c49;color:#fff0d7}
+.play-modal h2{color:#fff0d7}
+.play-modal p{color:#dfc29d}
+.play-modal button{background:#6c452c;border-color:#a77a4b;color:#fff0d7}
+.play-modal .confirm-reset{background:#d89d43;color:#432719;border-color:#f1c86e}
+@media(max-width:430px){
+ .play-shell{padding-top:10px}
+ .play-header{border-radius:12px}
+ .play-scene{height:294px}
+ .play-tabs{position:sticky;bottom:8px;z-index:5}
+}
