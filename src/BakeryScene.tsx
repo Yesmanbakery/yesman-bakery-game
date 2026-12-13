@@ -1268,6 +1268,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           leaf.rotation.z += Math.sin(t * 0.65 + i * 0.8) * 0.0008;
           leaf.rotation.x += Math.cos(t * 0.55 + i * 0.6) * 0.0006;
         });
+        planterLeaves.forEach((leaf, i) => {
+          leaf.rotation.z = Math.sin(t * 0.8 + i * 0.7) * 0.035;
+          leaf.rotation.x = Math.cos(t * 0.65 + i * 0.55) * 0.025;
+        });
         seatedGuests.forEach((guest, i) => {
           guest.position.y = 0.42 + Math.sin(t * 1.25 + i) * 0.018;
           guest.rotation.y = Math.sin(t * 0.7 + i) * 0.05;
