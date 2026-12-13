@@ -828,7 +828,33 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       stem.position.y = 0.52; table.add(stem);
       const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.09, 20), new THREE.MeshStandardMaterial({ color: "#8c5c47" }));
       foot.position.y = 0.08; table.add(foot);
-      table.position.set(tx, 0, tz); world.add(table); tables.push(table);
+      table.position.set(tx, 0, tz);
+      // Soft round rug anchors each café table and visually separates the guest area.
+      const rug = new THREE.Group();
+      const rugBase = new THREE.Mesh(
+        new THREE.CircleGeometry(1.38, 48),
+        new THREE.MeshStandardMaterial({ color: tx < 0 ? "#d9b88e" : "#b7d8ce", roughness: 0.96 })
+      );
+      rugBase.rotation.x = -Math.PI / 2;
+      rugBase.position.y = 0.012;
+      rug.add(rugBase);
+      const rugBorder = new THREE.Mesh(
+        new THREE.TorusGeometry(1.27, 0.035, 8, 48),
+        new THREE.MeshStandardMaterial({ color: tx < 0 ? "#9a6848" : "#3d8f83", roughness: 0.82 })
+      );
+      rugBorder.rotation.x = Math.PI / 2;
+      rugBorder.position.y = 0.025;
+      rug.add(rugBorder);
+      const rugCenter = new THREE.Mesh(
+        new THREE.CircleGeometry(0.34, 32),
+        new THREE.MeshStandardMaterial({ color: tx < 0 ? "#f1d6a8" : "#e8c78e", roughness: 0.94 })
+      );
+      rugCenter.rotation.x = -Math.PI / 2;
+      rugCenter.position.y = 0.018;
+      rug.add(rugCenter);
+      rug.position.set(tx, 0, tz);
+      world.add(rug);
+      world.add(table); tables.push(table);
       for (const side of [-1, 1]) {
         const chair = new THREE.Group();
         const seat = roundedBox(0.62, 0.13, 0.58, side < 0 ? "#68cabb" : "#ed8b70");
