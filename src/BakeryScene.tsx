@@ -1063,6 +1063,22 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     waitingGuest.group.scale.setScalar(1.04);
     world.add(waitingGuest.group);
 
+    // A low woven welcome mat marks the entrance without narrowing the visitor path.
+    const welcomeMat = new THREE.Group();
+    welcomeMat.position.set(-4.55, 0, 3.72);
+    const matBase = roundedBox(1.32, 0.045, 1.52, "#356f68");
+    matBase.position.y = 0.025;
+    welcomeMat.add(matBase);
+    const matInset = roundedBox(1.18, 0.018, 1.38, "#d9b887");
+    matInset.position.y = 0.055;
+    welcomeMat.add(matInset);
+    for (let stripe = 0; stripe < 5; stripe++) {
+      const wovenStripe = roundedBox(0.92, 0.012, 0.055, stripe % 2 ? "#9c6848" : "#fff0d1");
+      wovenStripe.position.set(0, 0.07, -0.48 + stripe * 0.24);
+      welcomeMat.add(wovenStripe);
+    }
+    world.add(welcomeMat);
+
     // Optional real Mixamo visitor. When no FBX URLs are configured, the existing
     // procedural visitor remains untouched as a safe fallback.
     const mixamoModelUrl = import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_MODEL_URL;
