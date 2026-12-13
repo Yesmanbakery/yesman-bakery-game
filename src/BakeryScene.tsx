@@ -265,7 +265,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // A leafy floor plant and ceramic pot soften the corners of the bakery.
     const plant = new THREE.Group();
-    plant.position.set(5.15, 0, 1.95);
+    plant.position.set(5.65, 0, 4.65);
     const plantPot = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.25, 0.48, 20), new THREE.MeshStandardMaterial({ color: "#d9785e", roughness: 0.82 }));
     plantPot.position.y = 0.24;
     plant.add(plantPot);
@@ -592,7 +592,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     for (let i = 0; i < 5; i++) {
       const item = loaf(i % 2 ? "#c67b39" : "#e0a04d");
       item.scale.set(0.74, 0.72, 0.74);
-      item.position.set(-1.35 + i * 1.05, 1.65, 0.88);
+      item.position.set(-1.35 + i * 1.05, 1.59, 0.88);
       world.add(item);
       displayBreads.push(item);
     }
@@ -1215,7 +1215,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           puff.position.y = 1.95 + (i % 3) * 0.12 + ((t * 0.22 + i * 0.13) % 0.55);
           puff.position.x = -0.9 + (i % 5) * 0.48 + Math.sin(t * 1.2 + i) * 0.035;
         });
-        displayBreads.forEach((bread, i) => { bread.visible = i < Math.min(5, Math.max(0, active.breadCount)); bread.position.y = 1.65 + Math.sin(t * 1.6 + i) * 0.018; });
+        displayBreads.forEach((bread, i) => { bread.visible = i < Math.min(5, Math.max(0, active.breadCount)); bread.position.y = 1.59 + Math.sin(t * 1.6 + i) * 0.018; });
       }
       renderer.render(scene, camera);
     };
