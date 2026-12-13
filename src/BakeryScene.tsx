@@ -265,9 +265,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     // A leafy floor plant and ceramic pot soften the corners of the bakery.
     const plant = new THREE.Group();
     plant.position.set(5.15, 0, 1.95);
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.25, 0.48, 20), new THREE.MeshStandardMaterial({ color: "#d9785e", roughness: 0.82 }));
-    pot.position.y = 0.24;
-    plant.add(pot);
+    const plantPot = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.25, 0.48, 20), new THREE.MeshStandardMaterial({ color: "#d9785e", roughness: 0.82 }));
+    plantPot.position.y = 0.24;
+    plant.add(plantPot);
     const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.035, 20), new THREE.MeshStandardMaterial({ color: "#493527", roughness: 1 }));
     soil.position.y = 0.49;
     plant.add(soil);
