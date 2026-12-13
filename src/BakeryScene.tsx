@@ -290,13 +290,13 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
     world.add(plant);
 
-    // Large, front-facing chalkboard menu designed to remain readable on a phone.
+    // Wall-mounted chalkboard menu, placed above the pastry cabinet without covering the rear shelves.
     const menuFrame = new THREE.Mesh(new THREE.BoxGeometry(1.92, 2.42, 0.14), new THREE.MeshStandardMaterial({ color: "#a97649", roughness: 0.82 }));
-    menuFrame.position.set(5.05, 2.28, -0.15);
+    menuFrame.position.set(4.8, 4.25, -3.42);
     menuFrame.castShadow = true;
     world.add(menuFrame);
     const menuBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 2.22), new THREE.MeshStandardMaterial({ color: "#24483d", roughness: 0.95 }));
-    menuBoard.position.set(5.05, 2.28, -0.068);
+    menuBoard.position.set(4.8, 4.25, -3.332);
     world.add(menuBoard);
     const menuCanvas = document.createElement("canvas");
     menuCanvas.width = 1024;
@@ -337,7 +337,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         new THREE.PlaneGeometry(1.72, 2.22),
         new THREE.MeshBasicMaterial({ map: menuTexture, toneMapped: false })
       );
-      menuLettering.position.set(5.05, 2.28, -0.035);
+      menuLettering.position.set(4.8, 4.25, -3.292);
       world.add(menuLettering);
     }
 
