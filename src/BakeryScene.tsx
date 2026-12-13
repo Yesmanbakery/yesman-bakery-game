@@ -36,19 +36,35 @@ function makeSignTexture() {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   const gradient = ctx.createLinearGradient(0, 0, 1024, 256);
-  gradient.addColorStop(0, "#fff0d1");
-  gradient.addColorStop(0.5, "#f6dfb8");
-  gradient.addColorStop(1, "#e8c28f");
+  gradient.addColorStop(0, "#176f78");
+  gradient.addColorStop(0.5, "#159b9a");
+  gradient.addColorStop(1, "#0e626b");
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 1024, 256);
-  ctx.strokeStyle = "#a87548";
-  ctx.lineWidth = 10;
+  ctx.strokeStyle = "#ffd36b";
+  ctx.lineWidth = 14;
   ctx.strokeRect(14, 14, 996, 228);
-  ctx.fillStyle = "#69452e";
   ctx.textAlign = "center";
-  ctx.font = "bold 94px Georgia";
+  ctx.font = "bold 104px Georgia";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = "#633d25";
+  ctx.strokeText("YESMAN BAKERY", 512, 130);
+  ctx.shadowColor = "rgba(35, 24, 16, 0.75)";
+  ctx.shadowBlur = 7;
+  ctx.shadowOffsetX = 5;
+  ctx.shadowOffsetY = 7;
+  const lettering = ctx.createLinearGradient(0, 54, 0, 150);
+  lettering.addColorStop(0, "#fff4a8");
+  lettering.addColorStop(0.48, "#ffd044");
+  lettering.addColorStop(1, "#f39a20");
+  ctx.fillStyle = lettering;
   ctx.fillText("YESMAN BAKERY", 512, 130);
-  ctx.fillStyle = "#a16d43";
+  ctx.shadowColor = "transparent";
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.fillStyle = "#fff0cf";
   ctx.font = "bold 25px Arial";
   ctx.letterSpacing = "12px";
   ctx.fillText("FRESH FROM OUR OVEN", 512, 190);
@@ -250,7 +266,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Raised, extended turquoise-and-cream canopy spanning the oven-to-menu work area.
     const awning = new THREE.Group();
-    awning.position.set(0.55, 5.08, -3.22);
+    awning.position.set(0.55, 5.56, -3.22);
     for (let stripe = 0; stripe < 18; stripe++) {
       const stripeColor = stripe % 2 === 0 ? "#27bfd0" : "#fff2dc";
       const localX = -4.515 + stripe * 0.43;
@@ -284,10 +300,22 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       awningNameContext.strokeStyle = "#98633f";
       awningNameContext.lineWidth = 12;
       awningNameContext.strokeRect(10, 10, 1516, 236);
-      awningNameContext.fillStyle = "#69452e";
       awningNameContext.textAlign = "center";
       awningNameContext.textBaseline = "middle";
       awningNameContext.font = "bold 150px Georgia";
+      awningNameContext.lineJoin = "round";
+      awningNameContext.lineWidth = 13;
+      awningNameContext.strokeStyle = "#69452e";
+      awningNameContext.strokeText("YESMAN BAKERY", 768, 126);
+      awningNameContext.shadowColor = "rgba(52, 34, 20, 0.65)";
+      awningNameContext.shadowBlur = 8;
+      awningNameContext.shadowOffsetX = 5;
+      awningNameContext.shadowOffsetY = 7;
+      const canopyLettering = awningNameContext.createLinearGradient(0, 42, 0, 205);
+      canopyLettering.addColorStop(0, "#fff5ae");
+      canopyLettering.addColorStop(0.5, "#ffc83d");
+      canopyLettering.addColorStop(1, "#ed8e1d");
+      awningNameContext.fillStyle = canopyLettering;
       awningNameContext.fillText("YESMAN BAKERY", 768, 126);
       const awningNameTexture = new THREE.CanvasTexture(awningNameCanvas);
       awningNameTexture.colorSpace = THREE.SRGBColorSpace;
@@ -303,11 +331,11 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     // Three timber wall brackets visibly anchor the extended canopy to the rear wall.
     for (const bracketX of [-3.25, 0.55, 3.2]) {
       const wallPlate = roundedBox(0.2, 0.42, 0.1, "#98633f");
-      wallPlate.position.set(bracketX, 4.72, -3.48);
+      wallPlate.position.set(bracketX, 5.17, -3.48);
       wallPlate.castShadow = true;
       world.add(wallPlate);
       const supportArm = roundedBox(0.14, 0.14, 0.56, "#98633f");
-      supportArm.position.set(bracketX, 4.91, -3.22);
+      supportArm.position.set(bracketX, 5.42, -3.22);
       supportArm.rotation.x = -0.34;
       supportArm.castShadow = true;
       world.add(supportArm);
