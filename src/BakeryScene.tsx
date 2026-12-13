@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { MixamoCharacter } from "./characters/MixamoCharacter";
+import { loadMintOven } from "./oven/MintOven";
 
 function roundedBox(w: number, h: number, d: number, color: THREE.ColorRepresentation, radius = 0.06) {
   const geometry = new THREE.BoxGeometry(w, h, d);
@@ -96,6 +97,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     camera.lookAt(0, 1.25, 0.75);
 
     const world = new THREE.Group();
+    let sceneDisposed = false;
+    let mintOvenRuntime: Awaited<ReturnType<typeof loadMintOven>> | null = null;
     scene.add(world);
 
     scene.add(new THREE.HemisphereLight("#fff7e8", "#426b68", 2.25));
@@ -278,6 +281,25 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       ovenFlames.push(flame);
     }
 
+    // The Mint GLB is optional. The current procedural oven remains the fallback.
+    const fallbackOvenParts: THREE.Object3D[] = [
+      ovenBase, ovenTrim, ovenDoorHinge, ovenWindow, handle, ovenFlame, ovenLight, rotaryRack, ...ovenFlames,
+    ];
+    const mintOvenUrl = import.meta.env.VITE_BAKERY_OVEN_GLB_URL;
+    if (mintOvenUrl) {
+      void loadMintOven(mintOvenUrl).then((runtime) => {
+        if (sceneDisposed) {
+          runtime.dispose();
+          return;
+        }
+        runtime.group.position.set(-3.65, 0, -1.85);
+        world.add(runtime.group);
+        fallbackOvenParts.forEach((part) => { part.visible = false; });
+        mintOvenRuntime = runtime;
+      }).catch((error) => {
+        console.warn("[YESMAN BAKERY] Mint oven GLB could not load; keeping procedural oven.", error);
+      });
+    }
 
     // Dough preparation island: mixing bowl, dough portions and a rolling pin.
     const prepIsland = new THREE.Group();
@@ -668,7 +690,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const configuredScale = Number(import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_SCALE);
     const mixamoScale = Number.isFinite(configuredScale) && configuredScale > 0 ? configuredScale : 0.01;
     let mixamoVisitorReady = false;
-    let sceneDisposed = false;
     const mixamoVisitor = mixamoModelUrl ? new MixamoCharacter({
       modelUrl: mixamoModelUrl,
       animations: {
@@ -789,6 +810,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         orderBoardTexture.needsUpdate = true;
       }
       previousDeliveredOrders = liveActivity.deliveredOrders;
+      mintOvenRuntime?.update(deltaSeconds, liveActivity.isBaking, t < ovenOpenUntil, !reducedMotion);
       ovenDoorHinge.rotation.y = THREE.MathUtils.damp(ovenDoorHinge.rotation.y, t < ovenOpenUntil ? -1.12 : 0, 5, 1 / 60);
       if (!reducedMotion) {
         world.rotation.y += (targetY - world.rotation.y) * 0.018;
@@ -903,6 +925,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     return () => {
       sceneDisposed = true;
       mixamoVisitor?.dispose();
+      mintOvenRuntime?.dispose();
       window.cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       observer.disconnect();
