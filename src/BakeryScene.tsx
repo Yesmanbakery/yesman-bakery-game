@@ -59,6 +59,13 @@ function makeSignTexture() {
 
 export default function BakeryScene({ isBaking = false, hasFreshBread = false, deliveredOrders = 0, breadCount = 0 }: { isBaking?: boolean; hasFreshBread?: boolean; deliveredOrders?: number; breadCount?: number }) {
   const host = useRef<HTMLDivElement>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const adjustZoom = (factor: number) => {
+    const camera = cameraRef.current;
+    if (!camera) return;
+    camera.zoom = THREE.MathUtils.clamp(camera.zoom * factor, 0.85, 3.2);
+    camera.updateProjectionMatrix();
+  };
   const activity = useRef({ isBaking, hasFreshBread, deliveredOrders, breadCount });
   activity.current = { isBaking, hasFreshBread, deliveredOrders, breadCount };
 
@@ -95,6 +102,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 80);
     camera.position.set(8.8, 7.2, 11.8);
     camera.lookAt(0, 1.25, 0.75);
+    cameraRef.current = camera;
 
     const world = new THREE.Group();
     let sceneDisposed = false;
@@ -771,12 +779,44 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     let previousDeliveredOrders = activity.current.deliveredOrders;
     let saleStartedAt = -100;
     let saleUntil = -100;
+    const activePointers = new Map<number, { x: number; y: number }>();
+    let lastPinchDistance = 0;
+    const getPinchDistance = () => {
+      const points = Array.from(activePointers.values());
+      if (points.length < 2) return 0;
+      return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (activePointers.size === 2) lastPinchDistance = getPinchDistance();
+    };
     const onPointerMove = (event: PointerEvent) => {
+      if (activePointers.has(event.pointerId)) activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (activePointers.size >= 2) {
+        const nextDistance = getPinchDistance();
+        if (lastPinchDistance > 0 && nextDistance > 0) {
+          const camera = cameraRef.current;
+          if (camera) {
+            camera.zoom = THREE.MathUtils.clamp(camera.zoom * (nextDistance / lastPinchDistance), 0.85, 3.2);
+            camera.updateProjectionMatrix();
+          }
+        }
+        lastPinchDistance = nextDistance;
+        return;
+      }
       const rect = container.getBoundingClientRect();
       targetY = ((event.clientX - rect.left) / rect.width - 0.5) * 0.08;
       targetX = ((event.clientY - rect.top) / rect.height - 0.5) * 0.035;
     };
+    const onPointerUp = (event: PointerEvent) => {
+      activePointers.delete(event.pointerId);
+      lastPinchDistance = activePointers.size === 2 ? getPinchDistance() : 0;
+    };
+    renderer.domElement.style.touchAction = "none";
+    container.addEventListener("pointerdown", onPointerDown);
     container.addEventListener("pointermove", onPointerMove);
+    container.addEventListener("pointerup", onPointerUp);
+    container.addEventListener("pointercancel", onPointerUp);
 
     const resize = () => {
       if (!container || !renderer) return;
@@ -929,7 +969,11 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       window.cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       observer.disconnect();
+      container.removeEventListener("pointerdown", onPointerDown);
       container.removeEventListener("pointermove", onPointerMove);
+      container.removeEventListener("pointerup", onPointerUp);
+      container.removeEventListener("pointercancel", onPointerUp);
+      cameraRef.current = null;
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh) {
           object.geometry.dispose();
@@ -945,5 +989,13 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     };
   }, []);
 
-  return <div className="bakery-3d-stage" ref={host} role="img" aria-label="Panadería ilustrada con panadero, cajero, vendedor, mesero y clientes en mesas" />;
+  return (
+    <div style={{ position: "relative", width: "100%" }}>
+      <div className="bakery-3d-stage" ref={host} role="img" aria-label="Panadería ilustrada con panadero, cajero, vendedor, mesero y clientes en mesas. Pellizca con dos dedos para acercar o alejar." style={{ touchAction: "none" }} />
+      <div style={{ position: "absolute", right: 12, top: 12, display: "flex", flexDirection: "column", gap: 8, zIndex: 5 }}>
+        <button type="button" aria-label="Acercar la vista" onClick={() => adjustZoom(1.25)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.78)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>+</button>
+        <button type="button" aria-label="Alejar la vista" onClick={() => adjustZoom(0.8)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.78)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>−</button>
+      </div>
+    </div>
+  );
 }
