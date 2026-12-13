@@ -63,7 +63,13 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
   const adjustZoom = (factor: number) => {
     const camera = cameraRef.current;
     if (!camera) return;
-    camera.zoom = THREE.MathUtils.clamp(camera.zoom * factor, 0.85, 3.2);
+    camera.zoom = THREE.MathUtils.clamp(camera.zoom * factor, 0.9, 2.4);
+    camera.updateProjectionMatrix();
+  };
+  const resetView = () => {
+    const camera = cameraRef.current;
+    if (!camera) return;
+    camera.zoom = 1;
     camera.updateProjectionMatrix();
   };
   const activity = useRef({ isBaking, hasFreshBread, deliveredOrders, breadCount });
@@ -90,18 +96,18 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.02;
     renderer.domElement.className = "bakery-3d-canvas";
     renderer.domElement.setAttribute("aria-label", "Panadería tridimensional YESMAN BAKERY");
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#8fd8d1");
-    scene.fog = new THREE.Fog("#a8e5dc", 15, 28);
+    scene.background = new THREE.Color("#35c9bd");
+    scene.fog = new THREE.Fog("#72d9cb", 18, 32);
 
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 80);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
     camera.position.set(8.8, 7.2, 11.8);
-    camera.lookAt(0, 1.25, 0.75);
+    camera.lookAt(0, 1.2, 0.3);
     cameraRef.current = camera;
 
     const world = new THREE.Group();
@@ -109,8 +115,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     let mintOvenRuntime: Awaited<ReturnType<typeof loadMintOven>> | null = null;
     scene.add(world);
 
-    scene.add(new THREE.HemisphereLight("#fff7e8", "#426b68", 2.25));
-    const key = new THREE.DirectionalLight("#fff4dc", 3.5);
+    scene.add(new THREE.HemisphereLight("#fff2d6", "#245b57", 1.85));
+    const key = new THREE.DirectionalLight("#fff0cf", 2.9);
     key.position.set(-5, 10, 7);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
@@ -125,7 +131,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(16, 13),
-      new THREE.MeshStandardMaterial({ color: "#d98b58", roughness: 0.86 })
+      new THREE.MeshStandardMaterial({ color: "#e96b4f", roughness: 0.86 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.03;
@@ -133,12 +139,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     world.add(floor);
 
     // Back and side walls form a small open-front 3D bakery diorama.
-    const backWall = roundedBox(12, 5.8, 0.28, "#ffe0a8");
+    const backWall = roundedBox(12, 5.8, 0.28, "#ffd166");
     backWall.position.set(0, 2.85, -3.65);
     backWall.castShadow = true;
     backWall.receiveShadow = true;
     world.add(backWall);
-    const sideWall = roundedBox(0.28, 5.8, 7.3, "#69c9bd");
+    const sideWall = roundedBox(0.28, 5.8, 7.3, "#22bda8");
     sideWall.position.set(-6, 2.85, 0);
     sideWall.castShadow = true;
     world.add(sideWall);
@@ -797,7 +803,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         if (lastPinchDistance > 0 && nextDistance > 0) {
           const camera = cameraRef.current;
           if (camera) {
-            camera.zoom = THREE.MathUtils.clamp(camera.zoom * (nextDistance / lastPinchDistance), 0.85, 3.2);
+            camera.zoom = THREE.MathUtils.clamp(camera.zoom * (nextDistance / lastPinchDistance), 0.9, 2.4);
             camera.updateProjectionMatrix();
           }
         }
@@ -823,10 +829,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const w = Math.max(1, container.clientWidth);
       const h = Math.max(1, container.clientHeight);
       camera.aspect = w / h;
-      // Keep the whole bakery comfortably framed on narrow phone screens.
-      camera.fov = w < 430 ? 39 : 34;
-      camera.position.set(w < 430 ? 11.7 : 10.2, w < 430 ? 8.5 : 7.8, w < 430 ? 15.4 : 13.4);
-      camera.lookAt(0, 1.35, 0);
+      // Keep the complete diorama in frame on phones and desktop from the first render.
+      camera.fov = w < 430 ? 40 : 38;
+      camera.position.set(w < 430 ? 8.8 : 8.5, w < 430 ? 7.2 : 7.0, w < 430 ? 11.8 : 11.5);
+      camera.lookAt(0, 1.2, 0.3);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
@@ -990,11 +996,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
   }, []);
 
   return (
-    <div style={{ position: "relative", width: "100%" }}>
+    <div style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }}>
       <div className="bakery-3d-stage" ref={host} role="img" aria-label="Panadería ilustrada con panadero, cajero, vendedor, mesero y clientes en mesas. Pellizca con dos dedos para acercar o alejar." style={{ touchAction: "none" }} />
       <div style={{ position: "absolute", right: 12, top: 12, display: "flex", flexDirection: "column", gap: 8, zIndex: 5 }}>
-        <button type="button" aria-label="Acercar la vista" onClick={() => adjustZoom(1.25)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.78)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>+</button>
-        <button type="button" aria-label="Alejar la vista" onClick={() => adjustZoom(0.8)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.78)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>−</button>
+        <button type="button" aria-label="Acercar la vista" onClick={() => adjustZoom(1.25)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>+</button>
+        <button type="button" aria-label="Alejar la vista" onClick={() => adjustZoom(0.8)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>−</button>
+        <button type="button" aria-label="Restablecer encuadre" onClick={resetView} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 19, lineHeight: 1, fontWeight: 700 }}>↺</button>
       </div>
     </div>
   );
