@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BakeryState,
   buyFlour,
@@ -84,6 +84,7 @@ export default function TelegramGame() {
   const [notice, setNotice] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [clockNow, setClockNow] = useState(() => Date.now());
+  const previousBakeryRef = useRef<BakeryState | null>(null);
 
   useEffect(() => {
     const interval = window.setInterval(() => setClockNow(Date.now()), 1000);
@@ -95,6 +96,7 @@ export default function TelegramGame() {
     loadPlayerState()
       .then((bakery) => {
         if (active) {
+          previousBakeryRef.current = bakery;
           setDisplayName(bakery.player.displayName ?? "");
           setView({ status: "ready", bakery });
         }
@@ -112,7 +114,22 @@ export default function TelegramGame() {
     const interval = window.setInterval(() => {
       getBakeryState()
         .then((bakery) => {
-          if (active) setView({ status: "ready", bakery });
+          if (!active) return;
+          const previous = previousBakeryRef.current;
+          const newlyCompleted = previous
+            ? bakery.production.jobs.filter((job) => job.status === "completed" && !previous.production.jobs.some((oldJob) => oldJob.id === job.id))
+            : [];
+          if (newlyCompleted.length > 0 && previous) {
+            const breadDelta = bakery.inventory.breadUnits - previous.inventory.breadUnits;
+            const xpDelta = bakery.progress.totalXp - previous.progress.totalXp;
+            const parts = [`${newlyCompleted.length} lote${newlyCompleted.length === 1 ? "" : "s"} terminado${newlyCompleted.length === 1 ? "" : "s"}`];
+            if (breadDelta !== 0) parts.push(`${breadDelta > 0 ? "+" : ""}${breadDelta} pan (inventario: ${bakery.inventory.breadUnits})`);
+            if (xpDelta !== 0) parts.push(`${xpDelta > 0 ? "+" : ""}${xpDelta} XP (total: ${bakery.progress.totalXp} XP)`);
+            if (bakery.progress.level > previous.progress.level) parts.push(`¡Subiste al nivel ${bakery.progress.level}!`);
+            setNotice(`¡Producción terminada! ${parts.join("; ")}.`);
+          }
+          previousBakeryRef.current = bakery;
+          setView({ status: "ready", bakery });
         })
         .catch((error: unknown) => {
           if (!active) return;
@@ -144,6 +161,7 @@ export default function TelegramGame() {
         bootstrapPromise = null;
         bakery = await loadPlayerState();
       }
+      previousBakeryRef.current = bakery;
       setDisplayName(bakery.player.displayName ?? "");
       setView({ status: "ready", bakery });
     } catch (error) {
@@ -159,10 +177,25 @@ export default function TelegramGame() {
     try {
       await action();
       actionCompleted = true;
+      const previous = view.status === "ready" ? view.bakery : null;
       const bakery = await getBakeryState();
+      previousBakeryRef.current = bakery;
       setDisplayName(bakery.player.displayName ?? "");
       setView({ status: "ready", bakery });
-      setNotice(successMessage);
+      const changes: string[] = [];
+      if (previous) {
+        const coinDelta = bakery.wallet.coins - previous.wallet.coins;
+        const flourDelta = (bakery.inventory.flourGrams - previous.inventory.flourGrams) / 1000;
+        const breadDelta = bakery.inventory.breadUnits - previous.inventory.breadUnits;
+        const xpDelta = bakery.progress.totalXp - previous.progress.totalXp;
+        const signed = (value: number) => `${value > 0 ? "+" : ""}${value.toLocaleString("es-CO", { maximumFractionDigits: 2 })}`;
+        if (coinDelta !== 0) changes.push(`${signed(coinDelta)} monedas (saldo: ${bakery.wallet.coins.toLocaleString("es-CO")})`);
+        if (flourDelta !== 0) changes.push(`${signed(flourDelta)} kg de harina (total: ${(bakery.inventory.flourGrams / 1000).toLocaleString("es-CO", { maximumFractionDigits: 2 })} kg)`);
+        if (breadDelta !== 0) changes.push(`${signed(breadDelta)} pan (inventario: ${bakery.inventory.breadUnits})`);
+        if (xpDelta !== 0) changes.push(`${signed(xpDelta)} XP (total: ${bakery.progress.totalXp.toLocaleString("es-CO")} XP)`);
+        if (bakery.progress.level > previous.progress.level) changes.push(`¡Subiste al nivel ${bakery.progress.level}!`);
+      }
+      setNotice(changes.length > 0 ? `${successMessage} ${changes.join("; ")}.` : successMessage);
     } catch (error) {
       if (actionCompleted) {
         // The server accepted the mutation. Force a fresh authenticated load
