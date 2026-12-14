@@ -754,6 +754,32 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     rollingPin.position.set(0.38, 1.18, 0.08); prepIsland.add(rollingPin);
     const doughBall = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), new THREE.MeshStandardMaterial({ color: "#f0cf8d" }));
     doughBall.scale.y = 0.7; doughBall.position.set(0.48, 1.18, -0.27); prepIsland.add(doughBall);
+
+    // A compact pastry scraper rests on the free front-right corner of the worktop.
+    // Its blade and wooden grip are separate solid meshes with no overlap with the rolling pin.
+    const pastryScraper = new THREE.Group();
+    pastryScraper.position.set(0.57, 1.115, 0.31);
+    const scraperBlade = roundedBox(0.22, 0.025, 0.19, "#c8d3d2");
+    scraperBlade.position.set(0, 0.012, 0);
+    pastryScraper.add(scraperBlade);
+    const scraperSpine = roundedBox(0.22, 0.035, 0.025, "#8d9b9a");
+    scraperSpine.position.set(0, 0.036, -0.075);
+    pastryScraper.add(scraperSpine);
+    const scraperGrip = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.045, 0.05, 0.2, 14),
+      new THREE.MeshStandardMaterial({ color: "#a96f43", roughness: 0.76 })
+    );
+    scraperGrip.rotation.x = Math.PI / 2;
+    scraperGrip.position.set(0, 0.055, 0.16);
+    pastryScraper.add(scraperGrip);
+    const scraperRivet = new THREE.Mesh(
+      new THREE.SphereGeometry(0.018, 10, 8),
+      new THREE.MeshStandardMaterial({ color: "#d9b56f", metalness: 0.62, roughness: 0.3 })
+    );
+    scraperRivet.position.set(0, 0.057, 0.075);
+    pastryScraper.add(scraperRivet);
+    prepIsland.add(pastryScraper);
+
     world.add(prepIsland);
 
     // Oven-side bread rack with visible warm baked loaves.
