@@ -153,6 +153,26 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     floor.receiveShadow = true;
     world.add(floor);
 
+    // Individual beveled timber boards turn the flat floor into a dimensional
+    // fitted wood surface. Their shallow height preserves the existing furniture
+    // contact points and the open-front camera composition.
+    const floorBoardPalette = ["#bd895d", "#c89465", "#b77e53", "#c18a5c"];
+    for (let row = 0; row < 9; row++) {
+      for (let col = 0; col < 8; col++) {
+        const board = roundedBox(1.94, 0.035, 1.38, floorBoardPalette[(row * 3 + col) % floorBoardPalette.length]);
+        board.position.set(-6.93 + col * 1.98, -0.004, -5.48 + row * 1.38);
+        board.castShadow = false;
+        board.receiveShadow = true;
+        world.add(board);
+      }
+    }
+    // A continuous raised timber threshold visually finishes the front edge.
+    const frontThreshold = roundedBox(15.85, 0.11, 0.16, "#8d5b3b");
+    frontThreshold.position.set(0, 0.035, 6.34);
+    frontThreshold.castShadow = true;
+    frontThreshold.receiveShadow = true;
+    world.add(frontThreshold);
+
     // Back and side walls form a small open-front 3D bakery diorama.
     const backWall = roundedBox(12, 5.8, 0.28, "#f5ead7");
     backWall.position.set(0, 2.85, -3.65);
