@@ -706,8 +706,29 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     // Oven-side bread rack with visible warm baked loaves.
     const coolingRack = new THREE.Group();
     coolingRack.position.set(-4.75, 0, 1.0);
-    const rackFrame = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.5, 0.72), new THREE.MeshStandardMaterial({ color: "#647d82", metalness: 0.55, roughness: 0.4, wireframe: true }));
-    rackFrame.position.y = 0.85; coolingRack.add(rackFrame);
+    const rackMetal = new THREE.MeshStandardMaterial({ color: "#647d82", metalness: 0.62, roughness: 0.34 });
+    const rackTrim = new THREE.MeshStandardMaterial({ color: "#d6ad68", metalness: 0.55, roughness: 0.38 });
+    // Solid tubular uprights and rails replace the old wireframe placeholder.
+    for (const x of [-0.41, 0.41]) {
+      for (const z of [-0.32, 0.32]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 1.62, 12), rackMetal);
+        post.position.set(x, 0.84, z); coolingRack.add(post);
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.09, 12), rackTrim);
+        foot.position.set(x, 0.045, z); coolingRack.add(foot);
+        const finial = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), rackTrim);
+        finial.position.set(x, 1.67, z); coolingRack.add(finial);
+      }
+    }
+    for (const y of [0.18, 1.58]) {
+      for (const z of [-0.32, 0.32]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.055, 0.055), rackMetal);
+        rail.position.set(0, y, z); coolingRack.add(rail);
+      }
+      for (const x of [-0.41, 0.41]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.64), rackMetal);
+        rail.position.set(x, y, 0); coolingRack.add(rail);
+      }
+    }
     for (let level = 0; level < 3; level++) {
       const shelf = roundedBox(0.92, 0.055, 0.76, "#b9c4bd");
       shelf.position.y = 0.38 + level * 0.48; coolingRack.add(shelf);
