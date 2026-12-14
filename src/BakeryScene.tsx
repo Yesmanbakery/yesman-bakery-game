@@ -1,7 +1,32 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { FontLoader } from "three/examples/jsm/loaders/FontLoader.js";
+import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
+import helvetikerBold from "three/examples/fonts/helvetiker_bold.typeface.json";
 import { MixamoCharacter } from "./characters/MixamoCharacter";
 import { loadMintOven } from "./oven/MintOven";
+
+const bakeryFont = new FontLoader().parse(helvetikerBold as any);
+
+function raisedText(label: string, size: number, color: THREE.ColorRepresentation, depth = 0.035) {
+  const geometry = new TextGeometry(label, {
+    font: bakeryFont,
+    size,
+    depth,
+    curveSegments: 8,
+    bevelEnabled: true,
+    bevelThickness: 0.006,
+    bevelSize: 0.004,
+    bevelSegments: 2,
+  });
+  geometry.computeBoundingBox();
+  const bounds = geometry.boundingBox;
+  if (bounds) geometry.translate(-(bounds.max.x - bounds.min.x) / 2, 0, 0);
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, metalness: 0.18, roughness: 0.42 }));
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
 
 function roundedBox(w: number, h: number, d: number, color: THREE.ColorRepresentation, radius = 0.06) {
   const geometry = new THREE.BoxGeometry(w, h, d);
@@ -29,49 +54,6 @@ function loaf(color = "#c9823e") {
   return group;
 }
 
-function makeSignTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  const gradient = ctx.createLinearGradient(0, 0, 1024, 256);
-  gradient.addColorStop(0, "#176f78");
-  gradient.addColorStop(0.5, "#159b9a");
-  gradient.addColorStop(1, "#0e626b");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 1024, 256);
-  ctx.strokeStyle = "#ffd36b";
-  ctx.lineWidth = 14;
-  ctx.strokeRect(14, 14, 996, 228);
-  ctx.textAlign = "center";
-  ctx.font = "bold 104px Georgia";
-  ctx.lineJoin = "round";
-  ctx.lineWidth = 10;
-  ctx.strokeStyle = "#633d25";
-  ctx.strokeText("YESMAN BAKERY", 512, 130);
-  ctx.shadowColor = "rgba(35, 24, 16, 0.75)";
-  ctx.shadowBlur = 7;
-  ctx.shadowOffsetX = 5;
-  ctx.shadowOffsetY = 7;
-  const lettering = ctx.createLinearGradient(0, 54, 0, 150);
-  lettering.addColorStop(0, "#fff4a8");
-  lettering.addColorStop(0.48, "#ffd044");
-  lettering.addColorStop(1, "#f39a20");
-  ctx.fillStyle = lettering;
-  ctx.fillText("YESMAN BAKERY", 512, 130);
-  ctx.shadowColor = "transparent";
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 0;
-  ctx.fillStyle = "#fff0cf";
-  ctx.font = "bold 25px Arial";
-  ctx.letterSpacing = "12px";
-  ctx.fillText("FRESH FROM OUR OVEN", 512, 190);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
 
 export default function BakeryScene({ isBaking = false, hasFreshBread = false, deliveredOrders = 0, breadCount = 0 }: { isBaking?: boolean; hasFreshBread?: boolean; deliveredOrders?: number; breadCount?: number }) {
   const host = useRef<HTMLDivElement>(null);
@@ -227,30 +209,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");
     plaqueFace.position.z = 0.055;
     welcomePlaque.add(plaqueFace);
-    const plaqueCanvas = document.createElement("canvas");
-    plaqueCanvas.width = 768;
-    plaqueCanvas.height = 420;
-    const plaqueContext = plaqueCanvas.getContext("2d");
-    if (plaqueContext) {
-      plaqueContext.fillStyle = "#315b53";
-      plaqueContext.fillRect(0, 0, 768, 420);
-      plaqueContext.strokeStyle = "#f0cf8a";
-      plaqueContext.lineWidth = 12;
-      plaqueContext.strokeRect(18, 18, 732, 384);
-      plaqueContext.textAlign = "center";
-      plaqueContext.fillStyle = "#ffe6b5";
-      plaqueContext.font = "bold 62px Georgia";
-      plaqueContext.fillText("PAN RECIÉN", 384, 178);
-      plaqueContext.fillText("HECHO", 384, 260);
-      const plaqueTexture = new THREE.CanvasTexture(plaqueCanvas);
-      plaqueTexture.colorSpace = THREE.SRGBColorSpace;
-      const plaqueText = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.22, 0.66),
-        new THREE.MeshBasicMaterial({ map: plaqueTexture, toneMapped: false })
-      );
-      plaqueText.position.z = 0.079;
-      welcomePlaque.add(plaqueText);
-    }
+    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);
+    plaqueTopText.position.set(0, 0.08, 0.079);
+    welcomePlaque.add(plaqueTopText);
+    const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);
+    plaqueBottomText.position.set(0, -0.16, 0.079);
+    welcomePlaque.add(plaqueBottomText);
     world.add(welcomePlaque);
 
     // Cream ceramic tile backsplash, like the approved bakery reference.
@@ -407,55 +371,25 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     plant.scale.setScalar(1.04);
     world.add(plant);
 
-    // Wall-mounted chalkboard menu, placed above the pastry cabinet without covering the rear shelves.
+    // Physical chalkboard with individually extruded, raised 3D lettering.
     const menuFrame = new THREE.Mesh(new THREE.BoxGeometry(1.92, 2.42, 0.14), new THREE.MeshStandardMaterial({ color: "#a97649", roughness: 0.82 }));
     menuFrame.position.set(4.8, 4.25, -3.42);
     menuFrame.castShadow = true;
     world.add(menuFrame);
-    const menuBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 2.22), new THREE.MeshStandardMaterial({ color: "#24483d", roughness: 0.95 }));
-    menuBoard.position.set(4.8, 4.25, -3.332);
+    const menuBoard = roundedBox(1.72, 2.22, 0.055, "#24483d");
+    menuBoard.position.set(4.8, 4.25, -3.315);
+    menuBoard.castShadow = true;
     world.add(menuBoard);
-    const menuCanvas = document.createElement("canvas");
-    menuCanvas.width = 1024;
-    menuCanvas.height = 1320;
-    const menuContext = menuCanvas.getContext("2d");
-    if (menuContext) {
-      menuContext.fillStyle = "#24483d";
-      menuContext.fillRect(0, 0, 1024, 1320);
-      menuContext.strokeStyle = "#f0cf8a";
-      menuContext.lineWidth = 18;
-      menuContext.strokeRect(26, 26, 972, 1268);
-      menuContext.textAlign = "center";
-      menuContext.fillStyle = "#ffd982";
-      menuContext.font = "bold 126px Georgia";
-      menuContext.fillText("MENÚ", 512, 190);
-      menuContext.strokeStyle = "#f0cf8a";
-      menuContext.lineWidth = 7;
-      menuContext.beginPath();
-      menuContext.moveTo(120, 245);
-      menuContext.lineTo(904, 245);
-      menuContext.stroke();
-      menuContext.textAlign = "left";
-      menuContext.fillStyle = "#fff8e9";
-      menuContext.font = "bold 86px Arial";
-      menuContext.fillText("Pan del día", 110, 470);
-      menuContext.fillText("Croissant", 110, 760);
-      menuContext.fillText("Café", 110, 1050);
-      menuContext.textAlign = "right";
-      menuContext.fillStyle = "#ffd982";
-      menuContext.font = "bold 78px Arial";
-      menuContext.fillText("★", 900, 470);
-      menuContext.fillText("★", 900, 760);
-      menuContext.fillText("★", 900, 1050);
-      const menuTexture = new THREE.CanvasTexture(menuCanvas);
-      menuTexture.colorSpace = THREE.SRGBColorSpace;
-      menuTexture.anisotropy = 8;
-      const menuLettering = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.72, 2.22),
-        new THREE.MeshBasicMaterial({ map: menuTexture, toneMapped: false })
-      );
-      menuLettering.position.set(4.8, 4.25, -3.292);
-      world.add(menuLettering);
+    const menuGoldRule = roundedBox(1.36, 0.025, 0.035, "#e8c477");
+    menuGoldRule.position.set(4.8, 4.76, -3.27);
+    world.add(menuGoldRule);
+    const menuTitle = raisedText("MENÚ", 0.28, "#ffd982", 0.045);
+    menuTitle.position.set(4.8, 4.92, -3.27);
+    world.add(menuTitle);
+    for (const [label, y] of [["Pan del día", 4.42], ["Croissant", 3.92], ["Café", 3.42]] as const) {
+      const item = raisedText(label, 0.155, "#fff2d7", 0.035);
+      item.position.set(4.8, y, -3.27);
+      world.add(item);
     }
 
     // Saturated accent lighting gives the bakery a cheerful, toy-like storybook identity.
@@ -544,12 +478,14 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const sign = roundedBox(4.8, 1.08, 0.2, "#e85d52");
     sign.position.set(1.45, 4.2, -3.38);
     world.add(sign);
-    const signTexture = makeSignTexture();
-    if (signTexture) {
-      const face = new THREE.Mesh(new THREE.PlaneGeometry(4.58, 0.88), new THREE.MeshBasicMaterial({ map: signTexture }));
-      face.position.set(1.45, 4.2, -3.265);
-      world.add(face);
-    }
+    const signTopTrim = roundedBox(4.58, 0.045, 0.045, "#ffd36b");
+    signTopTrim.position.set(1.45, 4.68, -3.245); world.add(signTopTrim);
+    const signBottomTrim = roundedBox(4.58, 0.045, 0.045, "#ffd36b");
+    signBottomTrim.position.set(1.45, 3.72, -3.245); world.add(signBottomTrim);
+    const brandLetters = raisedText("YESMAN BAKERY", 0.46, "#ffd044", 0.055);
+    brandLetters.position.set(1.45, 4.12, -3.245); world.add(brandLetters);
+    const brandTagline = raisedText("FRESH FROM OUR OVEN", 0.105, "#fff0cf", 0.025);
+    brandTagline.position.set(1.45, 3.87, -3.245); world.add(brandTagline);
 
     // Back shelves with baskets and bread.
     for (let y = 1.65; y <= 2.75; y += 1.1) {
@@ -1052,41 +988,16 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     serviceBell.position.set(1.12, 1.34, 0.52);
     world.add(serviceBell);
 
-    // Live order counter above the cashier, updated only when a real delivery is recorded.
-    const orderBoardCanvas = document.createElement("canvas");
-    orderBoardCanvas.width = 512;
-    orderBoardCanvas.height = 256;
-    const orderBoardContext = orderBoardCanvas.getContext("2d");
-    const drawOrderBoard = (count: number) => {
-      if (!orderBoardContext) return;
-      const ctx = orderBoardContext;
-      ctx.clearRect(0, 0, 512, 256);
-      ctx.fillStyle = "#315b59";
-      ctx.beginPath();
-      ctx.roundRect(12, 12, 488, 232, 28);
-      ctx.fill();
-      ctx.strokeStyle = "#f4d18a";
-      ctx.lineWidth = 10;
-      ctx.stroke();
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#ffe9bd";
-      ctx.font = "bold 34px Arial";
-      ctx.fillText("PEDIDOS ENTREGADOS", 256, 82);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 104px Arial";
-      ctx.fillText(String(count), 256, 196);
-    };
-    drawOrderBoard(deliveredOrders);
-    const orderBoardTexture = new THREE.CanvasTexture(orderBoardCanvas);
-    orderBoardTexture.colorSpace = THREE.SRGBColorSpace;
-    const orderBoard = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.38, 0.69),
-      new THREE.MeshBasicMaterial({ map: orderBoardTexture, transparent: true, side: THREE.DoubleSide })
-    );
-    // The order counter stands on the customer-facing edge of the checkout counter,
-    // directly in front of the bread display case and visible from the café.
+    // Live order counter built from a solid 3D plaque and raised lettering.
+    const orderBoard = roundedBox(1.38, 0.69, 0.075, "#315b59");
     orderBoard.position.set(2.65, 1.72, 1.64);
     world.add(orderBoard);
+    const orderTitle = raisedText("PEDIDOS ENTREGADOS", 0.105, "#ffe9bd", 0.025);
+    orderTitle.position.set(2.65, 1.83, 1.685);
+    world.add(orderTitle);
+    let orderCountText = raisedText(String(deliveredOrders), 0.29, "#ffffff", 0.04);
+    orderCountText.position.set(2.65, 1.43, 1.685);
+    world.add(orderCountText);
     const orderBoardStand = new THREE.Group();
     const signFoot = roundedBox(1.02, 0.07, 0.18, "#9a6541");
     signFoot.position.set(2.65, 1.29, 1.56);
@@ -1372,8 +1283,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       if (liveActivity.deliveredOrders > previousDeliveredOrders) {
         saleStartedAt = t;
         saleUntil = t + 2.2;
-        drawOrderBoard(liveActivity.deliveredOrders);
-        orderBoardTexture.needsUpdate = true;
+        const nextOrderCountText = raisedText(String(liveActivity.deliveredOrders), 0.29, "#ffffff", 0.04);
+        nextOrderCountText.position.set(2.65, 1.43, 1.685);
+        world.remove(orderCountText);
+        orderCountText.geometry.dispose();
+        orderCountText = nextOrderCountText;
+        world.add(orderCountText);
       }
       previousDeliveredOrders = liveActivity.deliveredOrders;
       mintOvenRuntime?.update(deltaSeconds, liveActivity.isBaking, t < ovenOpenUntil, !reducedMotion);
