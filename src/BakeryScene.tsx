@@ -794,12 +794,24 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const apronFront = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.48, 0.055), apron);
     apronFront.position.set(0, 0.88, 0.22);
     baker.add(apronFront);
+    const bakerBib = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.19, 0.045), apron);
+    bakerBib.position.set(0, 1.19, 0.22); baker.add(bakerBib);
+    for (const side of [-1, 1]) {
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.27, 0.05), apron);
+      strap.position.set(side * 0.13, 1.31, 0.205); strap.rotation.z = side * -0.1; baker.add(strap);
+    }
+    const bakerPocket = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.12, 0.025), apron);
+    bakerPocket.position.set(0, 0.83, 0.252); baker.add(bakerPocket);
+    const bakerPocketTrim = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.015, 0.012), new THREE.MeshStandardMaterial({ color: "#f5d89a" }));
+    bakerPocketTrim.position.set(0, 0.895, 0.269); baker.add(bakerPocketTrim);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 16), skin);
     head.position.y = 1.62;
     baker.add(head);
     const hatBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.12, 18), uniform);
     hatBase.position.y = 1.88;
     baker.add(hatBase);
+    const bakerHatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.245, 0.04, 18), new THREE.MeshStandardMaterial({ color: "#d7b875", roughness: 0.55 }));
+    bakerHatBand.position.y = 1.84; baker.add(bakerHatBand);
     const hatTop = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 14), uniform);
     hatTop.scale.set(1, 0.72, 0.9);
     hatTop.position.y = 1.99;
@@ -809,6 +821,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     eyes.position.set(-0.09, 1.66, 0.22);
     eye2.position.set(0.09, 1.66, 0.22);
     baker.add(eyes, eye2);
+    const bakerNose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), skin);
+    bakerNose.scale.set(0.85, 0.72, 0.72); bakerNose.position.set(0, 1.57, 0.245); baker.add(bakerNose);
     const bakerEyeWhite = new THREE.MeshStandardMaterial({ color: "#fffaf1", roughness: 0.32 });
     for (const side of [-1, 1]) {
       const whiteEye = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 12), bakerEyeWhite);
@@ -869,6 +883,14 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const customerBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.5, 5, 10), customerCoat);
     customerBody.position.y = 0.91;
     customer.add(customerBody);
+    const customerCollar = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.16, 4), new THREE.MeshStandardMaterial({ color: "#e8edf5", roughness: 0.78 }));
+    customerCollar.rotation.y = Math.PI / 4; customerCollar.position.set(0, 1.22, 0.17); customer.add(customerCollar);
+    const customerPocket = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.025), new THREE.MeshStandardMaterial({ color: "#2b68ae", roughness: 0.8 }));
+    customerPocket.position.set(0.13, 0.99, 0.22); customer.add(customerPocket);
+    for (let i = 0; i < 3; i++) {
+      const button = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), new THREE.MeshStandardMaterial({ color: "#f2d18a", metalness: 0.25, roughness: 0.45 }));
+      button.position.set(0, 1.08 - i * 0.13, 0.245); customer.add(button);
+    }
     const customerHead = new THREE.Mesh(new THREE.SphereGeometry(0.235, 18, 14), customerSkin);
     customerHead.position.y = 1.58;
     customer.add(customerHead);
@@ -876,6 +898,20 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     hairCap.scale.set(1, 0.55, 1);
     hairCap.position.set(0, 1.72, -0.035);
     customer.add(hairCap);
+    const customerEyeWhite = new THREE.MeshStandardMaterial({ color: "#fffaf0", roughness: 0.45 });
+    const customerPupil = new THREE.MeshStandardMaterial({ color: "#342d35", roughness: 0.45 });
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), customerEyeWhite);
+      eye.position.set(side * 0.085, 1.6, 0.205); customer.add(eye);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), customerPupil);
+      pupil.position.set(side * 0.085, 1.595, 0.25); customer.add(pupil);
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.014, 0.018), customerHair);
+      brow.position.set(side * 0.085, 1.68, 0.205); customer.add(brow);
+    }
+    const customerNose = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), customerSkin);
+    customerNose.position.set(0, 1.54, 0.235); customer.add(customerNose);
+    const customerSmile = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.01, 6, 14, Math.PI), new THREE.MeshStandardMaterial({ color: "#8b514b" }));
+    customerSmile.position.set(0, 1.49, 0.218); customerSmile.rotation.z = Math.PI; customer.add(customerSmile);
     const customerArms: THREE.Group[] = [];
     for (const side of [-1, 1]) {
       const arm = new THREE.Group();
@@ -896,6 +932,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.32, 4, 8), dark);
       lower.position.y = -0.16;
       leg.add(lower);
+      const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 10), new THREE.MeshStandardMaterial({ color: "#46342f", roughness: 0.82 }));
+      shoe.scale.set(1.2, 0.62, 1.5); shoe.position.set(0, -0.36, 0.07); leg.add(shoe);
       customer.add(leg);
       customerLegs.push(leg);
     }
