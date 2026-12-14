@@ -1325,13 +1325,16 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const group = new THREE.Group();
       const coat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.78 });
       const apronMat = new THREE.MeshStandardMaterial({ color: apronColor, roughness: 0.76 });
-      const skinMat = new THREE.MeshStandardMaterial({ color: "#e7ad83", roughness: 0.82 });
+      // Stable character variants keep the same role readable while avoiding cloned faces.
+      const styleSeed = Number.parseInt(coatColor.replace("#", "").slice(0, 2), 16) % 3;
+      const skinTones = ["#e7ad83", "#c98562", "#f0c39a"];
+      const skinMat = new THREE.MeshStandardMaterial({ color: skinTones[styleSeed], roughness: 0.82 });
       const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.9 });
       const white = new THREE.MeshStandardMaterial({ color: "#fff9ed", roughness: 0.65 });
       const pupil = new THREE.MeshStandardMaterial({ color: "#342d35", roughness: 0.4 });
       // Rounded, layered body volumes create a softer character silhouette than a single capsule.
       const body = new THREE.Mesh(new THREE.SphereGeometry(0.37, 28, 22), coat);
-      body.scale.set(0.88, 1.48, 0.78);
+      body.scale.set([0.88, 0.94, 0.84][styleSeed], [1.48, 1.4, 1.54][styleSeed], 0.78);
       body.position.y = 0.94; group.add(body);
       const chestVolume = new THREE.Mesh(new THREE.SphereGeometry(0.285, 22, 18), coat);
       chestVolume.scale.set(1.08, 0.72, 0.86);
@@ -1370,6 +1373,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const buckle = roundedBox(0.12, 0.085, 0.035, "#d8b16b", 0.018);
       buckle.position.set(0, 1.02, 0.295); group.add(buckle);
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.29, 24, 20), skinMat);
+      head.scale.set([1, 0.94, 1.04][styleSeed], [1, 1.08, 0.96][styleSeed], 1);
       head.position.y = 1.68; group.add(head);
       for (const side of [-1, 1]) {
         const ear = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), skinMat);
@@ -1378,7 +1382,29 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         group.add(ear);
       }
       const hair = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 18), hairMat);
-      hair.scale.set(1.04, 0.58, 0.96); hair.position.set(0, 1.83, -0.055); group.add(hair);
+      hair.scale.set([1.04, 1.12, 0.98][styleSeed], [0.58, 0.68, 0.52][styleSeed], [0.96, 0.9, 1.02][styleSeed]);
+      hair.position.set([0, -0.035, 0.025][styleSeed], [1.83, 1.85, 1.82][styleSeed], -0.055);
+      group.add(hair);
+      // A different front hair silhouette for each uniform palette: swept fringe, curls or side part.
+      if (styleSeed === 0) {
+        const fringe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), hairMat);
+        fringe.scale.set(1.45, 0.62, 0.72);
+        fringe.position.set(-0.11, 1.79, 0.19);
+        fringe.rotation.z = -0.24;
+        group.add(fringe);
+      } else if (styleSeed === 1) {
+        for (const [x, y] of [[-0.15, 1.82], [0, 1.86], [0.15, 1.82]] as const) {
+          const curl = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 12), hairMat);
+          curl.position.set(x, y, 0.18);
+          group.add(curl);
+        }
+      } else {
+        const sidePart = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), hairMat);
+        sidePart.scale.set(1.1, 0.62, 0.72);
+        sidePart.position.set(0.12, 1.86, 0.12);
+        sidePart.rotation.z = 0.2;
+        group.add(sidePart);
+      }
       // Soft swept hair lobes give each head a more sculpted, toy-like outline.
       for (const side of [-1, 1]) {
         const hairLobe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), hairMat);
