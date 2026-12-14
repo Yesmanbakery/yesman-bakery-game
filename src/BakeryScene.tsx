@@ -971,40 +971,65 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     baker.rotation.y = -Math.PI / 2;
     baker.scale.setScalar(1.2);
 
-    // Customer-facing bread display case replaces the old bulky cash register.
-    // Its base rests on the counter and the loaves remain visible behind clear glass.
-    const register = new THREE.Group();
-    register.position.set(2.65, 1.25, 0.12);
-    const displayGlass = new THREE.MeshPhysicalMaterial({
+    // Full-size countertop bread showcase replaces the wooden checkout cabinet.
+    // It keeps the footprint of the former wooden box and displays bread behind glass.
+    const breadShowcase = new THREE.Group();
+    breadShowcase.position.set(2.55, 1.25, 0.12);
+    const showcaseGlass = new THREE.MeshPhysicalMaterial({
       color: "#e6f8f4", transparent: true, opacity: 0.2, roughness: 0.08,
       metalness: 0.02, transmission: 0.48, thickness: 0.035, side: THREE.DoubleSide,
     });
-    const caseBase = roundedBox(1.42, 0.12, 0.54, "#b98255");
-    caseBase.position.y = 0.07; register.add(caseBase);
-    const caseFloor = roundedBox(1.3, 0.045, 0.44, "#f4e4c9");
-    caseFloor.position.set(0, 0.15, 0); register.add(caseFloor);
-    const caseBack = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.62, 0.025), displayGlass);
-    caseBack.position.set(0, 0.47, -0.245); register.add(caseBack);
-    const caseFront = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.62, 0.025), displayGlass);
-    caseFront.position.set(0, 0.47, 0.245); register.add(caseFront);
+    const showcaseBase = roundedBox(2.05, 0.16, 0.88, "#b98255");
+    showcaseBase.position.y = 0.08; breadShowcase.add(showcaseBase);
+    const showcaseFloor = roundedBox(1.91, 0.055, 0.76, "#f4e4c9");
+    showcaseFloor.position.set(0, 0.17, 0); breadShowcase.add(showcaseFloor);
+    const showcaseBack = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.76, 0.03), showcaseGlass);
+    showcaseBack.position.set(0, 0.57, -0.405); breadShowcase.add(showcaseBack);
+    const showcaseFront = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.76, 0.03), showcaseGlass);
+    showcaseFront.position.set(0, 0.57, 0.405); breadShowcase.add(showcaseFront);
     for (const side of [-1, 1]) {
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.62, 0.49), displayGlass);
-      panel.position.set(side * 0.67, 0.47, 0); register.add(panel);
-      const upright = roundedBox(0.055, 0.68, 0.06, "#a96f45");
-      upright.position.set(side * 0.69, 0.45, 0); register.add(upright);
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.76, 0.82), showcaseGlass);
+      pane.position.set(side * 0.97, 0.57, 0); breadShowcase.add(pane);
+      const upright = roundedBox(0.07, 0.82, 0.075, "#a96f45");
+      upright.position.set(side * 1.0, 0.54, 0); breadShowcase.add(upright);
     }
-    const caseTop = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.055, 0.55), displayGlass);
-    caseTop.position.set(0, 0.79, 0); register.add(caseTop);
-    const topTrim = roundedBox(1.46, 0.055, 0.59, "#d8b27e");
-    topTrim.position.y = 0.825; register.add(topTrim);
-    for (let i = 0; i < 4; i++) {
+    const showcaseRoof = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.045, 0.9), showcaseGlass);
+    showcaseRoof.position.set(0, 0.96, 0); breadShowcase.add(showcaseRoof);
+    const showcaseTrim = roundedBox(2.12, 0.065, 0.94, "#d8b27e");
+    showcaseTrim.position.y = 1.005; breadShowcase.add(showcaseTrim);
+    for (let i = 0; i < 6; i++) {
       const caseLoaf = loaf(i % 2 ? "#c67b39" : "#e0a04d");
-      caseLoaf.scale.set(0.52, 0.48, 0.52);
-      caseLoaf.position.set(-0.47 + i * 0.31, 0.29, i % 2 ? 0.07 : -0.07);
-      register.add(caseLoaf);
+      caseLoaf.scale.set(0.56, 0.5, 0.56);
+      caseLoaf.position.set(-0.76 + i * 0.3, 0.34 + (i % 2) * 0.015, i % 2 ? 0.16 : -0.16);
+      breadShowcase.add(caseLoaf);
     }
-    const caseFrontRail = roundedBox(1.42, 0.065, 0.075, "#d8b27e");
-    caseFrontRail.position.set(0, 0.17, 0.27); register.add(caseFrontRail);
+    const showcaseFrontRail = roundedBox(2.05, 0.075, 0.085, "#d8b27e");
+    showcaseFrontRail.position.set(0, 0.2, 0.45); breadShowcase.add(showcaseFrontRail);
+    world.add(breadShowcase);
+
+    // Separate cash register remains on the counter beside the display case.
+    const register = new THREE.Group();
+    register.position.set(0.45, 1.25, 0.12);
+    const registerBase = roundedBox(0.72, 0.14, 0.56, "#4a766d");
+    registerBase.position.y = 0.07; register.add(registerBase);
+    const registerDrawer = roundedBox(0.62, 0.12, 0.48, "#c18b57");
+    registerDrawer.position.set(0, 0.19, 0); register.add(registerDrawer);
+    const registerScreenFrame = roundedBox(0.58, 0.38, 0.1, "#80543e");
+    registerScreenFrame.position.set(0, 0.43, -0.13);
+    registerScreenFrame.rotation.x = -0.16; register.add(registerScreenFrame);
+    const registerScreen = roundedBox(0.49, 0.29, 0.025, "#254d4a");
+    registerScreen.position.set(0, 0.44, -0.065);
+    registerScreen.rotation.x = -0.16; register.add(registerScreen);
+    const registerDisplay = new THREE.Mesh(new THREE.PlaneGeometry(0.43, 0.23), new THREE.MeshBasicMaterial({ color: "#a8e5ce" }));
+    registerDisplay.position.set(0, 0.45, -0.048);
+    registerDisplay.rotation.x = -0.16; register.add(registerDisplay);
+    const keypad = roundedBox(0.4, 0.035, 0.22, "#e5d6bd");
+    keypad.position.set(0, 0.29, 0.15); register.add(keypad);
+    for (let row = 0; row < 3; row++) for (let col = 0; col < 3; col++) {
+      const key = roundedBox(0.07, 0.018, 0.045, "#6d9c8d");
+      key.position.set(-0.13 + col * 0.13, 0.315, 0.08 + row * 0.065);
+      register.add(key);
+    }
     world.add(register);
 
 
@@ -1024,7 +1049,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const bellBase = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.055, 18), new THREE.MeshStandardMaterial({ color: "#e8b94f", metalness: 0.72, roughness: 0.28 }));
     const bellDome = new THREE.Mesh(new THREE.SphereGeometry(0.12, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#f6d36f", metalness: 0.7, roughness: 0.24 }));
     bellDome.position.y = 0.04; serviceBell.add(bellBase, bellDome);
-    serviceBell.position.set(3.48, 1.34, 0.52);
+    serviceBell.position.set(1.12, 1.34, 0.52);
     world.add(serviceBell);
 
     // Live order counter above the cashier, updated only when a real delivery is recorded.
@@ -1074,7 +1099,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     world.add(orderBoardStand);
 
     const cashier = makeStaff("#6fbed0", "#e85b68", "#593b35", "#fff3d7");
-    cashier.group.position.set(2.35, 0, -0.55);
+    cashier.group.position.set(0.45, 0, -0.55);
     cashier.group.rotation.y = Math.PI;
     cashier.group.scale.setScalar(1.22);
     world.add(cashier.group);
@@ -1386,7 +1411,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         saleBag.visible = serving;
         if (serving) {
           // Keep the order bag resting on the counter during the delivery feedback.
-          saleBag.position.set(2.7, 1.27, 0.55);
+          saleBag.position.set(0.45, 1.27, 0.55);
           saleBag.rotation.set(0, 0, 0);
         }
         serviceBell.rotation.z = serving ? Math.sin((t - saleStartedAt) * 22) * 0.16 : 0;
