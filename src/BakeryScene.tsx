@@ -273,6 +273,41 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const cabinetBack = new THREE.Mesh(new THREE.BoxGeometry(1.72, 2.55, 0.12), cabinetWood);
     cabinetBack.position.y = 1.52;
     pastryCabinet.add(cabinetBack);
+
+    // Solid lower storage base, inset doors and brass hardware give the display
+    // cabinet a complete piece of furniture rather than a floating shelf stack.
+    const cabinetBase = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.38, 0.94), cabinetWood);
+    cabinetBase.position.set(0, 0.2, 0.04);
+    cabinetBase.castShadow = true;
+    cabinetBase.receiveShadow = true;
+    pastryCabinet.add(cabinetBase);
+    const cabinetToeKick = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.1, 0.82), cabinetCream);
+    cabinetToeKick.position.set(0, 0.07, 0.055);
+    pastryCabinet.add(cabinetToeKick);
+    for (const x of [-0.47, 0.47]) {
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.23, 0.035), cabinetCream);
+      door.position.set(x, 0.22, 0.53);
+      pastryCabinet.add(door);
+      const inset = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.15, 0.018), new THREE.MeshStandardMaterial({ color: "#c79b6b", roughness: 0.76 }));
+      inset.position.set(x, 0.22, 0.553);
+      pastryCabinet.add(inset);
+      const handle = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), new THREE.MeshStandardMaterial({ color: "#d6ad68", metalness: 0.72, roughness: 0.28 }));
+      handle.position.set(x, 0.22, 0.59);
+      pastryCabinet.add(handle);
+    }
+    for (const x of [-0.78, 0.78]) {
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.72), cabinetWood);
+      foot.position.set(x, 0.035, -0.02);
+      pastryCabinet.add(foot);
+    }
+    const cabinetCrown = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.13, 0.94), cabinetCream);
+    cabinetCrown.position.set(0, 2.91, 0.05);
+    cabinetCrown.castShadow = true;
+    pastryCabinet.add(cabinetCrown);
+    const crownGold = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.035, 0.035), new THREE.MeshStandardMaterial({ color: "#d6ad68", metalness: 0.48, roughness: 0.38 }));
+    crownGold.position.set(0, 2.91, 0.535);
+    pastryCabinet.add(crownGold);
+
     for (let level = 0; level < 4; level++) {
       const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.09, 0.78), cabinetCream);
       shelf.position.set(0, 0.48 + level * 0.64, 0.08);
