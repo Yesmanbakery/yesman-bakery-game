@@ -164,6 +164,41 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     sideWall.castShadow = true;
     world.add(sideWall);
 
+    // Architectural timber crown and corner pilasters give the open bakery
+    // a more complete, load-bearing 3D frame without closing the front view.
+    const rearCrown = roundedBox(12.18, 0.22, 0.38, "#8d5b3b");
+    rearCrown.position.set(0, 5.86, -3.58);
+    rearCrown.castShadow = true;
+    rearCrown.receiveShadow = true;
+    world.add(rearCrown);
+    const rearCrownCap = roundedBox(12.28, 0.075, 0.43, "#d0a16a");
+    rearCrownCap.position.set(0, 6.005, -3.58);
+    rearCrownCap.castShadow = true;
+    world.add(rearCrownCap);
+    const sideCrown = roundedBox(0.38, 0.22, 7.42, "#8d5b3b");
+    sideCrown.position.set(-5.82, 5.86, 0);
+    sideCrown.castShadow = true;
+    world.add(sideCrown);
+    const sideCrownCap = roundedBox(0.43, 0.075, 7.48, "#d0a16a");
+    sideCrownCap.position.set(-5.82, 6.005, 0);
+    sideCrownCap.castShadow = true;
+    world.add(sideCrownCap);
+    for (const x of [-5.78, 5.78]) {
+      const pilaster = roundedBox(0.28, 5.48, 0.34, "#b98255");
+      pilaster.position.set(x, 2.82, -3.43);
+      pilaster.castShadow = true;
+      pilaster.receiveShadow = true;
+      world.add(pilaster);
+      const pilasterFoot = roundedBox(0.42, 0.22, 0.46, "#d0a16a");
+      pilasterFoot.position.set(x, 0.18, -3.4);
+      pilasterFoot.castShadow = true;
+      world.add(pilasterFoot);
+      const pilasterHead = roundedBox(0.42, 0.2, 0.46, "#d0a16a");
+      pilasterHead.position.set(x, 5.48, -3.4);
+      pilasterHead.castShadow = true;
+      world.add(pilasterHead);
+    }
+
     // Low timber skirting finishes the rear wall and visually joins it to the floor.
     // It sits below the tiled backsplash and does not cover the window or work areas.
     const rearSkirting = roundedBox(11.72, 0.18, 0.075, "#98633f");
@@ -1065,8 +1100,23 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       pocketSeam.position.set(0, 0.89, 0.309); group.add(pocketSeam);
       const waistBand = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.055, 0.09), apronMat);
       waistBand.position.set(0, 1.02, 0.235); group.add(waistBand);
+      // A shaped neck and raised collar connect the head to the uniform.
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.2, 16), skinMat);
+      neck.position.set(0, 1.43, 0.015); group.add(neck);
+      const collarLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.11, 0.055), white);
+      collarLeft.position.set(-0.105, 1.32, 0.235); collarLeft.rotation.z = -0.28; group.add(collarLeft);
+      const collarRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.11, 0.055), white);
+      collarRight.position.set(0.105, 1.32, 0.235); collarRight.rotation.z = 0.28; group.add(collarRight);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.085, 0.035), new THREE.MeshStandardMaterial({ color: "#d8b16b", metalness: 0.62, roughness: 0.34 }));
+      buckle.position.set(0, 1.02, 0.295); group.add(buckle);
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.29, 24, 20), skinMat);
       head.position.y = 1.68; group.add(head);
+      for (const side of [-1, 1]) {
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), skinMat);
+        ear.scale.set(0.72, 1, 0.55);
+        ear.position.set(side * 0.285, 1.66, 0.005);
+        group.add(ear);
+      }
       const hair = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), hairMat);
       hair.scale.set(1.02, 0.55, 0.94); hair.position.set(0, 1.83, -0.055); group.add(hair);
       const nose = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10), skinMat);
@@ -1111,6 +1161,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         pants.position.y = -0.17; leg.add(pants);
         const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), new THREE.MeshStandardMaterial({ color: "#433447" }));
         shoe.scale.set(1.25, 0.62, 1.5); shoe.position.set(0, -0.39, 0.07); leg.add(shoe);
+        const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.035, 16), new THREE.MeshStandardMaterial({ color: "#302a2c", roughness: 0.88 }));
+        sole.scale.set(1.18, 1, 1.55); sole.position.set(0, -0.455, 0.075); leg.add(sole);
         group.add(leg); legs.push(leg);
       }
       return { group, arms, legs };
