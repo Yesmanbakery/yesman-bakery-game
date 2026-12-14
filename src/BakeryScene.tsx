@@ -625,27 +625,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       world.add(seam);
     }
 
-    // Exposed ceiling rafters add a readable 3D roof structure while
-    // keeping the open-front camera view clear.
-    for (const z of [-2.85, -1.15, 0.55]) {
-      const rafter = roundedBox(11.35, 0.16, 0.24, "#8c5b3c");
-      rafter.position.set(0, 5.48, z);
-      rafter.castShadow = true;
-      rafter.receiveShadow = true;
-      world.add(rafter);
-      const rafterEdge = roundedBox(11.38, 0.045, 0.27, "#d2a36c");
-      rafterEdge.position.set(0, 5.57, z);
-      rafterEdge.castShadow = true;
-      world.add(rafterEdge);
-    }
-    for (const x of [-5.45, 5.45]) {
-      const roofBrace = roundedBox(0.18, 0.62, 0.18, "#a8734b");
-      roofBrace.position.set(x, 5.13, -1.15);
-      roofBrace.rotation.z = x < 0 ? -0.22 : 0.22;
-      roofBrace.castShadow = true;
-      world.add(roofBrace);
-    }
-
     // Large window and its sunlit panes.
     const windowFrame = roundedBox(2.65, 2.25, 0.16, "#e97850");
     windowFrame.position.set(-3.65, 3.35, -3.43);
