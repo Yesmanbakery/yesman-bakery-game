@@ -288,12 +288,36 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     welcomePlaque.add(plaqueBottomText);
     world.add(welcomePlaque);
 
-    // Cream ceramic tile backsplash, like the approved bakery reference.
-    const tileMaterial = new THREE.MeshStandardMaterial({ color: "#fff7e8", roughness: 0.52 });
+    // Individually bevelled, glazed ceramic tiles replace the flat backsplash blocks.
+    // One shared rounded extrusion keeps the finish dimensional without multiplying geometry cost.
+    const tileShape = new THREE.Shape();
+    tileShape.moveTo(-0.31, -0.225);
+    tileShape.lineTo(0.31, -0.225);
+    tileShape.quadraticCurveTo(0.34, -0.225, 0.34, -0.195);
+    tileShape.lineTo(0.34, 0.195);
+    tileShape.quadraticCurveTo(0.34, 0.225, 0.31, 0.225);
+    tileShape.lineTo(-0.31, 0.225);
+    tileShape.quadraticCurveTo(-0.34, 0.225, -0.34, 0.195);
+    tileShape.lineTo(-0.34, -0.195);
+    tileShape.quadraticCurveTo(-0.34, -0.225, -0.31, -0.225);
+    const tileGeometry = new THREE.ExtrudeGeometry(tileShape, {
+      depth: 0.035,
+      bevelEnabled: true,
+      bevelSegments: 3,
+      steps: 1,
+      bevelSize: 0.012,
+      bevelThickness: 0.008,
+      curveSegments: 8,
+    });
+    tileGeometry.computeVertexNormals();
+    const tileMaterials = ["#fff7e8", "#fff3df", "#fff9ef"].map((color) =>
+      new THREE.MeshStandardMaterial({ color, roughness: 0.34, metalness: 0.015 })
+    );
     for (let row = 0; row < 7; row++) {
       for (let col = 0; col < 15; col++) {
-        const tile = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.035), tileMaterial);
+        const tile = new THREE.Mesh(tileGeometry, tileMaterials[(row + col) % tileMaterials.length]);
         tile.position.set(-5.05 + col * 0.72, 0.72 + row * 0.52, -3.47);
+        tile.castShadow = true;
         tile.receiveShadow = true;
         world.add(tile);
       }
