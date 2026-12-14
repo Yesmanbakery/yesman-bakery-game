@@ -689,6 +689,20 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     prepBody.position.y = 0.5; prepIsland.add(prepBody);
     const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.24, 24, 1, true), new THREE.MeshStandardMaterial({ color: "#d9e5e8", metalness: 0.35, roughness: 0.32, side: THREE.DoubleSide }));
     bowl.position.set(-0.28, 1.2, 0.02); prepIsland.add(bowl);
+    const bowlRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.285, 0.026, 10, 28),
+      new THREE.MeshStandardMaterial({ color: "#eef4f2", metalness: 0.48, roughness: 0.26 })
+    );
+    bowlRim.rotation.x = Math.PI / 2;
+    bowlRim.position.set(-0.28, 1.32, 0.02);
+    prepIsland.add(bowlRim);
+    const bowlFoot = new THREE.Mesh(
+      new THREE.TorusGeometry(0.215, 0.025, 8, 24),
+      new THREE.MeshStandardMaterial({ color: "#aebfc1", metalness: 0.58, roughness: 0.3 })
+    );
+    bowlFoot.rotation.x = Math.PI / 2;
+    bowlFoot.position.set(-0.28, 1.09, 0.02);
+    prepIsland.add(bowlFoot);
     const dough = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 16), new THREE.MeshStandardMaterial({ color: "#f2d49a", roughness: 0.92 }));
     dough.scale.set(1.25, 0.55, 1); dough.position.set(-0.28, 1.28, 0.02); prepIsland.add(dough);
     const rollingPin = new THREE.Group();
