@@ -1415,7 +1415,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     tray.add(trayPlate);
     const trayCup = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.17, 16), new THREE.MeshStandardMaterial({ color: "#fff6df" }));
     trayCup.position.set(0.08, 0.1, 0); tray.add(trayCup);
-    tray.position.set(0.32, 1.25, 0.18); server.group.add(tray);
+    // The tray is parented to the server's supporting forearm so it follows the hand,
+    // instead of hovering independently beside the character.
+    tray.position.set(0, -0.375, 0.19);
+    server.arms[0].add(tray);
 
     // Café seating area: two larger round tables, colorful chairs and seated guests.
     const tables: THREE.Group[] = [];
@@ -1471,13 +1474,17 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           leg.position.set(lx, 0.28, lz); chair.add(leg);
         }
         chair.position.set(tx + side * 1.0, 0, tz + 0.1);
+        // Turn each chair inward toward its own table; the backrest faces away from it.
+        chair.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         chair.scale.set(1.06, 1, 1.06);
         world.add(chair); chairs.push(chair);
         const guest = makeStaff(side < 0 ? "#8d82d7" : "#f08d70", "#f2c86b", side < 0 ? "#4c3441" : "#49352b");
         guest.group.position.set(tx + side * 1.0, 0.42, tz + 0.1);
-        guest.group.rotation.y = side < 0 ? -Math.PI / 2 : Math.PI / 2;
+        guest.group.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         guest.group.scale.setScalar(0.88);
         guest.group.children.forEach((part) => { if (part.position.y > 0.6) part.position.y -= 0.18; });
+        // Bend both legs forward from the hips so guests read as seated, not standing through chairs.
+        guest.legs.forEach((leg) => { leg.rotation.x = -1.12; });
         world.add(guest.group); seatedGuests.push(guest.group);
       }
     }
@@ -1701,9 +1708,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         arms[0].rotation.z = Math.sin(t * (active.isBaking ? 4.5 : 1.4)) * (active.isBaking ? 0.48 : 0.12) - 0.18;
         arms[1].rotation.z = -Math.sin(t * (active.isBaking ? 4.5 : 1.4) + 1) * (active.isBaking ? 0.42 : 0.1) + 0.18;
         baker.position.y = Math.sin(t * 2.1) * 0.025;
-        prepIsland.rotation.y = Math.sin(t * 0.8) * 0.018;
-        rollingPin.position.x = 0.38 + Math.sin(t * 2.8) * 0.12;
-        rollingPin.rotation.z = Math.sin(t * 2.8) * 0.12;
+        // The prep island and rolling pin remain physically planted on the worktop.
+        // Only the baker's arms animate; tools move only during an explicit rolling action.
         dough.scale.x = 1.25 + Math.sin(t * 1.8) * 0.06;
         doughBall.position.y = 1.18 + Math.abs(Math.sin(t * 2.2)) * 0.025;
         legs[0].rotation.x = Math.sin(t * (active.isBaking ? 5.2 : 1.5)) * (active.isBaking ? 0.18 : 0.035);
@@ -1731,8 +1737,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         server.group.position.x = serving ? 3.0 + Math.sin((t - saleStartedAt) * 2.2) * 0.12 : 4.35 + Math.sin(t * 0.42) * 0.22;
         server.group.position.z = serving ? 2.85 : 2.2 + Math.sin(t * 0.65) * 0.34;
         server.group.rotation.y = serving ? -0.1 : -0.42 + Math.sin(t * 0.5) * 0.16;
-        tray.rotation.z = Math.sin(t * 2.2) * 0.045;
-        tray.position.y = 1.25 + Math.sin(t * 2.2) * 0.035;
+        // Tray motion comes only from the server's arm, keeping it supported by the hand.
         pendantLights.forEach((pendant, i) => {
           pendant.rotation.z = Math.sin(t * 0.7 + i * 1.4) * 0.018;
           pendant.rotation.x = Math.cos(t * 0.6 + i) * 0.012;
