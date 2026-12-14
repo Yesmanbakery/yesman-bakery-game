@@ -286,46 +286,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       scallop.position.set(localX, -0.085, 0.42);
       awning.add(scallop);
     }
-    // A continuous front valance carries the bakery name at eye-catching, readable scale.
-    const awningValance = roundedBox(6.5, 0.48, 0.13, "#e8c99d");
-    awningValance.position.set(0, -0.34, 0.48);
-    awning.add(awningValance);
-    const awningNameCanvas = document.createElement("canvas");
-    awningNameCanvas.width = 1536;
-    awningNameCanvas.height = 256;
-    const awningNameContext = awningNameCanvas.getContext("2d");
-    if (awningNameContext) {
-      awningNameContext.fillStyle = "#e8c99d";
-      awningNameContext.fillRect(0, 0, 1536, 256);
-      awningNameContext.strokeStyle = "#98633f";
-      awningNameContext.lineWidth = 12;
-      awningNameContext.strokeRect(10, 10, 1516, 236);
-      awningNameContext.textAlign = "center";
-      awningNameContext.textBaseline = "middle";
-      awningNameContext.font = "bold 150px Georgia";
-      awningNameContext.lineJoin = "round";
-      awningNameContext.lineWidth = 13;
-      awningNameContext.strokeStyle = "#69452e";
-      awningNameContext.strokeText("YESMAN BAKERY", 768, 126);
-      awningNameContext.shadowColor = "rgba(52, 34, 20, 0.65)";
-      awningNameContext.shadowBlur = 8;
-      awningNameContext.shadowOffsetX = 5;
-      awningNameContext.shadowOffsetY = 7;
-      const canopyLettering = awningNameContext.createLinearGradient(0, 42, 0, 205);
-      canopyLettering.addColorStop(0, "#fff5ae");
-      canopyLettering.addColorStop(0.5, "#ffc83d");
-      canopyLettering.addColorStop(1, "#ed8e1d");
-      awningNameContext.fillStyle = canopyLettering;
-      awningNameContext.fillText("YESMAN BAKERY", 768, 126);
-      const awningNameTexture = new THREE.CanvasTexture(awningNameCanvas);
-      awningNameTexture.colorSpace = THREE.SRGBColorSpace;
-      const awningName = new THREE.Mesh(
-        new THREE.PlaneGeometry(6.3, 0.42),
-        new THREE.MeshBasicMaterial({ map: awningNameTexture, toneMapped: false })
-      );
-      awningName.position.set(0, -0.34, 0.553);
-      awning.add(awningName);
-    }
     world.add(awning);
 
     // Three timber wall brackets visibly anchor the extended canopy to the rear wall.
