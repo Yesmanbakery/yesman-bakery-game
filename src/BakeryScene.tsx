@@ -1217,8 +1217,16 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.9 });
       const white = new THREE.MeshStandardMaterial({ color: "#fff9ed", roughness: 0.65 });
       const pupil = new THREE.MeshStandardMaterial({ color: "#342d35", roughness: 0.4 });
-      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.29, 0.52, 6, 12), coat);
+      // Rounded, layered body volumes create a softer character silhouette than a single capsule.
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.37, 28, 22), coat);
+      body.scale.set(0.88, 1.48, 0.78);
       body.position.y = 0.94; group.add(body);
+      const chestVolume = new THREE.Mesh(new THREE.SphereGeometry(0.285, 22, 18), coat);
+      chestVolume.scale.set(1.08, 0.72, 0.86);
+      chestVolume.position.set(0, 1.12, 0.025); group.add(chestVolume);
+      const hipVolume = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 16), coat);
+      hipVolume.scale.set(1.12, 0.52, 0.82);
+      hipVolume.position.set(0, 0.68, 0); group.add(hipVolume);
       const apronShape = roundedBox(0.43, 0.54, 0.075, apronColor, 0.075);
       apronShape.position.set(0, 0.9, 0.245); group.add(apronShape);
       // Raised apron bib, shoulder straps, waist band and a practical front pocket.
@@ -1257,8 +1265,15 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         ear.position.set(side * 0.285, 1.66, 0.005);
         group.add(ear);
       }
-      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), hairMat);
-      hair.scale.set(1.02, 0.55, 0.94); hair.position.set(0, 1.83, -0.055); group.add(hair);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 18), hairMat);
+      hair.scale.set(1.04, 0.58, 0.96); hair.position.set(0, 1.83, -0.055); group.add(hair);
+      // Soft swept hair lobes give each head a more sculpted, toy-like outline.
+      for (const side of [-1, 1]) {
+        const hairLobe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), hairMat);
+        hairLobe.scale.set(1.08, 0.78, 0.82);
+        hairLobe.position.set(side * 0.17, 1.82, 0.075);
+        group.add(hairLobe);
+      }
       for (const side of [-1, 1]) {
         const sideburn = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), hairMat);
         sideburn.scale.set(0.7, 1.45, 0.7); sideburn.position.set(side * 0.245, 1.64, 0.035); group.add(sideburn);
@@ -1284,29 +1299,51 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         hat.position.y = 1.98; group.add(hat);
         const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.258, 0.292, 0.045, 20), new THREE.MeshStandardMaterial({ color: "#e7c77f", metalness: 0.12, roughness: 0.55 }));
         hatBand.position.y = 1.94; group.add(hatBand);
-        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 14), new THREE.MeshStandardMaterial({ color: hatColor }));
-        puff.scale.y = 0.72; puff.position.y = 2.08; group.add(puff);
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.22, 22, 18), new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.74 }));
+        puff.scale.set(1.02, 0.72, 0.96); puff.position.y = 2.08; group.add(puff);
+        for (const side of [-1, 1]) {
+          const crownFold = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 12), new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.74 }));
+          crownFold.scale.set(1, 0.9, 0.88);
+          crownFold.position.set(side * 0.13, 2.11, 0.015);
+          group.add(crownFold);
+        }
       }
       const arms: THREE.Group[] = [];
       for (const side of [-1, 1]) {
         const arm = new THREE.Group(); arm.position.set(side * 0.31, 1.18, 0);
-        const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.34, 5, 10), coat);
+        const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.34, 6, 12), coat);
         sleeve.position.y = -0.18; arm.add(sleeve);
-        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.086, 0.065, 12), apronMat);
+        const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.083, 14, 12), coat);
+        elbow.position.set(0, -0.29, 0); arm.add(elbow);
+        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.065, 16), apronMat);
         cuff.position.y = -0.34; arm.add(cuff);
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 12), skinMat);
+        const cuffBand = new THREE.Mesh(new THREE.TorusGeometry(0.087, 0.012, 8, 18), new THREE.MeshStandardMaterial({ color: "#f1d49a", roughness: 0.62 }));
+        cuffBand.rotation.x = Math.PI / 2; cuffBand.position.y = -0.34; arm.add(cuffBand);
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 14), skinMat);
+        hand.scale.set(0.94, 0.86, 1.12);
         hand.position.set(0, -0.4, 0.025); arm.add(hand);
-        const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), skinMat);
+        const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), skinMat);
         thumb.position.set(0.065, -0.39, 0.07); arm.add(thumb);
+        // Small rounded fingers make the hand read as a hand while preserving its grip point.
+        for (let finger = 0; finger < 3; finger++) {
+          const digit = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.055, 3, 7), skinMat);
+          digit.position.set(-0.035 + finger * 0.035, -0.465, 0.078);
+          digit.rotation.z = (finger - 1) * 0.12;
+          arm.add(digit);
+        }
         group.add(arm); arms.push(arm);
       }
       const legs: THREE.Group[] = [];
       for (const side of [-1, 1]) {
         const leg = new THREE.Group(); leg.position.set(side * 0.15, 0.62, 0);
-        const pants = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.34, 5, 9), apronMat);
+        const pants = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.34, 6, 10), apronMat);
         pants.position.y = -0.17; leg.add(pants);
-        const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), new THREE.MeshStandardMaterial({ color: "#433447" }));
-        shoe.scale.set(1.25, 0.62, 1.5); shoe.position.set(0, -0.39, 0.07); leg.add(shoe);
+        const knee = new THREE.Mesh(new THREE.SphereGeometry(0.092, 14, 12), apronMat);
+        knee.position.set(0, -0.3, 0.015); leg.add(knee);
+        const ankleCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.075, 16), coat);
+        ankleCuff.position.set(0, -0.34, 0.005); leg.add(ankleCuff);
+        const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 14), new THREE.MeshStandardMaterial({ color: "#433447", roughness: 0.76 }));
+        shoe.scale.set(1.28, 0.68, 1.58); shoe.position.set(0, -0.39, 0.07); leg.add(shoe);
         const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.035, 16), new THREE.MeshStandardMaterial({ color: "#302a2c", roughness: 0.88 }));
         sole.scale.set(1.18, 1, 1.55); sole.position.set(0, -0.455, 0.075); leg.add(sole);
         const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), new THREE.MeshStandardMaterial({ color: "#80604b", roughness: 0.62 }));
