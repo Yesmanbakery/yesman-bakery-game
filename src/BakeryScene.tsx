@@ -874,7 +874,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
     rollingPin.position.set(0.38, 1.18, 0.08); prepIsland.add(rollingPin);
     const doughBall = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), new THREE.MeshStandardMaterial({ color: "#f0cf8d" }));
-    doughBall.scale.y = 0.7; doughBall.position.set(0.48, 1.18, -0.27); prepIsland.add(doughBall);
+    doughBall.scale.y = 0.7; doughBall.position.set(0.48, 1.2, -0.27); prepIsland.add(doughBall);
 
     // A compact pastry scraper rests on the free front-right corner of the worktop.
     // Its blade and wooden grip are separate solid meshes with no overlap with the rolling pin.
@@ -1711,7 +1711,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // The prep island and rolling pin remain physically planted on the worktop.
         // Only the baker's arms animate; tools move only during an explicit rolling action.
         dough.scale.x = 1.25 + Math.sin(t * 1.8) * 0.06;
-        doughBall.position.y = 1.18 + Math.abs(Math.sin(t * 2.2)) * 0.025;
+        // Dough rests on the worktop; it no longer bobs above the surface between actions.
         legs[0].rotation.x = Math.sin(t * (active.isBaking ? 5.2 : 1.5)) * (active.isBaking ? 0.18 : 0.035);
         legs[1].rotation.x = -legs[0].rotation.x;
         customer.position.y = Math.sin(t * 1.45 + 1.2) * 0.018;
@@ -1745,8 +1745,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           if (glow) glow.intensity = 0.42 + Math.sin(t * 2.2 + i) * 0.08;
         });
         plantLeaves.forEach((leaf, i) => {
-          leaf.rotation.z += Math.sin(t * 0.65 + i * 0.8) * 0.0008;
-          leaf.rotation.x += Math.cos(t * 0.55 + i * 0.6) * 0.0006;
+          leaf.rotation.z = Math.sin(t * 0.65 + i * 0.8) * 0.018;
+          leaf.rotation.x = Math.cos(t * 0.55 + i * 0.6) * 0.014;
         });
         planterLeaves.forEach((leaf, i) => {
           leaf.rotation.z = Math.sin(t * 0.8 + i * 0.7) * 0.035;
