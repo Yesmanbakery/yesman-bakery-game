@@ -605,6 +605,29 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       foot.position.set(footX, 0.06, -1.82);
       world.add(foot);
     }
+    // Raised side ventilation gives the oven a finished, mechanical 3D profile.
+    // The grille is mounted on the exposed right side and stays within the oven footprint.
+    const ovenSideDetails = new THREE.Group();
+    const sidePanel = roundedBox(0.07, 0.78, 0.88, "#2f6662");
+    sidePanel.position.set(-2.59, 1.12, -1.85);
+    ovenSideDetails.add(sidePanel);
+    const sidePanelTrim = roundedBox(0.035, 0.68, 0.78, "#d7ad68");
+    sidePanelTrim.position.set(-2.545, 1.12, -1.85);
+    ovenSideDetails.add(sidePanelTrim);
+    for (let vent = 0; vent < 5; vent++) {
+      const ventSlat = roundedBox(0.035, 0.045, 0.58, "#183b3a");
+      ventSlat.position.set(-2.52, 1.32 - vent * 0.1, -1.85);
+      ovenSideDetails.add(ventSlat);
+    }
+    const sideBadge = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.105, 0.105, 0.035, 24),
+      new THREE.MeshStandardMaterial({ color: "#e8c477", metalness: 0.68, roughness: 0.3 })
+    );
+    sideBadge.rotation.z = Math.PI / 2;
+    sideBadge.position.set(-2.515, 0.78, -1.85);
+    ovenSideDetails.add(sideBadge);
+    world.add(ovenSideDetails);
+
     const ovenFlame = new THREE.Mesh(
       new THREE.SphereGeometry(0.27, 16, 12),
       new THREE.MeshBasicMaterial({ color: "#ffad42", transparent: true, opacity: 0.85 })
@@ -662,7 +685,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // The Mint GLB is optional. The current procedural oven remains the fallback.
     const fallbackOvenParts: THREE.Object3D[] = [
-      ovenBase, ovenTrim, ovenDoorHinge, ovenWindow, handle, ovenFlame, ovenLight, rotaryRack, ...ovenFlames,
+      ovenBase, ovenTrim, ovenDoorHinge, ovenWindow, handle, ovenSideDetails, ovenFlame, ovenLight, rotaryRack, ...ovenFlames,
     ];
     const mintOvenUrl = import.meta.env.VITE_BAKERY_OVEN_GLB_URL;
     if (mintOvenUrl) {
