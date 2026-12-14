@@ -255,6 +255,42 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     skirtingCap.castShadow = true;
     world.add(skirtingCap);
 
+    // Framed lower wall panelling gives the rear structure a finished, built-in base.
+    // Panels sit below the ceramic backsplash and stay clear of the window opening.
+    for (const panelX of [-4.75, -2.85, -0.95, 0.95, 2.85, 4.75]) {
+      const panelFrame = roundedBox(1.48, 0.39, 0.075, "#9a6846", 0.055);
+      panelFrame.position.set(panelX, 0.47, -3.465);
+      panelFrame.castShadow = true;
+      world.add(panelFrame);
+      const panelInset = roundedBox(1.34, 0.25, 0.035, "#e6d2b3", 0.04);
+      panelInset.position.set(panelX, 0.47, -3.415);
+      world.add(panelInset);
+      const panelHighlight = roundedBox(1.2, 0.025, 0.018, "#c89b68", 0.01);
+      panelHighlight.position.set(panelX, 0.47, -3.39);
+      world.add(panelHighlight);
+    }
+
+    // A front lintel and a grounded corner post complete the open-front shop frame.
+    // The opening remains clear below the lintel for the full customer view.
+    const frontLintel = roundedBox(11.62, 0.24, 0.34, "#8d5b3b", 0.075);
+    frontLintel.position.set(0, 5.68, 3.28);
+    frontLintel.castShadow = true;
+    frontLintel.receiveShadow = true;
+    world.add(frontLintel);
+    const frontLintelCap = roundedBox(11.78, 0.075, 0.4, "#d0a16a", 0.035);
+    frontLintelCap.position.set(0, 5.835, 3.28);
+    frontLintelCap.castShadow = true;
+    world.add(frontLintelCap);
+    const frontRightPost = roundedBox(0.32, 5.52, 0.38, "#b98255", 0.075);
+    frontRightPost.position.set(5.78, 2.84, 3.27);
+    frontRightPost.castShadow = true;
+    frontRightPost.receiveShadow = true;
+    world.add(frontRightPost);
+    const frontRightFoot = roundedBox(0.48, 0.2, 0.52, "#d0a16a", 0.055);
+    frontRightFoot.position.set(5.78, 0.13, 3.27);
+    frontRightFoot.castShadow = true;
+    world.add(frontRightFoot);
+
     // A wall-mounted bakery clock adds a useful, grounded detail to the side wall.
     // Its face points into the room and stays clear of the rear window and work areas.
     const wallClock = new THREE.Group();
@@ -1033,9 +1069,18 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const apron = new THREE.MeshStandardMaterial({ color: "#e85b55", roughness: 0.72 });
     const skin = new THREE.MeshStandardMaterial({ color: "#d99a70", roughness: 0.82 });
     const dark = new THREE.MeshStandardMaterial({ color: "#49352b", roughness: 0.8 });
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 0.48, 5, 10), uniform);
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.33, 26, 20), uniform);
+    torso.scale.set(0.88, 1.42, 0.82);
     torso.position.y = 0.92;
     baker.add(torso);
+    const bakerChest = new THREE.Mesh(new THREE.SphereGeometry(0.255, 20, 16), uniform);
+    bakerChest.scale.set(1.08, 0.72, 0.88);
+    bakerChest.position.set(0, 1.12, 0.02);
+    baker.add(bakerChest);
+    const bakerHip = new THREE.Mesh(new THREE.SphereGeometry(0.25, 18, 14), uniform);
+    bakerHip.scale.set(1.12, 0.48, 0.84);
+    bakerHip.position.set(0, 0.68, 0);
+    baker.add(bakerHip);
     const apronFront = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.48, 0.055), apron);
     apronFront.position.set(0, 0.88, 0.22);
     baker.add(apronFront);
@@ -1140,9 +1185,18 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const customerCoat = new THREE.MeshStandardMaterial({ color: "#397fce", roughness: 0.72 });
     const customerSkin = new THREE.MeshStandardMaterial({ color: "#c98761", roughness: 0.82 });
     const customerHair = new THREE.MeshStandardMaterial({ color: "#4b3028", roughness: 0.9 });
-    const customerBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.5, 5, 10), customerCoat);
+    const customerBody = new THREE.Mesh(new THREE.SphereGeometry(0.32, 26, 20), customerCoat);
+    customerBody.scale.set(0.86, 1.46, 0.8);
     customerBody.position.y = 0.91;
     customer.add(customerBody);
+    const customerChest = new THREE.Mesh(new THREE.SphereGeometry(0.245, 20, 16), customerCoat);
+    customerChest.scale.set(1.08, 0.72, 0.88);
+    customerChest.position.set(0, 1.11, 0.025);
+    customer.add(customerChest);
+    const customerHip = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14), customerCoat);
+    customerHip.scale.set(1.12, 0.48, 0.84);
+    customerHip.position.set(0, 0.67, 0);
+    customer.add(customerHip);
     const customerCollar = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.16, 4), new THREE.MeshStandardMaterial({ color: "#e8edf5", roughness: 0.78 }));
     customerCollar.rotation.y = Math.PI / 4; customerCollar.position.set(0, 1.22, 0.17); customer.add(customerCollar);
     const customerPocket = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.025), new THREE.MeshStandardMaterial({ color: "#2b68ae", roughness: 0.8 }));
