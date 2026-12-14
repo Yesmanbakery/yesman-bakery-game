@@ -1417,7 +1417,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     trayCup.position.set(0.08, 0.1, 0); tray.add(trayCup);
     // The tray is parented to the server's supporting forearm so it follows the hand,
     // instead of hovering independently beside the character.
-    tray.position.set(0, -0.375, 0.19);
+    tray.position.set(0, -0.31, 0.19);
     server.arms[0].add(tray);
 
     // Café seating area: two larger round tables, colorful chairs and seated guests.
@@ -1479,7 +1479,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         chair.scale.set(1.06, 1, 1.06);
         world.add(chair); chairs.push(chair);
         const guest = makeStaff(side < 0 ? "#8d82d7" : "#f08d70", "#f2c86b", side < 0 ? "#4c3441" : "#49352b");
-        guest.group.position.set(tx + side * 1.28, 0.42, tz + 0.1);
+        guest.group.position.set(tx + side * 1.28, 0.06, tz + 0.1);
         guest.group.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         guest.group.scale.setScalar(0.88);
         guest.group.children.forEach((part) => { if (part.position.y > 0.6) part.position.y -= 0.18; });
@@ -1752,9 +1752,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           leaf.rotation.z = Math.sin(t * 0.8 + i * 0.7) * 0.035;
           leaf.rotation.x = Math.cos(t * 0.65 + i * 0.55) * 0.025;
         });
+        // Seated guests stay anchored to their chairs; no root bobbing that lifts them off the seat.
         seatedGuests.forEach((guest, i) => {
-          guest.position.y = 0.42 + Math.sin(t * 1.25 + i) * 0.018;
-          guest.rotation.y = Math.sin(t * 0.7 + i) * 0.05;
+          guest.rotation.y = i % 2 === 0 ? Math.PI / 2 : -Math.PI / 2;
         });
         // A recurring customer walks into the bakery, waits, then leaves.
         const visitorCycle = t % 22;
@@ -1781,7 +1781,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         waitingGuest.arms[0].rotation.z = visitorWalking ? Math.sin(t * 9) * 0.22 - 0.1 : Math.sin(t * 1.1) * 0.12 - 0.1;
         waitingGuest.arms[1].rotation.z = visitorWalking ? -Math.sin(t * 9) * 0.22 + 0.1 : Math.sin(t * 1.3 + 1) * 0.1 + 0.1;
         if (waiting) waitingGuest.group.rotation.y = 0.35 + Math.sin(t * 0.7) * 0.08;
-        tables.forEach((table, i) => { table.rotation.y = Math.sin(t * 0.35 + i) * 0.012; });
+        // Café tables remain fixed so chair alignment and tabletop props never drift.
 
         customerLegs[0].rotation.x = Math.sin(t * 1.8) * 0.025;
         customerLegs[1].rotation.x = -customerLegs[0].rotation.x;
