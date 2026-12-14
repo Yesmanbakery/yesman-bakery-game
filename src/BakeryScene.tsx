@@ -51,6 +51,22 @@ function loaf(color = "#c9823e") {
     score.scale.set(0.72, 0.72, 1);
     group.add(score);
   }
+  // Toasted highlights and a subtle golden underside make each loaf read as
+  // a baked, rounded object under the bakery lighting.
+  const highlightMaterial = new THREE.MeshStandardMaterial({ color: "#f5d49a", roughness: 0.72 });
+  for (const [x, z, scale] of [[-0.13, -0.075, 1], [0.02, -0.105, 0.82], [0.15, -0.04, 0.9]] as number[][]) {
+    const highlight = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), highlightMaterial);
+    highlight.scale.set(scale, 0.34, 0.58);
+    highlight.position.set(x, 0.218, z);
+    group.add(highlight);
+  }
+  const underside = new THREE.Mesh(
+    new THREE.SphereGeometry(0.29, 18, 12, 0, Math.PI * 2, Math.PI * 0.72, Math.PI * 0.25),
+    new THREE.MeshStandardMaterial({ color: "#9b572e", roughness: 0.9 })
+  );
+  underside.scale.set(1.12, 0.68, 0.78);
+  underside.position.y = -0.025;
+  group.add(underside);
   return group;
 }
 
