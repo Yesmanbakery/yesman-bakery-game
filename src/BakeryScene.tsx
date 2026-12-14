@@ -1479,7 +1479,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         chair.scale.set(1.06, 1, 1.06);
         world.add(chair); chairs.push(chair);
         const guest = makeStaff(side < 0 ? "#8d82d7" : "#f08d70", "#f2c86b", side < 0 ? "#4c3441" : "#49352b");
-        guest.group.position.set(tx + side * 1.28, 0.06, tz + 0.1);
+        guest.group.position.set(tx + side * 1.28, 0.42, tz + 0.1);
         guest.group.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         guest.group.scale.setScalar(0.88);
         guest.group.children.forEach((part) => { if (part.position.y > 0.6) part.position.y -= 0.18; });
