@@ -914,11 +914,30 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       body.position.y = 0.94; group.add(body);
       const apronShape = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.54, 0.075), apronMat);
       apronShape.position.set(0, 0.9, 0.245); group.add(apronShape);
+      // Raised apron bib, shoulder straps, waist band and a practical front pocket.
+      const apronBib = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.2, 0.045), apronMat);
+      apronBib.position.set(0, 1.22, 0.245); group.add(apronBib);
+      for (const side of [-1, 1]) {
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.28, 0.055), apronMat);
+        strap.position.set(side * 0.145, 1.34, 0.235); strap.rotation.z = side * -0.12; group.add(strap);
+      }
+      const apronPocket = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.13, 0.025), apronMat);
+      apronPocket.position.set(0, 0.82, 0.291); group.add(apronPocket);
+      const pocketSeam = new THREE.Mesh(new THREE.BoxGeometry(0.205, 0.018, 0.012), new THREE.MeshStandardMaterial({ color: "#f5d89a", roughness: 0.7 }));
+      pocketSeam.position.set(0, 0.89, 0.309); group.add(pocketSeam);
+      const waistBand = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.055, 0.09), apronMat);
+      waistBand.position.set(0, 1.02, 0.235); group.add(waistBand);
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.29, 24, 20), skinMat);
       head.position.y = 1.68; group.add(head);
       const hair = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), hairMat);
       hair.scale.set(1.02, 0.55, 0.94); hair.position.set(0, 1.83, -0.055); group.add(hair);
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10), skinMat);
+      nose.scale.set(0.82, 0.72, 0.72); nose.position.set(0, 1.61, 0.285); group.add(nose);
+      const smile = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 6, 18, Math.PI), new THREE.MeshStandardMaterial({ color: "#8b514b", roughness: 0.85 }));
+      smile.position.set(0, 1.535, 0.268); smile.rotation.z = Math.PI; group.add(smile);
       for (const side of [-1, 1]) {
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.018, 0.025), hairMat);
+        brow.position.set(side * 0.105, 1.79, 0.245); brow.rotation.z = side * 0.12; group.add(brow);
         const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), white);
         eyeWhite.position.set(side * 0.105, 1.69, 0.245); group.add(eyeWhite);
         const eyePupil = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 10), pupil);
@@ -929,6 +948,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       if (hatColor) {
         const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.29, 0.13, 20), new THREE.MeshStandardMaterial({ color: hatColor }));
         hat.position.y = 1.98; group.add(hat);
+        const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.258, 0.292, 0.045, 20), new THREE.MeshStandardMaterial({ color: "#e7c77f", metalness: 0.12, roughness: 0.55 }));
+        hatBand.position.y = 1.94; group.add(hatBand);
         const puff = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 14), new THREE.MeshStandardMaterial({ color: hatColor }));
         puff.scale.y = 0.72; puff.position.y = 2.08; group.add(puff);
       }
@@ -937,8 +958,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const arm = new THREE.Group(); arm.position.set(side * 0.31, 1.18, 0);
         const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.34, 5, 10), coat);
         sleeve.position.y = -0.18; arm.add(sleeve);
+        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.086, 0.065, 12), apronMat);
+        cuff.position.y = -0.34; arm.add(cuff);
         const hand = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 12), skinMat);
         hand.position.set(0, -0.4, 0.025); arm.add(hand);
+        const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), skinMat);
+        thumb.position.set(0.065, -0.39, 0.07); arm.add(thumb);
         group.add(arm); arms.push(arm);
       }
       const legs: THREE.Group[] = [];
