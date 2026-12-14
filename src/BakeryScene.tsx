@@ -687,6 +687,22 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     prepTop.position.y = 1.02; prepIsland.add(prepTop);
     const prepBody = roundedBox(1.48, 0.9, 0.86, "#4a9c91");
     prepBody.position.y = 0.5; prepIsland.add(prepBody);
+    // Recessed front cabinetry gives the preparation island a finished, grounded 3D profile.
+    const toeKick = roundedBox(1.22, 0.16, 0.12, "#76513a");
+    toeKick.position.set(0, 0.13, 0.45); prepIsland.add(toeKick);
+    const drawerFrame = roundedBox(1.08, 0.42, 0.065, "#d4a66d");
+    drawerFrame.position.set(0, 0.62, 0.445); prepIsland.add(drawerFrame);
+    const drawerFace = roundedBox(0.98, 0.32, 0.055, "#b77b4b");
+    drawerFace.position.set(0, 0.62, 0.485); prepIsland.add(drawerFace);
+    const drawerHandle = roundedBox(0.34, 0.055, 0.07, "#e8c477");
+    drawerHandle.position.set(0, 0.62, 0.55); prepIsland.add(drawerHandle);
+    for (const studX of [-0.43, 0.43]) {
+      const drawerStud = new THREE.Mesh(
+        new THREE.SphereGeometry(0.025, 10, 8),
+        new THREE.MeshStandardMaterial({ color: "#f3d58f", metalness: 0.65, roughness: 0.3 })
+      );
+      drawerStud.position.set(studX, 0.62, 0.526); prepIsland.add(drawerStud);
+    }
     const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.24, 24, 1, true), new THREE.MeshStandardMaterial({ color: "#d9e5e8", metalness: 0.35, roughness: 0.32, side: THREE.DoubleSide }));
     bowl.position.set(-0.28, 1.2, 0.02); prepIsland.add(bowl);
     const bowlRim = new THREE.Mesh(
