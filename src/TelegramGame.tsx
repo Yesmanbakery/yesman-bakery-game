@@ -117,7 +117,7 @@ export default function TelegramGame() {
           if (!active) return;
           const previous = previousBakeryRef.current;
           const newlyCompleted = previous
-            ? bakery.production.jobs.filter((job) => job.status === "completed" && !previous.production.jobs.some((oldJob) => oldJob.id === job.id))
+            ? bakery.production.jobs.filter((job) => job.status === "completed" && !previous.production.jobs.some((oldJob) => oldJob.id === job.id && oldJob.status === "completed"))
             : [];
           if (newlyCompleted.length > 0 && previous) {
             const breadDelta = bakery.inventory.breadUnits - previous.inventory.breadUnits;
