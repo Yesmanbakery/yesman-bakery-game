@@ -1219,22 +1219,22 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const pupil = new THREE.MeshStandardMaterial({ color: "#342d35", roughness: 0.4 });
       const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.29, 0.52, 6, 12), coat);
       body.position.y = 0.94; group.add(body);
-      const apronShape = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.54, 0.075), apronMat);
+      const apronShape = roundedBox(0.43, 0.54, 0.075, apronColor, 0.075);
       apronShape.position.set(0, 0.9, 0.245); group.add(apronShape);
       // Raised apron bib, shoulder straps, waist band and a practical front pocket.
-      const apronBib = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.2, 0.045), apronMat);
+      const apronBib = roundedBox(0.34, 0.2, 0.045, apronColor, 0.045);
       apronBib.position.set(0, 1.22, 0.245); group.add(apronBib);
       for (const side of [-1, 1]) {
-        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.28, 0.055), apronMat);
+        const strap = roundedBox(0.065, 0.28, 0.055, apronColor, 0.025);
         strap.position.set(side * 0.145, 1.34, 0.235); strap.rotation.z = side * -0.12; group.add(strap);
       }
-      const apronPocket = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.13, 0.025), apronMat);
+      const apronPocket = roundedBox(0.2, 0.13, 0.025, apronColor, 0.022);
       apronPocket.position.set(0, 0.82, 0.291); group.add(apronPocket);
       const pocketSeam = new THREE.Mesh(new THREE.BoxGeometry(0.205, 0.018, 0.012), new THREE.MeshStandardMaterial({ color: "#f5d89a", roughness: 0.7 }));
       pocketSeam.position.set(0, 0.89, 0.309); group.add(pocketSeam);
-      const waistBand = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.055, 0.09), apronMat);
+      const waistBand = roundedBox(0.47, 0.055, 0.09, apronColor, 0.022);
       waistBand.position.set(0, 1.02, 0.235); group.add(waistBand);
-      const apronHem = new THREE.Mesh(new THREE.BoxGeometry(0.405, 0.025, 0.018), new THREE.MeshStandardMaterial({ color: "#e6c58e", roughness: 0.72 }));
+      const apronHem = roundedBox(0.405, 0.025, 0.018, "#e6c58e", 0.008);
       apronHem.position.set(0, 0.625, 0.29); group.add(apronHem);
       const uniformBadge = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.025, 20), new THREE.MeshStandardMaterial({ color: "#e5bd69", metalness: 0.48, roughness: 0.4 }));
       uniformBadge.rotation.x = Math.PI / 2; uniformBadge.position.set(-0.19, 1.12, 0.245); group.add(uniformBadge);
@@ -1243,11 +1243,11 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       // A shaped neck and raised collar connect the head to the uniform.
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.2, 16), skinMat);
       neck.position.set(0, 1.43, 0.015); group.add(neck);
-      const collarLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.11, 0.055), white);
+      const collarLeft = roundedBox(0.14, 0.11, 0.055, "#fff9ed", 0.025);
       collarLeft.position.set(-0.105, 1.32, 0.235); collarLeft.rotation.z = -0.28; group.add(collarLeft);
-      const collarRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.11, 0.055), white);
+      const collarRight = roundedBox(0.14, 0.11, 0.055, "#fff9ed", 0.025);
       collarRight.position.set(0.105, 1.32, 0.235); collarRight.rotation.z = 0.28; group.add(collarRight);
-      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.085, 0.035), new THREE.MeshStandardMaterial({ color: "#d8b16b", metalness: 0.62, roughness: 0.34 }));
+      const buckle = roundedBox(0.12, 0.085, 0.035, "#d8b16b", 0.018);
       buckle.position.set(0, 1.02, 0.295); group.add(buckle);
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.29, 24, 20), skinMat);
       head.position.y = 1.68; group.add(head);
