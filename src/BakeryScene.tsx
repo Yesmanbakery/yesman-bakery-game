@@ -29,7 +29,31 @@ function raisedText(label: string, size: number, color: THREE.ColorRepresentatio
 }
 
 function roundedBox(w: number, h: number, d: number, color: THREE.ColorRepresentation, radius = 0.06) {
-  const geometry = new THREE.BoxGeometry(w, h, d);
+  // Use a genuinely bevelled extrusion instead of a sharp BoxGeometry.
+  // The bevel scales down for thin trim so small details keep their dimensions.
+  const corner = Math.max(0.001, Math.min(radius, w * 0.22, h * 0.22));
+  const shape = new THREE.Shape();
+  shape.moveTo(-w / 2 + corner, -h / 2);
+  shape.lineTo(w / 2 - corner, -h / 2);
+  shape.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + corner);
+  shape.lineTo(w / 2, h / 2 - corner);
+  shape.quadraticCurveTo(w / 2, h / 2, w / 2 - corner, h / 2);
+  shape.lineTo(-w / 2 + corner, h / 2);
+  shape.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - corner);
+  shape.lineTo(-w / 2, -h / 2 + corner);
+  shape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + corner, -h / 2);
+  const bevel = Math.min(radius * 0.28, w * 0.08, h * 0.08, d * 0.18);
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: d,
+    bevelEnabled: bevel > 0.0005,
+    bevelSegments: 2,
+    steps: 1,
+    bevelSize: bevel,
+    bevelThickness: bevel,
+    curveSegments: 5,
+  });
+  geometry.translate(0, 0, -d / 2);
+  geometry.computeVertexNormals();
   const material = new THREE.MeshStandardMaterial({ color, roughness: 0.72 });
   return new THREE.Mesh(geometry, material);
 }
