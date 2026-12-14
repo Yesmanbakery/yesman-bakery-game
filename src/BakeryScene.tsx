@@ -206,7 +206,33 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const sideWall = roundedBox(0.28, 5.8, 7.3, "#70cfc4");
     sideWall.position.set(-6, 2.85, 0);
     sideWall.castShadow = true;
+    sideWall.receiveShadow = true;
     world.add(sideWall);
+
+    // Matching timber wainscoting wraps the visible inner side wall.
+    // The panels sit below the clock and plaque, with a continuous base rail.
+    const sideSkirting = roundedBox(0.075, 0.18, 7.05, "#98633f", 0.035);
+    sideSkirting.position.set(-5.81, 0.12, 0);
+    sideSkirting.castShadow = true;
+    world.add(sideSkirting);
+    const sideSkirtingCap = roundedBox(0.09, 0.045, 7.1, "#c18b57", 0.018);
+    sideSkirtingCap.position.set(-5.79, 0.225, 0);
+    world.add(sideSkirtingCap);
+    for (const panelZ of [-2.55, -0.85, 0.85, 2.55]) {
+      const sidePanelFrame = roundedBox(1.42, 0.42, 0.075, "#9a6846", 0.055);
+      sidePanelFrame.rotation.y = Math.PI / 2;
+      sidePanelFrame.position.set(-5.81, 0.49, panelZ);
+      sidePanelFrame.castShadow = true;
+      world.add(sidePanelFrame);
+      const sidePanelInset = roundedBox(1.28, 0.28, 0.035, "#e6d2b3", 0.04);
+      sidePanelInset.rotation.y = Math.PI / 2;
+      sidePanelInset.position.set(-5.76, 0.49, panelZ);
+      world.add(sidePanelInset);
+      const sidePanelHighlight = roundedBox(1.14, 0.025, 0.018, "#c89b68", 0.01);
+      sidePanelHighlight.rotation.y = Math.PI / 2;
+      sidePanelHighlight.position.set(-5.735, 0.49, panelZ);
+      world.add(sidePanelHighlight);
+    }
 
     // Architectural timber crown and corner pilasters give the open bakery
     // a more complete, load-bearing 3D frame without closing the front view.
