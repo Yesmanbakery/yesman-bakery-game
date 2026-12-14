@@ -1577,26 +1577,65 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     serviceBell.position.set(1.12, 1.34, 0.52);
     world.add(serviceBell);
 
-    // Live order counter built from a solid 3D plaque and raised lettering.
+    // A full countertop pastry showcase now replaces the wooden order-board stand.
+    // The board remains mounted above it; all display pieces rest on the counter.
+    const orderShowcase = new THREE.Group();
+    orderShowcase.position.set(2.65, 0, 1.64);
+    const orderCaseBase = roundedBox(1.38, 0.13, 0.58, "#a96f45");
+    orderCaseBase.position.set(0, 1.335, 0);
+    orderShowcase.add(orderCaseBase);
+    const orderCaseFloor = roundedBox(1.25, 0.045, 0.46, "#f4e4c9");
+    orderCaseFloor.position.set(0, 1.425, 0);
+    orderShowcase.add(orderCaseFloor);
+    const orderCaseGlass = new THREE.MeshPhysicalMaterial({
+      color: "#e8faf6", transparent: true, opacity: 0.22, roughness: 0.08,
+      metalness: 0.015, transmission: 0.5, thickness: 0.025, side: THREE.DoubleSide,
+    });
+    const orderCaseFront = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.34, 0.025), orderCaseGlass);
+    orderCaseFront.position.set(0, 1.61, 0.245);
+    orderShowcase.add(orderCaseFront);
+    const orderCaseBack = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.34, 0.025), orderCaseGlass);
+    orderCaseBack.position.set(0, 1.61, -0.245);
+    orderShowcase.add(orderCaseBack);
+    for (const side of [-1, 1]) {
+      const sidePane = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.34, 0.48), orderCaseGlass);
+      sidePane.position.set(side * 0.64, 1.61, 0);
+      orderShowcase.add(sidePane);
+      const casePost = roundedBox(0.055, 0.39, 0.055, "#bd895b");
+      casePost.position.set(side * 0.65, 1.61, 0);
+      orderShowcase.add(casePost);
+    }
+    const orderCaseTop = roundedBox(1.38, 0.07, 0.58, "#d8b27e");
+    orderCaseTop.position.set(0, 1.81, 0);
+    orderShowcase.add(orderCaseTop);
+    const orderCaseFrontRail = roundedBox(1.31, 0.055, 0.055, "#d8b27e");
+    orderCaseFrontRail.position.set(0, 1.47, 0.27);
+    orderShowcase.add(orderCaseFrontRail);
+    for (let i = 0; i < 4; i++) {
+      const displayPastry = loaf(i % 2 ? "#c67b39" : "#e0a04d");
+      displayPastry.scale.set(0.31, 0.29, 0.31);
+      displayPastry.position.set(-0.43 + i * 0.285, 1.47, (i % 2) ? 0.055 : -0.105);
+      orderShowcase.add(displayPastry);
+    }
+    world.add(orderShowcase);
+
+    // Raised order board sits securely on two short feet above the glass case.
     const orderBoard = roundedBox(1.38, 0.69, 0.075, "#315b59");
-    orderBoard.position.set(2.65, 1.72, 1.64);
+    orderBoard.position.set(2.65, 2.245, 1.64);
     world.add(orderBoard);
     const orderTitle = raisedText("PEDIDOS ENTREGADOS", 0.105, "#ffe9bd", 0.025);
-    orderTitle.position.set(2.65, 1.83, 1.685);
+    orderTitle.position.set(2.65, 2.355, 1.685);
     world.add(orderTitle);
     let orderCountText = raisedText(String(deliveredOrders), 0.29, "#ffffff", 0.04);
-    orderCountText.position.set(2.65, 1.43, 1.685);
+    orderCountText.position.set(2.65, 1.955, 1.685);
     world.add(orderCountText);
-    const orderBoardStand = new THREE.Group();
-    const signFoot = roundedBox(1.02, 0.07, 0.18, "#9a6541");
-    signFoot.position.set(2.65, 1.29, 1.56);
-    orderBoardStand.add(signFoot);
+    const orderBoardFeet = new THREE.Group();
     for (const x of [2.22, 3.08]) {
-      const support = roundedBox(0.075, 0.22, 0.075, "#9a6541");
-      support.position.set(x, 1.39, 1.61);
-      orderBoardStand.add(support);
+      const support = roundedBox(0.075, 0.12, 0.075, "#9a6541");
+      support.position.set(x, 1.875, 1.61);
+      orderBoardFeet.add(support);
     }
-    world.add(orderBoardStand);
+    world.add(orderBoardFeet);
 
     const cashier = makeStaff("#6fbed0", "#e85b68", "#593b35", "#fff3d7");
     cashier.group.position.set(0.45, 0, -0.55);
@@ -1894,7 +1933,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         saleStartedAt = t;
         saleUntil = t + 2.2;
         const nextOrderCountText = raisedText(String(liveActivity.deliveredOrders), 0.29, "#ffffff", 0.04);
-        nextOrderCountText.position.set(2.65, 1.43, 1.685);
+        nextOrderCountText.position.set(2.65, 1.955, 1.685);
         world.remove(orderCountText);
         orderCountText.geometry.dispose();
         orderCountText = nextOrderCountText;
