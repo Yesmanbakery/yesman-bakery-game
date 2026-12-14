@@ -971,19 +971,40 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     baker.rotation.y = -Math.PI / 2;
     baker.scale.setScalar(1.2);
 
-    // Cashier station: a large colorful till, display screen and receipt roll.
+    // Customer-facing bread display case replaces the old bulky cash register.
+    // Its base rests on the counter and the loaves remain visible behind clear glass.
     const register = new THREE.Group();
-    register.position.set(2.65, 1.27, 0.42);
-    const tillBase = roundedBox(0.82, 0.22, 0.58, "#ed7654");
-    tillBase.position.y = 0.05; register.add(tillBase);
-    const tillScreen = roundedBox(0.68, 0.48, 0.12, "#39456e");
-    tillScreen.position.set(0, 0.38, -0.08); tillScreen.rotation.x = -0.18; register.add(tillScreen);
-    const screenGlow = roundedBox(0.56, 0.34, 0.025, "#73e3d3");
-    screenGlow.position.set(0, 0.39, -0.005); screenGlow.rotation.x = -0.18; register.add(screenGlow);
-    const tillKeys = roundedBox(0.48, 0.045, 0.24, "#ffd76b");
-    tillKeys.position.set(0, 0.19, 0.18); register.add(tillKeys);
-    const receipt = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.18, 16), new THREE.MeshStandardMaterial({ color: "#fff8e9" }));
-    receipt.rotation.z = Math.PI / 2; receipt.position.set(0.43, 0.27, -0.13); register.add(receipt);
+    register.position.set(2.65, 1.25, 0.12);
+    const displayGlass = new THREE.MeshPhysicalMaterial({
+      color: "#e6f8f4", transparent: true, opacity: 0.2, roughness: 0.08,
+      metalness: 0.02, transmission: 0.48, thickness: 0.035, side: THREE.DoubleSide,
+    });
+    const caseBase = roundedBox(1.42, 0.12, 0.54, "#b98255");
+    caseBase.position.y = 0.07; register.add(caseBase);
+    const caseFloor = roundedBox(1.3, 0.045, 0.44, "#f4e4c9");
+    caseFloor.position.set(0, 0.15, 0); register.add(caseFloor);
+    const caseBack = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.62, 0.025), displayGlass);
+    caseBack.position.set(0, 0.47, -0.245); register.add(caseBack);
+    const caseFront = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.62, 0.025), displayGlass);
+    caseFront.position.set(0, 0.47, 0.245); register.add(caseFront);
+    for (const side of [-1, 1]) {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.62, 0.49), displayGlass);
+      panel.position.set(side * 0.67, 0.47, 0); register.add(panel);
+      const upright = roundedBox(0.055, 0.68, 0.06, "#a96f45");
+      upright.position.set(side * 0.69, 0.45, 0); register.add(upright);
+    }
+    const caseTop = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.055, 0.55), displayGlass);
+    caseTop.position.set(0, 0.79, 0); register.add(caseTop);
+    const topTrim = roundedBox(1.46, 0.055, 0.59, "#d8b27e");
+    topTrim.position.y = 0.825; register.add(topTrim);
+    for (let i = 0; i < 4; i++) {
+      const caseLoaf = loaf(i % 2 ? "#c67b39" : "#e0a04d");
+      caseLoaf.scale.set(0.52, 0.48, 0.52);
+      caseLoaf.position.set(-0.47 + i * 0.31, 0.29, i % 2 ? 0.07 : -0.07);
+      register.add(caseLoaf);
+    }
+    const caseFrontRail = roundedBox(1.42, 0.065, 0.075, "#d8b27e");
+    caseFrontRail.position.set(0, 0.17, 0.27); register.add(caseFrontRail);
     world.add(register);
 
 
@@ -1003,7 +1024,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const bellBase = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.055, 18), new THREE.MeshStandardMaterial({ color: "#e8b94f", metalness: 0.72, roughness: 0.28 }));
     const bellDome = new THREE.Mesh(new THREE.SphereGeometry(0.12, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#f6d36f", metalness: 0.7, roughness: 0.24 }));
     bellDome.position.y = 0.04; serviceBell.add(bellBase, bellDome);
-    serviceBell.position.set(2.85, 1.34, 0.45);
+    serviceBell.position.set(3.48, 1.34, 0.52);
     world.add(serviceBell);
 
     // Live order counter above the cashier, updated only when a real delivery is recorded.
@@ -1034,12 +1055,23 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const orderBoardTexture = new THREE.CanvasTexture(orderBoardCanvas);
     orderBoardTexture.colorSpace = THREE.SRGBColorSpace;
     const orderBoard = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.5, 0.75),
-      new THREE.MeshBasicMaterial({ map: orderBoardTexture, transparent: true })
+      new THREE.PlaneGeometry(1.38, 0.69),
+      new THREE.MeshBasicMaterial({ map: orderBoardTexture, transparent: true, side: THREE.DoubleSide })
     );
-    // Mount the live order counter flush to the rear wall, clear of the brand sign.
-    orderBoard.position.set(3.25, 2.55, -3.43);
+    // The order counter stands on the customer-facing edge of the checkout counter,
+    // directly in front of the bread display case and visible from the café.
+    orderBoard.position.set(2.65, 1.72, 1.64);
     world.add(orderBoard);
+    const orderBoardStand = new THREE.Group();
+    const signFoot = roundedBox(1.02, 0.07, 0.18, "#9a6541");
+    signFoot.position.set(2.65, 1.29, 1.56);
+    orderBoardStand.add(signFoot);
+    for (const x of [2.22, 3.08]) {
+      const support = roundedBox(0.075, 0.22, 0.075, "#9a6541");
+      support.position.set(x, 1.39, 1.61);
+      orderBoardStand.add(support);
+    }
+    world.add(orderBoardStand);
 
     const cashier = makeStaff("#6fbed0", "#e85b68", "#593b35", "#fff3d7");
     cashier.group.position.set(2.35, 0, -0.55);
