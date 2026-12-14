@@ -318,26 +318,26 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         new THREE.CylinderGeometry(0.34, 0.38, 0.23, 28),
         new THREE.MeshStandardMaterial({ color: ["#e6a65c", "#bd7048", "#f2c477", "#d98d55"][level], roughness: 0.68 })
       );
-      cake.position.set(0, 0.66 + level * 0.64, 0.02);
+      cake.position.set(-0.43, 0.66 + level * 0.64, 0.02);
       pastryCabinet.add(cake);
       const icing = new THREE.Mesh(
         new THREE.CylinderGeometry(0.345, 0.37, 0.075, 28),
         new THREE.MeshStandardMaterial({ color: level % 2 ? "#fff4e5" : "#754536", roughness: 0.42 })
       );
-      icing.position.set(0, 0.79 + level * 0.64, 0.02);
+      icing.position.set(-0.43, 0.79 + level * 0.64, 0.02);
       pastryCabinet.add(icing);
       const berry = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), new THREE.MeshStandardMaterial({ color: "#df4c58", roughness: 0.45 }));
-      berry.position.set(0.04, 0.86 + level * 0.64, 0.02);
+      berry.position.set(-0.39, 0.86 + level * 0.64, 0.02);
       pastryCabinet.add(berry);
       const smallCake = new THREE.Mesh(
         new THREE.CylinderGeometry(0.14, 0.17, 0.2, 18),
         new THREE.MeshStandardMaterial({ color: "#d99b5e", roughness: 0.7 })
       );
-      smallCake.position.set(-0.48, 0.6 + level * 0.64, 0.16);
+      smallCake.position.set(0.48, 0.6 + level * 0.64, 0.12);
       pastryCabinet.add(smallCake);
       const frosting = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), new THREE.MeshStandardMaterial({ color: level % 2 ? "#f7d6e1" : "#fff1d8", roughness: 0.4 }));
       frosting.scale.y = 0.52;
-      frosting.position.set(-0.48, 0.73 + level * 0.64, 0.16);
+      frosting.position.set(0.48, 0.73 + level * 0.64, 0.12);
       pastryCabinet.add(frosting);
     }
     const cabinetGlass = new THREE.Mesh(
