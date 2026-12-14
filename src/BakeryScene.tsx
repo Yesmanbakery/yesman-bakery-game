@@ -1008,34 +1008,58 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
     world.add(coolingRack);
 
-    // Main counter and glass pastry display.
-    const counter = roundedBox(6.0, 1.0, 1.25, "#875638");
-    counter.position.set(0.75, 0.58, 0.95);
-    counter.castShadow = true;
-    counter.receiveShadow = true;
-    world.add(counter);
-    const counterTop = roundedBox(6.25, 0.16, 1.42, "#f1dfc4");
-    counterTop.position.set(0.75, 1.17, 0.95);
-    world.add(counterTop);
-
-    // Three inset timber-and-teal front panels give the service counter a finished,
-    // built-in look without changing its footprint or blocking the customer area.
-    for (const x of [-1.25, 0.75, 2.75]) {
-      const panelFrame = roundedBox(1.62, 0.62, 0.055, "#d6ad78");
-      panelFrame.position.set(x, 0.58, 1.602);
-      world.add(panelFrame);
-      const panelInset = roundedBox(1.48, 0.48, 0.035, "#3e9188");
-      panelInset.position.set(x, 0.58, 1.638);
-      world.add(panelInset);
-      for (const studX of [-0.68, 0.68]) {
-        const stud = new THREE.Mesh(
-          new THREE.SphereGeometry(0.035, 10, 8),
-          new THREE.MeshStandardMaterial({ color: "#e9c16e", metalness: 0.65, roughness: 0.32 })
-        );
-        stud.position.set(x + studX, 0.58, 1.665);
-        world.add(stud);
-      }
+    // Large floor-standing pastry showcase replaces the former solid service cabinet.
+    // Keep the original footprint and counter height while making the lower cabinet a real display case.
+    const counterShowcase = new THREE.Group();
+    counterShowcase.position.set(0.75, 0, 0.95);
+    const caseGlass = new THREE.MeshPhysicalMaterial({
+      color: "#e4f7f2", transparent: true, opacity: 0.2, roughness: 0.08,
+      metalness: 0.015, transmission: 0.48, thickness: 0.035, side: THREE.DoubleSide,
+    });
+    const caseWood = "#875638";
+    const caseGold = "#d6ad78";
+    const caseBase = roundedBox(6.0, 0.18, 1.25, "#a96f45", 0.09);
+    caseBase.position.set(0, 0.11, 0); counterShowcase.add(caseBase);
+    const caseToe = roundedBox(5.72, 0.09, 1.12, "#70472f", 0.04);
+    caseToe.position.set(0, 0.045, 0); counterShowcase.add(caseToe);
+    const caseFloor = roundedBox(5.72, 0.055, 1.02, "#f2dfc2", 0.025);
+    caseFloor.position.set(0, 0.23, 0); counterShowcase.add(caseFloor);
+    const caseBack = roundedBox(5.78, 0.82, 0.09, caseWood, 0.035);
+    caseBack.position.set(0, 0.66, -0.55); counterShowcase.add(caseBack);
+    const caseFrontGlass = new THREE.Mesh(new THREE.BoxGeometry(5.62, 0.78, 0.028), caseGlass);
+    caseFrontGlass.position.set(0, 0.66, 0.565); counterShowcase.add(caseFrontGlass);
+    for (const side of [-1, 1]) {
+      const sideGlass = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.78, 1.08), caseGlass);
+      sideGlass.position.set(side * 2.94, 0.66, 0); counterShowcase.add(sideGlass);
+      const upright = roundedBox(0.09, 0.84, 0.11, caseGold, 0.035);
+      upright.position.set(side * 2.94, 0.66, 0.55); counterShowcase.add(upright);
+      const backUpright = roundedBox(0.09, 0.84, 0.11, caseGold, 0.035);
+      backUpright.position.set(side * 2.94, 0.66, -0.55); counterShowcase.add(backUpright);
     }
+    for (const x of [-1.98, 0, 1.98]) {
+      const mullion = roundedBox(0.065, 0.79, 0.07, caseGold, 0.025);
+      mullion.position.set(x, 0.66, 0.57); counterShowcase.add(mullion);
+    }
+    const innerShelf = roundedBox(5.62, 0.065, 0.92, "#ead5b6", 0.025);
+    innerShelf.position.set(0, 0.66, -0.02); counterShowcase.add(innerShelf);
+    const counterTop = roundedBox(6.25, 0.16, 1.42, "#f1dfc4", 0.075);
+    counterTop.position.set(0, 1.17, 0);
+    counterShowcase.add(counterTop);
+    const topTrim = roundedBox(6.12, 0.055, 1.34, "#d8b27e", 0.035);
+    topTrim.position.set(0, 1.075, 0); counterShowcase.add(topTrim);
+    // Individually placed pastries remain visible behind the front glass.
+    for (let i = 0; i < 12; i++) {
+      const caseBread = loaf(i % 3 === 0 ? "#e0a04d" : "#c67b39");
+      caseBread.scale.set(0.47, 0.43, 0.47);
+      caseBread.position.set(-2.45 + (i % 6) * 0.98, 0.34 + Math.floor(i / 6) * 0.37, i < 6 ? 0.22 : -0.28);
+      counterShowcase.add(caseBread);
+    }
+    counterShowcase.traverse((object) => {
+      if (object instanceof THREE.Mesh) { object.castShadow = true; object.receiveShadow = true; }
+    });
+    world.add(counterShowcase);
+
+    // The upper glass display remains a separate, functional showcase on the counter.
     const glass = new THREE.Mesh(
       new THREE.BoxGeometry(5.5, 0.82, 0.88),
       new THREE.MeshPhysicalMaterial({ color: "#d9f1ed", transparent: true, opacity: 0.17, roughness: 0.08, metalness: 0.05, transmission: 0.45, thickness: 0.1 })
@@ -1577,65 +1601,26 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     serviceBell.position.set(1.12, 1.34, 0.52);
     world.add(serviceBell);
 
-    // A full countertop pastry showcase now replaces the wooden order-board stand.
-    // The board remains mounted above it; all display pieces rest on the counter.
-    const orderShowcase = new THREE.Group();
-    orderShowcase.position.set(2.65, 0, 1.64);
-    const orderCaseBase = roundedBox(1.38, 0.13, 0.58, "#a96f45");
-    orderCaseBase.position.set(0, 1.335, 0);
-    orderShowcase.add(orderCaseBase);
-    const orderCaseFloor = roundedBox(1.25, 0.045, 0.46, "#f4e4c9");
-    orderCaseFloor.position.set(0, 1.425, 0);
-    orderShowcase.add(orderCaseFloor);
-    const orderCaseGlass = new THREE.MeshPhysicalMaterial({
-      color: "#e8faf6", transparent: true, opacity: 0.22, roughness: 0.08,
-      metalness: 0.015, transmission: 0.5, thickness: 0.025, side: THREE.DoubleSide,
-    });
-    const orderCaseFront = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.34, 0.025), orderCaseGlass);
-    orderCaseFront.position.set(0, 1.61, 0.245);
-    orderShowcase.add(orderCaseFront);
-    const orderCaseBack = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.34, 0.025), orderCaseGlass);
-    orderCaseBack.position.set(0, 1.61, -0.245);
-    orderShowcase.add(orderCaseBack);
-    for (const side of [-1, 1]) {
-      const sidePane = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.34, 0.48), orderCaseGlass);
-      sidePane.position.set(side * 0.64, 1.61, 0);
-      orderShowcase.add(sidePane);
-      const casePost = roundedBox(0.055, 0.39, 0.055, "#bd895b");
-      casePost.position.set(side * 0.65, 1.61, 0);
-      orderShowcase.add(casePost);
-    }
-    const orderCaseTop = roundedBox(1.38, 0.07, 0.58, "#d8b27e");
-    orderCaseTop.position.set(0, 1.81, 0);
-    orderShowcase.add(orderCaseTop);
-    const orderCaseFrontRail = roundedBox(1.31, 0.055, 0.055, "#d8b27e");
-    orderCaseFrontRail.position.set(0, 1.47, 0.27);
-    orderShowcase.add(orderCaseFrontRail);
-    for (let i = 0; i < 4; i++) {
-      const displayPastry = loaf(i % 2 ? "#c67b39" : "#e0a04d");
-      displayPastry.scale.set(0.31, 0.29, 0.31);
-      displayPastry.position.set(-0.43 + i * 0.285, 1.47, (i % 2) ? 0.055 : -0.105);
-      orderShowcase.add(displayPastry);
-    }
-    world.add(orderShowcase);
-
-    // Raised order board sits securely on two short feet above the glass case.
+    // Original order counter sign restored on its compact wooden foot.
     const orderBoard = roundedBox(1.38, 0.69, 0.075, "#315b59");
-    orderBoard.position.set(2.65, 2.245, 1.64);
+    orderBoard.position.set(2.65, 1.72, 1.64);
     world.add(orderBoard);
     const orderTitle = raisedText("PEDIDOS ENTREGADOS", 0.105, "#ffe9bd", 0.025);
-    orderTitle.position.set(2.65, 2.355, 1.685);
+    orderTitle.position.set(2.65, 1.83, 1.685);
     world.add(orderTitle);
     let orderCountText = raisedText(String(deliveredOrders), 0.29, "#ffffff", 0.04);
-    orderCountText.position.set(2.65, 1.955, 1.685);
+    orderCountText.position.set(2.65, 1.43, 1.685);
     world.add(orderCountText);
-    const orderBoardFeet = new THREE.Group();
+    const orderBoardStand = new THREE.Group();
+    const signFoot = roundedBox(1.02, 0.07, 0.18, "#9a6541");
+    signFoot.position.set(2.65, 1.29, 1.56);
+    orderBoardStand.add(signFoot);
     for (const x of [2.22, 3.08]) {
-      const support = roundedBox(0.075, 0.12, 0.075, "#9a6541");
-      support.position.set(x, 1.875, 1.61);
-      orderBoardFeet.add(support);
+      const support = roundedBox(0.075, 0.22, 0.075, "#9a6541");
+      support.position.set(x, 1.39, 1.61);
+      orderBoardStand.add(support);
     }
-    world.add(orderBoardFeet);
+    world.add(orderBoardStand);
 
     const cashier = makeStaff("#6fbed0", "#e85b68", "#593b35", "#fff3d7");
     cashier.group.position.set(0.45, 0, -0.55);
@@ -1933,7 +1918,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         saleStartedAt = t;
         saleUntil = t + 2.2;
         const nextOrderCountText = raisedText(String(liveActivity.deliveredOrders), 0.29, "#ffffff", 0.04);
-        nextOrderCountText.position.set(2.65, 1.955, 1.685);
+        nextOrderCountText.position.set(2.65, 1.43, 1.685);
         world.remove(orderCountText);
         orderCountText.geometry.dispose();
         orderCountText = nextOrderCountText;
