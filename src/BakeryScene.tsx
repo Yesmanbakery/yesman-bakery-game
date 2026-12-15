@@ -1521,7 +1521,19 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       chin.scale.set(1.08, 0.58, 0.72);
       chin.position.set(0, 1.475, 0.205);
       group.add(chin);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.31, 28, 22), skinMat);
+      // Sculpt the head silhouette with fuller cheeks and a gently tapered jaw.
+      // The shared geometry keeps the same facial attachment points for every character.
+      const headGeometry = new THREE.SphereGeometry(0.31, 32, 24);
+      const headPositions = headGeometry.attributes.position;
+      for (let vertex = 0; vertex < headPositions.count; vertex++) {
+        const y = headPositions.getY(vertex) / 0.31;
+        const jaw = THREE.MathUtils.clamp((y + 1) / 0.68, 0, 1);
+        const cheek = 1 + 0.045 * Math.exp(-Math.pow((y + 0.08) / 0.34, 2));
+        headPositions.setX(vertex, headPositions.getX(vertex) * (0.84 + jaw * 0.16) * cheek);
+        headPositions.setZ(vertex, headPositions.getZ(vertex) * (0.96 + (cheek - 1) * 0.65));
+      }
+      headGeometry.computeVertexNormals();
+      const head = new THREE.Mesh(headGeometry, skinMat);
       head.scale.set([1, 0.96, 1.05][styleSeed], [1.02, 1.1, 0.98][styleSeed], 1);
       head.position.y = 1.68; group.add(head);
       for (const side of [-1, 1]) {
