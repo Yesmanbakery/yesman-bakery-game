@@ -1888,6 +1888,19 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         backInset.position.set(0, 0.93, -0.155); chair.add(backInset);
         const backButton = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), new THREE.MeshStandardMaterial({ color: "#f5d58d", metalness: 0.3, roughness: 0.5 }));
         backButton.position.set(0, 0.94, -0.128); chair.add(backButton);
+        // Upholstered armrests turn the simple dining chairs into complete,
+        // supportive café seats and visually frame the seated guests.
+        for (const sideArm of [-1, 1]) {
+          const armSupport = roundedBox(0.075, 0.25, 0.075, wood, 0.028);
+          armSupport.position.set(sideArm * 0.275, 0.735, 0.015);
+          chair.add(armSupport);
+          const armPad = roundedBox(0.105, 0.085, 0.48, upholstery, 0.04);
+          armPad.position.set(sideArm * 0.285, 0.865, 0.015);
+          chair.add(armPad);
+          const armPadTop = roundedBox(0.075, 0.018, 0.39, side < 0 ? "#9ce3d8" : "#f5b09b", 0.009);
+          armPadTop.position.set(sideArm * 0.285, 0.914, 0.015);
+          chair.add(armPadTop);
+        }
         for (const lx of [-0.22, 0.22]) for (const lz of [-0.2, 0.2]) {
           const leg = roundedBox(0.075, 0.56, 0.075, wood, 0.025);
           leg.position.set(lx, 0.28, lz); chair.add(leg);
@@ -2258,18 +2271,3 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         }
       });
       renderer.dispose();
-      renderer.domElement.remove();
-    };
-  }, []);
-
-  return (
-    <div style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }}>
-      <div className="bakery-3d-stage" ref={host} role="img" aria-label="Panadería ilustrada. Arrastra con un dedo para mover la cámara y pellizca con dos dedos para acercar o alejar." style={{ touchAction: "none" }} />
-      <div style={{ position: "absolute", right: 12, top: 12, display: "flex", flexDirection: "column", gap: 8, zIndex: 5 }}>
-        <button type="button" aria-label="Acercar la vista" onClick={() => adjustZoom(1.25)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>+</button>
-        <button type="button" aria-label="Alejar la vista" onClick={() => adjustZoom(0.8)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>−</button>
-        <button type="button" aria-label="Restablecer encuadre" onClick={resetView} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 19, lineHeight: 1, fontWeight: 700 }}>↺</button>
-      </div>
-    </div>
-  );
-}
