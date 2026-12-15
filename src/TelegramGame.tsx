@@ -11,6 +11,7 @@ import {
   updatePlayerProfile,
 } from "./lib/api";
 import "./telegram-game.css";
+import BakeryScene from "./BakeryScene";
 
 type ViewState =
   | { status: "loading" }
@@ -253,6 +254,17 @@ export default function TelegramGame() {
         <div className="tg-brand">🥐 YESMAN <i>BAKERY</i></div>
         <button className="tg-logout" onClick={signOut} disabled={busy}>Salir</button>
       </header>
+      <section className="tg-scene-panel" aria-label="Vista tridimensional de tu panadería">
+        <div className="tg-scene-heading"><span className="tg-kicker">ASÍ VA TU NEGOCIO</span><strong>Panadería 3D</strong></div>
+        <div className="tg-scene-stage">
+          <BakeryScene
+            isBaking={activeJobs > 0}
+            hasFreshBread={bakery.inventory.breadUnits > 0}
+            breadCount={bakery.inventory.breadUnits}
+            deliveredOrders={0}
+          />
+        </div>
+      </section>
       <section className="tg-welcome">
         <span className="tg-kicker">TU NEGOCIO, TU HISTORIA</span>
         <h1>¡Bienvenido{bakery.player.displayName ? ", " + bakery.player.displayName : ""}!</h1>
