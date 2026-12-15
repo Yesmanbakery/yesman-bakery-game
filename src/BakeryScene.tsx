@@ -2271,3 +2271,18 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         }
       });
       renderer.dispose();
+      renderer.domElement.remove();
+    };
+  }, []);
+
+  return (
+    <div style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }}>
+      <div className="bakery-3d-stage" ref={host} role="img" aria-label="Panadería ilustrada. Arrastra con un dedo para mover la cámara y pellizca con dos dedos para acercar o alejar." style={{ touchAction: "none" }} />
+      <div style={{ position: "absolute", right: 12, top: 12, display: "flex", flexDirection: "column", gap: 8, zIndex: 5 }}>
+        <button type="button" aria-label="Acercar la vista" onClick={() => adjustZoom(1.25)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>+</button>
+        <button type="button" aria-label="Alejar la vista" onClick={() => adjustZoom(0.8)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>−</button>
+        <button type="button" aria-label="Restablecer encuadre" onClick={resetView} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 19, lineHeight: 1, fontWeight: 700 }}>↺</button>
+      </div>
+    </div>
+  );
+}
