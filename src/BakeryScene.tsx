@@ -397,8 +397,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     welcomePlaque.position.set(-5.81, 3.05, -1.0);
     welcomePlaque.rotation.y = Math.PI / 2;
     const plaqueFrame = roundedBox(1.38, 0.82, 0.09, "#a87548");
-    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;
-    welcomePlaque.add(plaqueFace);
+    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);
     const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);
     plaqueTopText.position.set(0, 0.08, 0.079);
     welcomePlaque.add(plaqueTopText);
@@ -797,7 +796,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // Align each loaf base with the basket rim so it visibly rests on the display without clipping.
         bread.position.set(0.15 + i * 0.82, y + 0.377, -2.9);        world.add(bread);
       }    }
-
     // Oven with metal body, dark glass and glowing baking chamber.
     const ovenBase = roundedBox(2.05, 1.8, 1.55, "#77bdb2", 0.1);
     ovenBase.position.set(-3.65, 0.98, -1.85);
@@ -1181,7 +1179,16 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     bakerBib.position.set(0, 1.19, 0.22); baker.add(bakerBib);
     for (const side of [-1, 1]) {
       const strap = roundedBox(0.055, 0.27, 0.05, "#e85b55", 0.018);
-      strap.position.set(side * 0.13, 1.31, 0.205); strap.rotation.z = side * -0.1; baker.add(strap);
+      strap.position.set(side * 0.13, 1.31, 0.205);
+      strap.rotation.z = side * -0.1;
+      baker.add(strap);
+      const brassButton = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.025, 18), new THREE.MeshStandardMaterial({ color: "#e7c477", metalness: 0.62, roughness: 0.3 }));
+      brassButton.rotation.x = Math.PI / 2;
+      brassButton.position.set(side * 0.13, 1.18, 0.258);
+      baker.add(brassButton);
+      const buttonCenter = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 8), new THREE.MeshStandardMaterial({ color: "#fff0c8", roughness: 0.4 }));
+      buttonCenter.position.set(side * 0.13, 1.18, 0.276);
+      baker.add(buttonCenter);
     }
     const bakerPocket = roundedBox(0.17, 0.12, 0.035, "#d94e4b", 0.025);
     bakerPocket.position.set(0, 0.83, 0.252); baker.add(bakerPocket);
@@ -1197,8 +1204,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       edge.position.set(side * 0.185, 0.88, 0.251);
       baker.add(edge);      const bibEdge = roundedBox(0.018, 0.17, 0.016, "#f5d89a", 0.005);
       bibEdge.position.set(side * 0.158, 1.19, 0.246);
-      baker.add(bibEdge);
-      const stitch = roundedBox(0.012, 0.28, 0.012, "#f5d89a", 0.004);
+      baker.add(bibEdge);      const stitch = roundedBox(0.012, 0.28, 0.012, "#f5d89a", 0.004);
       stitch.position.set(side * 0.13, 0.88, 0.255);
       baker.add(stitch);
     }
@@ -1209,7 +1215,18 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
     const bakerNeckerchief = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.2, 4), new THREE.MeshStandardMaterial({ color: "#d7b875", roughness: 0.62 }));
     bakerNeckerchief.position.set(0, 1.31, 0.19); bakerNeckerchief.rotation.x = Math.PI; baker.add(bakerNeckerchief);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 16), skin);
+    // A softly tapered, higher-resolution head gives the lead baker a
+    // sculpted cheek and jaw silhouette instead of a perfectly round primitive.
+    const bakerHeadGeometry = new THREE.SphereGeometry(0.25, 32, 24);
+    const bakerHeadPositions = bakerHeadGeometry.attributes.position;
+    for (let vertex = 0; vertex < bakerHeadPositions.count; vertex++) {
+      const y = bakerHeadPositions.getY(vertex) / 0.25;
+      const jaw = THREE.MathUtils.clamp((y + 1) / 0.72, 0, 1);
+      const cheek = 1 + 0.055 * Math.exp(-Math.pow((y + 0.12) / 0.32, 2));
+      bakerHeadPositions.setX(vertex, bakerHeadPositions.getX(vertex) * (0.84 + jaw * 0.16) * cheek);
+    }
+    bakerHeadGeometry.computeVertexNormals();
+    const head = new THREE.Mesh(bakerHeadGeometry, skin);
     head.position.y = 1.62;
     baker.add(head);
     const hatBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.12, 18), uniform);
@@ -1221,11 +1238,29 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     hatTop.scale.set(1, 0.72, 0.9);
     hatTop.position.y = 1.99;
     baker.add(hatTop);
-    const eyes = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), dark);
-    const eye2 = eyes.clone();
-    eyes.position.set(-0.09, 1.66, 0.22);
-    eye2.position.set(0.09, 1.66, 0.22);
-    baker.add(eyes, eye2);
+    const bakerEyeSocket = new THREE.MeshStandardMaterial({ color: "#bd795d", roughness: 0.88 });
+    for (const side of [-1, 1]) {
+      const socket = new THREE.Mesh(new THREE.SphereGeometry(0.064, 16, 12), bakerEyeSocket);
+      socket.scale.set(1.05, 1.08, 0.48);
+      socket.position.set(side * 0.09, 1.66, 0.202);
+      baker.add(socket);
+      const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.052, 18, 14), bakerEyeWhite);
+      eyeWhite.position.set(side * 0.09, 1.66, 0.224);
+      baker.add(eyeWhite);
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.031, 16, 12), dark);
+      iris.position.set(side * 0.09, 1.655, 0.267);
+      baker.add(iris);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 10), new THREE.MeshStandardMaterial({ color: "#211b1a", roughness: 0.35 }));
+      pupil.position.set(side * 0.09, 1.655, 0.289);
+      baker.add(pupil);
+      const glint = new THREE.Mesh(new THREE.SphereGeometry(0.009, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
+      glint.position.set(side * 0.09 - 0.008, 1.672, 0.3);
+      baker.add(glint);
+      const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.075, 4, 8), bakerBrows);
+      brow.position.set(side * 0.09, 1.735, 0.218);
+      brow.rotation.z = side * 0.16;
+      baker.add(brow);
+    }
     const bakerNose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), skin);
     bakerNose.scale.set(0.85, 0.72, 0.72); bakerNose.position.set(0, 1.57, 0.245); baker.add(bakerNose);
     const bakerEyeWhite = new THREE.MeshStandardMaterial({ color: "#fffaf1", roughness: 0.32 });
@@ -1260,12 +1295,31 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     baker.add(goatee);
     const bakerBrows = new THREE.MeshStandardMaterial({ color: "#684438", roughness: 0.86 });
     for (const side of [-1, 1]) {
-      const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.065, 3, 6), bakerBrows);
-      brow.position.set(side * 0.09, 1.72, 0.218); brow.rotation.z = side * 0.18; baker.add(brow);
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), skin);
-      ear.scale.set(0.62, 1, 0.5); ear.position.set(side * 0.235, 1.6, 0.015); baker.add(ear);
-      const sleeveCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.075, 14), apron);
-      sleeveCuff.position.set(side * 0.29, 0.79, 0.015); sleeveCuff.rotation.z = side * -0.12; baker.add(sleeveCuff);
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.065, 18, 14), skin);
+      ear.scale.set(0.68, 1.02, 0.58);
+      ear.position.set(side * 0.235, 1.6, 0.015);
+      baker.add(ear);
+      const innerEar = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 10), new THREE.MeshStandardMaterial({ color: "#b96f61", roughness: 0.88 }));
+      innerEar.scale.set(0.55, 0.82, 0.35);
+      innerEar.position.set(side * 0.241, 1.6, 0.048);
+      baker.add(innerEar);
+      const sleeveCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.075, 18), apron);
+      sleeveCuff.position.set(side * 0.29, 0.79, 0.015);
+      sleeveCuff.rotation.z = side * -0.12;
+      baker.add(sleeveCuff);
+    }
+    // Dark swept locks peek naturally from beneath the toque and frame the face.
+    const bakerHair = new THREE.MeshStandardMaterial({ color: "#49352b", roughness: 0.9 });
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.235, 24, 18), bakerHair);
+    hairCap.scale.set(1.04, 0.62, 0.9);
+    hairCap.position.set(0, 1.79, -0.035);
+    baker.add(hairCap);
+    for (const [x, y, scale] of [[-0.15, 1.77, 0.9], [-0.055, 1.82, 0.82], [0.055, 1.83, 0.86], [0.15, 1.77, 0.9]] as number[][]) {
+      const lock = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), bakerHair);
+      lock.scale.set(scale, 0.7, 0.78);
+      lock.position.set(x, y, 0.14);
+      lock.rotation.z = -x * 0.7;
+      baker.add(lock);
     }
 
     const arms: THREE.Group[] = [];
@@ -1597,8 +1651,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       }
       // Soft swept hair lobes give each head a more sculpted, toy-like outline.
       for (const side of [-1, 1]) {
-        const hairLobe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), hairMat);
-        hairLobe.scale.set(1.08, 0.78, 0.82);
+        const hairLobe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), hairMat);        hairLobe.scale.set(1.08, 0.78, 0.82);
         hairLobe.position.set(side * 0.17, 1.82, 0.075);
         group.add(hairLobe);
       }
@@ -1997,8 +2050,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const matInset = roundedBox(1.18, 0.018, 1.38, "#d9b887");
     matInset.position.y = 0.055;
     welcomeMat.add(matInset);
-    for (let stripe = 0; stripe < 5; stripe++) {
-      const wovenStripe = roundedBox(0.92, 0.012, 0.055, stripe % 2 ? "#9c6848" : "#fff0d1");
+    for (let stripe = 0; stripe < 5; stripe++) {      const wovenStripe = roundedBox(0.92, 0.012, 0.055, stripe % 2 ? "#9c6848" : "#fff0d1");
       wovenStripe.position.set(0, 0.07, -0.48 + stripe * 0.24);
       welcomeMat.add(wovenStripe);
     }
