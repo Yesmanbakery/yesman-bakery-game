@@ -397,8 +397,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     welcomePlaque.position.set(-5.81, 3.05, -1.0);
     welcomePlaque.rotation.y = Math.PI / 2;
     const plaqueFrame = roundedBox(1.38, 0.82, 0.09, "#a87548");
-    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);    plaqueTopText.position.set(0, 0.08, 0.079);    welcomePlaque.add(plaqueTopText);
-    const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);
+    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);    plaqueTopText.position.set(0, 0.08, 0.079);    welcomePlaque.add(plaqueTopText);    const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);
     plaqueBottomText.position.set(0, -0.16, 0.079);
     welcomePlaque.add(plaqueBottomText);
     world.add(welcomePlaque);
@@ -797,8 +796,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const ovenBase = roundedBox(2.05, 1.8, 1.55, "#77bdb2", 0.1);    ovenBase.position.set(-3.65, 0.98, -1.85);
     ovenBase.castShadow = true;    ovenBase.receiveShadow = true;
     world.add(ovenBase);    const ovenTrim = roundedBox(1.78, 1.42, 0.14, "#d7ad68");
-    ovenTrim.position.set(-3.65, 1.05, -1.02);
-    world.add(ovenTrim);
+    ovenTrim.position.set(-3.65, 1.05, -1.02);    world.add(ovenTrim);
     // Hinged oven door opens after a real bake cycle completes.
     const ovenDoorHinge = new THREE.Group();
     ovenDoorHinge.position.set(-4.39, 1.05, -0.94);
@@ -1197,8 +1195,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       baker.add(edge);      const bibEdge = roundedBox(0.018, 0.17, 0.016, "#f5d89a", 0.005);
       bibEdge.position.set(side * 0.158, 1.19, 0.246);      baker.add(bibEdge);      const stitch = roundedBox(0.012, 0.28, 0.012, "#f5d89a", 0.004);
       stitch.position.set(side * 0.13, 0.88, 0.255);
-      baker.add(stitch);
-    }
+      baker.add(stitch);    }
     for (const y of [0.72, 0.78, 0.84]) {
       const stitch = roundedBox(0.12, 0.012, 0.012, "#f5d89a", 0.004);
       stitch.position.set(0, y, 0.258);
@@ -1334,7 +1331,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       forearm.position.set(side * 0.012, -0.315, 0.018);
       forearm.rotation.z = side * 0.045;
       arm.add(forearm);
-      const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.069, 0.073, 0.055, 16), shirt);
+      const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.069, 0.073, 0.055, 16), uniform);
       wrist.position.set(side * 0.012, -0.39, 0.025);
       arm.add(wrist);
       const hand = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 14), skin);
@@ -1374,7 +1371,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const lowerTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.073, 0.19, 6, 12), bakerTrouser);
       lowerTrouser.position.set(0, -0.315, 0.018);
       leg.add(lowerTrouser);
-      const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.055, 16), shirt);
+      const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.055, 16), uniform);
       ankle.position.set(0, -0.37, 0.025);
       leg.add(ankle);
       const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 14), bakerShoe);
@@ -1597,8 +1594,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       uniformBadge.rotation.x = Math.PI / 2; uniformBadge.position.set(-0.19, 1.12, 0.245); group.add(uniformBadge);
       const badgeCenter = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), new THREE.MeshStandardMaterial({ color: "#fff1ce", roughness: 0.5 }));
       badgeCenter.position.set(-0.19, 1.12, 0.27); group.add(badgeCenter);
-      const collarLeft = roundedBox(0.14, 0.11, 0.055, "#fff9ed", 0.025);
-      collarLeft.position.set(-0.105, 1.32, 0.235); collarLeft.rotation.z = -0.28; if (!isGuest) group.add(collarLeft);
+      const collarLeft = roundedBox(0.14, 0.11, 0.055, "#fff9ed", 0.025);      collarLeft.position.set(-0.105, 1.32, 0.235); collarLeft.rotation.z = -0.28; if (!isGuest) group.add(collarLeft);
       const collarRight = roundedBox(0.14, 0.11, 0.055, "#fff9ed", 0.025);
       collarRight.position.set(0.105, 1.32, 0.235); collarRight.rotation.z = 0.28; if (!isGuest) group.add(collarRight);
       const buckle = roundedBox(0.12, 0.085, 0.035, "#d8b16b", 0.018);
@@ -1997,8 +1993,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       rug.position.set(tx, 0, tz);
       rug.scale.set(1.08, 1, 1.08);
       table.scale.set(1.08, 1, 1.08);
-      world.add(rug);
-      world.add(table); tables.push(table);
+      world.add(rug);      world.add(table); tables.push(table);
       for (const side of [-1, 1]) {
         const chair = new THREE.Group();
         const upholstery = side < 0 ? "#68cabb" : "#ed8b70";
@@ -2398,10 +2393,3 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     <div style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }}>
       <div className="bakery-3d-stage" ref={host} role="img" aria-label="Panadería ilustrada. Arrastra con un dedo para mover la cámara y pellizca con dos dedos para acercar o alejar." style={{ touchAction: "none" }} />
       <div style={{ position: "absolute", right: 12, top: 12, display: "flex", flexDirection: "column", gap: 8, zIndex: 5 }}>
-        <button type="button" aria-label="Acercar la vista" onClick={() => adjustZoom(1.25)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>+</button>
-        <button type="button" aria-label="Alejar la vista" onClick={() => adjustZoom(0.8)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>−</button>
-        <button type="button" aria-label="Restablecer encuadre" onClick={resetView} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 19, lineHeight: 1, fontWeight: 700 }}>↺</button>
-      </div>
-    </div>
-  );
-}
