@@ -1381,7 +1381,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       eye.position.set(side * 0.085, 1.6, 0.205); customer.add(eye);
       const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), customerPupil);
       pupil.position.set(side * 0.085, 1.595, 0.25); customer.add(pupil);
-      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.014, 0.018), customerHair);
+      const brow = roundedBox(0.075, 0.014, 0.018, customerHair.color, 0.006);
       brow.position.set(side * 0.085, 1.68, 0.205); customer.add(brow);
     }
     const customerNose = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), customerSkin);
@@ -1596,7 +1596,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const smile = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 6, 18, Math.PI), new THREE.MeshStandardMaterial({ color: "#8b514b", roughness: 0.85 }));
       smile.position.set(0, 1.535, 0.268); smile.rotation.z = Math.PI; group.add(smile);
       for (const side of [-1, 1]) {
-        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.018, 0.025), hairMat);
+        const brow = roundedBox(0.095, 0.018, 0.025, hairMat.color, 0.008);
         brow.position.set(side * 0.105, 1.79, 0.245); brow.rotation.z = side * 0.12; group.add(brow);
         const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), white);
         eyeWhite.position.set(side * 0.105, 1.69, 0.245); group.add(eyeWhite);
