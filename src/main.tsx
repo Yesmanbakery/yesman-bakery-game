@@ -1,18 +1,22 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App';
-import TelegramGame from './TelegramGame';
 import GameErrorBoundary from './GameErrorBoundary';
 import { initializeTelegramApp, isTelegramMiniApp } from './lib/telegram';
 import './styles.css';
 
-initializeTelegramApp();
+// Load only the active experience; keep the browser preview separate from Telegram.
+const App = lazy(() => import('./App'));
+const TelegramGame = lazy(() => import('./TelegramGame'));
 
-// Keep the browser preview separate from the authenticated Telegram game.
+initializeTelegramApp();
 const Root = isTelegramMiniApp() ? TelegramGame : App;
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <GameErrorBoundary><Root /></GameErrorBoundary>
+    <GameErrorBoundary>
+      <Suspense fallback={<main className="app-loading" aria-live="polite">Preparando YESMAN BAKERY…</main>}>
+        <Root />
+      </Suspense>
+    </GameErrorBoundary>
   </React.StrictMode>
 );
