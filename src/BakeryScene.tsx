@@ -1345,12 +1345,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
 
     // Illustrated character builder: expressive eyes, cheeks, uniforms and articulated limbs.
-    const makeStaff = (coatColor: string, apronColor: string, hairColor: string, hatColor?: string) => {
+    const makeStaff = (coatColor: string, apronColor: string, hairColor: string, hatColor?: string, styleVariant?: number) => {
       const group = new THREE.Group();
       const coat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.78 });
       const apronMat = new THREE.MeshStandardMaterial({ color: apronColor, roughness: 0.76 });
       // Stable character variants keep the same role readable while avoiding cloned faces.
-      const styleSeed = Number.parseInt(coatColor.replace("#", "").slice(0, 2), 16) % 3;
+      const styleSeed = styleVariant === undefined ? Number.parseInt(coatColor.replace("#", "").slice(0, 2), 16) % 3 : Math.max(0, Math.min(2, Math.floor(styleVariant)));
       const skinTones = ["#e7ad83", "#c98562", "#f0c39a"];
       const skinMat = new THREE.MeshStandardMaterial({ color: skinTones[styleSeed], roughness: 0.82 });
       const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.9 });
@@ -1715,7 +1715,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         chair.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         chair.scale.set(1.06, 1, 1.06);
         world.add(chair); chairs.push(chair);
-        const guest = makeStaff(side < 0 ? "#8d82d7" : "#f08d70", "#f2c86b", side < 0 ? "#4c3441" : "#49352b");
+        const guest = makeStaff(side < 0 ? "#8d82d7" : "#f08d70", "#f2c86b", side < 0 ? "#4c3441" : "#49352b", undefined, side < 0 ? 1 : 2);
         guest.group.position.set(tx + side * 1.28, 0.42, tz + 0.1);
         guest.group.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         guest.group.scale.setScalar(0.88);
@@ -1737,7 +1737,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
 
     // Another guest waits near the entrance; idle gestures keep the shop lively.
-    const waitingGuest = makeStaff("#83c5a4", "#e99b68", "#4b3430");
+    const waitingGuest = makeStaff("#83c5a4", "#e99b68", "#4b3430", undefined, 1);
     waitingGuest.group.position.set(-4.55, 0, 2.7);
     waitingGuest.group.rotation.y = 0.35;
     waitingGuest.group.scale.setScalar(1.04);
