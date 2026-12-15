@@ -397,8 +397,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     welcomePlaque.position.set(-5.81, 3.05, -1.0);
     welcomePlaque.rotation.y = Math.PI / 2;
     const plaqueFrame = roundedBox(1.38, 0.82, 0.09, "#a87548");
-    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");
-    plaqueFace.position.z = 0.055;
+    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;
     welcomePlaque.add(plaqueFace);
     const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);
     plaqueTopText.position.set(0, 0.08, 0.079);
@@ -797,8 +796,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         bread.scale.setScalar(0.55);
         // Align each loaf base with the basket rim so it visibly rests on the display without clipping.
         bread.position.set(0.15 + i * 0.82, y + 0.377, -2.9);        world.add(bread);
-      }
-    }
+      }    }
 
     // Oven with metal body, dark glass and glowing baking chamber.
     const ovenBase = roundedBox(2.05, 1.8, 1.55, "#77bdb2", 0.1);
@@ -1197,8 +1195,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const apronPiping = new THREE.MeshStandardMaterial({ color: "#f5d89a", roughness: 0.58 });
     for (const side of [-1, 1]) {      const edge = roundedBox(0.022, 0.43, 0.018, "#f5d89a", 0.006);
       edge.position.set(side * 0.185, 0.88, 0.251);
-      baker.add(edge);
-      const bibEdge = roundedBox(0.018, 0.17, 0.016, "#f5d89a", 0.005);
+      baker.add(edge);      const bibEdge = roundedBox(0.018, 0.17, 0.016, "#f5d89a", 0.005);
       bibEdge.position.set(side * 0.158, 1.19, 0.246);
       baker.add(bibEdge);
       const stitch = roundedBox(0.012, 0.28, 0.012, "#f5d89a", 0.004);
@@ -1247,6 +1244,20 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     bakerSmile.position.set(0, 1.48, 0.226);
     bakerSmile.rotation.z = Math.PI;
     baker.add(bakerSmile);
+    // Sculpted moustache and short chin beard give the head the warm, crafted
+    // bakery-mascot character shown in the approved visual reference.
+    const bakerFacialHair = new THREE.MeshStandardMaterial({ color: "#49352b", roughness: 0.9 });
+    for (const side of [-1, 1]) {
+      const moustacheWing = new THREE.Mesh(new THREE.SphereGeometry(0.082, 18, 14), bakerFacialHair);
+      moustacheWing.scale.set(1.28, 0.48, 0.58);
+      moustacheWing.position.set(side * 0.075, 1.535, 0.282);
+      moustacheWing.rotation.z = side * -0.16;
+      baker.add(moustacheWing);
+    }
+    const goatee = new THREE.Mesh(new THREE.SphereGeometry(0.09, 18, 14), bakerFacialHair);
+    goatee.scale.set(0.72, 0.82, 0.52);
+    goatee.position.set(0, 1.405, 0.235);
+    baker.add(goatee);
     const bakerBrows = new THREE.MeshStandardMaterial({ color: "#684438", roughness: 0.86 });
     for (const side of [-1, 1]) {
       const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.065, 3, 6), bakerBrows);
@@ -1591,16 +1602,40 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         hairLobe.position.set(side * 0.17, 1.82, 0.075);
         group.add(hairLobe);
       }
+      // Layered tapered locks create a continuous, sculpted hairstyle rather than
+      // a single smooth cap; every employee and visitor receives this treatment.
+      for (let lock = 0; lock < 5; lock++) {
+        const side = (lock - 2) / 2;
+        const sweptLock = new THREE.Mesh(new THREE.SphereGeometry(0.105, 16, 12), hairMat);
+        sweptLock.scale.set(1.15, 0.48 + (2 - Math.abs(lock - 2)) * 0.08, 0.78);
+        sweptLock.position.set(side * 0.105, 1.875 - Math.abs(side) * 0.045, 0.145 - Math.abs(side) * 0.012);
+        sweptLock.rotation.z = -side * 0.28 - 0.12;
+        group.add(sweptLock);
+      }
       for (const side of [-1, 1]) {
         const sideburn = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), hairMat);
         sideburn.scale.set(0.7, 1.45, 0.7); sideburn.position.set(side * 0.245, 1.64, 0.035); group.add(sideburn);
       }
       const neckerchief = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.17, 4), new THREE.MeshStandardMaterial({ color: "#e7c77f", roughness: 0.68 }));
       neckerchief.position.set(0, 1.29, 0.22); neckerchief.rotation.x = Math.PI; if (!isGuest) group.add(neckerchief);
-      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10), skinMat);
-      nose.scale.set(0.82, 0.72, 0.72); nose.position.set(0, 1.61, 0.285); group.add(nose);
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10), skinMat);      nose.scale.set(0.82, 0.72, 0.72); nose.position.set(0, 1.61, 0.285); group.add(nose);
       const smile = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 6, 18, Math.PI), new THREE.MeshStandardMaterial({ color: "#8b514b", roughness: 0.85 }));
       smile.position.set(0, 1.535, 0.268); smile.rotation.z = Math.PI; group.add(smile);
+      // One staff variation has a soft sculpted moustache and chin beard,
+      // adding distinct personality without making every face a clone.
+      if (!isGuest && styleSeed === 0) {
+        for (const side of [-1, 1]) {
+          const moustache = new THREE.Mesh(new THREE.SphereGeometry(0.073, 16, 12), hairMat);
+          moustache.scale.set(1.22, 0.46, 0.58);
+          moustache.position.set(side * 0.067, 1.535, 0.292);
+          moustache.rotation.z = side * -0.18;
+          group.add(moustache);
+        }
+        const chinBeard = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), hairMat);
+        chinBeard.scale.set(0.72, 0.88, 0.5);
+        chinBeard.position.set(0, 1.445, 0.252);
+        group.add(chinBeard);
+      }
       for (const side of [-1, 1]) {
         const brow = roundedBox(0.095, 0.018, 0.025, hairMat.color, 0.008);
         brow.position.set(side * 0.105, 1.79, 0.245); brow.rotation.z = side * 0.12; group.add(brow);        const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), white);
@@ -1998,7 +2033,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         }
       });
     }
-
     // Decorative pastry jars and small warm details on the counter.
     for (let i = 0; i < 3; i++) {
       const jar = new THREE.Mesh(
