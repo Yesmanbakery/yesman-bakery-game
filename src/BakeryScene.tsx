@@ -1551,10 +1551,14 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       head.scale.set([1, 0.96, 1.05][styleSeed], [1.02, 1.1, 0.98][styleSeed], 1);
       head.position.y = 1.68; group.add(head);
       for (const side of [-1, 1]) {
-        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), skinMat);
-        ear.scale.set(0.72, 1, 0.55);
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.078, 18, 14), skinMat);
+        ear.scale.set(0.76, 1.04, 0.62);
         ear.position.set(side * 0.285, 1.66, 0.005);
         group.add(ear);
+        const innerEar = new THREE.Mesh(new THREE.SphereGeometry(0.041, 14, 10), new THREE.MeshStandardMaterial({ color: "#b96f61", roughness: 0.88 }));
+        innerEar.scale.set(0.55, 0.78, 0.34);
+        innerEar.position.set(side * 0.292, 1.66, 0.044);
+        group.add(innerEar);
       }
       const hair = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 18), hairMat);
       hair.scale.set([1.04, 1.12, 0.98][styleSeed], [0.58, 0.68, 0.52][styleSeed], [0.96, 0.9, 1.02][styleSeed]);
@@ -1609,8 +1613,13 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         lowerLid.position.set(side * 0.105, 1.676, 0.252);
         lowerLid.rotation.z = Math.PI;
         group.add(lowerLid);
-        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), new THREE.MeshBasicMaterial({ color: "#f18b83", transparent: true, opacity: 0.55 }));
-        cheek.position.set(side * 0.19, 1.55, 0.22); group.add(cheek);
+        const cheekVolume = new THREE.Mesh(new THREE.SphereGeometry(0.078, 18, 14), skinMat);
+        cheekVolume.scale.set(1.08, 0.72, 0.48);
+        cheekVolume.position.set(side * 0.19, 1.555, 0.224);
+        group.add(cheekVolume);
+        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.058, 16, 12), new THREE.MeshBasicMaterial({ color: "#f18b83", transparent: true, opacity: 0.42 }));
+        cheek.scale.set(1.08, 0.72, 0.35);
+        cheek.position.set(side * 0.19, 1.555, 0.265); group.add(cheek);
       }
       if (hatColor) {
         const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.29, 0.13, 20), new THREE.MeshStandardMaterial({ color: hatColor }));
