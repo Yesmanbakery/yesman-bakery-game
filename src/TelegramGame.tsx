@@ -85,6 +85,7 @@ export default function TelegramGame() {
   const [notice, setNotice] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [clockNow, setClockNow] = useState(() => Date.now());
+  const [deliveredOrders, setDeliveredOrders] = useState(0);
   const previousBakeryRef = useRef<BakeryState | null>(null);
 
   useEffect(() => {
@@ -261,7 +262,7 @@ export default function TelegramGame() {
             isBaking={activeJobs > 0}
             hasFreshBread={bakery.inventory.breadUnits > 0}
             breadCount={bakery.inventory.breadUnits}
-            deliveredOrders={0}
+            deliveredOrders={deliveredOrders}
           />
         </div>
       </section>
@@ -347,7 +348,7 @@ export default function TelegramGame() {
           : bakery.orders.map((order) => (
             <div className="tg-order" key={order.id}>
               <div className="tg-list-row"><span>🛍️</span><div><strong>{order.productCode} × {order.quantity}</strong><small>Recompensa: {order.rewardCoins} monedas</small></div></div>
-              {completedJobs.length > 0 && <div className="tg-order-actions">{completedJobs.map((job) => <button className="tg-secondary" key={String(job.id)} disabled={busy || bakery.inventory.breadUnits < order.quantity} onClick={() => void refreshAfter(() => fulfillCustomerOrder(order.id, String(job.id)), "Pedido entregado. Recibiste tus monedas.")}>Entregar con lote terminado</button>)}</div>}
+              {completedJobs.length > 0 && <div className="tg-order-actions">{completedJobs.map((job) => <button className="tg-secondary" key={String(job.id)} disabled={busy || bakery.inventory.breadUnits < order.quantity} onClick={() => void refreshAfter(async () => { await fulfillCustomerOrder(order.id, String(job.id)); setDeliveredOrders((count) => count + 1); }, "Pedido entregado. Recibiste tus monedas.")}>Entregar con lote terminado</button>)}</div>}
             </div>
           ))}
         {completedJobs.length === 0 && bakery.orders.length > 0 && <p className="tg-empty">Termina un lote de pan para poder entregar pedidos.</p>}
