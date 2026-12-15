@@ -1547,12 +1547,18 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         knee.position.set(0, -0.3, 0.015); leg.add(knee);
         const ankleCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.075, 16), coat);
         ankleCuff.position.set(0, -0.34, 0.005); leg.add(ankleCuff);
-        const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 14), new THREE.MeshStandardMaterial({ color: "#433447", roughness: 0.76 }));
+        const shoePalette = isGuest
+          ? ["#493b42", "#554b45", "#3f4b55"]
+          : ["#493b42", "#584638", "#3e4c4b"];
+        const shoeColor = shoePalette[styleSeed];
+        const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 22, 18), new THREE.MeshStandardMaterial({ color: shoeColor, roughness: 0.62 }));
         shoe.scale.set(1.28, 0.68, 1.58); shoe.position.set(0, -0.39, 0.07); leg.add(shoe);
-        const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.035, 16), new THREE.MeshStandardMaterial({ color: "#302a2c", roughness: 0.88 }));
+        const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.04, 20), new THREE.MeshStandardMaterial({ color: "#302a2c", roughness: 0.88 }));
         sole.scale.set(1.18, 1, 1.55); sole.position.set(0, -0.455, 0.075); leg.add(sole);
-        const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), new THREE.MeshStandardMaterial({ color: "#80604b", roughness: 0.62 }));
+        const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshStandardMaterial({ color: styleSeed === 1 ? "#b18a61" : "#80604b", roughness: 0.58 }));
         toeCap.scale.set(1.25, 0.48, 0.72); toeCap.position.set(0, -0.37, 0.145); leg.add(toeCap);
+        const shoeSeam = new THREE.Mesh(new THREE.TorusGeometry(0.073, 0.009, 5, 18, Math.PI), new THREE.MeshStandardMaterial({ color: "#c6a47a", roughness: 0.72 }));
+        shoeSeam.position.set(0, -0.355, 0.155); shoeSeam.rotation.z = Math.PI; leg.add(shoeSeam);
         group.add(leg); legs.push(leg);
       }
       return { group, arms, legs };
