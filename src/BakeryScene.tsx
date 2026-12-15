@@ -683,6 +683,33 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const upright = roundedBox(0.09, 2.05, 0.12, "#f6e4c7");
     upright.position.set(-3.65, 3.35, -3.21);
     world.add(upright);
+
+    // A layered timber surround gives the rear window a crafted, built-in finish.
+    // All pieces sit in front of the existing frame and leave the glass unobstructed.
+    const windowOuterHeader = roundedBox(2.98, 0.12, 0.2, "#98633f", 0.045);
+    windowOuterHeader.position.set(-3.65, 4.66, -3.17);
+    windowOuterHeader.castShadow = true;
+    world.add(windowOuterHeader);
+    const windowHeaderInlay = roundedBox(2.72, 0.035, 0.215, "#e5bd83", 0.014);
+    windowHeaderInlay.position.set(-3.65, 4.735, -3.16);
+    world.add(windowHeaderInlay);
+    for (const x of [-5.08, -2.22]) {
+      const windowSideTrim = roundedBox(0.105, 2.12, 0.17, "#98633f", 0.035);
+      windowSideTrim.position.set(x, 3.35, -3.15);
+      windowSideTrim.castShadow = true;
+      world.add(windowSideTrim);
+      const windowSideHighlight = roundedBox(0.028, 1.88, 0.19, "#e5bd83", 0.012);
+      windowSideHighlight.position.set(x + (x < -3.65 ? 0.035 : -0.035), 3.35, -3.045);
+      world.add(windowSideHighlight);
+      const windowCapital = roundedBox(0.24, 0.13, 0.24, "#d0a16a", 0.045);
+      windowCapital.position.set(x, 4.48, -3.13);
+      windowCapital.castShadow = true;
+      world.add(windowCapital);
+      const windowBase = roundedBox(0.22, 0.11, 0.22, "#d0a16a", 0.04);
+      windowBase.position.set(x, 2.22, -3.13);
+      windowBase.castShadow = true;
+      world.add(windowBase);
+    }
     const sun = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), new THREE.MeshBasicMaterial({ color: "#ffe4a1" }));
     sun.position.set(-4.35, 3.95, -3.17);
     world.add(sun);
