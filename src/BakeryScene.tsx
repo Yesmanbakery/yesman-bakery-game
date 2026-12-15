@@ -1605,10 +1605,15 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const arms: THREE.Group[] = [];
       for (const side of [-1, 1]) {
         const arm = new THREE.Group(); arm.position.set(side * 0.31, 1.18, 0);
-        const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.34, 6, 12), coat);
-        sleeve.position.y = -0.18; arm.add(sleeve);
-        const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.083, 14, 12), coat);
-        elbow.position.set(0, -0.29, 0); arm.add(elbow);
+        // Separate upper arm and forearm volumes create a clearer elbow joint.
+        const upperSleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.086, 0.22, 7, 14), coat);
+        upperSleeve.position.set(0, -0.115, 0); arm.add(upperSleeve);
+        const forearmSleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.073, 0.2, 7, 14), coat);
+        forearmSleeve.position.set(side * 0.012, -0.285, 0.018);
+        forearmSleeve.rotation.z = side * 0.055;
+        arm.add(forearmSleeve);
+        const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.081, 18, 14), coat);
+        elbow.position.set(0, -0.255, 0.005); arm.add(elbow);
         const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.065, 16), isGuest ? coat : apronMat);
         cuff.position.y = -0.34; arm.add(cuff);
         const cuffBand = new THREE.Mesh(new THREE.TorusGeometry(0.087, 0.012, 8, 18), new THREE.MeshStandardMaterial({ color: "#f1d49a", roughness: 0.62 }));
@@ -1631,10 +1636,14 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       for (const side of [-1, 1]) {
         const leg = new THREE.Group(); leg.position.set(side * 0.15, 0.62, 0);
         const pantsMat = new THREE.MeshStandardMaterial({ color: isGuest ? (styleSeed === 0 ? "#46546a" : styleSeed === 1 ? "#57465c" : "#52634f") : apronColor, roughness: 0.82 });
-        const pants = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.34, 6, 10), pantsMat);
-        pants.position.y = -0.17; leg.add(pants);
-        const knee = new THREE.Mesh(new THREE.SphereGeometry(0.092, 14, 12), pantsMat);
-        knee.position.set(0, -0.3, 0.015); leg.add(knee);
+        // Two softly tapered trouser sections give each leg a readable knee and ankle.
+        const upperTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.096, 0.25, 7, 12), pantsMat);
+        upperTrouser.position.set(0, -0.125, 0); leg.add(upperTrouser);
+        const lowerTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.2, 7, 12), pantsMat);
+        lowerTrouser.position.set(0, -0.315, 0.012); leg.add(lowerTrouser);
+        const knee = new THREE.Mesh(new THREE.SphereGeometry(0.09, 18, 14), pantsMat);
+        knee.scale.set(1, 0.9, 0.95);
+        knee.position.set(0, -0.265, 0.018); leg.add(knee);
         const ankleCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.075, 16), coat);
         ankleCuff.position.set(0, -0.34, 0.005); leg.add(ankleCuff);
         const shoePalette = isGuest
