@@ -450,10 +450,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     for (let stripe = 0; stripe < 18; stripe++) {
       const stripeColor = stripe % 2 === 0 ? "#27bfd0" : "#fff2dc";
       const localX = -4.515 + stripe * 0.43;
-      const panel = new THREE.Mesh(
-        new THREE.BoxGeometry(0.43, 0.14, 0.62),
-        new THREE.MeshStandardMaterial({ color: stripeColor, roughness: 0.76 })
-      );
+      const panel = roundedBox(0.43, 0.14, 0.62, stripeColor, 0.035);
       panel.position.set(localX, 0, 0.12);
       panel.rotation.x = -0.12;
       panel.castShadow = true;
