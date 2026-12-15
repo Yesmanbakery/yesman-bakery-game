@@ -1436,17 +1436,27 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.9 });
       const white = new THREE.MeshStandardMaterial({ color: "#fff9ed", roughness: 0.65 });
       const pupil = new THREE.MeshStandardMaterial({ color: "#342d35", roughness: 0.4 });
-      // Rounded, layered body volumes create a softer character silhouette than a single capsule.
-      const body = new THREE.Mesh(new THREE.SphereGeometry(0.37, 28, 22), coat);
-      body.scale.set([0.88, 0.94, 0.84][styleSeed], [1.48, 1.4, 1.54][styleSeed], 0.78);
-      body.position.y = 0.94; group.add(body);
-      const chestVolume = new THREE.Mesh(new THREE.SphereGeometry(0.285, 22, 18), coat);
-      chestVolume.scale.set(1.08, 0.72, 0.86);
-      chestVolume.position.set(0, 1.12, 0.025); group.add(chestVolume);
-      const hipVolume = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 16), coat);
-      hipVolume.scale.set(1.12, 0.52, 0.82);
-      hipVolume.position.set(0, 0.68, 0); group.add(hipVolume);
-      // Rounded shoulder caps give the upper body a continuous, sculpted silhouette.
+      // A continuous sculpted torso replaces the stacked sphere silhouette.
+      // The lathed profile creates a broad shoulder line, shaped waist and rounded hips.
+      const torsoProfile = [
+        new THREE.Vector2(0.19, 0.0),
+        new THREE.Vector2(0.25, 0.07),
+        new THREE.Vector2(0.31, 0.2),
+        new THREE.Vector2(0.33, 0.38),
+        new THREE.Vector2(0.29, 0.57),
+        new THREE.Vector2(0.32, 0.76),
+        new THREE.Vector2(0.39, 0.94),
+        new THREE.Vector2(0.37, 1.04),
+        new THREE.Vector2(0.25, 1.13),
+        new THREE.Vector2(0.16, 1.16),
+      ];
+      const torsoGeometry = new THREE.LatheGeometry(torsoProfile, 28);
+      torsoGeometry.computeVertexNormals();
+      const body = new THREE.Mesh(torsoGeometry, coat);
+      body.scale.set([0.94, 1, 0.9][styleSeed], 1, 0.82);
+      body.position.set(0, 0.47, 0);
+      group.add(body);
+      // Rounded shoulder caps blend the sculpted torso into the articulated arms.
       for (const side of [-1, 1]) {
         const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.205, 20, 16), coat);
         shoulder.scale.set(1.02, 0.78, 0.9);
@@ -1512,8 +1522,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const jacketHem = roundedBox(0.54, 0.055, 0.035, "#f0d7b8", 0.018);
         jacketHem.position.set(0, 0.69, 0.22); group.add(jacketHem);
       }
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.29, 24, 20), skinMat);
-      head.scale.set([1, 0.94, 1.04][styleSeed], [1, 1.08, 0.96][styleSeed], 1);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.31, 28, 22), skinMat);
+      head.scale.set([1, 0.96, 1.05][styleSeed], [1.02, 1.1, 0.98][styleSeed], 1);
       head.position.y = 1.68; group.add(head);
       for (const side of [-1, 1]) {
         const ear = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), skinMat);
