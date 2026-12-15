@@ -1162,32 +1162,39 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const apron = new THREE.MeshStandardMaterial({ color: "#e85b55", roughness: 0.72 });
     const skin = new THREE.MeshStandardMaterial({ color: "#d99a70", roughness: 0.82 });
     const dark = new THREE.MeshStandardMaterial({ color: "#49352b", roughness: 0.8 });
-    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.33, 26, 20), uniform);
-    torso.scale.set(0.88, 1.42, 0.82);
-    torso.position.y = 0.92;
+    // One continuous sculpted torso replaces the visibly stacked body spheres.
+    const bakerTorsoProfile = [
+      new THREE.Vector2(0.18, 0),
+      new THREE.Vector2(0.25, 0.08),
+      new THREE.Vector2(0.3, 0.22),
+      new THREE.Vector2(0.31, 0.42),
+      new THREE.Vector2(0.29, 0.62),
+      new THREE.Vector2(0.33, 0.82),
+      new THREE.Vector2(0.37, 1.0),
+      new THREE.Vector2(0.34, 1.09),
+      new THREE.Vector2(0.22, 1.16),
+      new THREE.Vector2(0.14, 1.18),
+    ];
+    const bakerTorsoGeometry = new THREE.LatheGeometry(bakerTorsoProfile, 36);
+    bakerTorsoGeometry.computeVertexNormals();
+    const torso = new THREE.Mesh(bakerTorsoGeometry, uniform);
+    torso.scale.set(0.9, 1, 0.82);
+    torso.position.set(0, 0.48, 0);
     baker.add(torso);
-    const bakerChest = new THREE.Mesh(new THREE.SphereGeometry(0.255, 20, 16), uniform);
-    bakerChest.scale.set(1.08, 0.72, 0.88);
-    bakerChest.position.set(0, 1.12, 0.02);
-    baker.add(bakerChest);
-    const bakerHip = new THREE.Mesh(new THREE.SphereGeometry(0.25, 18, 14), uniform);
-    bakerHip.scale.set(1.12, 0.48, 0.84);
-    bakerHip.position.set(0, 0.68, 0);
-    baker.add(bakerHip);
-    const apronFront = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.48, 0.055), apron);
+    const apronFront = roundedBox(0.36, 0.48, 0.075, "#e85b55", 0.055);
     apronFront.position.set(0, 0.88, 0.22);
     baker.add(apronFront);
-    const bakerBib = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.19, 0.045), apron);
+    const bakerBib = roundedBox(0.3, 0.19, 0.065, "#e85b55", 0.045);
     bakerBib.position.set(0, 1.19, 0.22); baker.add(bakerBib);
     for (const side of [-1, 1]) {
       const strap = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.27, 0.05), apron);
       strap.position.set(side * 0.13, 1.31, 0.205); strap.rotation.z = side * -0.1; baker.add(strap);
     }
-    const bakerPocket = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.12, 0.025), apron);
+    const bakerPocket = roundedBox(0.17, 0.12, 0.035, "#d94e4b", 0.025);
     bakerPocket.position.set(0, 0.83, 0.252); baker.add(bakerPocket);
     const bakerPocketTrim = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.015, 0.012), new THREE.MeshStandardMaterial({ color: "#f5d89a" }));
     bakerPocketTrim.position.set(0, 0.895, 0.269); baker.add(bakerPocketTrim);
-    const bakerWaistBand = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.055, 0.07), apron);
+    const bakerWaistBand = roundedBox(0.4, 0.055, 0.075, "#e85b55", 0.02);
     bakerWaistBand.position.set(0, 1.02, 0.225); baker.add(bakerWaistBand);
     const bakerBuckle = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.065, 0.025), new THREE.MeshStandardMaterial({ color: "#d7b875", metalness: 0.62, roughness: 0.34 }));
     bakerBuckle.position.set(0, 1.02, 0.267); baker.add(bakerBuckle);
@@ -1306,18 +1313,26 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const customerCoat = new THREE.MeshStandardMaterial({ color: "#397fce", roughness: 0.72 });
     const customerSkin = new THREE.MeshStandardMaterial({ color: "#c98761", roughness: 0.82 });
     const customerHair = new THREE.MeshStandardMaterial({ color: "#4b3028", roughness: 0.9 });
-    const customerBody = new THREE.Mesh(new THREE.SphereGeometry(0.32, 26, 20), customerCoat);
-    customerBody.scale.set(0.86, 1.46, 0.8);
-    customerBody.position.y = 0.91;
+    // A continuous shaped jacket silhouette gives the customer the same
+    // rounded, connected anatomy as the upgraded staff characters.
+    const customerTorsoProfile = [
+      new THREE.Vector2(0.18, 0),
+      new THREE.Vector2(0.245, 0.08),
+      new THREE.Vector2(0.295, 0.22),
+      new THREE.Vector2(0.31, 0.42),
+      new THREE.Vector2(0.285, 0.62),
+      new THREE.Vector2(0.32, 0.82),
+      new THREE.Vector2(0.365, 1.0),
+      new THREE.Vector2(0.335, 1.09),
+      new THREE.Vector2(0.22, 1.16),
+      new THREE.Vector2(0.14, 1.18),
+    ];
+    const customerTorsoGeometry = new THREE.LatheGeometry(customerTorsoProfile, 36);
+    customerTorsoGeometry.computeVertexNormals();
+    const customerBody = new THREE.Mesh(customerTorsoGeometry, customerCoat);
+    customerBody.scale.set(0.9, 1, 0.82);
+    customerBody.position.set(0, 0.47, 0);
     customer.add(customerBody);
-    const customerChest = new THREE.Mesh(new THREE.SphereGeometry(0.245, 20, 16), customerCoat);
-    customerChest.scale.set(1.08, 0.72, 0.88);
-    customerChest.position.set(0, 1.11, 0.025);
-    customer.add(customerChest);
-    const customerHip = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14), customerCoat);
-    customerHip.scale.set(1.12, 0.48, 0.84);
-    customerHip.position.set(0, 0.67, 0);
-    customer.add(customerHip);
     const customerCollar = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.16, 4), new THREE.MeshStandardMaterial({ color: "#e8edf5", roughness: 0.78 }));
     customerCollar.rotation.y = Math.PI / 4; customerCollar.position.set(0, 1.22, 0.17); customer.add(customerCollar);
     const customerPocket = roundedBox(0.15, 0.17, 0.035, "#2b68ae", 0.025);
