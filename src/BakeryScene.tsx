@@ -1485,15 +1485,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       uniformBadge.rotation.x = Math.PI / 2; uniformBadge.position.set(-0.19, 1.12, 0.245); group.add(uniformBadge);
       const badgeCenter = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), new THREE.MeshStandardMaterial({ color: "#fff1ce", roughness: 0.5 }));
       badgeCenter.position.set(-0.19, 1.12, 0.27); group.add(badgeCenter);
-      // A shaped neck connects every head to the torso, including civilian guests.
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.2, 20), skinMat);
-      neck.position.set(0, 1.43, 0.015);
-      group.add(neck);
-      // A soft chin volume blends the lower face into the neck for a sculpted toy-like profile.
-      const chin = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14), skinMat);
-      chin.scale.set(1.08, 0.58, 0.72);
-      chin.position.set(0, 1.475, 0.205);
-      group.add(chin);
       const collarLeft = roundedBox(0.14, 0.11, 0.055, "#fff9ed", 0.025);
       collarLeft.position.set(-0.105, 1.32, 0.235); collarLeft.rotation.z = -0.28; if (!isGuest) group.add(collarLeft);
       const collarRight = roundedBox(0.14, 0.11, 0.055, "#fff9ed", 0.025);
@@ -1522,6 +1513,14 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const jacketHem = roundedBox(0.54, 0.055, 0.035, "#f0d7b8", 0.018);
         jacketHem.position.set(0, 0.69, 0.22); group.add(jacketHem);
       }
+      // Shared neck and chin geometry keeps staff and civilian guests anatomically connected.
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.2, 20), skinMat);
+      neck.position.set(0, 1.43, 0.015);
+      group.add(neck);
+      const chin = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14), skinMat);
+      chin.scale.set(1.08, 0.58, 0.72);
+      chin.position.set(0, 1.475, 0.205);
+      group.add(chin);
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.31, 28, 22), skinMat);
       head.scale.set([1, 0.96, 1.05][styleSeed], [1.02, 1.1, 0.98][styleSeed], 1);
       head.position.y = 1.68; group.add(head);
