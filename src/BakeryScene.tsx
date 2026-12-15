@@ -316,6 +316,27 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     frontRightFoot.position.set(5.78, 0.13, 3.27);
     frontRightFoot.castShadow = true;
     world.add(frontRightFoot);
+    // Layered mouldings and an inset front panel give the corner post a crafted
+    // architectural finish while keeping the bakery opening completely clear.
+    const postFace = roundedBox(0.205, 4.62, 0.045, "#98633f", 0.045);
+    postFace.position.set(5.78, 2.88, 3.49);
+    postFace.castShadow = true;
+    world.add(postFace);
+    const postInset = roundedBox(0.135, 4.38, 0.028, "#d8b17b", 0.035);
+    postInset.position.set(5.78, 2.88, 3.52);
+    world.add(postInset);
+    for (const y of [0.42, 5.28]) {
+      const postBand = roundedBox(0.43, 0.13, 0.47, "#d0a16a", 0.04);
+      postBand.position.set(5.78, y, 3.27);
+      postBand.castShadow = true;
+      world.add(postBand);
+      const bandHighlight = roundedBox(0.36, 0.025, 0.42, "#f0d6a5", 0.012);
+      bandHighlight.position.set(5.78, y + 0.075, 3.27);
+      world.add(bandHighlight);
+    }
+    const postFootCap = roundedBox(0.52, 0.055, 0.56, "#e2bd84", 0.02);
+    postFootCap.position.set(5.78, 0.255, 3.27);
+    world.add(postFootCap);
 
     // A wall-mounted bakery clock adds a useful, grounded detail to the side wall.
     // Its face points into the room and stays clear of the rear window and work areas.
