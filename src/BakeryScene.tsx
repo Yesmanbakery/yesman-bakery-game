@@ -1345,7 +1345,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
 
     // Illustrated character builder: expressive eyes, cheeks, uniforms and articulated limbs.
-    const makeStaff = (coatColor: string, apronColor: string, hairColor: string, hatColor?: string, styleVariant?: number) => {
+    const makeStaff = (coatColor: string, apronColor: string, hairColor: string, hatColor?: string, styleVariant?: number, isGuest = false) => {
       const group = new THREE.Group();
       const coat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.78 });
       const apronMat = new THREE.MeshStandardMaterial({ color: apronColor, roughness: 0.76 });
@@ -1366,6 +1366,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const hipVolume = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 16), coat);
       hipVolume.scale.set(1.12, 0.52, 0.82);
       hipVolume.position.set(0, 0.68, 0); group.add(hipVolume);
+      if (!isGuest) {
       const apronShape = roundedBox(0.43, 0.54, 0.075, apronColor, 0.075);
       apronShape.position.set(0, 0.9, 0.245); group.add(apronShape);
       // Raised apron bib, shoulder straps, waist band and a practical front pocket.
@@ -1391,11 +1392,22 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.2, 16), skinMat);
       neck.position.set(0, 1.43, 0.015); group.add(neck);
       const collarLeft = roundedBox(0.14, 0.11, 0.055, "#fff9ed", 0.025);
-      collarLeft.position.set(-0.105, 1.32, 0.235); collarLeft.rotation.z = -0.28; group.add(collarLeft);
+      collarLeft.position.set(-0.105, 1.32, 0.235); collarLeft.rotation.z = -0.28; if (!isGuest) group.add(collarLeft);
       const collarRight = roundedBox(0.14, 0.11, 0.055, "#fff9ed", 0.025);
-      collarRight.position.set(0.105, 1.32, 0.235); collarRight.rotation.z = 0.28; group.add(collarRight);
+      collarRight.position.set(0.105, 1.32, 0.235); collarRight.rotation.z = 0.28; if (!isGuest) group.add(collarRight);
       const buckle = roundedBox(0.12, 0.085, 0.035, "#d8b16b", 0.018);
       buckle.position.set(0, 1.02, 0.295); group.add(buckle);
+      } else {
+        // Civilian guests wear a rounded jacket with a front placket instead of staff aprons.
+        const jacketPlacket = roundedBox(0.055, 0.46, 0.035, "#f4e5ce", 0.018);
+        jacketPlacket.position.set(0, 0.96, 0.286); group.add(jacketPlacket);
+        for (const y of [0.78, 0.94, 1.1]) {
+          const button = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 8), new THREE.MeshStandardMaterial({ color: "#d9b16e", metalness: 0.25, roughness: 0.5 }));
+          button.position.set(0.055, y, 0.306); group.add(button);
+        }
+        const jacketHem = roundedBox(0.54, 0.055, 0.035, "#f0d7b8", 0.018);
+        jacketHem.position.set(0, 0.69, 0.22); group.add(jacketHem);
+      }
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.29, 24, 20), skinMat);
       head.scale.set([1, 0.94, 1.04][styleSeed], [1, 1.08, 0.96][styleSeed], 1);
       head.position.y = 1.68; group.add(head);
@@ -1441,7 +1453,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         sideburn.scale.set(0.7, 1.45, 0.7); sideburn.position.set(side * 0.245, 1.64, 0.035); group.add(sideburn);
       }
       const neckerchief = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.17, 4), new THREE.MeshStandardMaterial({ color: "#e7c77f", roughness: 0.68 }));
-      neckerchief.position.set(0, 1.29, 0.22); neckerchief.rotation.x = Math.PI; group.add(neckerchief);
+      neckerchief.position.set(0, 1.29, 0.22); neckerchief.rotation.x = Math.PI; if (!isGuest) group.add(neckerchief);
       const nose = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10), skinMat);
       nose.scale.set(0.82, 0.72, 0.72); nose.position.set(0, 1.61, 0.285); group.add(nose);
       const smile = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 6, 18, Math.PI), new THREE.MeshStandardMaterial({ color: "#8b514b", roughness: 0.85 }));
@@ -1477,7 +1489,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         sleeve.position.y = -0.18; arm.add(sleeve);
         const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.083, 14, 12), coat);
         elbow.position.set(0, -0.29, 0); arm.add(elbow);
-        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.065, 16), apronMat);
+        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.065, 16), isGuest ? coat : apronMat);
         cuff.position.y = -0.34; arm.add(cuff);
         const cuffBand = new THREE.Mesh(new THREE.TorusGeometry(0.087, 0.012, 8, 18), new THREE.MeshStandardMaterial({ color: "#f1d49a", roughness: 0.62 }));
         cuffBand.rotation.x = Math.PI / 2; cuffBand.position.y = -0.34; arm.add(cuffBand);
@@ -1498,9 +1510,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const legs: THREE.Group[] = [];
       for (const side of [-1, 1]) {
         const leg = new THREE.Group(); leg.position.set(side * 0.15, 0.62, 0);
-        const pants = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.34, 6, 10), apronMat);
+        const pantsMat = new THREE.MeshStandardMaterial({ color: isGuest ? (styleSeed === 0 ? "#46546a" : styleSeed === 1 ? "#57465c" : "#52634f") : apronColor, roughness: 0.82 });
+        const pants = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.34, 6, 10), pantsMat);
         pants.position.y = -0.17; leg.add(pants);
-        const knee = new THREE.Mesh(new THREE.SphereGeometry(0.092, 14, 12), apronMat);
+        const knee = new THREE.Mesh(new THREE.SphereGeometry(0.092, 14, 12), pantsMat);
         knee.position.set(0, -0.3, 0.015); leg.add(knee);
         const ankleCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.075, 16), coat);
         ankleCuff.position.set(0, -0.34, 0.005); leg.add(ankleCuff);
@@ -1715,7 +1728,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         chair.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         chair.scale.set(1.06, 1, 1.06);
         world.add(chair); chairs.push(chair);
-        const guest = makeStaff(side < 0 ? "#8d82d7" : "#f08d70", "#f2c86b", side < 0 ? "#4c3441" : "#49352b", undefined, side < 0 ? 1 : 2);
+        const guest = makeStaff(side < 0 ? "#8d82d7" : "#f08d70", "#f2c86b", side < 0 ? "#4c3441" : "#49352b", undefined, side < 0 ? 1 : 2, true);
         guest.group.position.set(tx + side * 1.28, 0.42, tz + 0.1);
         guest.group.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         guest.group.scale.setScalar(0.88);
@@ -1737,7 +1750,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
 
     // Another guest waits near the entrance; idle gestures keep the shop lively.
-    const waitingGuest = makeStaff("#83c5a4", "#e99b68", "#4b3430", undefined, 1);
+    const waitingGuest = makeStaff("#83c5a4", "#e99b68", "#4b3430", undefined, 1, true);
     waitingGuest.group.position.set(-4.55, 0, 2.7);
     waitingGuest.group.rotation.y = 0.35;
     waitingGuest.group.scale.setScalar(1.04);
