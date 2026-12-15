@@ -296,6 +296,20 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       world.add(panelHighlight);
     }
 
+    // A continuous raised chair rail ties the rear wainscoting into one crafted wall assembly.
+    const rearChairRail = roundedBox(11.78, 0.105, 0.13, "#8d5b3b", 0.035);
+    rearChairRail.position.set(0, 0.79, -3.43);
+    rearChairRail.castShadow = true;
+    rearChairRail.receiveShadow = true;
+    world.add(rearChairRail);
+    const rearChairRailCap = roundedBox(11.86, 0.045, 0.15, "#e0b77f", 0.018);
+    rearChairRailCap.position.set(0, 0.865, -3.42);
+    rearChairRailCap.castShadow = true;
+    world.add(rearChairRailCap);
+    const rearChairRailShadow = roundedBox(11.72, 0.035, 0.075, "#68452f", 0.012);
+    rearChairRailShadow.position.set(0, 0.705, -3.465);
+    world.add(rearChairRailShadow);
+
     // A front lintel and a grounded corner post complete the open-front shop frame.
     // The opening remains clear below the lintel for the full customer view.
     const frontLintel = roundedBox(11.62, 0.24, 0.34, "#8d5b3b", 0.075);
