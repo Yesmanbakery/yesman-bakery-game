@@ -1129,6 +1129,24 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     bakerWaistBand.position.set(0, 1.02, 0.225); baker.add(bakerWaistBand);
     const bakerBuckle = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.065, 0.025), new THREE.MeshStandardMaterial({ color: "#d7b875", metalness: 0.62, roughness: 0.34 }));
     bakerBuckle.position.set(0, 1.02, 0.267); baker.add(bakerBuckle);
+    // Raised piping and stitched details give the mascot's apron a tailored finish.
+    const apronPiping = new THREE.MeshStandardMaterial({ color: "#f5d89a", roughness: 0.58 });
+    for (const side of [-1, 1]) {
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.43, 0.018), apronPiping);
+      edge.position.set(side * 0.185, 0.88, 0.251);
+      baker.add(edge);
+      const bibEdge = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.17, 0.016), apronPiping);
+      bibEdge.position.set(side * 0.158, 1.19, 0.246);
+      baker.add(bibEdge);
+      const stitch = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.28, 0.012), apronPiping);
+      stitch.position.set(side * 0.13, 0.88, 0.255);
+      baker.add(stitch);
+    }
+    for (const y of [0.72, 0.78, 0.84]) {
+      const stitch = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.012, 0.012), apronPiping);
+      stitch.position.set(0, y, 0.258);
+      baker.add(stitch);
+    }
     const bakerNeckerchief = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.2, 4), new THREE.MeshStandardMaterial({ color: "#d7b875", roughness: 0.62 }));
     bakerNeckerchief.position.set(0, 1.31, 0.19); bakerNeckerchief.rotation.x = Math.PI; baker.add(bakerNeckerchief);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 16), skin);
