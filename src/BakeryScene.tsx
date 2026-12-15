@@ -397,8 +397,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     welcomePlaque.position.set(-5.81, 3.05, -1.0);
     welcomePlaque.rotation.y = Math.PI / 2;
     const plaqueFrame = roundedBox(1.38, 0.82, 0.09, "#a87548");
-    welcomePlaque.add(plaqueFrame);
-    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");
+    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");
     plaqueFace.position.z = 0.055;
     welcomePlaque.add(plaqueFace);
     const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);
@@ -797,8 +796,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const bread = loaf(i % 2 ? "#d28b43" : "#b96f36");
         bread.scale.setScalar(0.55);
         // Align each loaf base with the basket rim so it visibly rests on the display without clipping.
-        bread.position.set(0.15 + i * 0.82, y + 0.377, -2.9);
-        world.add(bread);
+        bread.position.set(0.15 + i * 0.82, y + 0.377, -2.9);        world.add(bread);
       }
     }
 
@@ -1197,8 +1195,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     bakerBuckle.position.set(0, 1.02, 0.267); baker.add(bakerBuckle);
     // Raised piping and stitched details give the mascot's apron a tailored finish.
     const apronPiping = new THREE.MeshStandardMaterial({ color: "#f5d89a", roughness: 0.58 });
-    for (const side of [-1, 1]) {
-      const edge = roundedBox(0.022, 0.43, 0.018, "#f5d89a", 0.006);
+    for (const side of [-1, 1]) {      const edge = roundedBox(0.022, 0.43, 0.018, "#f5d89a", 0.006);
       edge.position.set(side * 0.185, 0.88, 0.251);
       baker.add(edge);
       const bibEdge = roundedBox(0.018, 0.17, 0.016, "#f5d89a", 0.005);
@@ -1451,18 +1448,23 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       // A continuous sculpted torso replaces the stacked sphere silhouette.
       // The lathed profile creates a broad shoulder line, shaped waist and rounded hips.
       const torsoProfile = [
-        new THREE.Vector2(0.19, 0.0),
-        new THREE.Vector2(0.25, 0.07),
-        new THREE.Vector2(0.31, 0.2),
-        new THREE.Vector2(0.33, 0.38),
-        new THREE.Vector2(0.29, 0.57),
-        new THREE.Vector2(0.32, 0.76),
-        new THREE.Vector2(0.39, 0.94),
-        new THREE.Vector2(0.37, 1.04),
-        new THREE.Vector2(0.25, 1.13),
-        new THREE.Vector2(0.16, 1.16),
+        new THREE.Vector2(0.18, 0.0),
+        new THREE.Vector2(0.215, 0.035),
+        new THREE.Vector2(0.255, 0.09),
+        new THREE.Vector2(0.29, 0.19),
+        new THREE.Vector2(0.315, 0.31),
+        new THREE.Vector2(0.32, 0.43),
+        new THREE.Vector2(0.295, 0.56),
+        new THREE.Vector2(0.30, 0.68),
+        new THREE.Vector2(0.33, 0.81),
+        new THREE.Vector2(0.37, 0.94),
+        new THREE.Vector2(0.385, 1.015),
+        new THREE.Vector2(0.35, 1.085),
+        new THREE.Vector2(0.275, 1.135),
+        new THREE.Vector2(0.19, 1.16),
+        new THREE.Vector2(0.14, 1.17),
       ];
-      const torsoGeometry = new THREE.LatheGeometry(torsoProfile, 28);
+      const torsoGeometry = new THREE.LatheGeometry(torsoProfile, 40);
       torsoGeometry.computeVertexNormals();
       const body = new THREE.Mesh(torsoGeometry, coat);
       body.scale.set([0.94, 1, 0.9][styleSeed], 1, 0.82);
@@ -1470,9 +1472,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       group.add(body);
       // Rounded shoulder caps blend the sculpted torso into the articulated arms.
       for (const side of [-1, 1]) {
-        const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.205, 20, 16), coat);
-        shoulder.scale.set(1.02, 0.78, 0.9);
-        shoulder.position.set(side * 0.275, 1.205, 0.005);
+        const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.225, 24, 18), coat);
+        shoulder.scale.set(1.08, 0.84, 0.96);
+        shoulder.position.set(side * 0.285, 1.195, 0.008);
         group.add(shoulder);
       }
       if (!isGuest) {
@@ -1597,8 +1599,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       smile.position.set(0, 1.535, 0.268); smile.rotation.z = Math.PI; group.add(smile);
       for (const side of [-1, 1]) {
         const brow = roundedBox(0.095, 0.018, 0.025, hairMat.color, 0.008);
-        brow.position.set(side * 0.105, 1.79, 0.245); brow.rotation.z = side * 0.12; group.add(brow);
-        const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), white);
+        brow.position.set(side * 0.105, 1.79, 0.245); brow.rotation.z = side * 0.12; group.add(brow);        const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), white);
         eyeWhite.position.set(side * 0.105, 1.69, 0.245); group.add(eyeWhite);
         const eyePupil = new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 12), pupil);
         eyePupil.position.set(side * 0.105, 1.685, 0.307); group.add(eyePupil);
@@ -1627,7 +1628,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       }
       const arms: THREE.Group[] = [];
       for (const side of [-1, 1]) {
-        const arm = new THREE.Group(); arm.position.set(side * 0.31, 1.18, 0);
+        const arm = new THREE.Group(); arm.position.set(side * 0.325, 1.18, 0);
         // Separate upper arm and forearm volumes create a clearer elbow joint.
         const upperSleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.086, 0.22, 7, 14), coat);
         upperSleeve.position.set(0, -0.115, 0); arm.add(upperSleeve);
@@ -1997,8 +1998,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       );
       jar.position.set(2.45 + i * 0.38, 1.42, 0.9);
       world.add(jar);
-      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.045, 18), rackMetal);
-      lid.position.set(2.45 + i * 0.38, 1.59, 0.9);
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.045, 18), rackMetal);      lid.position.set(2.45 + i * 0.38, 1.59, 0.9);
       world.add(lid);
     }
 
