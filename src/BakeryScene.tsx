@@ -1388,9 +1388,15 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       uniformBadge.rotation.x = Math.PI / 2; uniformBadge.position.set(-0.19, 1.12, 0.245); group.add(uniformBadge);
       const badgeCenter = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), new THREE.MeshStandardMaterial({ color: "#fff1ce", roughness: 0.5 }));
       badgeCenter.position.set(-0.19, 1.12, 0.27); group.add(badgeCenter);
-      // A shaped neck and raised collar connect the head to the uniform.
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.2, 16), skinMat);
-      neck.position.set(0, 1.43, 0.015); group.add(neck);
+      // A shaped neck connects every head to the torso, including civilian guests.
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.2, 20), skinMat);
+      neck.position.set(0, 1.43, 0.015);
+      group.add(neck);
+      // A soft chin volume blends the lower face into the neck for a sculpted toy-like profile.
+      const chin = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14), skinMat);
+      chin.scale.set(1.08, 0.58, 0.72);
+      chin.position.set(0, 1.475, 0.205);
+      group.add(chin);
       const collarLeft = roundedBox(0.14, 0.11, 0.055, "#fff9ed", 0.025);
       collarLeft.position.set(-0.105, 1.32, 0.235); collarLeft.rotation.z = -0.28; if (!isGuest) group.add(collarLeft);
       const collarRight = roundedBox(0.14, 0.11, 0.055, "#fff9ed", 0.025);
@@ -1463,9 +1469,15 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         brow.position.set(side * 0.105, 1.79, 0.245); brow.rotation.z = side * 0.12; group.add(brow);
         const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), white);
         eyeWhite.position.set(side * 0.105, 1.69, 0.245); group.add(eyeWhite);
-        const eyePupil = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 10), pupil);
+        const eyePupil = new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 12), pupil);
         eyePupil.position.set(side * 0.105, 1.685, 0.307); group.add(eyePupil);
-        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshBasicMaterial({ color: "#f18b83", transparent: true, opacity: 0.55 }));
+        const eyeGlint = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
+        eyeGlint.position.set(side * 0.105 - 0.012, 1.704, 0.337); group.add(eyeGlint);
+        const lowerLid = new THREE.Mesh(new THREE.TorusGeometry(0.066, 0.009, 5, 16, Math.PI), new THREE.MeshStandardMaterial({ color: skinTones[styleSeed], roughness: 0.86 }));
+        lowerLid.position.set(side * 0.105, 1.676, 0.252);
+        lowerLid.rotation.z = Math.PI;
+        group.add(lowerLid);
+        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), new THREE.MeshBasicMaterial({ color: "#f18b83", transparent: true, opacity: 0.55 }));
         cheek.position.set(side * 0.19, 1.55, 0.22); group.add(cheek);
       }
       if (hatColor) {
