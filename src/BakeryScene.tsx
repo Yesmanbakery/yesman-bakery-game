@@ -1366,6 +1366,13 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const hipVolume = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 16), coat);
       hipVolume.scale.set(1.12, 0.52, 0.82);
       hipVolume.position.set(0, 0.68, 0); group.add(hipVolume);
+      // Rounded shoulder caps give the upper body a continuous, sculpted silhouette.
+      for (const side of [-1, 1]) {
+        const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.205, 20, 16), coat);
+        shoulder.scale.set(1.02, 0.78, 0.9);
+        shoulder.position.set(side * 0.275, 1.205, 0.005);
+        group.add(shoulder);
+      }
       if (!isGuest) {
       const apronShape = roundedBox(0.43, 0.54, 0.075, apronColor, 0.075);
       apronShape.position.set(0, 0.9, 0.245); group.add(apronShape);
@@ -1407,6 +1414,17 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // Civilian guests wear a rounded jacket with a front placket instead of staff aprons.
         const jacketPlacket = roundedBox(0.055, 0.46, 0.035, "#f4e5ce", 0.018);
         jacketPlacket.position.set(0, 0.96, 0.286); group.add(jacketPlacket);
+        // Layered lapels and small welt pockets make civilian outfits read as tailored clothing.
+        const lapelLeft = roundedBox(0.13, 0.34, 0.045, "#f4e5ce", 0.022);
+        lapelLeft.position.set(-0.13, 1.19, 0.255); lapelLeft.rotation.z = -0.28; group.add(lapelLeft);
+        const lapelRight = roundedBox(0.13, 0.34, 0.045, "#f4e5ce", 0.022);
+        lapelRight.position.set(0.13, 1.19, 0.255); lapelRight.rotation.z = 0.28; group.add(lapelRight);
+        for (const side of [-1, 1]) {
+          const pocket = roundedBox(0.15, 0.105, 0.028, "#e8d2b8", 0.018);
+          pocket.position.set(side * 0.17, 0.79, 0.275); group.add(pocket);
+          const pocketLip = roundedBox(0.16, 0.022, 0.018, "#fff1dd", 0.009);
+          pocketLip.position.set(side * 0.17, 0.845, 0.294); group.add(pocketLip);
+        }
         for (const y of [0.78, 0.94, 1.1]) {
           const button = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 8), new THREE.MeshStandardMaterial({ color: "#d9b16e", metalness: 0.25, roughness: 0.5 }));
           button.position.set(0.055, y, 0.306); group.add(button);
