@@ -397,8 +397,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     welcomePlaque.position.set(-5.81, 3.05, -1.0);
     welcomePlaque.rotation.y = Math.PI / 2;
     const plaqueFrame = roundedBox(1.38, 0.82, 0.09, "#a87548");
-    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);
-    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);
+    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);
     plaqueTopText.position.set(0, 0.08, 0.079);
     welcomePlaque.add(plaqueTopText);
     const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);
@@ -797,8 +796,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         bread.position.set(0.15 + i * 0.82, y + 0.377, -2.9);        world.add(bread);
       }    }
     // Oven with metal body, dark glass and glowing baking chamber.
-    const ovenBase = roundedBox(2.05, 1.8, 1.55, "#77bdb2", 0.1);
-    ovenBase.position.set(-3.65, 0.98, -1.85);
+    const ovenBase = roundedBox(2.05, 1.8, 1.55, "#77bdb2", 0.1);    ovenBase.position.set(-3.65, 0.98, -1.85);
     ovenBase.castShadow = true;
     ovenBase.receiveShadow = true;
     world.add(ovenBase);
@@ -1197,8 +1195,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const bakerWaistBand = roundedBox(0.4, 0.055, 0.075, "#e85b55", 0.02);
     bakerWaistBand.position.set(0, 1.02, 0.225); baker.add(bakerWaistBand);
     const bakerBuckle = roundedBox(0.095, 0.065, 0.025, "#d7b875", 0.012);
-    bakerBuckle.position.set(0, 1.02, 0.267); baker.add(bakerBuckle);
-    // Raised piping and stitched details give the mascot's apron a tailored finish.
+    bakerBuckle.position.set(0, 1.02, 0.267); baker.add(bakerBuckle);    // Raised piping and stitched details give the mascot's apron a tailored finish.
     const apronPiping = new THREE.MeshStandardMaterial({ color: "#f5d89a", roughness: 0.58 });
     for (const side of [-1, 1]) {      const edge = roundedBox(0.022, 0.43, 0.018, "#f5d89a", 0.006);
       edge.position.set(side * 0.185, 0.88, 0.251);
@@ -1239,12 +1236,14 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     hatTop.position.y = 1.99;
     baker.add(hatTop);
     const bakerEyeSocket = new THREE.MeshStandardMaterial({ color: "#bd795d", roughness: 0.88 });
+    const sculptedEyeWhite = new THREE.MeshStandardMaterial({ color: "#fffaf1", roughness: 0.32 });
+    const sculptedBrow = new THREE.MeshStandardMaterial({ color: "#684438", roughness: 0.86 });
     for (const side of [-1, 1]) {
       const socket = new THREE.Mesh(new THREE.SphereGeometry(0.064, 16, 12), bakerEyeSocket);
       socket.scale.set(1.05, 1.08, 0.48);
       socket.position.set(side * 0.09, 1.66, 0.202);
       baker.add(socket);
-      const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.052, 18, 14), bakerEyeWhite);
+      const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.052, 18, 14), sculptedEyeWhite);
       eyeWhite.position.set(side * 0.09, 1.66, 0.224);
       baker.add(eyeWhite);
       const iris = new THREE.Mesh(new THREE.SphereGeometry(0.031, 16, 12), dark);
@@ -1256,7 +1255,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const glint = new THREE.Mesh(new THREE.SphereGeometry(0.009, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
       glint.position.set(side * 0.09 - 0.008, 1.672, 0.3);
       baker.add(glint);
-      const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.075, 4, 8), bakerBrows);
+      const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.075, 4, 8), sculptedBrow);
       brow.position.set(side * 0.09, 1.735, 0.218);
       brow.rotation.z = side * 0.16;
       baker.add(brow);
@@ -1597,8 +1596,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       neck.position.set(0, 1.43, 0.015);
       group.add(neck);
       const chin = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14), skinMat);
-      chin.scale.set(1.08, 0.58, 0.72);
-      chin.position.set(0, 1.475, 0.205);
+      chin.scale.set(1.08, 0.58, 0.72);      chin.position.set(0, 1.475, 0.205);
       group.add(chin);
       // Sculpt the head silhouette with fuller cheeks and a gently tapered jaw.
       // The shared geometry keeps the same facial attachment points for every character.
@@ -1997,8 +1995,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           chair.add(armPadTop);
         }
         for (const lx of [-0.22, 0.22]) for (const lz of [-0.2, 0.2]) {
-          const leg = roundedBox(0.075, 0.56, 0.075, wood, 0.025);
-          leg.position.set(lx, 0.28, lz); chair.add(leg);
+          const leg = roundedBox(0.075, 0.56, 0.075, wood, 0.025);          leg.position.set(lx, 0.28, lz); chair.add(leg);
           const footCap = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.045, 12), new THREE.MeshStandardMaterial({ color: "#d2ad77", metalness: 0.32, roughness: 0.55 }));
           footCap.position.set(lx, 0.035, lz); chair.add(footCap);
         }
