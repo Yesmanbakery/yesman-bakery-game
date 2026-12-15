@@ -1632,14 +1632,20 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const hand = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 14), skinMat);
         hand.scale.set(0.94, 0.86, 1.12);
         hand.position.set(0, -0.4, 0.025); arm.add(hand);
-        const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), skinMat);
-        thumb.position.set(0.065, -0.39, 0.07); arm.add(thumb);
-        // Small rounded fingers make the hand read as a hand while preserving its grip point.
+        const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 12), skinMat);
+        thumb.scale.set(0.9, 1.18, 0.9);
+        thumb.position.set(side * 0.065, -0.39, 0.07); arm.add(thumb);
+        // Three rounded fingers and tiny nail highlights give the palm a clearer hand silhouette.
         for (let finger = 0; finger < 3; finger++) {
-          const digit = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.055, 3, 7), skinMat);
-          digit.position.set(-0.035 + finger * 0.035, -0.465, 0.078);
+          const fingerX = -0.035 + finger * 0.035;
+          const digit = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.055, 4, 9), skinMat);
+          digit.position.set(fingerX, -0.465, 0.078);
           digit.rotation.z = (finger - 1) * 0.12;
           arm.add(digit);
+          const nail = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), new THREE.MeshStandardMaterial({ color: "#f7d9c4", roughness: 0.68 }));
+          nail.scale.set(0.9, 0.58, 0.34);
+          nail.position.set(fingerX, -0.448, 0.096);
+          arm.add(nail);
         }
         group.add(arm); arms.push(arm);
       }
@@ -1669,6 +1675,14 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         toeCap.scale.set(1.25, 0.48, 0.72); toeCap.position.set(0, -0.37, 0.145); leg.add(toeCap);
         const shoeSeam = new THREE.Mesh(new THREE.TorusGeometry(0.073, 0.009, 5, 18, Math.PI), new THREE.MeshStandardMaterial({ color: "#c6a47a", roughness: 0.72 }));
         shoeSeam.position.set(0, -0.355, 0.155); shoeSeam.rotation.z = Math.PI; leg.add(shoeSeam);
+        // Small raised laces add a tailored finish without changing the shoe footprint.
+        const laceMat = new THREE.MeshStandardMaterial({ color: "#ead8bd", roughness: 0.78 });
+        for (let lace = 0; lace < 2; lace++) {
+          const laceBar = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.045, 3, 7), laceMat);
+          laceBar.rotation.z = lace === 0 ? -0.72 : 0.72;
+          laceBar.position.set(lace === 0 ? -0.018 : 0.018, -0.345, 0.205);
+          leg.add(laceBar);
+        }
         group.add(leg); legs.push(leg);
       }
       return { group, arms, legs };
