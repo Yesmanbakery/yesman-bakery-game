@@ -1184,32 +1184,32 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const bakerBib = roundedBox(0.3, 0.19, 0.065, "#e85b55", 0.045);
     bakerBib.position.set(0, 1.19, 0.22); baker.add(bakerBib);
     for (const side of [-1, 1]) {
-      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.27, 0.05), apron);
+      const strap = roundedBox(0.055, 0.27, 0.05, "#e85b55", 0.018);
       strap.position.set(side * 0.13, 1.31, 0.205); strap.rotation.z = side * -0.1; baker.add(strap);
     }
     const bakerPocket = roundedBox(0.17, 0.12, 0.035, "#d94e4b", 0.025);
     bakerPocket.position.set(0, 0.83, 0.252); baker.add(bakerPocket);
-    const bakerPocketTrim = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.015, 0.012), new THREE.MeshStandardMaterial({ color: "#f5d89a" }));
+    const bakerPocketTrim = roundedBox(0.18, 0.015, 0.012, "#f5d89a", 0.005);
     bakerPocketTrim.position.set(0, 0.895, 0.269); baker.add(bakerPocketTrim);
     const bakerWaistBand = roundedBox(0.4, 0.055, 0.075, "#e85b55", 0.02);
     bakerWaistBand.position.set(0, 1.02, 0.225); baker.add(bakerWaistBand);
-    const bakerBuckle = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.065, 0.025), new THREE.MeshStandardMaterial({ color: "#d7b875", metalness: 0.62, roughness: 0.34 }));
+    const bakerBuckle = roundedBox(0.095, 0.065, 0.025, "#d7b875", 0.012);
     bakerBuckle.position.set(0, 1.02, 0.267); baker.add(bakerBuckle);
     // Raised piping and stitched details give the mascot's apron a tailored finish.
     const apronPiping = new THREE.MeshStandardMaterial({ color: "#f5d89a", roughness: 0.58 });
     for (const side of [-1, 1]) {
-      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.43, 0.018), apronPiping);
+      const edge = roundedBox(0.022, 0.43, 0.018, "#f5d89a", 0.006);
       edge.position.set(side * 0.185, 0.88, 0.251);
       baker.add(edge);
-      const bibEdge = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.17, 0.016), apronPiping);
+      const bibEdge = roundedBox(0.018, 0.17, 0.016, "#f5d89a", 0.005);
       bibEdge.position.set(side * 0.158, 1.19, 0.246);
       baker.add(bibEdge);
-      const stitch = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.28, 0.012), apronPiping);
+      const stitch = roundedBox(0.012, 0.28, 0.012, "#f5d89a", 0.004);
       stitch.position.set(side * 0.13, 0.88, 0.255);
       baker.add(stitch);
     }
     for (const y of [0.72, 0.78, 0.84]) {
-      const stitch = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.012, 0.012), apronPiping);
+      const stitch = roundedBox(0.12, 0.012, 0.012, "#f5d89a", 0.004);
       stitch.position.set(0, y, 0.258);
       baker.add(stitch);
     }
@@ -1487,7 +1487,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       }
       const apronPocket = roundedBox(0.2, 0.13, 0.025, apronColor, 0.022);
       apronPocket.position.set(0, 0.82, 0.291); group.add(apronPocket);
-      const pocketSeam = new THREE.Mesh(new THREE.BoxGeometry(0.205, 0.018, 0.012), new THREE.MeshStandardMaterial({ color: "#f5d89a", roughness: 0.7 }));
+      const pocketSeam = roundedBox(0.205, 0.018, 0.012, "#f5d89a", 0.005);
       pocketSeam.position.set(0, 0.89, 0.309); group.add(pocketSeam);
       const waistBand = roundedBox(0.47, 0.055, 0.09, apronColor, 0.022);
       waistBand.position.set(0, 1.02, 0.235); group.add(waistBand);
