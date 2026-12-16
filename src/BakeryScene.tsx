@@ -796,7 +796,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     ovenBase.castShadow = true;    ovenBase.receiveShadow = true;
     world.add(ovenBase);    const ovenTrim = roundedBox(1.78, 1.42, 0.14, "#d7ad68");
     ovenTrim.position.set(-3.65, 1.05, -1.02);    world.add(ovenTrim);
-    // Hinged oven door opens after a real bake cycle completes.    const ovenDoorHinge = new THREE.Group();
+    // Hinged oven door opens after a real bake cycle completes.
+    const ovenDoorHinge = new THREE.Group();
     ovenDoorHinge.position.set(-4.39, 1.05, -0.94);
     const ovenDoor = new THREE.Mesh(
       new THREE.BoxGeometry(1.48, 1.12, 0.08),
