@@ -397,8 +397,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     welcomePlaque.position.set(-5.81, 3.05, -1.0);
     welcomePlaque.rotation.y = Math.PI / 2;
     const plaqueFrame = roundedBox(1.38, 0.82, 0.09, "#a87548");
-    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);    plaqueTopText.position.set(0, 0.08, 0.079);    welcomePlaque.add(plaqueTopText);    const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);
-    plaqueBottomText.position.set(0, -0.16, 0.079);
+    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);    plaqueTopText.position.set(0, 0.08, 0.079);    welcomePlaque.add(plaqueTopText);    const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);    plaqueBottomText.position.set(0, -0.16, 0.079);
     welcomePlaque.add(plaqueBottomText);
     world.add(welcomePlaque);
 
@@ -797,8 +796,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     ovenBase.castShadow = true;    ovenBase.receiveShadow = true;
     world.add(ovenBase);    const ovenTrim = roundedBox(1.78, 1.42, 0.14, "#d7ad68");
     ovenTrim.position.set(-3.65, 1.05, -1.02);    world.add(ovenTrim);
-    // Hinged oven door opens after a real bake cycle completes.
-    const ovenDoorHinge = new THREE.Group();
+    // Hinged oven door opens after a real bake cycle completes.    const ovenDoorHinge = new THREE.Group();
     ovenDoorHinge.position.set(-4.39, 1.05, -0.94);
     const ovenDoor = new THREE.Mesh(
       new THREE.BoxGeometry(1.48, 1.12, 0.08),
@@ -1197,8 +1195,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     bakerNeckerchief.position.set(0, 1.31, 0.19); bakerNeckerchief.rotation.x = Math.PI; baker.add(bakerNeckerchief);
     const bakerHeadGeometry = new THREE.SphereGeometry(0.265, 32, 24);    const bakerHeadPositions = bakerHeadGeometry.attributes.position;
     for (let vertex = 0; vertex < bakerHeadPositions.count; vertex++) {
-      const y = bakerHeadPositions.getY(vertex) / 0.265;
-      const jaw = THREE.MathUtils.clamp((y + 1) / 0.72, 0, 1);
+      const y = bakerHeadPositions.getY(vertex) / 0.265;      const jaw = THREE.MathUtils.clamp((y + 1) / 0.72, 0, 1);
       const cheek = 1 + 0.055 * Math.exp(-Math.pow((y + 0.12) / 0.32, 2));
       bakerHeadPositions.setX(vertex, bakerHeadPositions.getX(vertex) * (0.84 + jaw * 0.16) * cheek);
     }
@@ -1597,8 +1594,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       head.position.y = 1.68; group.add(head);      for (const side of [-1, 1]) {
         const ear = new THREE.Mesh(new THREE.SphereGeometry(0.078, 18, 14), skinMat);
         ear.scale.set(0.76, 1.04, 0.62);
-        ear.position.set(side * 0.285, 1.66, 0.005);
-        group.add(ear);
+        ear.position.set(side * 0.285, 1.66, 0.005);        group.add(ear);
         const innerEar = new THREE.Mesh(new THREE.SphereGeometry(0.041, 14, 10), new THREE.MeshStandardMaterial({ color: "#b96f61", roughness: 0.88 }));
         innerEar.scale.set(0.55, 0.78, 0.34);
         innerEar.position.set(side * 0.292, 1.66, 0.044);
@@ -1731,42 +1727,45 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         group.add(arm); arms.push(arm);
       }
       const legs: THREE.Group[] = [];
+      const knees: THREE.Group[] = [];
       for (const side of [-1, 1]) {
         const leg = new THREE.Group(); leg.position.set(side * 0.15, 0.62, 0);
         const pantsMat = new THREE.MeshStandardMaterial({ color: isGuest ? (styleSeed === 0 ? "#46546a" : styleSeed === 1 ? "#57465c" : "#52634f") : apronColor, roughness: 0.82 });
-        // Two softly tapered trouser sections give each leg a readable knee and ankle.
+        // The thigh and shin now pivot independently at a real knee joint.
         const upperTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.096, 0.25, 7, 12), pantsMat);
         upperTrouser.position.set(0, -0.125, 0); leg.add(upperTrouser);
-        const lowerTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.2, 7, 12), pantsMat);
-        lowerTrouser.position.set(0, -0.315, 0.012); leg.add(lowerTrouser);
         const knee = new THREE.Mesh(new THREE.SphereGeometry(0.09, 18, 14), pantsMat);
         knee.scale.set(1, 0.9, 0.95);
         knee.position.set(0, -0.265, 0.018); leg.add(knee);
+        const lowerLeg = new THREE.Group();
+        lowerLeg.position.set(0, -0.265, 0.018);
+        const lowerTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.2, 7, 12), pantsMat);
+        lowerTrouser.position.set(0, -0.05, 0); lowerLeg.add(lowerTrouser);
         const ankleCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.075, 16), coat);
-        ankleCuff.position.set(0, -0.34, 0.005); leg.add(ankleCuff);
+        ankleCuff.position.set(0, -0.075, -0.013); lowerLeg.add(ankleCuff);
         const shoePalette = isGuest
           ? ["#493b42", "#554b45", "#3f4b55"]
           : ["#493b42", "#584638", "#3e4c4b"];
         const shoeColor = shoePalette[styleSeed];
         const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 22, 18), new THREE.MeshStandardMaterial({ color: shoeColor, roughness: 0.62 }));
-        shoe.scale.set(1.28, 0.68, 1.58); shoe.position.set(0, -0.39, 0.07); leg.add(shoe);
+        shoe.scale.set(1.28, 0.68, 1.58); shoe.position.set(0, -0.125, 0.057); lowerLeg.add(shoe);
         const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.04, 20), new THREE.MeshStandardMaterial({ color: "#302a2c", roughness: 0.88 }));
-        sole.scale.set(1.18, 1, 1.55); sole.position.set(0, -0.455, 0.075); leg.add(sole);
+        sole.scale.set(1.18, 1, 1.55); sole.position.set(0, -0.19, 0.062); lowerLeg.add(sole);
         const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshStandardMaterial({ color: styleSeed === 1 ? "#b18a61" : "#80604b", roughness: 0.58 }));
-        toeCap.scale.set(1.25, 0.48, 0.72); toeCap.position.set(0, -0.37, 0.145); leg.add(toeCap);
+        toeCap.scale.set(1.25, 0.48, 0.72); toeCap.position.set(0, -0.105, 0.132); lowerLeg.add(toeCap);
         const shoeSeam = new THREE.Mesh(new THREE.TorusGeometry(0.073, 0.009, 5, 18, Math.PI), new THREE.MeshStandardMaterial({ color: "#c6a47a", roughness: 0.72 }));
-        shoeSeam.position.set(0, -0.355, 0.155); shoeSeam.rotation.z = Math.PI; leg.add(shoeSeam);
-        // Small raised laces add a tailored finish without changing the shoe footprint.
+        shoeSeam.position.set(0, -0.09, 0.142); shoeSeam.rotation.z = Math.PI; lowerLeg.add(shoeSeam);
         const laceMat = new THREE.MeshStandardMaterial({ color: "#ead8bd", roughness: 0.78 });
         for (let lace = 0; lace < 2; lace++) {
           const laceBar = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.045, 3, 7), laceMat);
           laceBar.rotation.z = lace === 0 ? -0.72 : 0.72;
-          laceBar.position.set(lace === 0 ? -0.018 : 0.018, -0.345, 0.205);
-          leg.add(laceBar);
+          laceBar.position.set(lace === 0 ? -0.018 : 0.018, -0.08, 0.192);
+          lowerLeg.add(laceBar);
         }
-        group.add(leg); legs.push(leg);
+        leg.add(lowerLeg);
+        group.add(leg); legs.push(leg); knees.push(lowerLeg);
       }
-      return { group, arms, legs };
+      return { group, arms, legs, knees };
     };
 
     // Move the baker beside the oven, where the baking action is visible.
@@ -1990,15 +1989,16 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         guest.group.scale.setScalar(0.88);
         guest.group.children.forEach((part) => { if (part.position.y > 0.6) part.position.y -= 0.18; });
         // Bend both legs forward from the hips so guests read as seated, not standing through chairs.
-        guest.legs.forEach((leg) => { leg.rotation.x = -1.12; });
+        // Fold the thighs forward and bend the shins down so knees and shoes sit naturally in front of the chair.
+        guest.legs.forEach((leg) => { leg.rotation.x = -0.92; });
+        guest.knees.forEach((knee) => { knee.rotation.x = 1.05; });
         world.add(guest.group); seatedGuests.push(guest.group);
       }
     }
     // Small table details make the café area feel used and welcoming.
     for (const [x, z] of [[-1.45, 3.55], [2.0, 3.75]] as number[][]) {
       const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.025, 24), new THREE.MeshStandardMaterial({ color: "#fff9ec" }));
-      plate.position.set(x - 0.12, 1.1, z);
-      world.add(plate);
+      plate.position.set(x - 0.12, 1.1, z);      world.add(plate);
       const pastry = loaf("#d98b45"); pastry.scale.set(0.35, 0.3, 0.35); pastry.position.set(x - 0.12, 1.22, z); world.add(pastry);
       const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.16, 16), new THREE.MeshStandardMaterial({ color: "#f7f1e7" }));
       cup.position.set(x + 0.25, 1.18, z - 0.12); world.add(cup);
