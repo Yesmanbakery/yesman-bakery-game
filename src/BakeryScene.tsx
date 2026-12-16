@@ -1985,10 +1985,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const guest = makeStaff(side < 0 ? "#8d82d7" : "#f08d70", "#f2c86b", side < 0 ? "#4c3441" : "#49352b", undefined, side < 0 ? 1 : 2, true);
         // Align the seated pelvis with the cushion top; the torso base now rests on the seat
         // instead of hovering above it or sinking through the chair.
-        guest.group.position.set(tx + side * 1.28, 0.27, tz + 0.1);
+        // Keep the complete character rig aligned as one body. The former per-piece
+        // vertical offset separated facial, shoulder and torso details from their anatomy.
+        // This height places the torso base directly on the upholstered seat cushion.
+        guest.group.position.set(tx + side * 1.28, 0.23, tz + 0.1);
         guest.group.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         guest.group.scale.setScalar(0.88);
-        guest.group.children.forEach((part) => { if (part.position.y > 0.6) part.position.y -= 0.18; });
         // Bend both legs forward from the hips so guests read as seated, not standing through chairs.
         // Fold the thighs forward and bend the shins down so knees and shoes sit naturally in front of the chair.
         guest.legs.forEach((leg) => { leg.rotation.x = -0.92; });
