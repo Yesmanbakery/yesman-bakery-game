@@ -117,6 +117,25 @@ export function createGetBakeryStateHandler({
         return reply(409, { error: "bakery_profile_incomplete" }, corsHeaders);
       }
 
+      // A completed production batch can fulfill only one order. Hide batches
+      // already linked to fulfilled orders so the UI never offers a dead-end action.
+      const completedJobIds = jobs
+        .filter((job) => job.status === "completed" && typeof job.id === "string")
+        .map((job) => job.id);
+      let availableJobs = jobs;
+      if (completedJobIds.length > 0) {
+        const fulfilledJobsResult = await admin.from("customer_orders")
+          .select("fulfilled_job_id")
+          .eq("player_id", session.playerId)
+          .eq("status", "fulfilled")
+          .in("fulfilled_job_id", completedJobIds);
+        const fulfilledJobs = unwrap(fulfilledJobsResult, "fulfilled_jobs_read_failed") ?? [];
+        const usedJobIds = new Set(fulfilledJobs
+          .map((order) => order.fulfilled_job_id)
+          .filter((id) => typeof id === "string"));
+        availableJobs = jobs.filter((job) => !usedJobIds.has(job.id));
+      }
+
       const inventoryByCode = Object.fromEntries(
         inventory.map((item) => [item.item_code, { quantity: item.quantity, unit: item.unit }]),
       );
@@ -139,7 +158,7 @@ export function createGetBakeryStateHandler({
           items: inventoryByCode,
         },
         production: {
-          jobs: jobs.map((job) => ({
+          jobs: availableJobs.map((job) => ({
             id: job.id,
             recipeCode: job.recipe_code,
             recipeVersion: job.recipe_version,
