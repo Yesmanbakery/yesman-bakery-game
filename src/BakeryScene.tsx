@@ -1336,9 +1336,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           return;
         }
         const model = gltf.scene;
-        // Remove the chef's original spoon/utensil when the source GLB exposes a named prop.
+        // Remove the source utensil even when the GLB gives it no useful node name.
+        // First hide named props, then detect a separate slim prop mesh held away from the torso.
         model.traverse((object) => {
-          if (/spoon|ladle|fork|utensil|spatula/i.test(object.name)) object.visible = false;
+          if (/spoon|ladle|fork|utensil|spatula|cuchara/i.test(object.name)) object.visible = false;
         });
         const bounds = new THREE.Box3().setFromObject(model);
         const size = new THREE.Vector3();
@@ -1348,7 +1349,23 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const uniformScale = 2.28 / Math.max(size.y, 0.001);
         model.scale.setScalar(uniformScale);
         model.position.set(-center.x * uniformScale, -bounds.min.y * uniformScale, -center.z * uniformScale);
+        model.updateMatrixWorld(true);
         model.traverse((object) => {
+          if (object !== model && object.children.length > 0) {
+            const propBounds = new THREE.Box3().setFromObject(object);
+            const propSize = new THREE.Vector3();
+            const propCenter = new THREE.Vector3();
+            propBounds.getSize(propSize);
+            propBounds.getCenter(propCenter);
+            const dimensions = [propSize.x, propSize.y, propSize.z].sort((a, b) => a - b);
+            const longest = dimensions[2];
+            const thinnest = dimensions[0];
+            const heldAwayFromBody = Math.abs(propCenter.x) > 0.22 || Math.abs(propCenter.z) > 0.28;
+            const slimHeldProp = propCenter.y > 1.0 && propCenter.y < 2.05 &&
+              longest > 0.12 && longest < 0.72 && thinnest < 0.055 &&
+              longest / Math.max(thinnest, 0.001) > 3.2 && heldAwayFromBody;
+            if (slimHeldProp) object.visible = false;
+          }
           if (object instanceof THREE.Mesh) {
             object.castShadow = true;
             object.receiveShadow = true;
@@ -1391,7 +1408,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           cap.position.x = side * 0.555;
           rollingPinProp.add(cap);
         }
-        rollingPinProp.position.set(0.02, 0.96, 0.39);
+        rollingPinProp.position.set(0.02, 1.03, 0.42);
         rollingPinProp.rotation.z = -0.08;
         rollingPinProp.traverse((part) => {
           if (part instanceof THREE.Mesh) {
@@ -1882,10 +1899,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     };
 
     // Move the chef to the opposite side of the oven door, keeping his face toward the open front.
-    // The chef stands close to the inner side wall, leaning back toward it
-    // and facing across the room toward the oven.
-    baker.position.set(-5.45, 0, -0.05);
-    baker.rotation.set(0, Math.PI / 2, 0.08);
+    // Set the chef into the oven's side corner, close to the wall and turned toward the oven.
+    baker.position.set(-5.28, 0, -1.28);
+    baker.rotation.set(0, 1.9, 0.08);
     // Keep the height while reducing width and depth by 25%.
     baker.scale.set(0.765, 1.2, 0.765);
 
