@@ -2114,6 +2114,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // Fold the thighs forward and bend the shins down so knees and shoes sit naturally in front of the chair.
         guest.legs.forEach((leg) => { leg.rotation.x = -0.92; });
         guest.knees.forEach((knee) => { knee.rotation.x = 1.05; });
+        // Bring both forearms forward so each guest rests their hands naturally
+        // toward the café table instead of leaving their arms hanging at their sides.
+        guest.arms.forEach((arm, index) => {
+          arm.rotation.x = -0.72;
+          arm.rotation.z = index === 0 ? 0.1 : -0.1;
+        });
         world.add(guest.group); seatedGuests.push(guest.group);
       }
     }
