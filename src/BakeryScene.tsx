@@ -730,6 +730,48 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       windowBase.castShadow = true;
       world.add(windowBase);
     }
+    // Deep carved sill moulding and paired corbels make the rear window read
+    // as a built-in architectural feature instead of a flat frame on the wall.
+    const windowSillNosing = roundedBox(2.98, 0.055, 0.39, "#e5bd83", 0.025);
+    windowSillNosing.position.set(-3.65, 2.285, -3.22);
+    windowSillNosing.castShadow = true;
+    windowSillNosing.receiveShadow = true;
+    world.add(windowSillNosing);
+    const corbelShape = new THREE.Shape();
+    corbelShape.moveTo(-0.22, 0);
+    corbelShape.lineTo(0.22, 0);
+    corbelShape.lineTo(0.22, 0.11);
+    corbelShape.quadraticCurveTo(0.21, 0.25, 0.035, 0.26);
+    corbelShape.quadraticCurveTo(-0.055, 0.15, -0.22, 0.12);
+    corbelShape.close();
+    const corbelGeometry = new THREE.ExtrudeGeometry(corbelShape, {
+      depth: 0.18,
+      bevelEnabled: true,
+      bevelSegments: 3,
+      steps: 1,
+      bevelSize: 0.025,
+      bevelThickness: 0.025,
+      curveSegments: 10,
+    });
+    corbelGeometry.computeVertexNormals();
+    for (const x of [-4.48, -2.82]) {
+      const corbel = new THREE.Mesh(
+        corbelGeometry,
+        new THREE.MeshStandardMaterial({ color: "#98633f", roughness: 0.72 })
+      );
+      corbel.position.set(x, 1.88, -3.31);
+      corbel.castShadow = true;
+      corbel.receiveShadow = true;
+      world.add(corbel);
+      const corbelRosette = new THREE.Mesh(
+        new THREE.SphereGeometry(0.055, 14, 12),
+        new THREE.MeshStandardMaterial({ color: "#d9b477", metalness: 0.28, roughness: 0.5 })
+      );
+      corbelRosette.position.set(x, 2.055, -3.105);
+      corbelRosette.scale.set(1, 0.72, 0.42);
+      world.add(corbelRosette);
+    }
+
     const sun = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), new THREE.MeshBasicMaterial({ color: "#ffe4a1" }));
     sun.position.set(-4.35, 3.95, -3.17);
     world.add(sun);
