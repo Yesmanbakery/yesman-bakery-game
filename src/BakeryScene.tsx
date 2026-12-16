@@ -1760,6 +1760,20 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         sidePart.rotation.z = 0.2;
         group.add(sidePart);
       }
+      // Fine raised hair grooves add a sculpted, strand-like finish to every character.
+      // The curves sit on the upper fringe so they enrich the silhouette without covering eyes.
+      const hairStrandMaterial = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.88 });
+      for (let strand = -1; strand <= 1; strand++) {
+        const strandCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(strand * 0.13 - 0.11, 1.91 + (styleSeed === 1 ? 0.025 : 0), 0.135),
+          new THREE.Vector3(strand * 0.12 - 0.035, 1.965 + (styleSeed === 2 ? 0.018 : 0), 0.17),
+          new THREE.Vector3(strand * 0.105 + 0.045, 1.955, 0.19),
+          new THREE.Vector3(strand * 0.09 + 0.105, 1.91, 0.17),
+        ]);
+        const strandMesh = new THREE.Mesh(new THREE.TubeGeometry(strandCurve, 12, 0.012, 7, false), hairStrandMaterial);
+        strandMesh.castShadow = true;
+        group.add(strandMesh);
+      }
       // Soft swept hair lobes give each head a more sculpted, toy-like outline.
       for (const side of [-1, 1]) {
         const hairLobe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), hairMat);
