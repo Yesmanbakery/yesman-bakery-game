@@ -59,6 +59,39 @@ function roundedBox(w: number, h: number, d: number, color: THREE.ColorRepresent
   return new THREE.Mesh(geometry, material);
 }
 
+
+
+function tailoredPanel(w: number, h: number, d: number, color: THREE.ColorRepresentation) {
+  // Soft tailored silhouette: curved shoulders, gently tapered sides and a rounded hem.
+  // The beveled extrusion keeps the garment visibly dimensional from the isometric camera.
+  const shape = new THREE.Shape();
+  shape.moveTo(-w * 0.46, h * 0.5);
+  shape.quadraticCurveTo(0, h * 0.56, w * 0.46, h * 0.5);
+  shape.quadraticCurveTo(w * 0.53, h * 0.47, w * 0.5, h * 0.32);
+  shape.lineTo(w * 0.42, -h * 0.28);
+  shape.quadraticCurveTo(w * 0.39, -h * 0.48, w * 0.18, -h * 0.5);
+  shape.quadraticCurveTo(0, -h * 0.55, -w * 0.18, -h * 0.5);
+  shape.quadraticCurveTo(-w * 0.39, -h * 0.48, -w * 0.42, -h * 0.28);
+  shape.lineTo(-w * 0.5, h * 0.32);
+  shape.quadraticCurveTo(-w * 0.53, h * 0.47, -w * 0.46, h * 0.5);
+  const bevel = Math.min(0.014, d * 0.18, w * 0.06, h * 0.04);
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: d,
+    bevelEnabled: true,
+    bevelSegments: 3,
+    steps: 1,
+    bevelSize: bevel,
+    bevelThickness: bevel,
+    curveSegments: 8,
+  });
+  geometry.translate(0, 0, -d / 2);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: 0.82 }));
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
 function disposeCharacterObject(root: THREE.Object3D) {
   root.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return;
@@ -1736,10 +1769,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         group.add(shoulder);
       }
       if (!isGuest) {
-      const apronShape = roundedBox(0.43, 0.54, 0.075, apronColor, 0.075);
+      const apronShape = tailoredPanel(0.43, 0.54, 0.075, apronColor);
       apronShape.position.set(0, 0.9, 0.245); group.add(apronShape);
       // Raised apron bib, shoulder straps, waist band and a practical front pocket.
-      const apronBib = roundedBox(0.34, 0.2, 0.045, apronColor, 0.045);
+      const apronBib = tailoredPanel(0.34, 0.2, 0.045, apronColor);
       apronBib.position.set(0, 1.22, 0.245); group.add(apronBib);
       for (const side of [-1, 1]) {
         const strap = roundedBox(0.065, 0.28, 0.055, apronColor, 0.025);
@@ -1773,9 +1806,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         shirtCollarLeft.position.set(-0.09, 1.34, 0.238); shirtCollarLeft.rotation.z = -0.3; group.add(shirtCollarLeft);
         const shirtCollarRight = roundedBox(0.15, 0.16, 0.045, "#fff7e9", 0.025);
         shirtCollarRight.position.set(0.09, 1.34, 0.238); shirtCollarRight.rotation.z = 0.3; group.add(shirtCollarRight);
-        const lapelLeft = roundedBox(0.14, 0.35, 0.05, guestTrim.color, 0.025);
+        const lapelLeft = tailoredPanel(0.14, 0.35, 0.05, guestAccents[styleSeed]);
         lapelLeft.position.set(-0.135, 1.18, 0.258); lapelLeft.rotation.z = -0.28; group.add(lapelLeft);
-        const lapelRight = roundedBox(0.14, 0.35, 0.05, guestTrim.color, 0.025);
+        const lapelRight = tailoredPanel(0.14, 0.35, 0.05, guestAccents[styleSeed]);
         lapelRight.position.set(0.135, 1.18, 0.258); lapelRight.rotation.z = 0.28; group.add(lapelRight);
         for (const side of [-1, 1]) {
           const pocket = roundedBox(0.16, 0.115, 0.035, guestTrim.color, 0.02);
