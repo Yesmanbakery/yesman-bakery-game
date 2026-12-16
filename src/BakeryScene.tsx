@@ -59,6 +59,58 @@ function roundedBox(w: number, h: number, d: number, color: THREE.ColorRepresent
   return new THREE.Mesh(geometry, material);
 }
 
+function disposeCharacterObject(root: THREE.Object3D) {
+  root.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    object.geometry.dispose();
+    const materials = Array.isArray(object.material) ? object.material : [object.material];
+    materials.forEach((material) => {
+      if ("map" in material && material.map) material.map.dispose();
+      material.dispose();
+    });
+  });
+}
+
+function replaceGroupWithCharacterAsset(
+  group: THREE.Group,
+  url: string,
+  targetHeight: number,
+  isDisposed: () => boolean
+) {
+  new GLTFLoader().load(
+    url,
+    (gltf) => {
+      const model = gltf.scene;
+      if (isDisposed()) {
+        disposeCharacterObject(model);
+        return;
+      }
+      const bounds = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      bounds.getSize(size);
+      bounds.getCenter(center);
+      const scale = targetHeight / Math.max(size.y, 0.001);
+      model.scale.setScalar(scale);
+      model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+      model.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          object.castShadow = true;
+          object.receiveShadow = true;
+          object.frustumCulled = false;
+        }
+      });
+      for (const child of [...group.children]) {
+        group.remove(child);
+        disposeCharacterObject(child);
+      }
+      group.add(model);
+    },
+    undefined,
+    (error) => console.warn("No se pudo cargar el personaje 3D; se conserva el modelo de respaldo.", error)
+  );
+}
+
 function loaf(color = "#c9823e") {
   const group = new THREE.Group();
   const body = new THREE.Mesh(
@@ -1372,6 +1424,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const customer = new THREE.Group();
     customer.position.set(-4.45, 0, 1.25);
     customer.rotation.y = -0.2;
+    replaceGroupWithCharacterAsset(
+      customer,
+      "https://cdn.mint.gg/owned-artifacts/d22de429aaa7eb80047e714af87a6d0c5a9216f7ec32571c8f1629e92c9c6865",
+      1.78,
+      () => sceneDisposed
+    );
     world.add(customer);
     const customerCoat = new THREE.MeshStandardMaterial({ color: "#397fce", roughness: 0.72 });
     const customerSkin = new THREE.MeshStandardMaterial({ color: "#c98761", roughness: 0.82 });
@@ -1933,12 +1991,24 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     cashier.group.position.set(0.45, 0, -0.55);
     cashier.group.rotation.y = Math.PI;
     cashier.group.scale.setScalar(1.22);
+    replaceGroupWithCharacterAsset(
+      cashier.group,
+      "https://cdn.mint.gg/owned-artifacts/f0638c45dff96496ecc044d8f048cd6f0a21a331bb7cfbb0fb7cdd41b9675eae",
+      1.78,
+      () => sceneDisposed
+    );
     world.add(cashier.group);
 
     const server = makeStaff("#fffaf0", "#694331", "#49352b", "#fff3d7", 1);
     server.group.position.set(4.35, 0, 2.2);
     server.group.rotation.y = -0.42;
     server.group.scale.setScalar(1.16);
+    replaceGroupWithCharacterAsset(
+      server.group,
+      "https://cdn.mint.gg/owned-artifacts/fdb93b332f6616afc66be989b4969a0ca5129643d62e475f2521c4990f8aea60",
+      1.82,
+      () => sceneDisposed
+    );
     world.add(server.group);
     const tray = new THREE.Group();
     const trayPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.045, 24), new THREE.MeshStandardMaterial({ color: "#d9e7f1", metalness: 0.25, roughness: 0.35 }));
@@ -2065,6 +2135,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     waitingGuest.group.position.set(-4.55, 0, 2.7);
     waitingGuest.group.rotation.y = 0.35;
     waitingGuest.group.scale.setScalar(1.04);
+    replaceGroupWithCharacterAsset(
+      waitingGuest.group,
+      "https://cdn.mint.gg/owned-artifacts/d0cc8fdd8ce0bdfbf6e85c7dde6968111be5aae9e9f298f2e5d4015cf1b2714f",
+      1.76,
+      () => sceneDisposed
+    );
     world.add(waitingGuest.group);
     // A low woven welcome mat marks the entrance without narrowing the visitor path.
     const welcomeMat = new THREE.Group();
