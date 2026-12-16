@@ -363,47 +363,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     rearChairRailShadow.position.set(0, 0.705, -3.465);
     world.add(rearChairRailShadow);
 
-    // A front lintel and a grounded corner post complete the open-front shop frame.
-    // The opening remains clear below the lintel for the full customer view.
-    const frontLintel = roundedBox(11.62, 0.24, 0.34, "#8d5b3b", 0.075);
-    frontLintel.position.set(0, 5.68, 3.28);
-    frontLintel.castShadow = true;
-    frontLintel.receiveShadow = true;
-    world.add(frontLintel);
-    const frontLintelCap = roundedBox(11.78, 0.075, 0.4, "#d0a16a", 0.035);
-    frontLintelCap.position.set(0, 5.835, 3.28);
-    frontLintelCap.castShadow = true;
-    world.add(frontLintelCap);
-    const frontRightPost = roundedBox(0.32, 5.52, 0.38, "#b98255", 0.075);
-    frontRightPost.position.set(5.78, 2.84, 3.27);
-    frontRightPost.castShadow = true;
-    frontRightPost.receiveShadow = true;
-    world.add(frontRightPost);
-    const frontRightFoot = roundedBox(0.48, 0.2, 0.52, "#d0a16a", 0.055);
-    frontRightFoot.position.set(5.78, 0.13, 3.27);
-    frontRightFoot.castShadow = true;
-    world.add(frontRightFoot);
-    // Layered mouldings and an inset front panel give the corner post a crafted
-    // architectural finish while keeping the bakery opening completely clear.
-    const postFace = roundedBox(0.205, 4.62, 0.045, "#98633f", 0.045);
-    postFace.position.set(5.78, 2.88, 3.49);
-    postFace.castShadow = true;
-    world.add(postFace);
-    const postInset = roundedBox(0.135, 4.38, 0.028, "#d8b17b", 0.035);
-    postInset.position.set(5.78, 2.88, 3.52);
-    world.add(postInset);
-    for (const y of [0.42, 5.28]) {
-      const postBand = roundedBox(0.43, 0.13, 0.47, "#d0a16a", 0.04);
-      postBand.position.set(5.78, y, 3.27);
-      postBand.castShadow = true;
-      world.add(postBand);
-      const bandHighlight = roundedBox(0.36, 0.025, 0.42, "#f0d6a5", 0.012);
-      bandHighlight.position.set(5.78, y + 0.075, 3.27);
-      world.add(bandHighlight);
-    }
-    const postFootCap = roundedBox(0.52, 0.055, 0.56, "#e2bd84", 0.02);
-    postFootCap.position.set(5.78, 0.255, 3.27);
-    world.add(postFootCap);
+    // The front column and lintel were removed to keep the bakery entrance fully open.
 
     // A wall-mounted bakery clock adds a useful, grounded detail to the side wall.
     // Its face points into the room and stays clear of the rear window and work areas.
@@ -1876,11 +1836,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       return { group, arms, legs, knees };
     };
 
-    // Move the baker beside the oven, where the baking action is visible.
-    // Place the baker on the opposite side of the oven door, facing the room entrance
-    // so the complete chef model and face are visible to the player.
-    baker.position.set(-5.05, 0, -0.55);
-    baker.rotation.y = 0;
+    // Restore the chef to the position and orientation used before the last relocation.
+    baker.position.set(-2.05, 0, -0.05);
+    baker.rotation.y = -Math.PI / 2;
     baker.scale.setScalar(1.2);
 
     // Full-size countertop bread showcase replaces the wooden checkout cabinet.
