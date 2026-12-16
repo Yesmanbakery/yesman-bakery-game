@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import GameErrorBoundary from './GameErrorBoundary';
+import LoadingScreen from './LoadingScreen';
 import { initializeTelegramApp, isTelegramMiniApp } from './lib/telegram';
 import './styles.css';
 
@@ -14,7 +15,7 @@ const Root = isTelegramMiniApp() ? TelegramGame : App;
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <GameErrorBoundary>
-      <Suspense fallback={<main className="app-loading" aria-live="polite">Preparando YESMAN BAKERY…</main>}>
+      <Suspense fallback={<LoadingScreen />}>
         <Root />
       </Suspense>
     </GameErrorBoundary>
