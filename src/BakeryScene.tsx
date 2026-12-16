@@ -397,8 +397,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     welcomePlaque.position.set(-5.81, 3.05, -1.0);
     welcomePlaque.rotation.y = Math.PI / 2;
     const plaqueFrame = roundedBox(1.38, 0.82, 0.09, "#a87548");
-    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;
-    welcomePlaque.add(plaqueFace);
+    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);
     const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);
     plaqueTopText.position.set(0, 0.08, 0.079);
     welcomePlaque.add(plaqueTopText);
@@ -797,7 +796,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // Align each loaf base with the basket rim so it visibly rests on the display without clipping.
         bread.position.set(0.15 + i * 0.82, y + 0.377, -2.9);        world.add(bread);
       }    }
-
     // Oven with metal body, dark glass and glowing baking chamber.
     const ovenBase = roundedBox(2.05, 1.8, 1.55, "#77bdb2", 0.1);
     ovenBase.position.set(-3.65, 0.98, -1.85);
@@ -1197,8 +1195,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       edge.position.set(side * 0.185, 0.88, 0.251);
       baker.add(edge);      const bibEdge = roundedBox(0.018, 0.17, 0.016, "#d7b875", 0.005);
       bibEdge.position.set(side * 0.158, 1.19, 0.246);
-      baker.add(bibEdge);
-      const stitch = roundedBox(0.012, 0.28, 0.012, "#d7b875", 0.004);
+      baker.add(bibEdge);      const stitch = roundedBox(0.012, 0.28, 0.012, "#d7b875", 0.004);
       stitch.position.set(side * 0.13, 0.88, 0.255);
       baker.add(stitch);
     }
@@ -1269,43 +1266,63 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const sleeveCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.075, 14), apron);
       sleeveCuff.position.set(side * 0.29, 0.79, 0.015); sleeveCuff.rotation.z = side * -0.12; baker.add(sleeveCuff);
     }
+    const bakerHair = new THREE.MeshStandardMaterial({ color: "#49352b", roughness: 0.9 });
+    const hairBase = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 18), bakerHair);
+    hairBase.scale.set(1.05, 0.62, 0.82);
+    hairBase.position.set(0, 1.79, 0.025);
+    baker.add(hairBase);
+    // Swept raised locks frame the forehead beneath the toque.
+    for (const [x, y, sx, sy, angle] of [[-0.16, 1.78, 0.15, 0.085, -0.35], [-0.06, 1.84, 0.17, 0.105, -0.18], [0.06, 1.85, 0.17, 0.105, 0.12], [0.17, 1.8, 0.14, 0.085, 0.34]] as number[][]) {
+      const lock = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 16), bakerHair);
+      lock.scale.set(sx / 0.1, sy / 0.1, 0.78);
+      lock.position.set(x, y, 0.235);
+      lock.rotation.z = angle;
+      baker.add(lock);
+    }
 
     const arms: THREE.Group[] = [];
     for (const side of [-1, 1]) {
       const arm = new THREE.Group();
       arm.position.set(side * 0.28, 1.12, 0);
-      const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.32, 4, 8), uniform);
-      upper.position.y = -0.16;
-      arm.add(upper);
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 14), skin);
-      hand.scale.set(0.95, 0.86, 1.12);
-      hand.position.set(0, -0.38, 0.02);
-      arm.add(hand);
-      const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), skin);
-      thumb.position.set(0.06, -0.37, 0.065);
-      arm.add(thumb);
-      for (let finger = 0; finger < 3; finger++) {
-        const digit = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.052, 3, 7), skin);
-        digit.position.set(-0.035 + finger * 0.035, -0.445, 0.07);
-        digit.rotation.z = (finger - 1) * 0.1;
-        arm.add(digit);
+      const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.105, 18, 14), uniform);
+      shoulder.scale.set(1.08, 1.12, 1); shoulder.position.set(-side * 0.018, 0.015, 0); arm.add(shoulder);
+      const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.22, 6, 12), uniform);
+      upper.position.set(0, -0.13, 0); arm.add(upper);
+      const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.073, 16, 12), uniform);
+      elbow.position.set(side * 0.008, -0.255, 0.012); arm.add(elbow);
+      const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.067, 0.19, 6, 12), uniform);
+      forearm.position.set(side * 0.012, -0.315, 0.018); forearm.rotation.z = side * 0.045; arm.add(forearm);
+      const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.069, 0.073, 0.055, 16), uniform);
+      wrist.position.set(side * 0.012, -0.39, 0.025); arm.add(wrist);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 14), skin);
+      hand.scale.set(0.95, 0.86, 1.12); hand.position.set(0, -0.425, 0.035); arm.add(hand);
+      const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.042, 14, 12), skin);
+      thumb.position.set(side * 0.06, -0.405, 0.085); arm.add(thumb);
+      for (let finger = 0; finger < 4; finger++) {
+        const fingerX = -0.047 + finger * 0.031;
+        const digit = new THREE.Mesh(new THREE.CapsuleGeometry(0.015, 0.052, 4, 9), skin);
+        digit.position.set(fingerX, -0.49, 0.085); digit.rotation.z = (finger - 1.5) * 0.085; arm.add(digit);
       }
-      baker.add(arm);
-      arms.push(arm);
+      baker.add(arm); arms.push(arm);
     }
     const legs: THREE.Group[] = [];
+    const bakerTrouser = new THREE.MeshStandardMaterial({ color: "#514039", roughness: 0.84 });
+    const bakerShoe = new THREE.MeshStandardMaterial({ color: "#49352d", roughness: 0.72 });
     for (const side of [-1, 1]) {
-      const leg = new THREE.Group();
-      leg.position.set(side * 0.13, 0.62, 0);
-      const trouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.32, 4, 8), apron);
-      trouser.position.y = -0.15;
-      leg.add(trouser);
-      const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 10), dark);
-      shoe.scale.set(1.2, 0.62, 1.55);
-      shoe.position.set(0, -0.38, 0.06);
-      leg.add(shoe);
-      baker.add(leg);
-      legs.push(leg);
+      const leg = new THREE.Group(); leg.position.set(side * 0.13, 0.62, 0);
+      const upperTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.23, 6, 12), bakerTrouser);
+      upperTrouser.position.set(0, -0.12, 0); leg.add(upperTrouser);
+      const knee = new THREE.Mesh(new THREE.SphereGeometry(0.084, 16, 12), bakerTrouser);
+      knee.position.set(0, -0.255, 0.012); leg.add(knee);
+      const lowerTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.073, 0.19, 6, 12), bakerTrouser);
+      lowerTrouser.position.set(0, -0.315, 0.018); leg.add(lowerTrouser);
+      const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.055, 16), uniform);
+      ankle.position.set(0, -0.37, 0.025); leg.add(ankle);
+      const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 14), bakerShoe);
+      shoe.scale.set(1.25, 0.62, 1.58); shoe.position.set(0, -0.405, 0.07); leg.add(shoe);
+      const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.035, 18), dark);
+      sole.scale.set(1.18, 1, 1.5); sole.position.set(0, -0.455, 0.075); leg.add(sole);
+      baker.add(leg); legs.push(leg);
     }
     const bakerShadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24), new THREE.MeshBasicMaterial({ color: "#4a2d1d", transparent: true, opacity: 0.15 }));
     bakerShadow.rotation.x = -Math.PI / 2;
@@ -1597,8 +1614,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         sidePart.rotation.z = 0.2;
         group.add(sidePart);
       }
-      // Soft swept hair lobes give each head a more sculpted, toy-like outline.
-      for (const side of [-1, 1]) {
+      // Soft swept hair lobes give each head a more sculpted, toy-like outline.      for (const side of [-1, 1]) {
         const hairLobe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), hairMat);
         hairLobe.scale.set(1.08, 0.78, 0.82);
         hairLobe.position.set(side * 0.17, 1.82, 0.075);
@@ -1997,8 +2013,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       },
       position: [-4.55, 0, 2.7],
       rotationY: 0.35,
-      scale: mixamoScale,
-      onLoadError: (error) => console.warn("[YESMAN BAKERY] Mixamo visitor could not load; keeping procedural fallback.", error),
+      scale: mixamoScale,      onLoadError: (error) => console.warn("[YESMAN BAKERY] Mixamo visitor could not load; keeping procedural fallback.", error),
       onLoadWarning: (message, error) => console.warn("[YESMAN BAKERY] Mixamo animation warning:", message, error),
     }) : null;
     if (mixamoVisitor) {
