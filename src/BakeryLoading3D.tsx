@@ -183,15 +183,44 @@ export default function BakeryLoading3D() {
         }
       }
     }
-    // Three-dimensional flour sacks, tied necks and stamped wheat marks.
+    // Procedural woven-linen texture: real surface variation without external assets.
+    const clothCanvas = document.createElement("canvas");
+    clothCanvas.width = 256; clothCanvas.height = 256;
+    const clothContext = clothCanvas.getContext("2d");
+    if (clothContext) {
+      clothContext.fillStyle = "#e7d4ae"; clothContext.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 256; i += 4) {
+        clothContext.strokeStyle = i % 8 === 0 ? "rgba(125,91,54,.17)" : "rgba(255,248,225,.24)";
+        clothContext.lineWidth = 1;
+        clothContext.beginPath(); clothContext.moveTo(i, 0); clothContext.lineTo(i, 256); clothContext.stroke();
+        clothContext.beginPath(); clothContext.moveTo(0, i); clothContext.lineTo(256, i); clothContext.stroke();
+      }
+      for (let i = 0; i < 180; i++) {
+        clothContext.fillStyle = i % 2 ? "rgba(126,92,55,.10)" : "rgba(255,255,255,.16)";
+        clothContext.fillRect((i * 73) % 256, (i * 139) % 256, 2, 3);
+      }
+    }
+    const clothTexture = new THREE.CanvasTexture(clothCanvas);
+    clothTexture.colorSpace = THREE.SRGBColorSpace;
+    clothTexture.wrapS = clothTexture.wrapT = THREE.RepeatWrapping;
+    clothTexture.repeat.set(2, 1.4);
+    const clothMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, map: clothTexture, roughness: 0.96, bumpMap: clothTexture, bumpScale: 0.035 });
+    // Three-dimensional flour sacks with gathered cloth, stitched seams and stamped wheat marks.
     for (const x of [-3.7, 3.7]) {
-      const sack = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 1.05, 18, 1), material(0xe7d4ae));
+      const sack = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 1.05, 32, 8), clothMaterial);
       sack.position.set(x, 0.53, 2.65); sack.castShadow = true; sack.receiveShadow = true; scene.add(sack);
-      sphere(x, 1.09, 2.65, 0.24, 0.17, 0.24, material(0xd9c49a));
-      const tie = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 8, 18), wood);
+      const gathered = new THREE.Mesh(new THREE.SphereGeometry(0.25, 24, 16), clothMaterial);
+      gathered.scale.set(1, 0.7, 1); gathered.position.set(x, 1.06, 2.65); gathered.castShadow = true; scene.add(gathered);
+      const tie = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 8, 24), wood);
       tie.position.set(x, 1.02, 2.65); tie.rotation.x = Math.PI / 2; scene.add(tie);
+      const seamPoints = [];
+      for (let i = 0; i <= 12; i++) seamPoints.push(new THREE.Vector3(x + Math.cos(i / 12 * Math.PI * 2) * 0.48, 0.2 + i * 0.012, 2.65 + Math.sin(i / 12 * Math.PI * 2) * 0.48));
+      const seam = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(seamPoints), 36, 0.012, 5, false), material(0xb49a70));
+      seam.castShadow = true; scene.add(seam);
       const stamp = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.025), material(0xb48a53));
       stamp.position.set(x, 0.55, 3.17); scene.add(stamp);
+      const wheatMark = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.19, 7), material(0xf3e2bf));
+      wheatMark.position.set(x, 0.56, 3.19); wheatMark.rotation.z = 0.2; scene.add(wheatMark);
     }
 
     // Soft baked-clay paving slabs and subtle joints in the foreground.
