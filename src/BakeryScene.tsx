@@ -1818,24 +1818,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const strap = roundedBox(0.065, 0.28, 0.055, apronColor, 0.025);
         strap.position.set(side * 0.145, 1.34, 0.235); strap.rotation.z = side * -0.12; group.add(strap);
       }
-      const apronPocket = roundedBox(0.2, 0.13, 0.025, apronColor, 0.022);
-      apronPocket.position.set(0, 0.82, 0.291); group.add(apronPocket);
-      const pocketSeam = roundedBox(0.205, 0.018, 0.012, "#f5d89a", 0.005);
-      pocketSeam.position.set(0, 0.89, 0.309); group.add(pocketSeam);
       const waistBand = roundedBox(0.47, 0.055, 0.09, apronColor, 0.022);
       waistBand.position.set(0, 1.02, 0.235); group.add(waistBand);
-      const apronHem = roundedBox(0.405, 0.025, 0.018, "#e6c58e", 0.008);
-      apronHem.position.set(0, 0.625, 0.29); group.add(apronHem);
-      const uniformBadge = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.025, 20), new THREE.MeshStandardMaterial({ color: "#e5bd69", metalness: 0.48, roughness: 0.4 }));
-      uniformBadge.rotation.x = Math.PI / 2; uniformBadge.position.set(-0.19, 1.12, 0.245); group.add(uniformBadge);
-      const badgeCenter = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), new THREE.MeshStandardMaterial({ color: "#fff1ce", roughness: 0.5 }));
-      badgeCenter.position.set(-0.19, 1.12, 0.27); group.add(badgeCenter);
       const collarLeft = roundedBox(0.14, 0.11, 0.055, "#fff9ed", 0.025);
       collarLeft.position.set(-0.105, 1.32, 0.235); collarLeft.rotation.z = -0.28; if (!isGuest) group.add(collarLeft);
       const collarRight = roundedBox(0.14, 0.11, 0.055, "#fff9ed", 0.025);
       collarRight.position.set(0.105, 1.32, 0.235); collarRight.rotation.z = 0.28; if (!isGuest) group.add(collarRight);
-      const buckle = roundedBox(0.12, 0.085, 0.035, "#d8b16b", 0.018);
-      buckle.position.set(0, 1.02, 0.295); group.add(buckle);
       } else {
         // Civilian outfits use a layered shirt, contrasting tailored lapels and raised pockets.
         const guestAccents = ["#f2d5ad", "#c9e2d8", "#e9c5c0"];
@@ -1953,15 +1941,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const nose = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10), skinMat);      nose.scale.set(0.82, 0.72, 0.72); nose.position.set(0, 1.61, 0.285); group.add(nose);
       const smile = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 6, 18, Math.PI), new THREE.MeshStandardMaterial({ color: "#8b514b", roughness: 0.85 }));
       smile.position.set(0, 1.535, 0.268); smile.rotation.z = Math.PI; group.add(smile);
-      if (isGuest && styleSeed === 1) {
-        const frameMat = new THREE.MeshStandardMaterial({ color: "#74513e", metalness: 0.22, roughness: 0.48 });
-        for (const side of [-1, 1]) {
-          const lensFrame = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.012, 8, 24), frameMat);
-          lensFrame.position.set(side * 0.105, 1.69, 0.27); group.add(lensFrame);
-        }
-        const bridge = roundedBox(0.075, 0.018, 0.018, "#74513e", 0.008);
-        bridge.position.set(0, 1.69, 0.275); group.add(bridge);
-      }
+      // Guest eyewear was removed because it could read as detached at the scene camera angle.
+
       for (const side of [-1, 1]) {
         const brow = roundedBox(0.095, 0.018, 0.025, hairMat.color, 0.008);
         brow.position.set(side * 0.105, 1.79, 0.245); brow.rotation.z = side * 0.12; group.add(brow);        const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), white);
