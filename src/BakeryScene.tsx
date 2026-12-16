@@ -585,6 +585,33 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const berry = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), new THREE.MeshStandardMaterial({ color: "#df4c58", roughness: 0.45 }));
       berry.position.set(-0.39, 0.86 + level * 0.64, 0.02);
       pastryCabinet.add(berry);
+      // Fine piped cream ring and a small cluster of fresh berries give each
+      // display cake a crafted patisserie finish instead of a plain cylinder.
+      const creamRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.285, 0.025, 8, 40),
+        new THREE.MeshStandardMaterial({ color: "#fff0d8", roughness: 0.38 })
+      );
+      creamRing.rotation.x = Math.PI / 2;
+      creamRing.position.set(-0.43, 0.835 + level * 0.64, 0.02);
+      pastryCabinet.add(creamRing);
+      for (let fruit = 0; fruit < 5; fruit++) {
+        const angle = fruit * Math.PI * 2 / 5 + level * 0.35;
+        const raspberry = new THREE.Mesh(
+          new THREE.SphereGeometry(0.043, 12, 10),
+          new THREE.MeshStandardMaterial({ color: fruit % 2 ? "#b92e4a" : "#e85a62", roughness: 0.42 })
+        );
+        raspberry.position.set(-0.43 + Math.cos(angle) * 0.19, 0.87 + level * 0.64, 0.02 + Math.sin(angle) * 0.19);
+        raspberry.scale.set(1, 0.82, 1);
+        pastryCabinet.add(raspberry);
+      }
+      const mintLeaf = new THREE.Mesh(
+        new THREE.SphereGeometry(0.055, 12, 10),
+        new THREE.MeshStandardMaterial({ color: "#4d9a62", roughness: 0.72 })
+      );
+      mintLeaf.scale.set(0.55, 0.22, 1.35);
+      mintLeaf.position.set(-0.43, 0.91 + level * 0.64, 0.12);
+      mintLeaf.rotation.y = 0.65;
+      pastryCabinet.add(mintLeaf);
       const smallCake = new THREE.Mesh(
         new THREE.CylinderGeometry(0.14, 0.17, 0.2, 18),
         new THREE.MeshStandardMaterial({ color: "#d99b5e", roughness: 0.7 })
@@ -595,6 +622,19 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       frosting.scale.y = 0.52;
       frosting.position.set(0.48, 0.73 + level * 0.64, 0.12);
       pastryCabinet.add(frosting);
+      const frostingPeak = new THREE.Mesh(
+        new THREE.SphereGeometry(0.075, 12, 10),
+        new THREE.MeshStandardMaterial({ color: level % 2 ? "#f7d6e1" : "#fff1d8", roughness: 0.36 })
+      );
+      frostingPeak.scale.set(0.7, 1.35, 0.7);
+      frostingPeak.position.set(0.48, 0.82 + level * 0.64, 0.12);
+      pastryCabinet.add(frostingPeak);
+      const cherry = new THREE.Mesh(
+        new THREE.SphereGeometry(0.052, 12, 10),
+        new THREE.MeshStandardMaterial({ color: "#c9364b", roughness: 0.34 })
+      );
+      cherry.position.set(0.48, 0.88 + level * 0.64, 0.12);
+      pastryCabinet.add(cherry);
     }
     const cabinetGlass = new THREE.Mesh(
       new THREE.BoxGeometry(1.62, 2.42, 0.025),
