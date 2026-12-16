@@ -11,6 +11,7 @@ import {
   updatePlayerProfile,
 } from "./lib/api";
 import "./telegram-game.css";
+import LoadingScreen from "./LoadingScreen";
 import BakeryScene from "./BakeryScene";
 
 type ViewState =
@@ -233,7 +234,7 @@ export default function TelegramGame() {
   }
 
   if (view.status === "loading") {
-    return <main className="tg-shell"><div className="tg-brand">🥐 YESMAN <i>BAKERY</i></div><div className="tg-panel"><div className="tg-loader" /><h1>Abriendo tu panadería</h1><p>Estamos preparando tu sesión segura de Telegram.</p></div></main>;
+    return <LoadingScreen caption="Preparando tu sesión segura de Telegram..." />;
   }
 
   if (view.status === "error") {
