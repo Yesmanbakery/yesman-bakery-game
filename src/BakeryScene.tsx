@@ -397,8 +397,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     welcomePlaque.position.set(-5.81, 3.05, -1.0);
     welcomePlaque.rotation.y = Math.PI / 2;
     const plaqueFrame = roundedBox(1.38, 0.82, 0.09, "#a87548");
-    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);
-    plaqueTopText.position.set(0, 0.08, 0.079);
+    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);    plaqueTopText.position.set(0, 0.08, 0.079);
     welcomePlaque.add(plaqueTopText);
     const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);
     plaqueBottomText.position.set(0, -0.16, 0.079);
@@ -797,8 +796,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       }    }
     // Oven with metal body, dark glass and glowing baking chamber.
     const ovenBase = roundedBox(2.05, 1.8, 1.55, "#77bdb2", 0.1);    ovenBase.position.set(-3.65, 0.98, -1.85);
-    ovenBase.castShadow = true;
-    ovenBase.receiveShadow = true;
+    ovenBase.castShadow = true;    ovenBase.receiveShadow = true;
     world.add(ovenBase);
     const ovenTrim = roundedBox(1.78, 1.42, 0.14, "#d7ad68");
     ovenTrim.position.set(-3.65, 1.05, -1.02);
@@ -1197,8 +1195,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       stitch.position.set(side * 0.13, 0.88, 0.255);
       baker.add(stitch);    }
     for (const y of [0.72, 0.78, 0.84]) {
-      const stitch = roundedBox(0.12, 0.012, 0.012, "#d7b875", 0.004);
-      stitch.position.set(0, y, 0.258);
+      const stitch = roundedBox(0.12, 0.012, 0.012, "#d7b875", 0.004);      stitch.position.set(0, y, 0.258);
       baker.add(stitch);
     }
     const bakerNeckerchief = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.2, 4), new THREE.MeshStandardMaterial({ color: "#d7b875", roughness: 0.62 }));
@@ -1475,28 +1472,42 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       // A continuous sculpted torso replaces the stacked sphere silhouette.
       // The lathed profile creates a broad shoulder line, shaped waist and rounded hips.
       const torsoProfile = [
-        new THREE.Vector2(0.18, 0.0),
-        new THREE.Vector2(0.215, 0.035),
-        new THREE.Vector2(0.255, 0.09),
-        new THREE.Vector2(0.29, 0.19),
-        new THREE.Vector2(0.315, 0.31),
-        new THREE.Vector2(0.32, 0.43),
-        new THREE.Vector2(0.295, 0.56),
-        new THREE.Vector2(0.30, 0.68),
-        new THREE.Vector2(0.33, 0.81),
-        new THREE.Vector2(0.37, 0.94),
-        new THREE.Vector2(0.385, 1.015),
-        new THREE.Vector2(0.35, 1.085),
-        new THREE.Vector2(0.275, 1.135),
-        new THREE.Vector2(0.19, 1.16),
-        new THREE.Vector2(0.14, 1.17),
+        new THREE.Vector2(0.19, 0.0),
+        new THREE.Vector2(0.235, 0.035),
+        new THREE.Vector2(0.275, 0.105),
+        new THREE.Vector2(0.30, 0.22),
+        new THREE.Vector2(0.305, 0.36),
+        new THREE.Vector2(0.285, 0.49),
+        new THREE.Vector2(0.30, 0.63),
+        new THREE.Vector2(0.345, 0.79),
+        new THREE.Vector2(0.385, 0.94),
+        new THREE.Vector2(0.405, 1.015),
+        new THREE.Vector2(0.385, 1.075),
+        new THREE.Vector2(0.325, 1.125),
+        new THREE.Vector2(0.235, 1.155),
+        new THREE.Vector2(0.16, 1.16),
+        new THREE.Vector2(0.12, 1.155),
       ];
       const torsoGeometry = new THREE.LatheGeometry(torsoProfile, 40);
       torsoGeometry.computeVertexNormals();
       const body = new THREE.Mesh(torsoGeometry, coat);
-      body.scale.set([0.94, 1, 0.9][styleSeed], 1, 0.82);
+      body.scale.set([0.96, 1, 0.92][styleSeed], 1, 0.9);
       body.position.set(0, 0.47, 0);
       group.add(body);
+      // Soft shirt-front panel gives uniforms a tailored fabric layer under the apron.
+      if (!isGuest) {
+        const shirtFront = roundedBox(0.255, 0.62, 0.028, "#fffaf0", 0.035);
+        shirtFront.position.set(0, 1.0, 0.225);
+        group.add(shirtFront);
+        const shirtPlacket = roundedBox(0.045, 0.42, 0.022, "#eee4d5", 0.012);
+        shirtPlacket.position.set(0, 1.02, 0.247);
+        group.add(shirtPlacket);
+        for (const y of [0.88, 1.02, 1.16]) {
+          const shirtButton = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), new THREE.MeshStandardMaterial({ color: "#d7c6aa", roughness: 0.7 }));
+          shirtButton.position.set(0, y, 0.263);
+          group.add(shirtButton);
+        }
+      }
       // Rounded shoulder caps blend the sculpted torso into the articulated arms.
       for (const side of [-1, 1]) {
         const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.225, 24, 18), coat);
@@ -1597,8 +1608,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         fringe.scale.set(1.45, 0.62, 0.72);        fringe.position.set(-0.11, 1.79, 0.19);
         fringe.rotation.z = -0.24;
         group.add(fringe);
-      } else if (styleSeed === 1) {
-        for (const [x, y] of [[-0.15, 1.82], [0, 1.86], [0.15, 1.82]] as const) {
+      } else if (styleSeed === 1) {        for (const [x, y] of [[-0.15, 1.82], [0, 1.86], [0.15, 1.82]] as const) {
           const curl = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 12), hairMat);
           curl.position.set(x, y, 0.18);
           group.add(curl);
@@ -1647,17 +1657,27 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         cheek.position.set(side * 0.19, 1.555, 0.265); group.add(cheek);
       }
       if (hatColor) {
-        const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.29, 0.13, 20), new THREE.MeshStandardMaterial({ color: hatColor }));
-        hat.position.y = 1.98; group.add(hat);
-        const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.258, 0.292, 0.045, 20), new THREE.MeshStandardMaterial({ color: "#e7c77f", metalness: 0.12, roughness: 0.55 }));
-        hatBand.position.y = 1.94; group.add(hatBand);
-        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.22, 22, 18), new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.74 }));
-        puff.scale.set(1.02, 0.72, 0.96); puff.position.y = 2.08; group.add(puff);
+        // Tall soft toque with a rolled cloth brim, matching the bakery's lead baker.
+        const toqueMaterial = new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.9 });
+        const toqueProfile = [
+          new THREE.Vector2(0.205, 0), new THREE.Vector2(0.22, 0.04),
+          new THREE.Vector2(0.225, 0.14), new THREE.Vector2(0.25, 0.26),
+          new THREE.Vector2(0.275, 0.38), new THREE.Vector2(0.27, 0.49),
+          new THREE.Vector2(0.22, 0.56), new THREE.Vector2(0.13, 0.59),
+          new THREE.Vector2(0.045, 0.59), new THREE.Vector2(0, 0.57),
+        ];
+        const toque = new THREE.Mesh(new THREE.LatheGeometry(toqueProfile, 36), toqueMaterial);
+        toque.position.set(0, 1.91, -0.012);
+        toque.scale.set(1.04, 0.9, 0.92);
+        group.add(toque);
+        const brim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.032, 10, 36), new THREE.MeshStandardMaterial({ color: "#f4ead8", roughness: 0.9 }));
+        brim.position.set(0, 1.93, 0);
+        group.add(brim);
         for (const side of [-1, 1]) {
-          const crownFold = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 12), new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.74 }));
-          crownFold.scale.set(1, 0.9, 0.88);
-          crownFold.position.set(side * 0.13, 2.11, 0.015);
-          group.add(crownFold);
+          const fold = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), toqueMaterial);
+          fold.scale.set(0.9, 1.25, 0.72);
+          fold.position.set(side * 0.12, 2.18, 0.015);
+          group.add(fold);
         }
       }
       const arms: THREE.Group[] = [];
@@ -1842,13 +1862,13 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
     world.add(orderBoardStand);
 
-    const cashier = makeStaff("#6fbed0", "#e85b68", "#593b35", "#fff3d7");
+    const cashier = makeStaff("#fffaf0", "#694331", "#49352b", "#fff3d7", 0);
     cashier.group.position.set(0.45, 0, -0.55);
     cashier.group.rotation.y = Math.PI;
     cashier.group.scale.setScalar(1.22);
     world.add(cashier.group);
 
-    const server = makeStaff("#f5d16a", "#3b9e91", "#6a4035");
+    const server = makeStaff("#fffaf0", "#694331", "#49352b", "#fff3d7", 1);
     server.group.position.set(4.35, 0, 2.2);
     server.group.rotation.y = -0.42;
     server.group.scale.setScalar(1.16);
@@ -1997,8 +2017,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     // Optional real Mixamo visitor. When no FBX URLs are configured, the existing    // procedural visitor remains untouched as a safe fallback.
     const mixamoModelUrl = import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_MODEL_URL;
     const mixamoWalkingUrl = import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_WALKING_URL;
-    const mixamoRunningUrl = import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_RUNNING_URL;
-    const configuredScale = Number(import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_SCALE);
+    const mixamoRunningUrl = import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_RUNNING_URL;    const configuredScale = Number(import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_SCALE);
     const mixamoScale = Number.isFinite(configuredScale) && configuredScale > 0 ? configuredScale : 0.01;
     let mixamoVisitorReady = false;
     const mixamoVisitor = mixamoModelUrl ? new MixamoCharacter({
