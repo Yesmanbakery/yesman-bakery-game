@@ -1217,12 +1217,35 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       }
     }
     for (let level = 0; level < 3; level++) {
-      const shelf = roundedBox(0.92, 0.055, 0.76, "#b9c4bd");
-      shelf.position.y = 0.38 + level * 0.48; coolingRack.add(shelf);
-      for (let n = 0; n < 2; n++) {
-        const smallLoaf = loaf(n ? "#d68a42" : "#e6aa5d");
+      const shelfY = 0.38 + level * 0.48;
+      const shelf = roundedBox(0.92, 0.055, 0.76, "#b9c4bd", 0.025);
+      shelf.position.y = shelfY;
+      shelf.castShadow = true;
+      shelf.receiveShadow = true;
+      coolingRack.add(shelf);
+
+      // Reinforced side runners sit directly beneath each tray and meet the uprights.
+      for (const x of [-0.365, 0.365]) {
+        const runner = roundedBox(0.075, 0.065, 0.62, "#526a70", 0.025);
+        runner.position.set(x, shelfY - 0.052, 0);
+        coolingRack.add(runner);
+        const runnerCap = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.025, 0.025, 0.025, 12),
+          rackTrim
+        );
+        runnerCap.rotation.z = Math.PI / 2;
+        runnerCap.position.set(x + (x < 0 ? -0.041 : 0.041), shelfY - 0.052, 0.22);
+        coolingRack.add(runnerCap);
+      }
+
+      // A low front retaining rail is attached to the tray edge, not suspended in space.
+      const trayLip = roundedBox(0.82, 0.035, 0.045, "#8b9c98", 0.015);
+      trayLip.position.set(0, shelfY + 0.039, 0.355);
+      coolingRack.add(trayLip);
+      for (const x of [-0.2, 0.2]) {
+        const smallLoaf = loaf(x > 0 ? "#d68a42" : "#e6aa5d");
         smallLoaf.scale.set(0.48,0.43,0.48);
-        smallLoaf.position.set(-0.2 + n * 0.4, 0.52 + level * 0.48, 0.02);
+        smallLoaf.position.set(x, shelfY + 0.14, 0.02);
         coolingRack.add(smallLoaf);
       }
     }
