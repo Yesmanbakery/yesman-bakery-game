@@ -78,6 +78,43 @@ function productionStatusLabel(status: unknown): string {
   return "Estado pendiente";
 }
 
+function signedAmount(value: number, maximumFractionDigits = 0): string {
+  const sign = value > 0 ? "+" : value < 0 ? "−" : "";
+  return sign + Math.abs(value).toLocaleString("es-CO", { maximumFractionDigits });
+}
+
+function resourceDeltaMessage(previous: BakeryState, current: BakeryState): string {
+  const changes: string[] = [];
+  const coinDelta = current.wallet.coins - previous.wallet.coins;
+  const flourDelta = current.inventory.flourGrams - previous.inventory.flourGrams;
+  const breadDelta = current.inventory.breadUnits - previous.inventory.breadUnits;
+  const xpDelta = current.progress.totalXp - previous.progress.totalXp;
+  const activeBefore = previous.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
+  const activeAfter = current.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
+  const orderDelta = current.orders.length - previous.orders.length;
+
+  if (coinDelta !== 0) {
+    changes.push(`Monedas ${signedAmount(coinDelta)} (saldo: ${current.wallet.coins.toLocaleString("es-CO")})`);
+  }
+  if (flourDelta !== 0) {
+    changes.push(`Harina ${signedAmount(flourDelta / 1000, 2)} kg (disponible: ${(current.inventory.flourGrams / 1000).toLocaleString("es-CO", { maximumFractionDigits: 2 })} kg)`);
+  }
+  if (breadDelta !== 0) {
+    changes.push(`Pan listo ${signedAmount(breadDelta)} (total: ${current.inventory.breadUnits.toLocaleString("es-CO")} lotes)`);
+  }
+  if (xpDelta !== 0) {
+    changes.push(`Experiencia +${xpDelta.toLocaleString("es-CO")} XP (total: ${current.progress.totalXp.toLocaleString("es-CO")} XP)`);
+  }
+  if (activeAfter !== activeBefore) {
+    changes.push(`Lotes activos: ${activeAfter.toLocaleString("es-CO")}`);
+  }
+  if (orderDelta !== 0) {
+    changes.push(`Pedidos abiertos: ${current.orders.length.toLocaleString("es-CO")}`);
+  }
+
+  return changes.length > 0 ? ` Cambios confirmados: ${changes.join(" · ")}.` : "";
+}
+
 export default function TelegramGame() {
   const [view, setView] = useState<ViewState>({ status: "loading" });
   const [busy, setBusy] = useState(false);
@@ -153,6 +190,7 @@ export default function TelegramGame() {
 
   async function refreshAfter(action: () => Promise<unknown>, successMessage: string) {
     if (busy) return;
+    const previousBakery = view.status === "ready" ? view.bakery : null;
     setBusy(true);
     setNotice("");
     let actionCompleted = false;
@@ -162,7 +200,8 @@ export default function TelegramGame() {
       const bakery = await getBakeryState();
       setDisplayName(bakery.player.displayName ?? "");
       setView({ status: "ready", bakery });
-      setNotice(successMessage);
+      const resourceFeedback = previousBakery ? resourceDeltaMessage(previousBakery, bakery) : "";
+      setNotice(`${successMessage}${resourceFeedback}`);
     } catch (error) {
       if (actionCompleted) {
         // The server accepted the mutation. Force a fresh authenticated load
