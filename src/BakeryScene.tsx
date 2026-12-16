@@ -165,6 +165,45 @@ function replaceGroupWithCharacterAsset(
         }
         insignia.position.set(-size.x * 0.13, targetHeight * 0.59, size.z * 0.5 + 0.035);
         model.add(insignia);
+
+        // A stitched, softly padded apron pocket gives the uniform more
+        // believable tailoring without changing the imported character mesh.
+        const pocketWidth = size.x * 0.31;
+        const pocketHeight = targetHeight * 0.092;
+        const pocketDepth = Math.max(size.z * 0.035, 0.018);
+        const pocketShape = new THREE.Shape();
+        const radius = Math.min(pocketHeight * 0.22, pocketWidth * 0.12);
+        pocketShape.moveTo(-pocketWidth / 2 + radius, -pocketHeight / 2);
+        pocketShape.lineTo(pocketWidth / 2 - radius, -pocketHeight / 2);
+        pocketShape.quadraticCurveTo(pocketWidth / 2, -pocketHeight / 2, pocketWidth / 2, -pocketHeight / 2 + radius);
+        pocketShape.lineTo(pocketWidth / 2, pocketHeight / 2 - radius);
+        pocketShape.quadraticCurveTo(pocketWidth / 2, pocketHeight / 2, pocketWidth / 2 - radius, pocketHeight / 2);
+        pocketShape.lineTo(-pocketWidth / 2 + radius, pocketHeight / 2);
+        pocketShape.quadraticCurveTo(-pocketWidth / 2, pocketHeight / 2, -pocketWidth / 2, pocketHeight / 2 - radius);
+        pocketShape.lineTo(-pocketWidth / 2, -pocketHeight / 2 + radius);
+        pocketShape.quadraticCurveTo(-pocketWidth / 2, -pocketHeight / 2, -pocketWidth / 2 + radius, -pocketHeight / 2);
+        const pocket = new THREE.Mesh(
+          new THREE.ExtrudeGeometry(pocketShape, { depth: pocketDepth, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.008, bevelThickness: 0.008 }),
+          new THREE.MeshStandardMaterial({ color: badgeColor, roughness: 0.84 })
+        );
+        pocket.position.set(0, targetHeight * 0.365, size.z * 0.5 + 0.012);
+        model.add(pocket);
+
+        const pocketTop = new THREE.Mesh(
+          new THREE.BoxGeometry(pocketWidth * 0.94, Math.max(0.012, targetHeight * 0.009), pocketDepth * 0.32),
+          new THREE.MeshStandardMaterial({ color: "#f4d9a5", roughness: 0.72 })
+        );
+        pocketTop.position.set(0, targetHeight * 0.365 + pocketHeight * 0.34, size.z * 0.5 + pocketDepth + 0.023);
+        model.add(pocketTop);
+
+        // Three tiny brass uniform buttons add a tailored shirt detail.
+        const buttonMaterial = new THREE.MeshStandardMaterial({ color: "#d8b36c", metalness: 0.58, roughness: 0.38 });
+        for (let index = 0; index < 3; index++) {
+          const button = new THREE.Mesh(new THREE.SphereGeometry(targetHeight * 0.009, 12, 10), buttonMaterial);
+          button.scale.set(0.82, 1, 0.42);
+          button.position.set(size.x * 0.015, targetHeight * (0.69 - index * 0.055), size.z * 0.5 + 0.032);
+          model.add(button);
+        }
       }
       for (const child of [...group.children]) {
         group.remove(child);
