@@ -35,3 +35,5 @@
 .yb-3d-sign span{position:relative;z-index:1;display:block;color:#75452f;font-size:clamp(11px,2.8vw,17px);font-weight:1000;letter-spacing:.055em;white-space:nowrap;text-shadow:0 1px #fff}
 @media(max-height:650px){.yb-loading-art-3d{min-height:205px;max-height:285px}.yb-3d-sign{top:12%;padding:6px 7px}}
 @media(prefers-reduced-motion:reduce){.yb-loading-art-3d canvas{animation:none}}
+
+/* Keep the 3D storefront canvas fitted to the responsive loading stage. */
