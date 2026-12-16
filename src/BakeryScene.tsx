@@ -2028,14 +2028,57 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const seatedGuests: THREE.Group[] = [];
     for (const [tx, tz] of [[-1.45, 3.55], [2.0, 3.75]] as number[][]) {
       const table = new THREE.Group();
-      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.16, 32), new THREE.MeshStandardMaterial({ color: "#ffcf70", roughness: 0.6 }));
-      top.position.y = 1.0; table.add(top);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.045, 8, 32), new THREE.MeshStandardMaterial({ color: "#e87957" }));
-      rim.rotation.x = Math.PI / 2; rim.position.y = 1.08; table.add(rim);
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 0.92, 16), new THREE.MeshStandardMaterial({ color: "#8c5c47" }));
-      stem.position.y = 0.52; table.add(stem);
-      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.09, 20), new THREE.MeshStandardMaterial({ color: "#8c5c47" }));
-      foot.position.y = 0.08; table.add(foot);
+      // Sculpted tabletop with a softly rolled edge instead of a sharp cylinder.
+      const tabletopProfile = [
+        new THREE.Vector2(0, -0.08),
+        new THREE.Vector2(0.74, -0.08),
+        new THREE.Vector2(0.80, -0.065),
+        new THREE.Vector2(0.825, -0.025),
+        new THREE.Vector2(0.825, 0.035),
+        new THREE.Vector2(0.80, 0.07),
+        new THREE.Vector2(0.75, 0.08),
+        new THREE.Vector2(0, 0.08),
+      ];
+      const tabletop = new THREE.Mesh(
+        new THREE.LatheGeometry(tabletopProfile, 48),
+        new THREE.MeshStandardMaterial({ color: "#ffcf70", roughness: 0.58 })
+      );
+      tabletop.position.y = 1.0;
+      tabletop.castShadow = true;
+      tabletop.receiveShadow = true;
+      table.add(tabletop);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.035, 10, 48), new THREE.MeshStandardMaterial({ color: "#e87957", roughness: 0.52 }));
+      rim.rotation.x = Math.PI / 2; rim.position.y = 1.055; table.add(rim);
+      // One continuous turned pedestal blends the stem into a broad, stable floor base.
+      const pedestalProfile = [
+        new THREE.Vector2(0, 0.025),
+        new THREE.Vector2(0.32, 0.025),
+        new THREE.Vector2(0.405, 0.055),
+        new THREE.Vector2(0.425, 0.105),
+        new THREE.Vector2(0.405, 0.15),
+        new THREE.Vector2(0.31, 0.19),
+        new THREE.Vector2(0.17, 0.26),
+        new THREE.Vector2(0.125, 0.34),
+        new THREE.Vector2(0.125, 0.76),
+        new THREE.Vector2(0.15, 0.83),
+        new THREE.Vector2(0.19, 0.87),
+        new THREE.Vector2(0.19, 0.91),
+        new THREE.Vector2(0, 0.91),
+      ];
+      const pedestal = new THREE.Mesh(
+        new THREE.LatheGeometry(pedestalProfile, 36),
+        new THREE.MeshStandardMaterial({ color: "#8c5c47", roughness: 0.68 })
+      );
+      pedestal.castShadow = true;
+      pedestal.receiveShadow = true;
+      table.add(pedestal);
+      const pedestalCollar = new THREE.Mesh(
+        new THREE.TorusGeometry(0.145, 0.018, 8, 28),
+        new THREE.MeshStandardMaterial({ color: "#d7b875", metalness: 0.35, roughness: 0.42 })
+      );
+      pedestalCollar.rotation.x = Math.PI / 2;
+      pedestalCollar.position.y = 0.31;
+      table.add(pedestalCollar);
       table.position.set(tx, 0, tz);
       // Soft round rug anchors each café table and visually separates the guest area.
       const rug = new THREE.Group();
