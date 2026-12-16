@@ -1336,6 +1336,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           return;
         }
         const model = gltf.scene;
+        // Remove the chef's original spoon/utensil when the source GLB exposes a named prop.
+        model.traverse((object) => {
+          if (/spoon|ladle|fork|utensil|spatula/i.test(object.name)) object.visible = false;
+        });
         const bounds = new THREE.Box3().setFromObject(model);
         const size = new THREE.Vector3();
         const center = new THREE.Vector3();
@@ -1878,9 +1882,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     };
 
     // Move the chef to the opposite side of the oven door, keeping his face toward the open front.
-    baker.position.set(-5.05, 0, -0.05);
-    baker.rotation.y = 0;
-    baker.scale.set(1.02, 1.2, 1.02);
+    // The chef stands close to the inner side wall, leaning back toward it
+    // and facing across the room toward the oven.
+    baker.position.set(-5.45, 0, -0.05);
+    baker.rotation.set(0, Math.PI / 2, 0.08);
+    // Keep the height while reducing width and depth by 25%.
+    baker.scale.set(0.765, 1.2, 0.765);
 
     // Full-size countertop bread showcase replaces the wooden checkout cabinet.
     // It keeps the footprint of the former wooden box and displays bread behind glass.
