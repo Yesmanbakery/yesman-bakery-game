@@ -397,8 +397,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     welcomePlaque.position.set(-5.81, 3.05, -1.0);
     welcomePlaque.rotation.y = Math.PI / 2;
     const plaqueFrame = roundedBox(1.38, 0.82, 0.09, "#a87548");
-    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);    plaqueTopText.position.set(0, 0.08, 0.079);
-    welcomePlaque.add(plaqueTopText);
+    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);    plaqueTopText.position.set(0, 0.08, 0.079);    welcomePlaque.add(plaqueTopText);
     const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);
     plaqueBottomText.position.set(0, -0.16, 0.079);
     welcomePlaque.add(plaqueBottomText);
@@ -797,8 +796,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     // Oven with metal body, dark glass and glowing baking chamber.
     const ovenBase = roundedBox(2.05, 1.8, 1.55, "#77bdb2", 0.1);    ovenBase.position.set(-3.65, 0.98, -1.85);
     ovenBase.castShadow = true;    ovenBase.receiveShadow = true;
-    world.add(ovenBase);
-    const ovenTrim = roundedBox(1.78, 1.42, 0.14, "#d7ad68");
+    world.add(ovenBase);    const ovenTrim = roundedBox(1.78, 1.42, 0.14, "#d7ad68");
     ovenTrim.position.set(-3.65, 1.05, -1.02);
     world.add(ovenTrim);
     // Hinged oven door opens after a real bake cycle completes.
@@ -1197,8 +1195,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     for (const y of [0.72, 0.78, 0.84]) {
       const stitch = roundedBox(0.12, 0.012, 0.012, "#d7b875", 0.004);      stitch.position.set(0, y, 0.258);
       baker.add(stitch);
-    }
-    const bakerNeckerchief = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.2, 4), new THREE.MeshStandardMaterial({ color: "#d7b875", roughness: 0.62 }));
+    }    const bakerNeckerchief = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.2, 4), new THREE.MeshStandardMaterial({ color: "#d7b875", roughness: 0.62 }));
     bakerNeckerchief.position.set(0, 1.31, 0.19); bakerNeckerchief.rotation.x = Math.PI; baker.add(bakerNeckerchief);
     const bakerHeadGeometry = new THREE.SphereGeometry(0.265, 32, 24);
     const bakerHeadPositions = bakerHeadGeometry.attributes.position;
@@ -1544,26 +1541,39 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const buckle = roundedBox(0.12, 0.085, 0.035, "#d8b16b", 0.018);
       buckle.position.set(0, 1.02, 0.295); group.add(buckle);
       } else {
-        // Civilian guests wear a rounded jacket with a front placket instead of staff aprons.
-        const jacketPlacket = roundedBox(0.055, 0.46, 0.035, "#f4e5ce", 0.018);
+        // Civilian outfits use a layered shirt, contrasting tailored lapels and raised pockets.
+        const guestAccents = ["#f2d5ad", "#c9e2d8", "#e9c5c0"];
+        const guestTrim = new THREE.MeshStandardMaterial({ color: guestAccents[styleSeed], roughness: 0.78 });
+        const jacketPlacket = roundedBox(0.062, 0.48, 0.04, "#fff4e4", 0.02);
         jacketPlacket.position.set(0, 0.96, 0.286); group.add(jacketPlacket);
-        // Layered lapels and small welt pockets make civilian outfits read as tailored clothing.
-        const lapelLeft = roundedBox(0.13, 0.34, 0.045, "#f4e5ce", 0.022);
-        lapelLeft.position.set(-0.13, 1.19, 0.255); lapelLeft.rotation.z = -0.28; group.add(lapelLeft);
-        const lapelRight = roundedBox(0.13, 0.34, 0.045, "#f4e5ce", 0.022);
-        lapelRight.position.set(0.13, 1.19, 0.255); lapelRight.rotation.z = 0.28; group.add(lapelRight);
+        const shirtCollarLeft = roundedBox(0.15, 0.16, 0.045, "#fff7e9", 0.025);
+        shirtCollarLeft.position.set(-0.09, 1.34, 0.238); shirtCollarLeft.rotation.z = -0.3; group.add(shirtCollarLeft);
+        const shirtCollarRight = roundedBox(0.15, 0.16, 0.045, "#fff7e9", 0.025);
+        shirtCollarRight.position.set(0.09, 1.34, 0.238); shirtCollarRight.rotation.z = 0.3; group.add(shirtCollarRight);
+        const lapelLeft = roundedBox(0.14, 0.35, 0.05, guestTrim, 0.025);
+        lapelLeft.position.set(-0.135, 1.18, 0.258); lapelLeft.rotation.z = -0.28; group.add(lapelLeft);
+        const lapelRight = roundedBox(0.14, 0.35, 0.05, guestTrim, 0.025);
+        lapelRight.position.set(0.135, 1.18, 0.258); lapelRight.rotation.z = 0.28; group.add(lapelRight);
         for (const side of [-1, 1]) {
-          const pocket = roundedBox(0.15, 0.105, 0.028, "#e8d2b8", 0.018);
-          pocket.position.set(side * 0.17, 0.79, 0.275); group.add(pocket);
-          const pocketLip = roundedBox(0.16, 0.022, 0.018, "#fff1dd", 0.009);
-          pocketLip.position.set(side * 0.17, 0.845, 0.294); group.add(pocketLip);
+          const pocket = roundedBox(0.16, 0.115, 0.035, guestTrim, 0.02);
+          pocket.position.set(side * 0.17, 0.79, 0.278); group.add(pocket);
+          const pocketLip = roundedBox(0.17, 0.025, 0.022, "#fff1dd", 0.01);
+          pocketLip.position.set(side * 0.17, 0.85, 0.3); group.add(pocketLip);
+          const pocketButton = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), new THREE.MeshStandardMaterial({ color: "#d9b16e", metalness: 0.25, roughness: 0.5 }));
+          pocketButton.position.set(side * 0.17, 0.805, 0.301); group.add(pocketButton);
         }
         for (const y of [0.78, 0.94, 1.1]) {
-          const button = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 8), new THREE.MeshStandardMaterial({ color: "#d9b16e", metalness: 0.25, roughness: 0.5 }));
-          button.position.set(0.055, y, 0.306); group.add(button);
+          const button = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 10), new THREE.MeshStandardMaterial({ color: "#d9b16e", metalness: 0.25, roughness: 0.5 }));
+          button.position.set(0.055, y, 0.31); group.add(button);
         }
-        const jacketHem = roundedBox(0.54, 0.055, 0.035, "#f0d7b8", 0.018);
-        jacketHem.position.set(0, 0.69, 0.22); group.add(jacketHem);
+        const jacketHem = roundedBox(0.55, 0.065, 0.04, guestTrim, 0.02);
+        jacketHem.position.set(0, 0.69, 0.225); group.add(jacketHem);
+        if (styleSeed === 2) {
+          const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.035, 8, 24), guestTrim);
+          scarf.position.set(0, 1.32, 0.06); scarf.rotation.x = Math.PI / 2; group.add(scarf);
+          const scarfTail = roundedBox(0.085, 0.2, 0.035, guestAccents[styleSeed], 0.018);
+          scarfTail.position.set(0.09, 1.17, 0.255); scarfTail.rotation.z = -0.18; group.add(scarfTail);
+        }
       }
       // Shared neck and chin geometry keeps staff and civilian guests anatomically connected.
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.2, 20), skinMat);
@@ -1597,8 +1607,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         innerEar.scale.set(0.55, 0.78, 0.34);
         innerEar.position.set(side * 0.292, 1.66, 0.044);
         group.add(innerEar);
-      }
-      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 18), hairMat);
+      }      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 18), hairMat);
       hair.scale.set([1.04, 1.12, 0.98][styleSeed], [0.58, 0.68, 0.52][styleSeed], [0.96, 0.9, 1.02][styleSeed]);
       hair.position.set([0, -0.035, 0.025][styleSeed], [1.83, 1.85, 1.82][styleSeed], -0.055);
       group.add(hair);
@@ -1636,6 +1645,15 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const nose = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10), skinMat);      nose.scale.set(0.82, 0.72, 0.72); nose.position.set(0, 1.61, 0.285); group.add(nose);
       const smile = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 6, 18, Math.PI), new THREE.MeshStandardMaterial({ color: "#8b514b", roughness: 0.85 }));
       smile.position.set(0, 1.535, 0.268); smile.rotation.z = Math.PI; group.add(smile);
+      if (isGuest && styleSeed === 1) {
+        const frameMat = new THREE.MeshStandardMaterial({ color: "#74513e", metalness: 0.22, roughness: 0.48 });
+        for (const side of [-1, 1]) {
+          const lensFrame = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.012, 8, 24), frameMat);
+          lensFrame.position.set(side * 0.105, 1.69, 0.27); group.add(lensFrame);
+        }
+        const bridge = roundedBox(0.075, 0.018, 0.018, "#74513e", 0.008);
+        bridge.position.set(0, 1.69, 0.275); group.add(bridge);
+      }
       for (const side of [-1, 1]) {
         const brow = roundedBox(0.095, 0.018, 0.025, hairMat.color, 0.008);
         brow.position.set(side * 0.105, 1.79, 0.245); brow.rotation.z = side * 0.12; group.add(brow);        const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), white);
@@ -1997,7 +2015,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     waitingGuest.group.rotation.y = 0.35;
     waitingGuest.group.scale.setScalar(1.04);
     world.add(waitingGuest.group);
-
     // A low woven welcome mat marks the entrance without narrowing the visitor path.
     const welcomeMat = new THREE.Group();
     welcomeMat.position.set(-4.55, 0, 3.72);
