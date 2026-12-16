@@ -397,8 +397,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     welcomePlaque.position.set(-5.81, 3.05, -1.0);
     welcomePlaque.rotation.y = Math.PI / 2;
     const plaqueFrame = roundedBox(1.38, 0.82, 0.09, "#a87548");
-    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);
-    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);
+    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);
     plaqueTopText.position.set(0, 0.08, 0.079);
     welcomePlaque.add(plaqueTopText);
     const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);
@@ -797,8 +796,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         bread.position.set(0.15 + i * 0.82, y + 0.377, -2.9);        world.add(bread);
       }    }
     // Oven with metal body, dark glass and glowing baking chamber.
-    const ovenBase = roundedBox(2.05, 1.8, 1.55, "#77bdb2", 0.1);
-    ovenBase.position.set(-3.65, 0.98, -1.85);
+    const ovenBase = roundedBox(2.05, 1.8, 1.55, "#77bdb2", 0.1);    ovenBase.position.set(-3.65, 0.98, -1.85);
     ovenBase.castShadow = true;
     ovenBase.receiveShadow = true;
     world.add(ovenBase);
@@ -1197,8 +1195,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       bibEdge.position.set(side * 0.158, 1.19, 0.246);
       baker.add(bibEdge);      const stitch = roundedBox(0.012, 0.28, 0.012, "#d7b875", 0.004);
       stitch.position.set(side * 0.13, 0.88, 0.255);
-      baker.add(stitch);
-    }
+      baker.add(stitch);    }
     for (const y of [0.72, 0.78, 0.84]) {
       const stitch = roundedBox(0.12, 0.012, 0.012, "#d7b875", 0.004);
       stitch.position.set(0, y, 0.258);
@@ -1597,8 +1594,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       // A different front hair silhouette for each uniform palette: swept fringe, curls or side part.
       if (styleSeed === 0) {
         const fringe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), hairMat);
-        fringe.scale.set(1.45, 0.62, 0.72);
-        fringe.position.set(-0.11, 1.79, 0.19);
+        fringe.scale.set(1.45, 0.62, 0.72);        fringe.position.set(-0.11, 1.79, 0.19);
         fringe.rotation.z = -0.24;
         group.add(fringe);
       } else if (styleSeed === 1) {
@@ -1614,7 +1610,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         sidePart.rotation.z = 0.2;
         group.add(sidePart);
       }
-      // Soft swept hair lobes give each head a more sculpted, toy-like outline.      for (const side of [-1, 1]) {
+      // Soft swept hair lobes give each head a more sculpted, toy-like outline.
+      for (const side of [-1, 1]) {
         const hairLobe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), hairMat);
         hairLobe.scale.set(1.08, 0.78, 0.82);
         hairLobe.position.set(side * 0.17, 1.82, 0.075);
@@ -1997,8 +1994,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
     world.add(welcomeMat);
 
-    // Optional real Mixamo visitor. When no FBX URLs are configured, the existing
-    // procedural visitor remains untouched as a safe fallback.
+    // Optional real Mixamo visitor. When no FBX URLs are configured, the existing    // procedural visitor remains untouched as a safe fallback.
     const mixamoModelUrl = import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_MODEL_URL;
     const mixamoWalkingUrl = import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_WALKING_URL;
     const mixamoRunningUrl = import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_RUNNING_URL;
