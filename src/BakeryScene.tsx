@@ -2135,6 +2135,14 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     waitingGuest.group.position.set(-4.55, 0, 2.7);
     waitingGuest.group.rotation.y = 0.35;
     waitingGuest.group.scale.setScalar(1.04);
+    // Replace the procedural placeholder with a complete stylized CC0 character model.
+    // The original rig remains visible as a fallback if the model cannot be reached.
+    replaceGroupWithCharacterAsset(
+      waitingGuest.group,
+      "https://cdn.mint.gg/owned-artifacts/1f599b54df2352202b997351e887b624b59ad53f0350a7014640c2c4baeea01d",
+      1.78,
+      () => sceneDisposed
+    );
     world.add(waitingGuest.group);
     // A low woven welcome mat marks the entrance without narrowing the visitor path.
     const welcomeMat = new THREE.Group();
