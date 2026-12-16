@@ -2151,8 +2151,34 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         back.position.set(0, 0.91, -0.23); chair.add(back);
         const backInset = roundedBox(0.43, 0.43, 0.035, side < 0 ? "#9ce3d8" : "#f5b09b", 0.055);
         backInset.position.set(0, 0.93, -0.155); chair.add(backInset);
+        // Raised piping follows the upholstered backrest, giving the cushion a
+        // tailored, padded silhouette instead of a flat inset panel.
+        const backPiping = new THREE.Mesh(
+          new THREE.TorusGeometry(0.205, 0.012, 8, 40),
+          new THREE.MeshStandardMaterial({ color: side < 0 ? "#d5f4e9" : "#ffe0c5", roughness: 0.58 })
+        );
+        backPiping.scale.set(1, 1.04, 1);
+        backPiping.position.set(0, 0.93, -0.132);
+        chair.add(backPiping);
+        // A double welt seam around the seat cushion adds visible depth and finish.
+        const seatWelt = new THREE.Mesh(
+          new THREE.TorusGeometry(0.245, 0.012, 8, 40),
+          new THREE.MeshStandardMaterial({ color: side < 0 ? "#d5f4e9" : "#ffe0c5", roughness: 0.62 })
+        );
+        seatWelt.rotation.x = Math.PI / 2;
+        seatWelt.scale.set(1, 0.88, 1);
+        seatWelt.position.set(0, 0.705, 0.015);
+        chair.add(seatWelt);
         const backButton = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), new THREE.MeshStandardMaterial({ color: "#f5d58d", metalness: 0.3, roughness: 0.5 }));
         backButton.position.set(0, 0.94, -0.128); chair.add(backButton);
+        for (const studX of [-0.235, 0.235]) {
+          const upholsteryStud = new THREE.Mesh(
+            new THREE.SphereGeometry(0.022, 12, 10),
+            new THREE.MeshStandardMaterial({ color: "#d8b36f", metalness: 0.42, roughness: 0.42 })
+          );
+          upholsteryStud.position.set(studX, 0.94, -0.128);
+          chair.add(upholsteryStud);
+        }
         // Upholstered armrests turn the simple dining chairs into complete,
         // supportive café seats and visually frame the seated guests.
         for (const sideArm of [-1, 1]) {
