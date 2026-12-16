@@ -2135,12 +2135,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     waitingGuest.group.position.set(-4.55, 0, 2.7);
     waitingGuest.group.rotation.y = 0.35;
     waitingGuest.group.scale.setScalar(1.04);
-    replaceGroupWithCharacterAsset(
-      waitingGuest.group,
-      "https://cdn.mint.gg/owned-artifacts/d0cc8fdd8ce0bdfbf6e85c7dde6968111be5aae9e9f298f2e5d4015cf1b2714f",
-      1.76,
-      () => sceneDisposed
-    );
     world.add(waitingGuest.group);
     // A low woven welcome mat marks the entrance without narrowing the visitor path.
     const welcomeMat = new THREE.Group();
