@@ -1877,8 +1877,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     };
 
     // Move the baker beside the oven, where the baking action is visible.
-    baker.position.set(-2.05, 0, -0.05);
-    baker.rotation.y = -Math.PI / 2;
+    // Place the baker on the opposite side of the oven door, facing the room entrance
+    // so the complete chef model and face are visible to the player.
+    baker.position.set(-5.05, 0, -0.55);
+    baker.rotation.y = 0;
     baker.scale.setScalar(1.2);
 
     // Full-size countertop bread showcase replaces the wooden checkout cabinet.
@@ -1920,6 +1922,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     // Separate cash register remains on the counter beside the display case.
     const register = new THREE.Group();
     register.position.set(0.45, 1.25, 0.12);
+    // Turn the keypad and customer display toward the rear bakery wall/signage.
     const registerBase = roundedBox(0.72, 0.14, 0.56, "#4a766d");
     registerBase.position.y = 0.07; register.add(registerBase);
     const registerDrawer = roundedBox(0.62, 0.12, 0.48, "#c18b57");
@@ -1940,6 +1943,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       key.position.set(-0.13 + col * 0.13, 0.315, 0.08 + row * 0.065);
       register.add(key);
     }
+    register.rotation.y = Math.PI;
     world.add(register);
 
 
@@ -1985,7 +1989,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     const cashier = makeStaff("#fffaf0", "#694331", "#49352b", "#fff3d7", 0);
     cashier.group.position.set(0.45, 0, -0.55);
-    cashier.group.rotation.y = Math.PI;
+    // The cashier faces the room/front so the player can see her face. The register is
+    // oriented separately toward the wall, keeping its screen and keys away from customers.
+    cashier.group.rotation.y = 0;
     cashier.group.scale.setScalar(1.22);
     replaceGroupWithCharacterAsset(
       cashier.group,
