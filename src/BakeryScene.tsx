@@ -397,8 +397,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     welcomePlaque.position.set(-5.81, 3.05, -1.0);
     welcomePlaque.rotation.y = Math.PI / 2;
     const plaqueFrame = roundedBox(1.38, 0.82, 0.09, "#a87548");
-    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);    plaqueTopText.position.set(0, 0.08, 0.079);    welcomePlaque.add(plaqueTopText);    const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);    plaqueBottomText.position.set(0, -0.16, 0.079);    welcomePlaque.add(plaqueBottomText);
-    world.add(welcomePlaque);
+    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);    plaqueTopText.position.set(0, 0.08, 0.079);    welcomePlaque.add(plaqueTopText);    const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);    plaqueBottomText.position.set(0, -0.16, 0.079);    welcomePlaque.add(plaqueBottomText);    world.add(welcomePlaque);
 
     // Individually bevelled, glazed ceramic tiles replace the flat backsplash blocks.
     // One shared rounded extrusion keeps the finish dimensional without multiplying geometry cost.
@@ -797,8 +796,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     ovenTrim.position.set(-3.65, 1.05, -1.02);    world.add(ovenTrim);
     // Hinged oven door opens after a real bake cycle completes.    const ovenDoorHinge = new THREE.Group();
     ovenDoorHinge.position.set(-4.39, 1.05, -0.94);    const ovenDoor = new THREE.Mesh(
-      new THREE.BoxGeometry(1.48, 1.12, 0.08),
-      new THREE.MeshStandardMaterial({ color: "#183a3b", metalness: 0.38, roughness: 0.18, emissive: "#b84b16", emissiveIntensity: 0.12 })
+      new THREE.BoxGeometry(1.48, 1.12, 0.08),      new THREE.MeshStandardMaterial({ color: "#183a3b", metalness: 0.38, roughness: 0.18, emissive: "#b84b16", emissiveIntensity: 0.12 })
     );
     ovenDoor.position.x = 0.74;
     ovenDoorHinge.add(ovenDoor);
@@ -1197,8 +1195,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       const stitch = roundedBox(0.12, 0.012, 0.012, "#d7b875", 0.004);      stitch.position.set(0, y, 0.258);
       baker.add(stitch);    }
     const bakerNeckerchief = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.2, 4), new THREE.MeshStandardMaterial({ color: "#d7b875", roughness: 0.62 }));
-    bakerNeckerchief.position.set(0, 1.31, 0.19); bakerNeckerchief.rotation.x = Math.PI; baker.add(bakerNeckerchief);
-    // A softly tapered, higher-resolution head gives the lead baker a
+    bakerNeckerchief.position.set(0, 1.31, 0.19); bakerNeckerchief.rotation.x = Math.PI; baker.add(bakerNeckerchief);    // A softly tapered, higher-resolution head gives the lead baker a
     // sculpted cheek and jaw silhouette instead of a perfectly round primitive.
     const bakerHeadGeometry = new THREE.SphereGeometry(0.25, 32, 24);
     const bakerHeadPositions = bakerHeadGeometry.attributes.position;
@@ -1597,8 +1594,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         jacketPlacket.position.set(0, 0.96, 0.286); group.add(jacketPlacket);
         // Layered lapels and small welt pockets make civilian outfits read as tailored clothing.        const lapelLeft = roundedBox(0.13, 0.34, 0.045, "#f4e5ce", 0.022);
         lapelLeft.position.set(-0.13, 1.19, 0.255); lapelLeft.rotation.z = -0.28; group.add(lapelLeft);
-        const lapelRight = roundedBox(0.13, 0.34, 0.045, "#f4e5ce", 0.022);
-        lapelRight.position.set(0.13, 1.19, 0.255); lapelRight.rotation.z = 0.28; group.add(lapelRight);
+        const lapelRight = roundedBox(0.13, 0.34, 0.045, "#f4e5ce", 0.022);        lapelRight.position.set(0.13, 1.19, 0.255); lapelRight.rotation.z = 0.28; group.add(lapelRight);
         for (const side of [-1, 1]) {
           const pocket = roundedBox(0.15, 0.105, 0.028, "#e8d2b8", 0.018);
           pocket.position.set(side * 0.17, 0.79, 0.275); group.add(pocket);
@@ -1997,8 +1993,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const backInset = roundedBox(0.43, 0.43, 0.035, side < 0 ? "#9ce3d8" : "#f5b09b", 0.055);        backInset.position.set(0, 0.93, -0.155); chair.add(backInset);
         const backButton = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), new THREE.MeshStandardMaterial({ color: "#f5d58d", metalness: 0.3, roughness: 0.5 }));
         backButton.position.set(0, 0.94, -0.128); chair.add(backButton);
-        // Upholstered armrests turn the simple dining chairs into complete,
-        // supportive café seats and visually frame the seated guests.
+        // Upholstered armrests turn the simple dining chairs into complete,        // supportive café seats and visually frame the seated guests.
         for (const sideArm of [-1, 1]) {
           const armSupport = roundedBox(0.075, 0.25, 0.075, wood, 0.028);
           armSupport.position.set(sideArm * 0.275, 0.735, 0.015);
@@ -2382,3 +2377,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     <div style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }}>
       <div className="bakery-3d-stage" ref={host} role="img" aria-label="Panadería ilustrada. Arrastra con un dedo para mover la cámara y pellizca con dos dedos para acercar o alejar." style={{ touchAction: "none" }} />
       <div style={{ position: "absolute", right: 12, top: 12, display: "flex", flexDirection: "column", gap: 8, zIndex: 5 }}>
+        <button type="button" aria-label="Acercar la vista" onClick={() => adjustZoom(1.25)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>+</button>
+        <button type="button" aria-label="Alejar la vista" onClick={() => adjustZoom(0.8)} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 26, lineHeight: 1, fontWeight: 700 }}>−</button>
+        <button type="button" aria-label="Restablecer encuadre" onClick={resetView} style={{ width: 42, height: 42, borderRadius: 12, border: "1px solid rgba(255,255,255,.8)", background: "rgba(55,39,29,.82)", color: "white", fontSize: 19, lineHeight: 1, fontWeight: 700 }}>↺</button>
+      </div>
+    </div>
+  );
+}
