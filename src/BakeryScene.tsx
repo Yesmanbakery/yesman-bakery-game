@@ -1366,9 +1366,55 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           });
         }
         baker.add(model);
+
+        // A bakery rolling pin sits across the chef's hands, replacing any loose utensil.
+        const rollingPinProp = new THREE.Group();
+        const pinWood = new THREE.MeshStandardMaterial({ color: "#c98b4e", roughness: 0.72 });
+        const pinEnd = new THREE.MeshStandardMaterial({ color: "#e0ad70", roughness: 0.68 });
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.58, 24), pinWood);
+        barrel.rotation.z = Math.PI / 2;
+        rollingPinProp.add(barrel);
+        for (const side of [-1, 1]) {
+          const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.043, 0.09, 16), pinEnd);
+          neck.rotation.z = Math.PI / 2;
+          neck.position.x = side * 0.335;
+          rollingPinProp.add(neck);
+          const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.18, 16), pinWood);
+          grip.rotation.z = Math.PI / 2;
+          grip.position.x = side * 0.46;
+          rollingPinProp.add(grip);
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.039, 14, 10), pinEnd);
+          cap.position.x = side * 0.555;
+          rollingPinProp.add(cap);
+        }
+        rollingPinProp.position.set(0.02, 0.96, 0.39);
+        rollingPinProp.rotation.z = -0.08;
+        rollingPinProp.traverse((part) => {
+          if (part instanceof THREE.Mesh) {
+            part.castShadow = true;
+            part.receiveShadow = true;
+          }
+        });
+        baker.add(rollingPinProp);
       },
       undefined,
-      (error) => console.warn("No se pudo cargar el modelo 3D del panadero; se conserva el personaje de respaldo.", error)
+      (error) => {
+        console.warn("No se pudo cargar el modelo 3D del panadero; se conserva el personaje de respaldo.", error);
+        const rollingPinProp = new THREE.Group();
+        const pinWood = new THREE.MeshStandardMaterial({ color: "#c98b4e", roughness: 0.72 });
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.58, 24), pinWood);
+        barrel.rotation.z = Math.PI / 2;
+        rollingPinProp.add(barrel);
+        for (const side of [-1, 1]) {
+          const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.18, 16), pinWood);
+          grip.rotation.z = Math.PI / 2;
+          grip.position.x = side * 0.46;
+          rollingPinProp.add(grip);
+        }
+        rollingPinProp.position.set(0.02, 0.96, 0.39);
+        rollingPinProp.rotation.z = -0.08;
+        baker.add(rollingPinProp);
+      }
     );
 
     // A friendly customer waits by the counter; subtle idle motion makes the shop feel inhabited; subtle idle motion makes the shop feel inhabited.
@@ -1831,10 +1877,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       return { group, arms, legs, knees };
     };
 
-    // Keep the chef at the restored station and turn his face toward the open front/camera.
-    baker.position.set(-2.05, 0, -0.05);
+    // Move the chef to the opposite side of the oven door, keeping his face toward the open front.
+    baker.position.set(-5.05, 0, -0.05);
     baker.rotation.y = 0;
-    baker.scale.setScalar(1.2);
+    baker.scale.set(1.02, 1.2, 1.02);
 
     // Full-size countertop bread showcase replaces the wooden checkout cabinet.
     // It keeps the footprint of the former wooden box and displays bread behind glass.
