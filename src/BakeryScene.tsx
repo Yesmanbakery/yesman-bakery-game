@@ -1248,6 +1248,36 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     caseBack.position.set(0, 0.66, -0.55); counterShowcase.add(caseBack);
     const caseFrontGlass = new THREE.Mesh(new THREE.BoxGeometry(5.62, 0.78, 0.028), caseGlass);
     caseFrontGlass.position.set(0, 0.66, 0.565); counterShowcase.add(caseFrontGlass);
+    // Sliding-door rails are fixed directly to the showcase frame, clarifying that the glass is a working cabinet door.
+    const doorRailTop = roundedBox(5.58, 0.045, 0.075, caseGold, 0.018);
+    doorRailTop.position.set(0, 1.055, 0.59); counterShowcase.add(doorRailTop);
+    const doorRailBottom = roundedBox(5.58, 0.045, 0.075, caseGold, 0.018);
+    doorRailBottom.position.set(0, 0.265, 0.59); counterShowcase.add(doorRailBottom);
+    const doorSeam = roundedBox(0.025, 0.72, 0.035, "#b88958", 0.01);
+    doorSeam.position.set(0, 0.66, 0.594); counterShowcase.add(doorSeam);
+    // Paired brass pulls sit against the glass rather than floating in front of it.
+    for (const x of [-0.075, 0.075]) {
+      const pullMount = new THREE.Mesh(
+        new THREE.SphereGeometry(0.038, 16, 12),
+        new THREE.MeshStandardMaterial({ color: "#8b6040", metalness: 0.42, roughness: 0.38 })
+      );
+      pullMount.position.set(x, 0.67, 0.606); counterShowcase.add(pullMount);
+      const pull = roundedBox(0.035, 0.19, 0.035, "#e4c184", 0.016);
+      pull.position.set(x, 0.67, 0.63); counterShowcase.add(pull);
+      const pullFoot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.027, 12, 10),
+        new THREE.MeshStandardMaterial({ color: "#c99c61", metalness: 0.45, roughness: 0.4 })
+      );
+      pullFoot.position.set(x, 0.565, 0.63); counterShowcase.add(pullFoot);
+      const pullHead = pullFoot.clone();
+      pullHead.position.y = 0.775; counterShowcase.add(pullHead);
+    }
+    // A warm recessed light is mounted under the counter lip to illuminate the pastries.
+    const caseLight = new THREE.Mesh(
+      new THREE.BoxGeometry(5.25, 0.025, 0.035),
+      new THREE.MeshBasicMaterial({ color: "#ffe2a6" })
+    );
+    caseLight.position.set(0, 1.025, 0.47); counterShowcase.add(caseLight);
     for (const side of [-1, 1]) {
       const sideGlass = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.78, 1.08), caseGlass);
       sideGlass.position.set(side * 2.94, 0.66, 0); counterShowcase.add(sideGlass);
