@@ -128,6 +128,10 @@ export default function TelegramGame() {
             const parts = [`${newlyCompleted.length} lote${newlyCompleted.length === 1 ? "" : "s"} terminado${newlyCompleted.length === 1 ? "" : "s"}`];
             if (breadDelta !== 0) parts.push(`${breadDelta > 0 ? "+" : ""}${breadDelta} pan (inventario: ${bakery.inventory.breadUnits})`);
             if (xpDelta !== 0) parts.push(`${xpDelta > 0 ? "+" : ""}${xpDelta} XP (total: ${bakery.progress.totalXp} XP)`);
+            const activeBefore = previous.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
+            const activeAfter = bakery.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
+            if (activeAfter !== activeBefore) parts.push(`Lotes activos: ${activeAfter.toLocaleString("es-CO")}`);
+            if (bakery.orders.length !== previous.orders.length) parts.push(`Pedidos abiertos: ${bakery.orders.length.toLocaleString("es-CO")}`);
             if (bakery.progress.level > previous.progress.level) parts.push(`¡Subiste al nivel ${bakery.progress.level}!`);
             setNotice(`¡Producción terminada! ${parts.join("; ")}.`);
           }
@@ -196,6 +200,10 @@ export default function TelegramGame() {
         if (flourDelta !== 0) changes.push(`${signed(flourDelta)} kg de harina (total: ${(bakery.inventory.flourGrams / 1000).toLocaleString("es-CO", { maximumFractionDigits: 2 })} kg)`);
         if (breadDelta !== 0) changes.push(`${signed(breadDelta)} pan (inventario: ${bakery.inventory.breadUnits})`);
         if (xpDelta !== 0) changes.push(`${signed(xpDelta)} XP (total: ${bakery.progress.totalXp.toLocaleString("es-CO")} XP)`);
+        const activeBefore = previous.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
+        const activeAfter = bakery.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
+        if (activeAfter !== activeBefore) changes.push(`Lotes activos: ${activeAfter.toLocaleString("es-CO")}`);
+        if (bakery.orders.length !== previous.orders.length) changes.push(`Pedidos abiertos: ${bakery.orders.length.toLocaleString("es-CO")}`);
         if (bakery.progress.level > previous.progress.level) changes.push(`¡Subiste al nivel ${bakery.progress.level}!`);
       }
       setNotice(changes.length > 0 ? `${successMessage} ${changes.join("; ")}.` : successMessage);
