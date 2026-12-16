@@ -667,7 +667,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     world.add(plant);
 
     // Physical chalkboard with individually extruded, raised 3D lettering.
-    const menuFrame = new THREE.Mesh(new THREE.BoxGeometry(1.92, 2.42, 0.14), new THREE.MeshStandardMaterial({ color: "#a97649", roughness: 0.82 }));
+    const menuFrame = roundedBox(1.92, 2.42, 0.14, "#a97649", 0.09);
     menuFrame.position.set(4.8, 4.25, -3.42);
     menuFrame.castShadow = true;
     world.add(menuFrame);
@@ -783,10 +783,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     planterSoil.position.set(0, 0.335, 0);
     windowPlanter.add(planterSoil);
     for (const x of [-0.78, 0.78]) {
-      const bracket = new THREE.Mesh(
-        new THREE.BoxGeometry(0.12, 0.34, 0.16),
-        new THREE.MeshStandardMaterial({ color: "#8d6043", metalness: 0.18, roughness: 0.72 })
-      );
+      const bracket = roundedBox(0.12, 0.34, 0.16, "#8d6043", 0.035);
+      bracket.material = new THREE.MeshStandardMaterial({ color: "#8d6043", metalness: 0.18, roughness: 0.72 });
       bracket.position.set(x, -0.08, -0.17);
       windowPlanter.add(bracket);
     }
@@ -852,10 +850,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     // Hinged oven door opens after a real bake cycle completes.
     const ovenDoorHinge = new THREE.Group();
     ovenDoorHinge.position.set(-4.39, 1.05, -0.94);
-    const ovenDoor = new THREE.Mesh(
-      new THREE.BoxGeometry(1.48, 1.12, 0.08),
-      new THREE.MeshStandardMaterial({ color: "#183a3b", metalness: 0.38, roughness: 0.18, emissive: "#b84b16", emissiveIntensity: 0.12 })
-    );
+    const ovenDoor = roundedBox(1.48, 1.12, 0.08, "#183a3b", 0.085);
+    ovenDoor.material = new THREE.MeshStandardMaterial({ color: "#183a3b", metalness: 0.38, roughness: 0.18, emissive: "#b84b16", emissiveIntensity: 0.12 });
     ovenDoor.position.x = 0.74;
     ovenDoorHinge.add(ovenDoor);
     world.add(ovenDoorHinge);
