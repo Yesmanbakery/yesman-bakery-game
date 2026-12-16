@@ -397,8 +397,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     welcomePlaque.position.set(-5.81, 3.05, -1.0);
     welcomePlaque.rotation.y = Math.PI / 2;
     const plaqueFrame = roundedBox(1.38, 0.82, 0.09, "#a87548");
-    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);    plaqueTopText.position.set(0, 0.08, 0.079);    welcomePlaque.add(plaqueTopText);
-    const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);
+    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);    plaqueTopText.position.set(0, 0.08, 0.079);    welcomePlaque.add(plaqueTopText);    const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);
     plaqueBottomText.position.set(0, -0.16, 0.079);
     welcomePlaque.add(plaqueBottomText);
     world.add(welcomePlaque);
@@ -797,8 +796,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const ovenBase = roundedBox(2.05, 1.8, 1.55, "#77bdb2", 0.1);    ovenBase.position.set(-3.65, 0.98, -1.85);
     ovenBase.castShadow = true;    ovenBase.receiveShadow = true;
     world.add(ovenBase);    const ovenTrim = roundedBox(1.78, 1.42, 0.14, "#d7ad68");
-    ovenTrim.position.set(-3.65, 1.05, -1.02);
-    world.add(ovenTrim);
+    ovenTrim.position.set(-3.65, 1.05, -1.02);    world.add(ovenTrim);
     // Hinged oven door opens after a real bake cycle completes.
     const ovenDoorHinge = new THREE.Group();
     ovenDoorHinge.position.set(-4.39, 1.05, -0.94);
@@ -1197,8 +1195,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       baker.add(stitch);
     }    const bakerNeckerchief = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.2, 4), new THREE.MeshStandardMaterial({ color: "#d7b875", roughness: 0.62 }));
     bakerNeckerchief.position.set(0, 1.31, 0.19); bakerNeckerchief.rotation.x = Math.PI; baker.add(bakerNeckerchief);
-    const bakerHeadGeometry = new THREE.SphereGeometry(0.265, 32, 24);
-    const bakerHeadPositions = bakerHeadGeometry.attributes.position;
+    const bakerHeadGeometry = new THREE.SphereGeometry(0.265, 32, 24);    const bakerHeadPositions = bakerHeadGeometry.attributes.position;
     for (let vertex = 0; vertex < bakerHeadPositions.count; vertex++) {
       const y = bakerHeadPositions.getY(vertex) / 0.265;
       const jaw = THREE.MathUtils.clamp((y + 1) / 0.72, 0, 1);
@@ -1550,12 +1547,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         shirtCollarLeft.position.set(-0.09, 1.34, 0.238); shirtCollarLeft.rotation.z = -0.3; group.add(shirtCollarLeft);
         const shirtCollarRight = roundedBox(0.15, 0.16, 0.045, "#fff7e9", 0.025);
         shirtCollarRight.position.set(0.09, 1.34, 0.238); shirtCollarRight.rotation.z = 0.3; group.add(shirtCollarRight);
-        const lapelLeft = roundedBox(0.14, 0.35, 0.05, guestTrim, 0.025);
+        const lapelLeft = roundedBox(0.14, 0.35, 0.05, guestTrim.color, 0.025);
         lapelLeft.position.set(-0.135, 1.18, 0.258); lapelLeft.rotation.z = -0.28; group.add(lapelLeft);
-        const lapelRight = roundedBox(0.14, 0.35, 0.05, guestTrim, 0.025);
+        const lapelRight = roundedBox(0.14, 0.35, 0.05, guestTrim.color, 0.025);
         lapelRight.position.set(0.135, 1.18, 0.258); lapelRight.rotation.z = 0.28; group.add(lapelRight);
         for (const side of [-1, 1]) {
-          const pocket = roundedBox(0.16, 0.115, 0.035, guestTrim, 0.02);
+          const pocket = roundedBox(0.16, 0.115, 0.035, guestTrim.color, 0.02);
           pocket.position.set(side * 0.17, 0.79, 0.278); group.add(pocket);
           const pocketLip = roundedBox(0.17, 0.025, 0.022, "#fff1dd", 0.01);
           pocketLip.position.set(side * 0.17, 0.85, 0.3); group.add(pocketLip);
@@ -1566,7 +1563,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           const button = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 10), new THREE.MeshStandardMaterial({ color: "#d9b16e", metalness: 0.25, roughness: 0.5 }));
           button.position.set(0.055, y, 0.31); group.add(button);
         }
-        const jacketHem = roundedBox(0.55, 0.065, 0.04, guestTrim, 0.02);
+        const jacketHem = roundedBox(0.55, 0.065, 0.04, guestTrim.color, 0.02);
         jacketHem.position.set(0, 0.69, 0.225); group.add(jacketHem);
         if (styleSeed === 2) {
           const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.035, 8, 24), guestTrim);
@@ -1597,8 +1594,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       headGeometry.computeVertexNormals();
       const head = new THREE.Mesh(headGeometry, skinMat);
       head.scale.set([1, 0.96, 1.05][styleSeed], [1.02, 1.1, 0.98][styleSeed], 1);
-      head.position.y = 1.68; group.add(head);
-      for (const side of [-1, 1]) {
+      head.position.y = 1.68; group.add(head);      for (const side of [-1, 1]) {
         const ear = new THREE.Mesh(new THREE.SphereGeometry(0.078, 18, 14), skinMat);
         ear.scale.set(0.76, 1.04, 0.62);
         ear.position.set(side * 0.285, 1.66, 0.005);
@@ -1998,7 +1994,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         world.add(guest.group); seatedGuests.push(guest.group);
       }
     }
-
     // Small table details make the café area feel used and welcoming.
     for (const [x, z] of [[-1.45, 3.55], [2.0, 3.75]] as number[][]) {
       const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.025, 24), new THREE.MeshStandardMaterial({ color: "#fff9ec" }));
