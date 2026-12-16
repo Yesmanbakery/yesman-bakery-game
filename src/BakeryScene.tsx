@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { FontLoader } from "three/examples/jsm/loaders/FontLoader.js";
 import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import helvetikerBold from "three/examples/fonts/helvetiker_bold.typeface.json";
 import { MixamoCharacter } from "./characters/MixamoCharacter";
 import { loadMintOven } from "./oven/MintOven";
@@ -1315,7 +1316,59 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     bakerShadow.position.y = 0.015;
     baker.add(bakerShadow);
 
-    // A friendly customer waits by the counter; subtle idle motion makes the shop feel inhabited.
+    // Replace the placeholder mascot with a complete CC0 stylized 3D chef model.
+    // Keep the procedural baker as a safe fallback if the external asset is unavailable.
+    const chefAssetLoader = new GLTFLoader();
+    chefAssetLoader.load(
+      "https://cdn.mint.gg/owned-artifacts/036f92dc8ac012d92c30bfd17df113ae08ac2978eec667818fb77af1baa93ab8",
+      (gltf) => {
+        if (sceneDisposed) {
+          gltf.scene.traverse((object) => {
+            if (object instanceof THREE.Mesh) {
+              object.geometry.dispose();
+              const materials = Array.isArray(object.material) ? object.material : [object.material];
+              materials.forEach((material) => material.dispose());
+            }
+          });
+          return;
+        }
+        const model = gltf.scene;
+        const bounds = new THREE.Box3().setFromObject(model);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        bounds.getSize(size);
+        bounds.getCenter(center);
+        const uniformScale = 2.28 / Math.max(size.y, 0.001);
+        model.scale.setScalar(uniformScale);
+        model.position.set(-center.x * uniformScale, -bounds.min.y * uniformScale, -center.z * uniformScale);
+        model.traverse((object) => {
+          if (object instanceof THREE.Mesh) {
+            object.castShadow = true;
+            object.receiveShadow = true;
+            object.frustumCulled = false;
+          }
+        });
+        // Remove and release the old primitive-built mascot only after the real
+        // model has loaded successfully, so a network failure never leaves an empty scene.
+        for (const part of [...baker.children]) {
+          baker.remove(part);
+          part.traverse((object) => {
+            if (!(object instanceof THREE.Mesh)) return;
+            object.geometry.dispose();
+            const materials = Array.isArray(object.material) ? object.material : [object.material];
+            materials.forEach((material) => {
+              if ("map" in material && material.map) material.map.dispose();
+              material.dispose();
+            });
+          });
+        }
+        baker.add(model);
+      },
+      undefined,
+      (error) => console.warn("No se pudo cargar el modelo 3D del panadero; se conserva el personaje de respaldo.", error)
+    );
+
+    // A friendly customer waits by the counter; subtle idle motion makes the shop feel inhabited; subtle idle motion makes the shop feel inhabited.
     const customer = new THREE.Group();
     customer.position.set(-4.45, 0, 1.25);
     customer.rotation.y = -0.2;
