@@ -397,8 +397,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     welcomePlaque.position.set(-5.81, 3.05, -1.0);
     welcomePlaque.rotation.y = Math.PI / 2;
     const plaqueFrame = roundedBox(1.38, 0.82, 0.09, "#a87548");
-    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);    plaqueTopText.position.set(0, 0.08, 0.079);    welcomePlaque.add(plaqueTopText);    const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);    plaqueBottomText.position.set(0, -0.16, 0.079);
-    welcomePlaque.add(plaqueBottomText);
+    welcomePlaque.add(plaqueFrame);    const plaqueFace = roundedBox(1.22, 0.66, 0.035, "#315b53");    plaqueFace.position.z = 0.055;    welcomePlaque.add(plaqueFace);    const plaqueTopText = raisedText("PAN RECIÉN", 0.145, "#ffe6b5", 0.025);    plaqueTopText.position.set(0, 0.08, 0.079);    welcomePlaque.add(plaqueTopText);    const plaqueBottomText = raisedText("HECHO", 0.16, "#ffe6b5", 0.025);    plaqueBottomText.position.set(0, -0.16, 0.079);    welcomePlaque.add(plaqueBottomText);
     world.add(welcomePlaque);
 
     // Individually bevelled, glazed ceramic tiles replace the flat backsplash blocks.
@@ -797,8 +796,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     world.add(ovenBase);    const ovenTrim = roundedBox(1.78, 1.42, 0.14, "#d7ad68");
     ovenTrim.position.set(-3.65, 1.05, -1.02);    world.add(ovenTrim);
     // Hinged oven door opens after a real bake cycle completes.    const ovenDoorHinge = new THREE.Group();
-    ovenDoorHinge.position.set(-4.39, 1.05, -0.94);
-    const ovenDoor = new THREE.Mesh(
+    ovenDoorHinge.position.set(-4.39, 1.05, -0.94);    const ovenDoor = new THREE.Mesh(
       new THREE.BoxGeometry(1.48, 1.12, 0.08),
       new THREE.MeshStandardMaterial({ color: "#183a3b", metalness: 0.38, roughness: 0.18, emissive: "#b84b16", emissiveIntensity: 0.12 })
     );
@@ -1163,13 +1161,13 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     torso.scale.set(0.9, 1, 0.82);
     torso.position.set(0, 0.48, 0);
     baker.add(torso);
-    const apronFront = roundedBox(0.36, 0.48, 0.075, "#e85b55", 0.055);
+    const apronFront = roundedBox(0.36, 0.48, 0.075, "#694331", 0.055);
     apronFront.position.set(0, 0.88, 0.22);
     baker.add(apronFront);
-    const bakerBib = roundedBox(0.3, 0.19, 0.065, "#e85b55", 0.045);
+    const bakerBib = roundedBox(0.3, 0.19, 0.065, "#694331", 0.045);
     bakerBib.position.set(0, 1.19, 0.22); baker.add(bakerBib);
     for (const side of [-1, 1]) {
-      const strap = roundedBox(0.055, 0.27, 0.05, "#e85b55", 0.018);
+      const strap = roundedBox(0.055, 0.27, 0.05, "#694331", 0.018);
       strap.position.set(side * 0.13, 1.31, 0.205);
       strap.rotation.z = side * -0.1;
       baker.add(strap);
@@ -1181,24 +1179,23 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       buttonCenter.position.set(side * 0.13, 1.18, 0.276);
       baker.add(buttonCenter);
     }
-    const bakerPocket = roundedBox(0.17, 0.12, 0.035, "#d94e4b", 0.025);
+    const bakerPocket = roundedBox(0.17, 0.12, 0.035, "#80543d", 0.025);
     bakerPocket.position.set(0, 0.83, 0.252); baker.add(bakerPocket);
-    const bakerPocketTrim = roundedBox(0.18, 0.015, 0.012, "#f5d89a", 0.005);
+    const bakerPocketTrim = roundedBox(0.18, 0.015, 0.012, "#d7b875", 0.005);
     bakerPocketTrim.position.set(0, 0.895, 0.269); baker.add(bakerPocketTrim);
-    const bakerWaistBand = roundedBox(0.4, 0.055, 0.075, "#e85b55", 0.02);
+    const bakerWaistBand = roundedBox(0.4, 0.055, 0.075, "#694331", 0.02);
     bakerWaistBand.position.set(0, 1.02, 0.225); baker.add(bakerWaistBand);
     const bakerBuckle = roundedBox(0.095, 0.065, 0.025, "#d7b875", 0.012);
     bakerBuckle.position.set(0, 1.02, 0.267); baker.add(bakerBuckle);    // Raised piping and stitched details give the mascot's apron a tailored finish.
-    const apronPiping = new THREE.MeshStandardMaterial({ color: "#f5d89a", roughness: 0.58 });
-    for (const side of [-1, 1]) {      const edge = roundedBox(0.022, 0.43, 0.018, "#f5d89a", 0.006);      edge.position.set(side * 0.185, 0.88, 0.251);
-      baker.add(edge);      const bibEdge = roundedBox(0.018, 0.17, 0.016, "#f5d89a", 0.005);
-      bibEdge.position.set(side * 0.158, 1.19, 0.246);      baker.add(bibEdge);      const stitch = roundedBox(0.012, 0.28, 0.012, "#f5d89a", 0.004);
+    const apronPiping = new THREE.MeshStandardMaterial({ color: "#d7b875", roughness: 0.58 });
+    for (const side of [-1, 1]) {      const edge = roundedBox(0.022, 0.43, 0.018, "#d7b875", 0.006);      edge.position.set(side * 0.185, 0.88, 0.251);
+      baker.add(edge);      const bibEdge = roundedBox(0.018, 0.17, 0.016, "#d7b875", 0.005);
+      bibEdge.position.set(side * 0.158, 1.19, 0.246);      baker.add(bibEdge);      const stitch = roundedBox(0.012, 0.28, 0.012, "#d7b875", 0.004);
       stitch.position.set(side * 0.13, 0.88, 0.255);
       baker.add(stitch);    }
     for (const y of [0.72, 0.78, 0.84]) {
-      const stitch = roundedBox(0.12, 0.012, 0.012, "#f5d89a", 0.004);      stitch.position.set(0, y, 0.258);
-      baker.add(stitch);
-    }
+      const stitch = roundedBox(0.12, 0.012, 0.012, "#d7b875", 0.004);      stitch.position.set(0, y, 0.258);
+      baker.add(stitch);    }
     const bakerNeckerchief = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.2, 4), new THREE.MeshStandardMaterial({ color: "#d7b875", roughness: 0.62 }));
     bakerNeckerchief.position.set(0, 1.31, 0.19); bakerNeckerchief.rotation.x = Math.PI; baker.add(bakerNeckerchief);
     // A softly tapered, higher-resolution head gives the lead baker a
@@ -1219,6 +1216,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const toqueProfile = [new THREE.Vector2(0.205, 0), new THREE.Vector2(0.22, 0.035), new THREE.Vector2(0.225, 0.13), new THREE.Vector2(0.245, 0.23), new THREE.Vector2(0.275, 0.34), new THREE.Vector2(0.29, 0.43), new THREE.Vector2(0.26, 0.51), new THREE.Vector2(0.18, 0.56), new THREE.Vector2(0.08, 0.58), new THREE.Vector2(0, 0.57)];
     const toque = new THREE.Mesh(new THREE.LatheGeometry(toqueProfile, 40), uniform);
     toque.position.set(0, 1.84, -0.012);
+    toque.rotation.z = -0.075;
     toque.scale.set(1.08, 1, 0.92);
     baker.add(toque);
     const toqueBrim = new THREE.Mesh(new THREE.TorusGeometry(0.218, 0.035, 10, 36), new THREE.MeshStandardMaterial({ color: "#f4ead8", roughness: 0.9 }));
@@ -1302,7 +1300,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     for (const [x, y, sx, sy, angle] of [[-0.16, 1.78, 0.15, 0.085, -0.35], [-0.06, 1.84, 0.17, 0.105, -0.18], [0.06, 1.85, 0.17, 0.105, 0.12], [0.17, 1.8, 0.14, 0.085, 0.34]] as number[][]) {
       const lock = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 16), bakerHair);
       lock.scale.set(sx / 0.1, sy / 0.1, 0.78);
-      lock.position.set(x, y, 0.155);
+      lock.position.set(x, y, 0.225);
       lock.rotation.z = angle;
       baker.add(lock);
     }
@@ -1597,8 +1595,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // Civilian guests wear a rounded jacket with a front placket instead of staff aprons.
         const jacketPlacket = roundedBox(0.055, 0.46, 0.035, "#f4e5ce", 0.018);
         jacketPlacket.position.set(0, 0.96, 0.286); group.add(jacketPlacket);
-        // Layered lapels and small welt pockets make civilian outfits read as tailored clothing.
-        const lapelLeft = roundedBox(0.13, 0.34, 0.045, "#f4e5ce", 0.022);
+        // Layered lapels and small welt pockets make civilian outfits read as tailored clothing.        const lapelLeft = roundedBox(0.13, 0.34, 0.045, "#f4e5ce", 0.022);
         lapelLeft.position.set(-0.13, 1.19, 0.255); lapelLeft.rotation.z = -0.28; group.add(lapelLeft);
         const lapelRight = roundedBox(0.13, 0.34, 0.045, "#f4e5ce", 0.022);
         lapelRight.position.set(0.13, 1.19, 0.255); lapelRight.rotation.z = 0.28; group.add(lapelRight);
@@ -1997,8 +1994,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         seatCushion.position.set(0, 0.665, 0.015); chair.add(seatCushion);
         const back = roundedBox(0.62, 0.68, 0.12, upholstery, 0.075);
         back.position.set(0, 0.91, -0.23); chair.add(back);
-        const backInset = roundedBox(0.43, 0.43, 0.035, side < 0 ? "#9ce3d8" : "#f5b09b", 0.055);
-        backInset.position.set(0, 0.93, -0.155); chair.add(backInset);
+        const backInset = roundedBox(0.43, 0.43, 0.035, side < 0 ? "#9ce3d8" : "#f5b09b", 0.055);        backInset.position.set(0, 0.93, -0.155); chair.add(backInset);
         const backButton = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), new THREE.MeshStandardMaterial({ color: "#f5d58d", metalness: 0.3, roughness: 0.5 }));
         backButton.position.set(0, 0.94, -0.128); chair.add(backButton);
         // Upholstered armrests turn the simple dining chairs into complete,
