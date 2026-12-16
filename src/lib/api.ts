@@ -38,6 +38,13 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 // It is never written to localStorage, sessionStorage, or URL parameters.
 let accessToken: string | null = null;
 
+class ApiRequestError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+    this.name = "ApiRequestError";
+  }
+}
+
 function requireConfiguration(): { url: string; anonKey: string } {
   if (!supabaseUrl || !supabaseAnonKey) {
     throw new Error("game_server_not_configured");
@@ -73,7 +80,7 @@ async function request<T>(
     const code = payload && typeof payload === "object" && "error" in payload
       ? String((payload as { error: unknown }).error)
       : "game_server_request_failed";
-    throw new Error(code);
+    throw new ApiRequestError(code, response.status);
   }
   return payload as T;
 }
@@ -98,13 +105,23 @@ async function idempotentPost<T>(
 ): Promise<T> {
   const key = pendingIdempotencyKeys.get(scope) ?? createIdempotencyKey(prefix);
   pendingIdempotencyKeys.set(scope, key);
-  const result = await request<T>(functionName, {
-    method: "POST",
-    authenticated: true,
-    body: bodyForKey(key),
-  });
-  pendingIdempotencyKeys.delete(scope);
-  return result;
+  try {
+    const result = await request<T>(functionName, {
+      method: "POST",
+      authenticated: true,
+      body: bodyForKey(key),
+    });
+    pendingIdempotencyKeys.delete(scope);
+    return result;
+  } catch (error) {
+    // Keep the same key after network failures and server errors: the request
+    // may have committed even if its response was lost. A definitive 4xx
+    // rejection did not complete the operation, so allow a fresh attempt.
+    if (error instanceof ApiRequestError && error.status >= 400 && error.status < 500) {
+      pendingIdempotencyKeys.delete(scope);
+    }
+    throw error;
+  }
 }
 
 export async function createPlayerSession(): Promise<SessionResponse> {
