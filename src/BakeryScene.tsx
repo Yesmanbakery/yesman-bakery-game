@@ -772,6 +772,54 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       world.add(corbelRosette);
     }
 
+    // A sculpted segmented arch crowns the window and gives the rear wall
+    // a stronger, more finished architectural silhouette.
+    const windowArchBed = new THREE.Mesh(
+      new THREE.TorusGeometry(1.12, 0.065, 12, 64, Math.PI),
+      new THREE.MeshStandardMaterial({ color: "#80543a", roughness: 0.68 })
+    );
+    windowArchBed.position.set(-3.65, 4.54, -3.12);
+    windowArchBed.castShadow = true;
+    windowArchBed.receiveShadow = true;
+    world.add(windowArchBed);
+    const windowArchInlay = new THREE.Mesh(
+      new THREE.TorusGeometry(1.015, 0.024, 8, 64, Math.PI),
+      new THREE.MeshStandardMaterial({ color: "#e5bd83", metalness: 0.22, roughness: 0.48 })
+    );
+    windowArchInlay.position.set(-3.65, 4.54, -3.035);
+    world.add(windowArchInlay);
+    for (let segment = 0; segment < 7; segment++) {
+      const angle = Math.PI * (segment + 0.5) / 7;
+      const voussoir = roundedBox(0.31, 0.17, 0.2, segment % 2 === 0 ? "#d9b17b" : "#b98255", 0.045);
+      voussoir.position.set(
+        -3.65 + Math.cos(angle) * 1.12,
+        4.54 + Math.sin(angle) * 1.12,
+        -3.035
+      );
+      voussoir.rotation.z = Math.PI / 2 - angle;
+      voussoir.castShadow = true;
+      voussoir.receiveShadow = true;
+      world.add(voussoir);
+    }
+    const archKeystone = roundedBox(0.34, 0.28, 0.24, "#e5bd83", 0.075);
+    archKeystone.position.set(-3.65, 5.64, -3.015);
+    archKeystone.castShadow = true;
+    archKeystone.receiveShadow = true;
+    world.add(archKeystone);
+    const archKeystoneInset = new THREE.Mesh(
+      new THREE.SphereGeometry(0.065, 16, 12),
+      new THREE.MeshStandardMaterial({ color: "#8d5b3b", roughness: 0.62 })
+    );
+    archKeystoneInset.position.set(-3.65, 5.65, -2.875);
+    archKeystoneInset.scale.set(1, 1.18, 0.42);
+    world.add(archKeystoneInset);
+    for (const x of [-4.77, -2.53]) {
+      const archImpost = roundedBox(0.28, 0.18, 0.24, "#d0a16a", 0.045);
+      archImpost.position.set(x, 4.54, -3.04);
+      archImpost.castShadow = true;
+      world.add(archImpost);
+    }
+
     const sun = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), new THREE.MeshBasicMaterial({ color: "#ffe4a1" }));
     sun.position.set(-4.35, 3.95, -3.17);
     world.add(sun);
