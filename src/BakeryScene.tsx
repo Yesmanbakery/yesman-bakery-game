@@ -108,8 +108,7 @@ function replaceGroupWithCharacterAsset(
   group: THREE.Group,
   url: string,
   targetHeight: number,
-  isDisposed: () => boolean,
-  badgeColor?: THREE.ColorRepresentation
+  isDisposed: () => boolean
 ) {
   new GLTFLoader().load(
     url,
@@ -134,77 +133,6 @@ function replaceGroupWithCharacterAsset(
           object.frustumCulled = false;
         }
       });
-      // Staff receive a small dimensional bakery insignia on the chest.
-      // It is attached to the imported character itself, so it follows the body
-      // and remains visible after the procedural fallback is replaced.
-      if (badgeColor) {
-        const insignia = new THREE.Group();
-        const badgeMetal = new THREE.MeshStandardMaterial({ color: "#d9ad5d", metalness: 0.62, roughness: 0.34 });
-        const badgeFace = new THREE.MeshStandardMaterial({ color: badgeColor, metalness: 0.18, roughness: 0.42 });
-        const badgeBacking = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.035, 28), badgeMetal);
-        badgeBacking.rotation.x = Math.PI / 2;
-        insignia.add(badgeBacking);
-        const badgeCenter = new THREE.Mesh(new THREE.CircleGeometry(0.083, 28), badgeFace);
-        badgeCenter.position.z = 0.021;
-        insignia.add(badgeCenter);
-        const wheatStem = new THREE.Mesh(
-          new THREE.CapsuleGeometry(0.009, 0.075, 3, 7),
-          new THREE.MeshStandardMaterial({ color: "#ffe6a8", roughness: 0.62 })
-        );
-        wheatStem.position.set(0, 0, 0.029);
-        wheatStem.rotation.z = -0.18;
-        insignia.add(wheatStem);
-        for (const side of [-1, 1]) {
-          const grain = new THREE.Mesh(
-            new THREE.SphereGeometry(0.018, 10, 8),
-            new THREE.MeshStandardMaterial({ color: "#ffe6a8", roughness: 0.62 })
-          );
-          grain.scale.set(0.72, 1.35, 0.72);
-          grain.position.set(side * 0.027, side * 0.025, 0.031);
-          insignia.add(grain);
-        }
-        insignia.position.set(-size.x * 0.13, targetHeight * 0.59, size.z * 0.5 + 0.035);
-        model.add(insignia);
-
-        // A stitched, softly padded apron pocket gives the uniform more
-        // believable tailoring without changing the imported character mesh.
-        const pocketWidth = size.x * 0.31;
-        const pocketHeight = targetHeight * 0.092;
-        const pocketDepth = Math.max(size.z * 0.035, 0.018);
-        const pocketShape = new THREE.Shape();
-        const radius = Math.min(pocketHeight * 0.22, pocketWidth * 0.12);
-        pocketShape.moveTo(-pocketWidth / 2 + radius, -pocketHeight / 2);
-        pocketShape.lineTo(pocketWidth / 2 - radius, -pocketHeight / 2);
-        pocketShape.quadraticCurveTo(pocketWidth / 2, -pocketHeight / 2, pocketWidth / 2, -pocketHeight / 2 + radius);
-        pocketShape.lineTo(pocketWidth / 2, pocketHeight / 2 - radius);
-        pocketShape.quadraticCurveTo(pocketWidth / 2, pocketHeight / 2, pocketWidth / 2 - radius, pocketHeight / 2);
-        pocketShape.lineTo(-pocketWidth / 2 + radius, pocketHeight / 2);
-        pocketShape.quadraticCurveTo(-pocketWidth / 2, pocketHeight / 2, -pocketWidth / 2, pocketHeight / 2 - radius);
-        pocketShape.lineTo(-pocketWidth / 2, -pocketHeight / 2 + radius);
-        pocketShape.quadraticCurveTo(-pocketWidth / 2, -pocketHeight / 2, -pocketWidth / 2 + radius, -pocketHeight / 2);
-        const pocket = new THREE.Mesh(
-          new THREE.ExtrudeGeometry(pocketShape, { depth: pocketDepth, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.008, bevelThickness: 0.008 }),
-          new THREE.MeshStandardMaterial({ color: badgeColor, roughness: 0.84 })
-        );
-        pocket.position.set(0, targetHeight * 0.365, size.z * 0.5 + 0.012);
-        model.add(pocket);
-
-        const pocketTop = new THREE.Mesh(
-          new THREE.BoxGeometry(pocketWidth * 0.94, Math.max(0.012, targetHeight * 0.009), pocketDepth * 0.32),
-          new THREE.MeshStandardMaterial({ color: "#f4d9a5", roughness: 0.72 })
-        );
-        pocketTop.position.set(0, targetHeight * 0.365 + pocketHeight * 0.34, size.z * 0.5 + pocketDepth + 0.023);
-        model.add(pocketTop);
-
-        // Three tiny brass uniform buttons add a tailored shirt detail.
-        const buttonMaterial = new THREE.MeshStandardMaterial({ color: "#d8b36c", metalness: 0.58, roughness: 0.38 });
-        for (let index = 0; index < 3; index++) {
-          const button = new THREE.Mesh(new THREE.SphereGeometry(targetHeight * 0.009, 12, 10), buttonMaterial);
-          button.scale.set(0.82, 1, 0.42);
-          button.position.set(size.x * 0.015, targetHeight * (0.69 - index * 0.055), size.z * 0.5 + 0.032);
-          model.add(button);
-        }
-      }
       for (const child of [...group.children]) {
         group.remove(child);
         disposeCharacterObject(child);
@@ -2277,8 +2205,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       cashier.group,
       "https://cdn.mint.gg/owned-artifacts/f0638c45dff96496ecc044d8f048cd6f0a21a331bb7cfbb0fb7cdd41b9675eae",
       1.78,
-      () => sceneDisposed,
-      "#347d72"
+      () => sceneDisposed
     );
     world.add(cashier.group);
 
@@ -2290,8 +2217,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       server.group,
       "https://cdn.mint.gg/owned-artifacts/fdb93b332f6616afc66be989b4969a0ca5129643d62e475f2521c4990f8aea60",
       1.82,
-      () => sceneDisposed,
-      "#bd8744"
+      () => sceneDisposed
     );
     world.add(server.group);
     const tray = new THREE.Group();
