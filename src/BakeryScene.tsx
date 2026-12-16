@@ -743,7 +743,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     corbelShape.lineTo(0.22, 0.11);
     corbelShape.quadraticCurveTo(0.21, 0.25, 0.035, 0.26);
     corbelShape.quadraticCurveTo(-0.055, 0.15, -0.22, 0.12);
-    corbelShape.close();
+    corbelShape.lineTo(-0.22, 0);
     const corbelGeometry = new THREE.ExtrudeGeometry(corbelShape, {
       depth: 0.18,
       bevelEnabled: true,
