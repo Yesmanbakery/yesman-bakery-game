@@ -221,6 +221,15 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     warm.position.set(-2.2, 2.2, 1.5);
     scene.add(warm);
 
+    // Soft secondary illumination keeps seated guests, furniture and wall details
+    // readable without flattening the warm bakery shadows.
+    const cafeFill = new THREE.PointLight("#ffe2b8", 1.15, 8, 2);
+    cafeFill.position.set(0.55, 3.1, 3.65);
+    scene.add(cafeFill);
+    const rearFill = new THREE.DirectionalLight("#d9f2e8", 0.62);
+    rearFill.position.set(4.5, 5.5, -4.5);
+    scene.add(rearFill);
+
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(16, 13),
       new THREE.MeshStandardMaterial({ color: "#b98255", roughness: 0.9 })
