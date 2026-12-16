@@ -243,12 +243,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         world.add(board);
       }
     }
-    // A continuous raised timber threshold visually finishes the front edge.
-    const frontThreshold = roundedBox(15.85, 0.11, 0.16, "#8d5b3b");
-    frontThreshold.position.set(0, 0.035, 6.34);
-    frontThreshold.castShadow = true;
-    frontThreshold.receiveShadow = true;
-    world.add(frontThreshold);
+    // The front timber threshold was removed to keep the entrance edge clear.
 
     // Back and side walls form a small open-front 3D bakery diorama.
     const backWall = roundedBox(12, 5.8, 0.28, "#f5ead7");
