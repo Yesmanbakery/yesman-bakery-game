@@ -2145,12 +2145,30 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const wood = "#80543e";
         const seat = roundedBox(0.62, 0.13, 0.58, upholstery, 0.075);
         seat.position.y = 0.57; chair.add(seat);
-        const seatCushion = roundedBox(0.54, 0.075, 0.49, side < 0 ? "#9ce3d8" : "#f5b09b", 0.085);
-        seatCushion.position.set(0, 0.665, 0.015); chair.add(seatCushion);
+        // A softly inflated ellipsoid gives the seat a genuinely padded,
+        // rounded silhouette rather than another flat decorative slab.
+        const seatCushion = new THREE.Mesh(
+          new THREE.SphereGeometry(0.5, 32, 22),
+          new THREE.MeshStandardMaterial({ color: side < 0 ? "#9ce3d8" : "#f5b09b", roughness: 0.86 })
+        );
+        seatCushion.scale.set(0.56, 0.11, 0.50);
+        seatCushion.position.set(0, 0.665, 0.015);
+        seatCushion.castShadow = true;
+        seatCushion.receiveShadow = true;
+        chair.add(seatCushion);
         const back = roundedBox(0.62, 0.68, 0.12, upholstery, 0.075);
         back.position.set(0, 0.91, -0.23); chair.add(back);
-        const backInset = roundedBox(0.43, 0.43, 0.035, side < 0 ? "#9ce3d8" : "#f5b09b", 0.055);
-        backInset.position.set(0, 0.93, -0.155); chair.add(backInset);
+        // The backrest insert is also sculpted as a plump cushion, with a
+        // shallow profile that remains inside the wooden/upholstered frame.
+        const backInset = new THREE.Mesh(
+          new THREE.SphereGeometry(0.5, 32, 22),
+          new THREE.MeshStandardMaterial({ color: side < 0 ? "#9ce3d8" : "#f5b09b", roughness: 0.86 })
+        );
+        backInset.scale.set(0.23, 0.235, 0.055);
+        backInset.position.set(0, 0.93, -0.145);
+        backInset.castShadow = true;
+        backInset.receiveShadow = true;
+        chair.add(backInset);
         // Raised piping follows the upholstered backrest, giving the cushion a
         // tailored, padded silhouette instead of a flat inset panel.
         const backPiping = new THREE.Mesh(
@@ -2158,7 +2176,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           new THREE.MeshStandardMaterial({ color: side < 0 ? "#d5f4e9" : "#ffe0c5", roughness: 0.58 })
         );
         backPiping.scale.set(1, 1.04, 1);
-        backPiping.position.set(0, 0.93, -0.132);
+        backPiping.position.set(0, 0.93, -0.088);
         chair.add(backPiping);
         // A double welt seam around the seat cushion adds visible depth and finish.
         const seatWelt = new THREE.Mesh(
@@ -2170,13 +2188,13 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         seatWelt.position.set(0, 0.705, 0.015);
         chair.add(seatWelt);
         const backButton = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), new THREE.MeshStandardMaterial({ color: "#f5d58d", metalness: 0.3, roughness: 0.5 }));
-        backButton.position.set(0, 0.94, -0.128); chair.add(backButton);
+        backButton.position.set(0, 0.94, -0.082); chair.add(backButton);
         for (const studX of [-0.235, 0.235]) {
           const upholsteryStud = new THREE.Mesh(
             new THREE.SphereGeometry(0.022, 12, 10),
             new THREE.MeshStandardMaterial({ color: "#d8b36f", metalness: 0.42, roughness: 0.42 })
           );
-          upholsteryStud.position.set(studX, 0.94, -0.128);
+          upholsteryStud.position.set(studX, 0.94, -0.082);
           chair.add(upholsteryStud);
         }
         // Upholstered armrests turn the simple dining chairs into complete,
