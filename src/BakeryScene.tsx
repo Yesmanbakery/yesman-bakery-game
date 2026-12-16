@@ -1831,9 +1831,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       return { group, arms, legs, knees };
     };
 
-    // Restore the chef to the position and orientation used before the last relocation.
+    // Keep the chef at the restored station and turn his face toward the open front/camera.
     baker.position.set(-2.05, 0, -0.05);
-    baker.rotation.y = -Math.PI / 2;
+    baker.rotation.y = 0;
     baker.scale.setScalar(1.2);
 
     // Full-size countertop bread showcase replaces the wooden checkout cabinet.
