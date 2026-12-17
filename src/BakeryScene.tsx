@@ -108,7 +108,8 @@ function replaceGroupWithCharacterAsset(
   group: THREE.Group,
   url: string,
   targetHeight: number,
-  isDisposed: () => boolean
+  isDisposed: () => boolean,
+  widthScale = 1
 ) {
   new GLTFLoader().load(
     url,
@@ -124,8 +125,14 @@ function replaceGroupWithCharacterAsset(
       bounds.getSize(size);
       bounds.getCenter(center);
       const scale = targetHeight / Math.max(size.y, 0.001);
-      model.scale.setScalar(scale);
-      model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+      // Widen the seated guest independently of height so the body looks fuller
+      // without changing its seat clearance or overall height.
+      model.scale.set(scale * widthScale, scale, scale * widthScale);
+      model.position.set(
+        -center.x * scale * widthScale,
+        -bounds.min.y * scale,
+        -center.z * scale * widthScale
+      );
       model.traverse((object) => {
         if (object instanceof THREE.Mesh) {
           object.castShadow = true;
@@ -2454,7 +2461,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
             guest.group,
             "/models/guests/create-one-complete-adult-v1.glb",
             1.55,
-            () => sceneDisposed
+            () => sceneDisposed,
+            1.6
           );
         }
         // The GLB is a complete seated pose: lift its feet above floor level and
