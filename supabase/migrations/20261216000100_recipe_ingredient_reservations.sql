@@ -28,6 +28,33 @@ create table if not exists public.production_job_inputs (
 create index if not exists production_job_inputs_item_code_idx
   on public.production_job_inputs(item_code);
 
+-- Existing enqueue_production writes reserved_flour_grams. Mirror that legacy
+-- reservation into the generic table until the RPC is migrated to ingredient rows.
+create or replace function public.capture_legacy_flour_reservation()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if new.reserved_flour_grams > 0 then
+    insert into public.production_job_inputs (job_id, item_code, quantity, unit)
+    values (new.id, 'WHEAT_FLOUR', new.reserved_flour_grams, 'grams')
+    on conflict (job_id, item_code) do nothing;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists production_jobs_capture_legacy_flour
+  on public.production_jobs;
+create trigger production_jobs_capture_legacy_flour
+  after insert on public.production_jobs
+  for each row execute function public.capture_legacy_flour_reservation();
+
+revoke all on function public.capture_legacy_flour_reservation()
+  from public, anon, authenticated, service_role;
+
 -- Backfill the currently supported bread recipe from its legacy flour column.
 -- Keep flour_grams in place until the enqueue/refresh RPCs are migrated separately.
 insert into public.recipe_ingredients (
