@@ -13,6 +13,7 @@ import {
 import "./telegram-game.css";
 import LoadingScreen from "./LoadingScreen";
 import BakeryScene from "./BakeryScene";
+import MarketplacePanel from "./MarketplacePanel";
 
 type ViewState =
   | { status: "loading" }
@@ -402,6 +403,16 @@ export default function TelegramGame() {
           !bakery.orders.some((order) => String(job.outputItemCode ?? job.recipeCode ?? "BREAD_HOUSE") === order.productCode),
         ) && <p className="tg-empty">Termina un lote del mismo producto del pedido para poder entregarlo.</p>}
       </section>
+
+      <MarketplacePanel
+        walletCoins={bakery.wallet.coins}
+        breadUnits={bakery.inventory.breadUnits}
+        onBakeryRefresh={(nextBakery) => {
+          previousBakeryRef.current = nextBakery;
+          setDisplayName(nextBakery.player.displayName ?? "");
+          setView({ status: "ready", bakery: nextBakery });
+        }}
+      />
 
       {notice && <p className="tg-notice" role="status">{notice}</p>}
       <footer className="tg-footer">PROGRESO GUARDADO EN EL SERVIDOR · SESIÓN SEGURA</footer>
