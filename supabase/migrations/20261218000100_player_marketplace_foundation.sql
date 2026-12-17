@@ -28,14 +28,10 @@ create table public.marketplace_purchases (
   item_code text not null references public.marketplace_tradeable_items(item_code) on delete restrict,
   quantity bigint not null check (quantity > 0),
   price_coins bigint not null check (price_coins > 0),
+  idempotency_key text not null check (length(idempotency_key) between 1 and 128),
   created_at timestamptz not null default now(),
   unique (buyer_player_id, idempotency_key)
 );
-
--- Add idempotency after table creation for clarity.
-alter table public.marketplace_purchases
-  add column idempotency_key text not null
-    check (length(idempotency_key) between 1 and 128);
 
 create table public.marketplace_listings (
   id uuid primary key default gen_random_uuid(),
