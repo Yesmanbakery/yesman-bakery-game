@@ -206,7 +206,7 @@ returns table (listing_id uuid, status text)
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 #variable_conflict use_column
 declare
   v_listing public.marketplace_listings%rowtype;
@@ -278,7 +278,7 @@ returns table (purchase_id uuid, balance_after bigint, item_code text, quantity 
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 #variable_conflict use_column
 declare
   v_buyer_status text;
