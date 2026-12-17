@@ -109,7 +109,8 @@ function replaceGroupWithCharacterAsset(
   url: string,
   targetHeight: number,
   isDisposed: () => boolean,
-  widthScale = 1
+  widthScale = 1,
+  materialOverrides?: Record<string, THREE.ColorRepresentation>
 ) {
   new GLTFLoader().load(
     url,
@@ -135,6 +136,16 @@ function replaceGroupWithCharacterAsset(
       );
       model.traverse((object) => {
         if (object instanceof THREE.Mesh) {
+          if (materialOverrides) {
+            const sourceMaterials = Array.isArray(object.material) ? object.material : [object.material];
+            const variantMaterials = sourceMaterials.map((sourceMaterial) => {
+              const material = sourceMaterial.clone();
+              const override = materialOverrides[material.name];
+              if (override && "color" in material) material.color.set(override);
+              return material;
+            });
+            object.material = Array.isArray(object.material) ? variantMaterials : variantMaterials[0];
+          }
           object.castShadow = true;
           object.receiveShadow = true;
           object.frustumCulled = false;
@@ -2455,7 +2466,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const guest = makeStaff(guestDesign.coat, "#f2c86b", guestDesign.hair, undefined, guestDesign.style, true);
         // First seated customer uses the new fixed-pose GLB; the procedural model remains
         // visible as a fallback until the asset loads successfully.
-        const isFirstGlbGuest = seatedGuests.length === 0;
+        const guestIndex = seatedGuests.length;
+        const isFirstGlbGuest = guestIndex === 0;
+        const isSecondGlbGuest = guestIndex === 1;
+        const isGlbGuest = isFirstGlbGuest || isSecondGlbGuest;
         if (isFirstGlbGuest) {
           replaceGroupWithCharacterAsset(
             guest.group,
@@ -2464,17 +2478,34 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
             () => sceneDisposed,
             1.6
           );
+        } else if (isSecondGlbGuest) {
+          // Experimental second customer: reuse the approved seated mesh with a
+          // distinct clothing palette while keeping the first customer untouched.
+          replaceGroupWithCharacterAsset(
+            guest.group,
+            "/models/guests/create-one-complete-adult-v1.glb",
+            1.55,
+            () => sceneDisposed,
+            1.45,
+            {
+              Trousers_Mustard: "#40566f",
+              Shoe_Coral: "#e6a15c",
+              Sweater_Teal: "#e87957",
+              Hair_Auburn: "#342d35",
+              Button_Wood: "#e8c477"
+            }
+          );
         }
         // The GLB is a complete seated pose: lift its feet above floor level and
         // shift it toward the table so the pelvis clears the backrest and sits over
         // the front half of the cushion. Procedural guests keep their original placement.
         guest.group.position.set(
-          tx + side * (isFirstGlbGuest ? 1.08 : 1.28),
-          isFirstGlbGuest ? 0.28 : 0.36,
+          tx + side * (isGlbGuest ? 1.08 : 1.28),
+          isGlbGuest ? 0.28 : 0.36,
           tz + 0.1
         );
         guest.group.rotation.set(0, side < 0 ? Math.PI / 2 : -Math.PI / 2, 0);
-        guest.group.scale.setScalar(isFirstGlbGuest ? 1 : 0.88);
+        guest.group.scale.setScalar(isGlbGuest ? 1 : 0.88);
         // Fold the thighs toward the table and bring the shins back down,
         // leaving both knees and shoes visible in front of the chair.
         guest.legs.forEach((leg) => { leg.rotation.x = -0.92; });
