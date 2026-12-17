@@ -113,6 +113,22 @@ export function createGetBakeryStateHandler({
       const orders = unwrap(ordersResult, "orders_read_failed") ?? [];
       const progress = unwrap(progressResult, "progress_read_failed");
 
+      const recipeCodes = [...new Set(jobs
+        .map((job) => job.recipe_code)
+        .filter((code) => typeof code === "string"))];
+      const recipesResult = recipeCodes.length > 0
+        ? await admin.from("recipe_versions")
+          .select("recipe_code, version, output_item_code")
+          .in("recipe_code", recipeCodes)
+        : { data: [], error: null };
+      const recipes = unwrap(recipesResult, "recipes_read_failed") ?? [];
+      const outputCodeByRecipeVersion = new Map(
+        recipes.map((recipe) => [
+          `${recipe.recipe_code}:${recipe.version}`,
+          recipe.output_item_code,
+        ]),
+      );
+
       if (!player || !wallet) {
         return reply(409, { error: "bakery_profile_incomplete" }, corsHeaders);
       }
@@ -162,6 +178,9 @@ export function createGetBakeryStateHandler({
             id: job.id,
             recipeCode: job.recipe_code,
             recipeVersion: job.recipe_version,
+            outputItemCode: outputCodeByRecipeVersion.get(
+              `${job.recipe_code}:${job.recipe_version}`,
+            ) ?? job.recipe_code,
             status: job.status,
             queuePosition: job.queue_position,
             startedAt: job.started_at,
