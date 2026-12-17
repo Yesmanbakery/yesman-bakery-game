@@ -70,8 +70,16 @@ begin
     values (
       p_player_id, 'ingredient_reservation', 0, v_input.item_code,
       -v_input.quantity, p_job_id,
-      'production:' || p_idempotency_key || ':ing:' || md5(v_input.item_code),
-      'Recipe ingredient reserved for production'
+      case
+        when v_input.item_code = 'WHEAT_FLOUR'
+          then 'production:' || p_idempotency_key || ':flour'
+        else 'production:' || p_idempotency_key || ':ing:' || md5(v_input.item_code)
+      end,
+      case
+        when v_input.item_code = 'WHEAT_FLOUR'
+          then 'Flour reserved for production'
+        else 'Recipe ingredient reserved for production'
+      end
     );
 
     if v_input.item_code = 'WHEAT_FLOUR' then
