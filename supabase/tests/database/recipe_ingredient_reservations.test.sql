@@ -48,7 +48,8 @@ select lives_ok($test$
   select * from public.enqueue_production(
     '81000000-0000-4000-8000-000000000001',
     'BREAD_HOUSE', 1, 'generic-input-backfill'
-  );\n$test$, 'existing bread production continues to work after additive migration');
+  );
+$test$, 'existing bread production continues to work after additive migration');
 
 select is(
   (select count(*)::integer from public.production_job_inputs i
