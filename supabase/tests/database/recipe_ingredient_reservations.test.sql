@@ -44,12 +44,11 @@ values ('81000000-0000-4000-8000-000000000001', 100);
 insert into public.player_inventory (player_id, item_code, quantity, unit)
 values ('81000000-0000-4000-8000-000000000001', 'WHEAT_FLOUR', 4000, 'grams');
 
-select lives_ok($
+select lives_ok($test$
   select * from public.enqueue_production(
     '81000000-0000-4000-8000-000000000001',
     'BREAD_HOUSE', 1, 'generic-input-backfill'
-  );
-$, 'existing bread production continues to work after additive migration');
+  );\n$test$, 'existing bread production continues to work after additive migration');
 
 select is(
   (select count(*)::integer from public.production_job_inputs i
