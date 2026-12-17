@@ -92,7 +92,7 @@ export function createGetBakeryStateHandler({
             .select("id, recipe_code, recipe_version, status, queue_position, started_at, ready_at, completed_at")
             .eq("player_id", session.playerId)
             .in("status", ["queued", "processing", "completed"])
-            .order("created_at", { ascending: true })
+            .order("created_at", { ascending: false })
             .limit(30),
           admin.from("customer_orders")
             .select("id, product_code, quantity, reward_coins, status, created_at")
