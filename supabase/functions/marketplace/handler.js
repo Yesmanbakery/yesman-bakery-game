@@ -18,6 +18,9 @@ function reply(status, body, corsHeaders, extraHeaders = {}) {
 }
 
 function mapRpcError(error, action) {
+  const message = String(error?.message ?? "").toLowerCase();
+  if (message.includes("insufficient coins")) return [409, "insufficient_funds"];
+  if (message.includes("insufficient available item quantity")) return [409, "insufficient_marketplace_inventory"];
   if (error?.code === "22023") return [400, "invalid_marketplace_request"];
   if (error?.code === "P0002") return [404, action === "buy" ? "listing_not_found" : "marketplace_resource_not_found"];
   if (error?.code === "23505" || error?.code === "23514") return [409, "marketplace_action_unavailable"];
@@ -97,7 +100,7 @@ export function createMarketplaceHandler({
 
         const sellerIds = [...new Set((listings ?? []).map((item) => item.seller_player_id))];
         const sellersResult = sellerIds.length > 0
-          ? await admin.from("players").select("id, display_name").in("id", sellerIds)
+          ? await admin.from("players").select("id, display_name").in("id", sellerIds).eq("status", "active")
           : { data: [], error: null };
         if (sellersResult.error) throw new Error("marketplace_sellers_read_failed");
         const sellerNames = new Map((sellersResult.data ?? []).map((seller) => [seller.id, seller.display_name]));
