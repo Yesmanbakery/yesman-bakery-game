@@ -14,6 +14,8 @@ values
 insert into public.player_inventory (player_id, item_code, quantity, unit)
 values ('30000000-0000-4000-8000-000000000001', 'TEST_BREAD', 2, 'units');
 insert into public.player_inventory (player_id, item_code, quantity, unit)
+values ('30000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 1, 'units');
+insert into public.player_inventory (player_id, item_code, quantity, unit)
 values ('30000000-0000-4000-8000-000000000001', 'TEST_COOKIE', 2, 'units');
 
 insert into public.player_wallets (player_id, coins)
