@@ -64,7 +64,7 @@ test("requires a valid player session", async () => {
   const { handler } = fixture();
   assert.equal((await handler(post({ action: "publish" }, "invalid"))).status, 401);
   const expired = fixture({ session: null });
-  assert.equal((await expired.handler(post({ action: "publish" }))).status, 401);
+  assert.equal((await expired.handler(post({ action: "publish", itemCode: "BREAD_HOUSE", quantity: 1, priceCoins: 10, idempotencyKey: "expired-session" }))).status, 401);
 });
 
 test("rejects unsupported actions and invalid listing parameters before database mutation", async () => {
