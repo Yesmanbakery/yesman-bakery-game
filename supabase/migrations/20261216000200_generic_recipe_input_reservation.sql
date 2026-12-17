@@ -70,7 +70,7 @@ begin
     values (
       p_player_id, 'ingredient_reservation', 0, v_input.item_code,
       -v_input.quantity, p_job_id,
-      'production:' || p_idempotency_key || ':ingredient:' || v_input.item_code,
+      'production:' || p_idempotency_key || ':ing:' || md5(v_input.item_code),
       'Recipe ingredient reserved for production'
     );
 
