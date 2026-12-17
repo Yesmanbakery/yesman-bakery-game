@@ -2448,20 +2448,21 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const guest = makeStaff(guestDesign.coat, "#f2c86b", guestDesign.hair, undefined, guestDesign.style, true);
         // First seated customer uses the new fixed-pose GLB; the procedural model remains
         // visible as a fallback until the asset loads successfully.
-        if (seatedGuests.length === 0) {
+        const isFirstGlbGuest = seatedGuests.length === 0;
+        if (isFirstGlbGuest) {
           replaceGroupWithCharacterAsset(
             guest.group,
             "/models/guests/create-one-complete-adult-v1.glb",
-            1.45,
+            1.55,
             () => sceneDisposed
           );
         }
-        // Seat the full character rig at the cushion's true top surface.
-        // The torso base is at local Y=0.47; with 0.88 scale, Y=0.36
-        // aligns it with the padded seat at Y=0.775 without floating or clipping.
-        guest.group.position.set(tx + side * 1.28, 0.36, tz + 0.1);
+        // The GLB is a complete seated figure whose origin is normalized to its
+        // feet; place those at floor level so the pelvis rests on the chair cushion.
+        // Procedural fallback guests retain their original torso-based seat offset.
+        guest.group.position.set(tx + side * 1.28, isFirstGlbGuest ? 0 : 0.36, tz + 0.1);
         guest.group.rotation.set(0.035, side < 0 ? Math.PI / 2 : -Math.PI / 2, 0);
-        guest.group.scale.setScalar(0.88);
+        guest.group.scale.setScalar(isFirstGlbGuest ? 1 : 0.88);
         // Fold the thighs toward the table and bring the shins back down,
         // leaving both knees and shoes visible in front of the chair.
         guest.legs.forEach((leg) => { leg.rotation.x = -0.92; });
