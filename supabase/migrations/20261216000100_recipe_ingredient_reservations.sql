@@ -35,7 +35,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $function$
 begin
   if new.reserved_flour_grams > 0 then
     insert into public.production_job_inputs (job_id, item_code, quantity, unit)
@@ -44,7 +44,7 @@ begin
   end if;
   return new;
 end;
-$;
+$function$;
 
 drop trigger if exists production_jobs_capture_legacy_flour
   on public.production_jobs;
