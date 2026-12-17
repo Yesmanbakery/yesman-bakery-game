@@ -2446,6 +2446,16 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         ] as const;
         const guestDesign = guestDesigns[seatedGuests.length] ?? guestDesigns[0];
         const guest = makeStaff(guestDesign.coat, "#f2c86b", guestDesign.hair, undefined, guestDesign.style, true);
+        // First seated customer uses the new fixed-pose GLB; the procedural model remains
+        // visible as a fallback until the asset loads successfully.
+        if (seatedGuests.length === 0) {
+          replaceGroupWithCharacterAsset(
+            guest.group,
+            "/models/guests/create-one-complete-adult-v1.glb",
+            1.45,
+            () => sceneDisposed
+          );
+        }
         // Seat the full character rig at the cushion's true top surface.
         // The torso base is at local Y=0.47; with 0.88 scale, Y=0.36
         // aligns it with the padded seat at Y=0.775 without floating or clipping.
