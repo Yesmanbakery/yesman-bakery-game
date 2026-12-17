@@ -253,6 +253,4 @@ end;
 $$;
 
 
-grant execute on function public.reserve_recipe_inputs_internal(uuid, uuid, text, integer, text) to service_role;
-
 commit;
