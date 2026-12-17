@@ -211,12 +211,24 @@ export default function TelegramGame() {
       if (previous) {
         const coinDelta = bakery.wallet.coins - previous.wallet.coins;
         const flourDelta = (bakery.inventory.flourGrams - previous.inventory.flourGrams) / 1000;
-        const breadDelta = bakery.inventory.breadUnits - previous.inventory.breadUnits;
         const xpDelta = bakery.progress.totalXp - previous.progress.totalXp;
         const signed = (value: number) => `${value > 0 ? "+" : ""}${value.toLocaleString("es-CO", { maximumFractionDigits: 2 })}`;
         if (coinDelta !== 0) changes.push(`${signed(coinDelta)} monedas (saldo: ${bakery.wallet.coins.toLocaleString("es-CO")})`);
         if (flourDelta !== 0) changes.push(`${signed(flourDelta)} kg de harina (total: ${(bakery.inventory.flourGrams / 1000).toLocaleString("es-CO", { maximumFractionDigits: 2 })} kg)`);
-        if (breadDelta !== 0) changes.push(`${signed(breadDelta)} pan (inventario: ${bakery.inventory.breadUnits})`);
+        const itemCodes = new Set([
+          ...Object.keys(previous.inventory.items),
+          ...Object.keys(bakery.inventory.items),
+        ]);
+        for (const itemCode of itemCodes) {
+          const currentItem = bakery.inventory.items[itemCode];
+          const previousItem = previous.inventory.items[itemCode];
+          if ((currentItem?.unit ?? previousItem?.unit) !== "units") continue;
+          const quantity = currentItem?.quantity ?? 0;
+          const delta = quantity - (previousItem?.quantity ?? 0);
+          if (delta !== 0) {
+            changes.push(`${signed(delta)} ${productLabel(itemCode)} (inventario: ${quantity})`);
+          }
+        }
         if (xpDelta !== 0) changes.push(`${signed(xpDelta)} XP (total: ${bakery.progress.totalXp.toLocaleString("es-CO")} XP)`);
         const activeBefore = previous.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
         const activeAfter = bakery.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
