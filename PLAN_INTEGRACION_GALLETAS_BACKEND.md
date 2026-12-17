@@ -25,17 +25,30 @@ No conectar ni modificar Supabase remoto durante esta etapa. No cambiar secretos
 - La interfaz informa cada recurso descontado o ganado y los saldos/totales actualizados.
 - La demanda de galletas comparte el límite global de pedidos; no crea una cola adicional.
 
-## 3. Cambios técnicos a evaluar
+## 3. Auditoría del backend actual y cambios necesarios
 
-1. **Catálogo de recetas:** añadir un código estable, por ejemplo `COOKIES_HOME`, con versión explícita y cantidades de insumos/salida.
-2. **Inventario:** definir códigos de harina, kit y galletas; verificar unidades y conversiones para evitar mezclar kg, gramos, lotes y unidades.
-3. **Producción:** extender la operación de inicio de lote para validar y reservar todos los insumos en una transacción.
-4. **Finalización:** generar las 20 unidades solo cuando el servidor confirme que terminó el tiempo programado.
-5. **Pedidos:** permitir que un pedido identifique el producto solicitado y validar coincidencia exacta entre pedido y lote.
-6. **Entrega:** usar una única transacción para consumir inventario, cerrar el pedido y acreditar la recompensa.
-7. **Idempotencia:** impedir doble producción, doble entrega y doble recompensa tras reintentos o desconexiones.
-8. **Estado del juego:** devolver inventario, producción, pedidos, monedas y progreso desde el servidor; el cliente solo presenta esos datos.
-9. **Compatibilidad:** los perfiles existentes deben conservar harina, pan, monedas, XP, pedidos e historial. La nueva receta no debe exigir reiniciar ni migrar datos de jugador manualmente.
+La revisión del código de la rama confirma que el backend conectado todavía es específico para pan. Los siguientes puntos son brechas reales, no cambios ya implementados:
+
+- `recipe_versions` solo describe harina, costo operativo y producto de salida; no tiene una relación genérica de ingredientes complementarios.
+- `production_jobs` reserva únicamente harina (`reserved_flour_grams`) y costo operativo. No puede reservar el kit de galletas.
+- `enqueue_production` solo descuenta harina y monedas; no valida ni descuenta un kit.
+- `refresh_bakery_state` acredita el producto final como inventario en unidades, lo cual es reutilizable si se parametriza por receta.
+- `refresh_customer_orders` crea los seis pedidos iniciales y las reposiciones exclusivamente como `BREAD_HOUSE`.
+- `fulfill_customer_order` ya comprueba que la receta coincida con el producto del pedido y consume el inventario correspondiente, pero su contrato de respuesta expone `bread_after` y el cliente lo interpreta como pan.
+- `get-bakery-state` devuelve `breadUnits` como campo dedicado y también `inventory.items`, por lo que el inventario genérico ya tiene una base aprovechable.
+- `TelegramGame.tsx` muestra solo pan, etiqueta los trabajos como pan y bloquea entregas según `breadUnits`; debe pasar a leer el producto del pedido/lote y el inventario por código.
+
+### Diseño técnico recomendado (aún no aplicado)
+
+1. **Ingredientes de receta:** añadir una tabla hija versionada, por ejemplo `recipe_ingredients(recipe_code, recipe_version, item_code, quantity, unit)`. Mantener `flour_grams` temporalmente para compatibilidad de la receta de pan existente, o migrarla de forma controlada cuando las pruebas demuestren equivalencia.
+2. **Reserva de insumos:** añadir una tabla de consumos reservados por lote, por ejemplo `production_job_inputs(job_id, item_code, quantity, unit)`, o una estructura equivalente con restricciones y claves foráneas. El procedimiento de producción debe bloquear y descontar cada recurso de forma transaccional.
+3. **Catálogo de productos:** sembrar `COOKIES_HOME` y su producto de salida solo después de aprobar precio, cantidades, duración, XP y desbloqueo. No codificar valores económicos provisionales como definitivos.
+4. **Pedidos globales:** conservar el máximo de seis pedidos abiertos y el ritmo global de reposición de cuatro horas. Cambiar la selección de producto mediante una regla explícita y versionada; no crear seis pedidos extra por añadir galletas.
+5. **Entrega genérica:** conservar la validación transaccional existente y devolver `productCode`, `quantityAfter` y recompensa/saldo confirmados, evitando campos exclusivos de pan.
+6. **Estado e interfaz:** representar el inventario por `item_code`; mostrar galletas y kits sin quitar el pan. Cada lote y pedido debe mostrar el producto correcto y solo ofrecer combinaciones compatibles.
+7. **Compatibilidad:** hacer migraciones aditivas, mantener códigos y datos actuales, y comprobar jugadores antiguos sin registros de ingredientes de galletas.
+
+No conviene implementar todavía la migración: los valores económicos y la regla de mezcla de pedidos siguen sin aprobación. La estructura genérica sí puede diseñarse sin tocar datos remotos.
 
 ## 4. Pruebas obligatorias antes de habilitarlo
 
