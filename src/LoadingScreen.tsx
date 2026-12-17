@@ -2,17 +2,21 @@ import { useEffect, useState } from "react";
 import "./loading-screen.css";
 import BakeryLoading3D from "./BakeryLoading3D";
 
-type LoadingScreenProps = { caption?: string };
+type LoadingScreenProps = { caption?: string; complete?: boolean };
 
-export default function LoadingScreen({ caption = "Preparando tu panadería..." }: LoadingScreenProps) {
+export default function LoadingScreen({ caption = "Preparando tu panadería...", complete = false }: LoadingScreenProps) {
   const [progress, setProgress] = useState(8);
 
   useEffect(() => {
+    if (complete) {
+      setProgress(100);
+      return;
+    }
     const timer = window.setInterval(() => {
-      setProgress((value) => Math.min(94, value + Math.max(1, (94 - value) * 0.075)));
-    }, 180);
+      setProgress((value) => Math.min(92, value + 2));
+    }, 100);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [complete]);
 
   return (
     <main className="yb-loading" aria-label="Cargando YESMAN BAKERY">
