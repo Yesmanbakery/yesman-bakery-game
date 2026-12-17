@@ -18,8 +18,8 @@ function makeQuery(data, state, table) {
       // Only the new fulfilled-job lookup needs realistic row filtering here.
       // Other fixture rows intentionally omit ownership columns because the
       // existing tests verify that the handler applies those filters.
-      const filtersFulfilledJobs = filters.some((filter) => filter.column === "fulfilled_job_id");
-      const rows = filtersFulfilledJobs && Array.isArray(data)
+      const filtersCustomerOrders = table === "customer_orders";
+      const rows = filtersCustomerOrders && Array.isArray(data)
         ? data.filter((row) => filters.every((filter) => {
           if (filter.operator === "in") return filter.value.includes(row[filter.column]);
           return row[filter.column] === filter.value;
