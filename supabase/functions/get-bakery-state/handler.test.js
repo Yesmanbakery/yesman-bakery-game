@@ -67,6 +67,9 @@ function fixture({ session = { playerId: PLAYER }, refreshError = null, progress
       },
     ],
     player_progress: progression,
+    recipe_versions: [
+      { recipe_code: "BREAD_HOUSE", version: 1, output_item_code: "BREAD_HOUSE" },
+    ],
   };
   const admin = {
     async rpc(name, args) {
@@ -108,7 +111,7 @@ test("refreshes server-side production before reading player state", async () =>
   assert.equal(response.status, 200);
   assert.equal(state.rpcCalls[0].name, "refresh_bakery_state");
   assert.deepEqual(state.rpcCalls[0].args, { p_player_id: PLAYER });
-  assert.equal(state.reads.length, 7);
+  assert.equal(state.reads.length, 8);
 });
 
 test("returns wallet, inventory, production, orders and progression", async () => {
@@ -120,6 +123,7 @@ test("returns wallet, inventory, production, orders and progression", async () =
   assert.equal(body.inventory.breadUnits, 2);
   assert.equal(body.production.jobs.length, 1);
   assert.equal(body.production.jobs[0].status, "processing");
+  assert.equal(body.production.jobs[0].outputItemCode, "BREAD_HOUSE");
   assert.ok(!body.production.jobs.some((job) => job.id === "job-used"));
   assert.equal(body.orders.length, 1);
   assert.equal(body.orders[0].rewardCoins, 25);
