@@ -3,7 +3,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(19);
 
 select has_table('public', 'recipe_ingredients',
   'generic recipe ingredient table exists');
@@ -78,8 +78,7 @@ select throws_ok($test$
   );
 $test$, '23514', null, 'reservation unit must be supported');
 
-
--- A non-flour recipe proves the reservation path is no longer flour-specific.
+-- A recipe with two non-flour ingredients proves that all inputs are reserved.
 insert into public.recipe_versions (
   recipe_code, version, output_item_code, output_quantity,
   flour_grams, operating_cost_coins, duration_seconds
@@ -89,62 +88,85 @@ values ('TEST_MULTI_INPUT', 1, 'TEST_COOKIE', 12, 0, 8, 60);
 insert into public.recipe_ingredients (
   recipe_code, recipe_version, item_code, quantity, unit
 )
-values ('TEST_MULTI_INPUT', 1, 'COOKIE_SUGAR', 250, 'grams');
+values
+  ('TEST_MULTI_INPUT', 1, 'COOKIE_BUTTER', 100, 'grams'),
+  ('TEST_MULTI_INPUT', 1, 'COOKIE_SUGAR', 250, 'grams');
 
 insert into public.player_inventory (player_id, item_code, quantity, unit)
-values ('81000000-0000-4000-8000-000000000001', 'COOKIE_SUGAR', 500, 'grams');
+values
+  ('81000000-0000-4000-8000-000000000001', 'COOKIE_BUTTER', 200, 'grams'),
+  ('81000000-0000-4000-8000-000000000001', 'COOKIE_SUGAR', 500, 'grams');
 
 select lives_ok($test$
   select * from public.enqueue_production(
     '81000000-0000-4000-8000-000000000001',
-    'TEST_MULTI_INPUT', 1, 'generic-sugar-input'
+    'TEST_MULTI_INPUT', 1, 'generic-two-inputs'
   );
-$test$, 'generic recipe can reserve a non-flour ingredient');
+$test$, 'generic recipe can reserve two non-flour ingredients');
 
 select is(
   (select quantity from public.player_inventory
    where player_id = '81000000-0000-4000-8000-000000000001'
      and item_code = 'COOKIE_SUGAR'),
   250::bigint,
-  'generic ingredient inventory is reduced by the configured recipe amount'
+  'sugar inventory is reduced by the configured recipe amount'
+);
+
+select is(
+  (select quantity from public.player_inventory
+   where player_id = '81000000-0000-4000-8000-000000000001'
+     and item_code = 'COOKIE_BUTTER'),
+  100::bigint,
+  'butter inventory is reduced by the configured recipe amount'
 );
 
 select is(
   (select count(*)::integer from public.production_job_inputs i
    join public.production_jobs j on j.id = i.job_id
    where j.player_id = '81000000-0000-4000-8000-000000000001'
-     and j.idempotency_key = 'generic-sugar-input'
-     and i.item_code = 'COOKIE_SUGAR' and i.quantity = 250 and i.unit = 'grams'),
-  1,
-  'generic production input reservation is recorded against the job'
+     and j.idempotency_key = 'generic-two-inputs'),
+  2,
+  'both generic input reservations are recorded against the production job'
 );
 
 select is(
   (select count(*)::integer from public.economy_ledger
    where player_id = '81000000-0000-4000-8000-000000000001'
      and operation_type = 'ingredient_reservation'
-     and item_code = 'COOKIE_SUGAR'
-     and quantity_delta = -250),
-  1,
-  'generic ingredient reservation is recorded in the economy ledger'
+     and item_code in ('COOKIE_BUTTER', 'COOKIE_SUGAR')
+     and quantity_delta < 0),
+  2,
+  'each generic ingredient reservation is recorded in the economy ledger'
 );
 
 insert into public.players (id, telegram_user_id, status)
 values ('81000000-0000-4000-8000-000000000002', '8100000000000000002', 'active');
 insert into public.player_wallets (player_id, coins)
 values ('81000000-0000-4000-8000-000000000002', 100);
+-- Butter sorts before sugar. The second ingredient is deliberately absent,
+-- so the test verifies rollback of the first ingredient reservation.
+insert into public.player_inventory (player_id, item_code, quantity, unit)
+values ('81000000-0000-4000-8000-000000000002', 'COOKIE_BUTTER', 100, 'grams');
 
 select throws_ok($test$
   select * from public.enqueue_production(
     '81000000-0000-4000-8000-000000000002',
-    'TEST_MULTI_INPUT', 1, 'missing-sugar-input'
+    'TEST_MULTI_INPUT', 1, 'missing-second-input'
   );
-$test$, '23514', null, 'generic production rejects a missing required ingredient');
+$test$, '23514', null, 'generic production rejects a missing later ingredient');
+
+select is(
+  (select quantity from public.player_inventory
+   where player_id = '81000000-0000-4000-8000-000000000002'
+     and item_code = 'COOKIE_BUTTER'),
+  100::bigint,
+  'failed multi-ingredient reservation rolls back the earlier ingredient deduction'
+);
 
 select is(
   (select count(*)::integer from public.production_jobs
    where player_id = '81000000-0000-4000-8000-000000000002'
-     and idempotency_key = 'missing-sugar-input'),
+     and idempotency_key = 'missing-second-input'),
   0,
   'failed generic ingredient reservation leaves no production job behind'
 );
