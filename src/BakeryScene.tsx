@@ -2654,19 +2654,21 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         lastPinchDistance = nextDistance;
         return;
       }
-      // One-finger / mouse dragging pans the camera instead of rotating the diorama.
+      // One-finger / mouse dragging orbits the bakery so every side of the
+      // seated customers and their clothing can be inspected.
       const camera = cameraRef.current;
       if (camera) {
-        const direction = new THREE.Vector3();
-        camera.getWorldDirection(direction);
-        const right = new THREE.Vector3().crossVectors(direction, new THREE.Vector3(0, 1, 0)).normalize();
-        const forward = direction.clone();
-        forward.y = 0;
-        forward.normalize();
-        const scale = camera.position.distanceTo(cameraTarget) / Math.max(1, container.clientHeight) * 1.25;
-        const shift = right.multiplyScalar(-dx * scale).add(forward.multiplyScalar(dy * scale));
-        camera.position.add(shift);
-        cameraTarget.add(shift);
+        const offset = camera.position.clone().sub(cameraTarget);
+        const spherical = new THREE.Spherical().setFromVector3(offset);
+        spherical.theta -= dx * 0.006;
+        spherical.phi = THREE.MathUtils.clamp(
+          spherical.phi - dy * 0.006,
+          0.06,
+          Math.PI - 0.06
+        );
+        camera.position.copy(cameraTarget).add(
+          new THREE.Vector3().setFromSpherical(spherical)
+        );
         camera.lookAt(cameraTarget);
       }
     };
