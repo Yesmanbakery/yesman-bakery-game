@@ -1,0 +1,129 @@
+-- YESMAN BAKERY — read-only economy reconciliation diagnostics
+-- Run only against a LOCAL disposable Supabase development database.
+-- This file contains SELECT statements only; it does not modify game data.
+-- Do not point this script at production or a live player database without explicit approval.
+
+begin;
+set transaction read only;
+
+-- 1. Wallet balance versus the sum of monetary ledger entries.
+select
+  p.id as player_id,
+  coalesce(w.coins, 0) as wallet_coins,
+  coalesce(sum(l.amount_coins), 0) as ledger_coins,
+  coalesce(w.coins, 0) - coalesce(sum(l.amount_coins), 0) as difference
+from public.players p
+left join public.player_wallets w on w.player_id = p.id
+left join public.economy_ledger l on l.player_id = p.id
+group by p.id, w.coins
+having coalesce(w.coins, 0) <> coalesce(sum(l.amount_coins), 0)
+order by p.id;
+
+-- 2. Monetary ledger totals by operation type.
+-- Inventory-only movements normally have amount_coins = 0.
+select
+  operation_type,
+  count(*) as entries,
+  sum(amount_coins) as net_coins,
+  sum(quantity_delta) filter (where quantity_delta is not null) as net_item_quantity_delta
+from public.economy_ledger
+group by operation_type
+order by operation_type;
+
+-- 3. Inventory quantity versus the sum of ledger quantity deltas by item.
+-- Any returned row needs investigation before treating the inventory as reconciled.
+select
+  i.player_id,
+  i.item_code,
+  i.unit,
+  i.quantity as inventory_quantity,
+  coalesce(sum(l.quantity_delta), 0) as ledger_quantity,
+  i.quantity - coalesce(sum(l.quantity_delta), 0) as difference
+from public.player_inventory i
+left join public.economy_ledger l
+  on l.player_id = i.player_id
+ and l.item_code = i.item_code
+group by i.player_id, i.item_code, i.unit, i.quantity
+having i.quantity <> coalesce(sum(l.quantity_delta), 0)
+order by i.player_id, i.item_code;
+
+-- 4. Ledger item balances for items that have ledger activity but no inventory row.
+select
+  l.player_id,
+  l.item_code,
+  sum(l.quantity_delta) as ledger_quantity,
+  count(*) as entries
+from public.economy_ledger l
+left join public.player_inventory i
+  on i.player_id = l.player_id
+ and i.item_code = l.item_code
+where l.item_code is not null
+  and i.player_id is null
+group by l.player_id, l.item_code
+having sum(l.quantity_delta) <> 0
+order by l.player_id, l.item_code;
+
+-- 5. Fulfilled orders versus their sale-revenue ledger entries.
+select
+  o.id as order_id,
+  o.player_id,
+  o.reward_coins,
+  count(l.id) as sale_entries,
+  coalesce(sum(l.amount_coins), 0) as recorded_sale_coins
+from public.customer_orders o
+left join public.economy_ledger l
+  on l.player_id = o.player_id
+ and l.reference_id = o.id
+ and l.operation_type = 'sale_revenue'
+where o.status = 'fulfilled'
+group by o.id, o.player_id, o.reward_coins
+having count(l.id) <> 1
+    or coalesce(sum(l.amount_coins), 0) <> o.reward_coins
+order by o.player_id, o.id;
+
+-- 6. Production jobs versus their operating-cost ledger entries.
+select
+  j.id as job_id,
+  j.player_id,
+  j.reserved_operating_cost_coins,
+  count(l.id) as operating_entries,
+  coalesce(sum(l.amount_coins), 0) as recorded_operating_coins
+from public.production_jobs j
+left join public.economy_ledger l
+  on l.player_id = j.player_id
+ and l.reference_id = j.id
+ and l.operation_type = 'operating_cost'
+where j.status in ('queued', 'processing', 'completed', 'cancelled')
+group by j.id, j.player_id, j.reserved_operating_cost_coins
+having count(l.id) <> 1
+    or coalesce(sum(l.amount_coins), 0) <> -j.reserved_operating_cost_coins
+order by j.player_id, j.id;
+
+-- 7. Production job input reservations versus their ingredient ledger entries.
+select
+  j.id as job_id,
+  j.player_id,
+  i.item_code,
+  i.unit,
+  i.quantity as recorded_input_quantity,
+  coalesce(sum(l.quantity_delta), 0) as ledger_input_quantity
+from public.production_jobs j
+join public.production_job_inputs i on i.job_id = j.id
+left join public.economy_ledger l
+  on l.player_id = j.player_id
+ and l.reference_id = j.id
+ and l.item_code = i.item_code
+ and l.operation_type = 'ingredient_reservation'
+group by j.id, j.player_id, i.item_code, i.unit, i.quantity
+having coalesce(sum(l.quantity_delta), 0) <> -i.quantity
+order by j.player_id, j.id, i.item_code;
+
+-- 8. Idempotency key collisions should be impossible under the current unique constraint.
+-- This query is a defensive check in case constraints changed or data was imported.
+select player_id, idempotency_key, count(*) as entries
+from public.economy_ledger
+group by player_id, idempotency_key
+having count(*) > 1
+order by player_id, idempotency_key;
+
+rollback;
