@@ -470,3 +470,10 @@ body{background:radial-gradient(ellipse at 50% -12%,#ffbd78 0,#f36d63 38%,#4c477
 .play-progress-label{display:block;margin-top:7px;text-align:right;color:#f6dcae;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
 @keyframes yesman-guide-pulse{0%,100%{transform:translateY(0);box-shadow:0 0 0 4px #f4cb6125,0 7px 16px #e7b84a35}50%{transform:translateY(-2px);box-shadow:0 0 0 7px #f4cb6145,0 10px 22px #e7b84a65}}
 @media(prefers-reduced-motion:reduce){.play-guided-action{animation:none}.bake-track i{transition:none}}
+
+
+/* La navegación mantiene la sección activa visible después del tutorial. */
+.play-tabs button.selected{background:linear-gradient(180deg,#f8d66f 0%,#eab94d 100%);color:#432817;box-shadow:inset 0 0 0 2px #fff0b4,0 0 0 2px #e8b94e66,0 4px 12px #3a241b35}
+.play-tabs button.selected small{color:#432817;font-weight:900}
+.play-tabs button.selected::after{content:"";position:absolute;left:25%;right:25%;bottom:3px;height:3px;border-radius:99px;background:#fff2bd}
+.play-tabs button{position:relative}
