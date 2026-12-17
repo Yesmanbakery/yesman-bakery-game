@@ -39,7 +39,8 @@ export default function LoadingScreen({ caption = "Preparando tu panadería...",
         <div className="yb-loading-footer">
           <div className="yb-loading-message"><span className="yb-oven-dot" />{caption}</div>
           <div className="yb-progress-track" role="progressbar" aria-label="Preparando el juego" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
-            <span style={{ width: progress + "%" }} />
+            <span className="yb-progress-fill" style={{ width: progress + "%" }} />
+            <strong className="yb-progress-label">{Math.round(progress)}%</strong>
           </div>
           <div className="yb-loading-note"><span>HARINA</span><i>✦</i><span>HORNO</span><i>✦</i><span>ILUSIÓN</span></div>
         </div>
