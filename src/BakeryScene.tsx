@@ -2457,11 +2457,15 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
             () => sceneDisposed
           );
         }
-        // The GLB is a complete seated figure whose origin is normalized to its
-        // feet; place those at floor level so the pelvis rests on the chair cushion.
-        // Procedural fallback guests retain their original torso-based seat offset.
-        guest.group.position.set(tx + side * 1.28, isFirstGlbGuest ? 0 : 0.36, tz + 0.1);
-        guest.group.rotation.set(0.035, side < 0 ? Math.PI / 2 : -Math.PI / 2, 0);
+        // The GLB is a complete seated pose: lift its feet above floor level and
+        // shift it toward the table so the pelvis clears the backrest and sits over
+        // the front half of the cushion. Procedural guests keep their original placement.
+        guest.group.position.set(
+          tx + side * (isFirstGlbGuest ? 1.08 : 1.28),
+          isFirstGlbGuest ? 0.28 : 0.36,
+          tz + 0.1
+        );
+        guest.group.rotation.set(0, side < 0 ? Math.PI / 2 : -Math.PI / 2, 0);
         guest.group.scale.setScalar(isFirstGlbGuest ? 1 : 0.88);
         // Fold the thighs toward the table and bring the shins back down,
         // leaving both knees and shoes visible in front of the chair.
