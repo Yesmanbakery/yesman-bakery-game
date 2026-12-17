@@ -2436,7 +2436,16 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         chair.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         chair.scale.set(1.06, 1, 1.06);
         world.add(chair); chairs.push(chair);
-        const guest = makeStaff(side < 0 ? "#8d82d7" : "#f08d70", "#f2c86b", side < 0 ? "#4c3441" : "#49352b", undefined, side < 0 ? 1 : 2, true);
+        // Four coordinated civilian designs prevent the café from showing cloned pairs.
+        // Each guest keeps the same fully modeled body, face, hands, hair and articulated limbs.
+        const guestDesigns = [
+          { coat: "#8d82d7", hair: "#4c3441", style: 0 },
+          { coat: "#f08d70", hair: "#49352b", style: 1 },
+          { coat: "#6eaa92", hair: "#6b4734", style: 2 },
+          { coat: "#5d91c9", hair: "#303846", style: 1 },
+        ] as const;
+        const guestDesign = guestDesigns[seatedGuests.length] ?? guestDesigns[0];
+        const guest = makeStaff(guestDesign.coat, "#f2c86b", guestDesign.hair, undefined, guestDesign.style, true);
         // Seat the full character rig at the cushion's true top surface.
         // The torso base is at local Y=0.47; with 0.88 scale, Y=0.36
         // aligns it with the padded seat at Y=0.775 without floating or clipping.
