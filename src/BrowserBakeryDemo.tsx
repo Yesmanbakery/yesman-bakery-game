@@ -5,10 +5,10 @@ import "./browser-demo.css";
 type Save = {
   coins: number; flour: number; bread: number; cookies: number; cookieKits: number; xp: number;
   ovenLevel: number; readyAt: number | null; readyProductCode: "BREAD_HOUSE" | "COOKIES_HOME" | null;
-  sold: number; baked: number; cookiesBaked: number; claimedMissions: string[];
+  sold: number; baked: number; cookiesBaked: number; cookieGuideCompleted: boolean; claimedMissions: string[];
 };
 const KEY = "yesman-bakery-playtest-v2";
-const INITIAL: Save = { coins: 120, flour: 12, bread: 0, cookies: 0, cookieKits: 0, xp: 0, ovenLevel: 1, readyAt: null, readyProductCode: null, sold: 0, baked: 0, cookiesBaked: 0, claimedMissions: [] };
+const INITIAL: Save = { coins: 120, flour: 12, bread: 0, cookies: 0, cookieKits: 0, xp: 0, ovenLevel: 1, readyAt: null, readyProductCode: null, sold: 0, baked: 0, cookiesBaked: 0, cookieGuideCompleted: false, claimedMissions: [] };
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 function readSave(): Save {
   try {
@@ -24,6 +24,7 @@ function readSave(): Save {
       readyAt: typeof v.readyAt === "number" && Number.isFinite(v.readyAt) ? v.readyAt : null,
       readyProductCode: v.readyProductCode === "COOKIES_HOME" ? "COOKIES_HOME" : (typeof v.readyAt === "number" ? "BREAD_HOUSE" : null),
       sold: number(v.sold, 0), baked: number(v.baked, 0), cookiesBaked: number(v.cookiesBaked, 0),
+      cookieGuideCompleted: typeof v.cookieGuideCompleted === "boolean" ? v.cookieGuideCompleted : number(v.cookiesBaked, 0) > 0 || number(v.cookies, 0) >= 20 || number(v.cookieKits, 0) > 0,
       claimedMissions: Array.isArray(v.claimedMissions) ? v.claimedMissions.filter((id): id is string => typeof id === "string" && ["first-bake", "three-orders", "oven-upgrade"].includes(id)) : [],
     };
   } catch { return INITIAL; }
@@ -71,7 +72,8 @@ export default function BrowserBakeryDemo() {
     : (game.ovenLevel > 1 ? 15 : 20);
   const progress = game.readyAt === null ? 0 : clamp(((duration * 1000 - Math.max(0, game.readyAt - now)) / (duration * 1000)) * 100, 0, 100);
   const cookieProduction = game.readyAt !== null && game.readyProductCode === "COOKIES_HOME";
-  const cookieGuideStep = cookieProduction ? "baking"
+  const showCookieGuide = !game.cookieGuideCompleted;
+  const cookieGuideStep = !showCookieGuide ? "done" : cookieProduction ? "baking"
     : game.cookies >= 20 ? "deliver"
     : game.cookieKits < 1 ? (tab === "home" ? "choose" : tab === "workshop" ? "go-shop" : "buy-kit")
     : game.flour < 1 ? (tab === "home" ? "choose" : tab === "workshop" ? "go-shop" : "buy-flour")
@@ -126,6 +128,7 @@ export default function BrowserBakeryDemo() {
     setGame(g => ({
       ...g, bread: isCookies ? g.bread : g.bread - 1, cookies: isCookies ? g.cookies - 20 : g.cookies,
       coins: g.coins + 25, xp: g.xp + 10, sold: g.sold + 1,
+      cookieGuideCompleted: isCookies ? true : g.cookieGuideCompleted,
     }));
     const nextXp = game.xp + 10;
     const levelUp = Math.floor(nextXp / 100) > Math.floor(game.xp / 100);
@@ -168,12 +171,12 @@ export default function BrowserBakeryDemo() {
     <section className="play-xp"><div><b>Tu progreso</b><strong>{game.xp} XP</strong></div><div className="play-track"><i style={{width: xpInLevel + "%"}}/></div><small>{xpInLevel}/100 XP para el siguiente nivel</small></section>
     <section className="play-scene"><div className="play-scene-label"><span>✦ TU PRIMER LOCAL</span><span className="play-open">● ABIERTA</span></div><BakeryScene isBaking={game.readyAt !== null} hasFreshBread={game.bread > 0} deliveredOrders={game.sold} breadCount={game.bread}/><div className="play-scene-caption">HORNEADO FRESCO, TODOS LOS DÍAS</div></section>
     <div className="play-notice" role="status" aria-live="polite" aria-atomic="true">✦ {notice}</div>
-    <nav className="play-tabs"><button className={(tab==="home"?"selected":"") + guided("deliver")} onClick={()=>setTab("home")}>⌂<small>Panadería</small>{cookieGuideStep==="deliver"&&<em className="play-step-hint">SIGUIENTE</em>}</button><button className={(tab==="workshop"?"selected":"") + guided("return-workshop")} onClick={()=>setTab("workshop")}>♨<small>Obrador</small>{cookieGuideStep==="return-workshop"&&<em className="play-step-hint">SIGUIENTE</em>}</button><button className={(tab==="shop"?"selected":"") + guided("go-shop")} onClick={()=>setTab("shop")}>▧<small>Almacén</small>{cookieGuideStep==="go-shop"&&<em className="play-step-hint">SIGUIENTE</em>}</button></nav>
+    <nav className="play-tabs"><button className={tab==="home"?"selected":""} onClick={()=>setTab("home")}>⌂<small>Panadería</small>{showCookieGuide&&cookieGuideStep==="deliver"&&<em className="play-step-hint">SIGUIENTE</em>}</button><button className={tab==="workshop"?"selected":""} onClick={()=>setTab("workshop")}>♨<small>Obrador</small>{showCookieGuide&&cookieGuideStep==="return-workshop"&&<em className="play-step-hint">SIGUIENTE</em>}</button><button className={tab==="shop"?"selected":""} onClick={()=>setTab("shop")}>▧<small>Almacén</small>{showCookieGuide&&cookieGuideStep==="go-shop"&&<em className="play-step-hint">SIGUIENTE</em>}</button></nav>
     {tab==="home" && <section className="play-panel"><div className="play-panel-heading"><div><small>GESTIONA TU NEGOCIO</small><h2>¡Manos a la masa!</h2></div><span>GESTIÓN</span></div><div className="play-action-grid">
       <button onClick={() => openWorkshop("bread")} className="play-action main-action"><span>🥖</span><b>Preparar pan</b><small>2 kg harina · 8 monedas</small></button>
-      <button onClick={() => openWorkshop("cookies")} className={"play-action" + guided("choose")}><span>🍪</span><b>Preparar galletas</b><small>1 kg + 1 kit · 8 monedas</small>{cookieGuideStep==="choose"&&<small className="play-step-hint">SIGUIENTE PASO</small>}</button>
+      <button onClick={() => openWorkshop("cookies")} className={"play-action" + guided("choose")}><span>🍪</span><b>Preparar galletas</b><small>1 kg + 1 kit · 8 monedas</small>{showCookieGuide&&cookieGuideStep==="choose"&&<small className="play-step-hint">SIGUIENTE PASO</small>}</button>
       <button onClick={() => deliverOrder("bread")} className="play-action"><span>🛍️</span><b>Entregar pan</b><small>+25 monedas</small></button>
-      <button onClick={() => deliverOrder("cookies")} className={"play-action" + guided("deliver")}><span>📦</span><b>Entregar galletas</b><small>20 unidades · +25 monedas</small>{cookieGuideStep==="deliver"&&<small className="play-step-hint">ENTREGA AQUÍ</small>}</button>
+      <button onClick={() => deliverOrder("cookies")} className={"play-action" + guided("deliver")}><span>📦</span><b>Entregar galletas</b><small>20 unidades · +25 monedas</small>{showCookieGuide&&cookieGuideStep==="deliver"&&<small className="play-step-hint">ENTREGA AQUÍ</small>}</button>
     </div><div className="play-subheading"><b>Misiones del panadero</b><small>OBJETIVOS</small></div><div className="play-delivery-counter">Pedidos entregados en total: <b>{game.sold}</b></div>{mission.map((m,i)=><div className="play-mission" key={m.id}><span className={m.done?"mission-done":"mission-icon"}>{m.done?"✓":i===0?"🥖":i===1?"📦":"🔥"}</span><div><b>{m.label}</b><small>Progreso: {m.progress}/{m.target} · Recompensa: {m.reward} XP</small></div>{m.claimed?<strong>COBRADA</strong>:m.done?<button className="mission-claim" onClick={()=>claimMission(m.id)}>COBRAR</button>:<strong>EN CURSO</strong>}</div>)}</section>}
     {tab==="workshop" && <section className="play-panel">
       <div className="play-panel-heading"><div><small>PRODUCCIÓN ARTESANAL</small><h2>El obrador</h2></div><span>{activeRecipe==="cookies"?"RECETA 02":"RECETA 01"}</span></div>
@@ -187,11 +190,11 @@ export default function BrowserBakeryDemo() {
         : <div className="play-recipe-cost"><b>Receta por lote</b><span>1 pan · 2 kg harina · 8 monedas de operación · 5 min de referencia</span><small>Venta del lote: 25 monedas · Resultado recurrente estimado: +7 monedas</small></div>}
       {game.readyAt!==null
         ? <><div className="play-bake-row"><b>{game.readyProductCode==="COOKIES_HOME"?"Preparando tus galletas…":"Horneando tu pan…"}</b><strong>{remaining}s</strong></div><div className="play-track bake-track" role="progressbar" aria-label="Progreso de producción" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}><i style={{width:progress+"%"}}/></div><small className="play-progress-label">{Math.round(progress)}% completado</small></>
-        : <button className={"play-primary" + (activeRecipe==="cookies" ? guided("start") : "")} disabled={activeRecipe==="cookies"?(game.flour<1||game.cookieKits<1||game.coins<8):(game.flour<2||game.coins<8)} onClick={()=>startBake(activeRecipe)}> {activeRecipe==="cookies"?"🍪 Iniciar producción de galletas":"🥐 Iniciar producción de pan"}{activeRecipe==="cookies"&&cookieGuideStep==="start"&&<span className="play-step-hint">TOCA AQUÍ</span>}</button>}
+        : <button className={"play-primary" + (activeRecipe==="cookies" ? guided("start") : "")} disabled={activeRecipe==="cookies"?(game.flour<1||game.cookieKits<1||game.coins<8):(game.flour<2||game.coins<8)} onClick={()=>startBake(activeRecipe)}> {activeRecipe==="cookies"?"🍪 Iniciar producción de galletas":"🥐 Iniciar producción de pan"}{activeRecipe==="cookies"&&showCookieGuide&&cookieGuideStep==="start"&&<span className="play-step-hint">TOCA AQUÍ</span>}</button>}
       <button className="play-secondary" onClick={()=>setTab("home")}>Volver a la panadería</button>
     </section>}
-    {tab==="shop" && <section className="play-panel"><div className="play-panel-heading"><div><small>ABASTECIMIENTO</small><h2>Almacén y equipo</h2></div><span>TIENDA</span></div><div className="play-store-item"><span>🌾</span><div><b>Harina de trigo</b><small>1 kg para tus recetas</small></div><button className={cookieGuideStep==="buy-flour" ? "play-guided-action" : ""} aria-label="Comprar 1 kg de harina por 5 monedas" disabled={game.coins<5} onClick={buyFlour}>{cookieGuideStep==="buy-flour"?"COMPRAR HARINA":<>5 <span className="store-price-coin" aria-hidden="true">🪙</span></>}</button></div>
-    <div className="play-store-item"><span>🍪</span><div><b>Kit de ingredientes para galletas</b><small>Azúcar, grasa, huevo, vainilla y sal · En inventario: {game.cookieKits}</small></div><button className={cookieGuideStep==="buy-kit" ? "play-guided-action" : ""} aria-label="Comprar un kit de ingredientes por 5 monedas" disabled={game.coins<5} onClick={buyCookieKit}>{cookieGuideStep==="buy-kit"?"COMPRAR KIT":<>5 <span className="store-price-coin" aria-hidden="true">🪙</span></>}</button></div><div className="play-store-item"><span>🔥</span><div><b>Horno eficiente I</b><small>Reduce el tiempo de producción de prueba</small></div><button aria-label={game.ovenLevel>1?"Horno ya comprado":"Mejorar horno por 50 monedas"} disabled={game.ovenLevel>1} onClick={upgradeOven}>{game.ovenLevel>1?"COMPRADO":<>50 <span className="store-price-coin" aria-hidden="true">🪙</span></>}</button></div><div className="play-small-note">Las velocidades y precios de esta demo son valores de prueba; no representan el balance definitivo del juego.</div></section>}
+    {tab==="shop" && <section className="play-panel"><div className="play-panel-heading"><div><small>ABASTECIMIENTO</small><h2>Almacén y equipo</h2></div><span>TIENDA</span></div><div className="play-store-item"><span>🌾</span><div><b>Harina de trigo</b><small>1 kg para tus recetas</small></div><button className={showCookieGuide&&cookieGuideStep==="buy-flour" ? "play-guided-action" : ""} aria-label="Comprar 1 kg de harina por 5 monedas" disabled={game.coins<5} onClick={buyFlour}>5 <span className="store-price-coin" aria-hidden="true">🪙</span></button></div>
+    <div className="play-store-item"><span>🍪</span><div><b>Kit de ingredientes para galletas</b><small>Azúcar, grasa, huevo, vainilla y sal · En inventario: {game.cookieKits}</small></div><button className={showCookieGuide&&cookieGuideStep==="buy-kit" ? "play-guided-action" : ""} aria-label="Comprar un kit de ingredientes por 5 monedas" disabled={game.coins<5} onClick={buyCookieKit}>5 <span className="store-price-coin" aria-hidden="true">🪙</span></button></div><div className="play-store-item"><span>🔥</span><div><b>Horno eficiente I</b><small>Reduce el tiempo de producción de prueba</small></div><button aria-label={game.ovenLevel>1?"Horno ya comprado":"Mejorar horno por 50 monedas"} disabled={game.ovenLevel>1} onClick={upgradeOven}>{game.ovenLevel>1?"COMPRADO":<>50 <span className="store-price-coin" aria-hidden="true">🪙</span></>}</button></div><div className="play-small-note">Las velocidades y precios de esta demo son valores de prueba; no representan el balance definitivo del juego.</div></section>}
     <footer className="play-footer">YESMAN BAKERY · HECHO PARA CRECER <span>✦</span><button onClick={()=>setShowReset(true)}>Reiniciar demo</button></footer>
     {showReset && <div className="play-modal-backdrop" role="presentation"><div className="play-modal" role="dialog" aria-modal="true" aria-labelledby="reset-title"><h2 id="reset-title">¿Empezar de nuevo?</h2><p>Se borrará el progreso local de esta demo en este navegador.</p><div><button onClick={()=>setShowReset(false)}>Cancelar</button><button className="confirm-reset" onClick={reset}>Reiniciar</button></div></div></div>}
   </main>;
