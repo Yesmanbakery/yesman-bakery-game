@@ -11,7 +11,7 @@ function makeQuery(data, state, table) {
     select(columns) { state.reads.push({ table, columns }); return query; },
     eq(column, value) { filters.push({ column, value, operator: "eq" }); state.filters.push({ table, column, value }); return query; },
     in(column, value) { filters.push({ column, value, operator: "in" }); state.filters.push({ table, column, value }); return query; },
-    order() { return query; },
+    order(column, options) { state.orders.push({ table, column, ascending: options?.ascending }); return query; },
     limit() { return query; },
     maybeSingle: async () => ({ data, error: null }),
     then(resolve, reject) {
@@ -32,7 +32,7 @@ function makeQuery(data, state, table) {
 }
 
 function fixture({ session = { playerId: PLAYER }, refreshError = null, progression = { level: 2, total_xp: 120 } } = {}) {
-  const state = { rpcCalls: [], reads: [], filters: [] };
+  const state = { rpcCalls: [], reads: [], filters: [], orders: [] };
   const data = {
     players: { telegram_username: "panadero", display_name: "Mi Panadería" },
     player_wallets: { coins: 112 },
@@ -111,6 +111,9 @@ test("refreshes server-side production before reading player state", async () =>
   assert.equal(response.status, 200);
   assert.equal(state.rpcCalls[0].name, "refresh_bakery_state");
   assert.deepEqual(state.rpcCalls[0].args, { p_player_id: PLAYER });
+  assert.deepEqual(state.orders.find((entry) => entry.table === "production_jobs"), {
+    table: "production_jobs", column: "created_at", ascending: false,
+  });
   assert.equal(state.reads.length, 8);
 });
 
