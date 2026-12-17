@@ -56,12 +56,12 @@ function fixture({ session = { playerId: PLAYER }, refreshError = null, progress
     ],
     customer_orders: [
       {
-        id: "order-1", product_code: "BREAD_HOUSE", quantity: 1,
+        id: "order-1", player_id: PLAYER, product_code: "BREAD_HOUSE", quantity: 1,
         reward_coins: 25, status: "open", fulfilled_job_id: null,
         created_at: "2026-12-11T09:00:00.000Z",
       },
       {
-        id: "order-old", product_code: "BREAD_HOUSE", quantity: 1,
+        id: "order-old", player_id: PLAYER, product_code: "BREAD_HOUSE", quantity: 1,
         reward_coins: 25, status: "fulfilled", fulfilled_job_id: "job-used",
         created_at: "2026-12-10T09:00:00.000Z",
       },
