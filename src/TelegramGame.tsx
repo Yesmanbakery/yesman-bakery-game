@@ -80,6 +80,13 @@ function productionStatusLabel(status: unknown): string {
   return "Estado pendiente";
 }
 
+function productLabel(productCode: unknown): string {
+  const code = String(productCode ?? "").toUpperCase();
+  if (code === "BREAD_HOUSE") return "pan";
+  if (code === "COOKIES_HOME") return "galletas";
+  return code.replace(/_/g, " ").toLowerCase() || "producto";
+}
+
 export default function TelegramGame() {
   const [view, setView] = useState<ViewState>({ status: "loading" });
   const [busy, setBusy] = useState(false);
@@ -123,10 +130,21 @@ export default function TelegramGame() {
             ? bakery.production.jobs.filter((job) => job.status === "completed" && !previous.production.jobs.some((oldJob) => oldJob.id === job.id && oldJob.status === "completed"))
             : [];
           if (newlyCompleted.length > 0 && previous) {
-            const breadDelta = bakery.inventory.breadUnits - previous.inventory.breadUnits;
             const xpDelta = bakery.progress.totalXp - previous.progress.totalXp;
             const parts = [`${newlyCompleted.length} lote${newlyCompleted.length === 1 ? "" : "s"} terminado${newlyCompleted.length === 1 ? "" : "s"}`];
-            if (breadDelta !== 0) parts.push(`${breadDelta > 0 ? "+" : ""}${breadDelta} pan (inventario: ${bakery.inventory.breadUnits})`);
+            const completedProductCodes = [...new Set(newlyCompleted.map((job) =>
+              String(job.outputItemCode ?? job.recipeCode ?? "BREAD_HOUSE"),
+            ))];
+            for (const productCode of completedProductCodes) {
+              const quantity = bakery.inventory.items[productCode]?.quantity
+                ?? (productCode === "BREAD_HOUSE" ? bakery.inventory.breadUnits : 0);
+              const previousQuantity = previous.inventory.items[productCode]?.quantity
+                ?? (productCode === "BREAD_HOUSE" ? previous.inventory.breadUnits : 0);
+              const delta = quantity - previousQuantity;
+              if (delta !== 0) {
+                parts.push(`${delta > 0 ? "+" : ""}${delta} ${productLabel(productCode)} (inventario: ${quantity})`);
+              }
+            }
             if (xpDelta !== 0) parts.push(`${xpDelta > 0 ? "+" : ""}${xpDelta} XP (total: ${bakery.progress.totalXp} XP)`);
             const activeBefore = previous.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
             const activeAfter = bakery.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
@@ -334,7 +352,7 @@ export default function TelegramGame() {
                 <div className="tg-list-row">
                   <span>🥐</span>
                   <div className="tg-job-copy">
-                    <strong>{String(job.recipeCode ?? "Lote de pan")}</strong>
+                    <strong>Lote de {productLabel(job.outputItemCode ?? job.recipeCode ?? "BREAD_HOUSE")}</strong>
                     <small>{productionStatusLabel(status)}{status === "queued" && job.queuePosition ? ` · Puesto ${String(job.queuePosition)}` : ""}</small>
                   </div>
                   {status === "processing" && hasTiming && <b className="tg-countdown">{formatRemaining(remaining)}</b>}
@@ -357,10 +375,20 @@ export default function TelegramGame() {
           : bakery.orders.map((order) => (
             <div className="tg-order" key={order.id}>
               <div className="tg-list-row"><span>🛍️</span><div><strong>{order.productCode} × {order.quantity}</strong><small>Recompensa: {order.rewardCoins} monedas</small></div></div>
-              {completedJobs.length > 0 && <div className="tg-order-actions">{completedJobs.map((job) => <button className="tg-secondary" key={String(job.id)} disabled={busy || bakery.inventory.breadUnits < order.quantity} onClick={() => void refreshAfter(async () => { await fulfillCustomerOrder(order.id, String(job.id)); setDeliveredOrders((count) => count + 1); }, "Pedido entregado. Recibiste tus monedas.")}>Entregar con lote terminado</button>)}</div>}
+              {completedJobs.filter((job) =>
+                String(job.outputItemCode ?? job.recipeCode ?? "BREAD_HOUSE") === order.productCode,
+              ).length > 0 && <div className="tg-order-actions">{completedJobs
+                .filter((job) => String(job.outputItemCode ?? job.recipeCode ?? "BREAD_HOUSE") === order.productCode)
+                .map((job) => {
+                  const availableQuantity = bakery.inventory.items[order.productCode]?.quantity
+                    ?? (order.productCode === "BREAD_HOUSE" ? bakery.inventory.breadUnits : 0);
+                  return <button className="tg-secondary" key={String(job.id)} disabled={busy || availableQuantity < order.quantity} onClick={() => void refreshAfter(async () => { await fulfillCustomerOrder(order.id, String(job.id)); setDeliveredOrders((count) => count + 1); }, "Pedido entregado. Recibiste tus monedas.")}>Entregar {productLabel(order.productCode)} con lote terminado</button>;
+                })}</div>}
             </div>
           ))}
-        {completedJobs.length === 0 && bakery.orders.length > 0 && <p className="tg-empty">Termina un lote de pan para poder entregar pedidos.</p>}
+        {bakery.orders.length > 0 && completedJobs.every((job) =>
+          !bakery.orders.some((order) => String(job.outputItemCode ?? job.recipeCode ?? "BREAD_HOUSE") === order.productCode),
+        ) && <p className="tg-empty">Termina un lote del mismo producto del pedido para poder entregarlo.</p>}
       </section>
 
       {notice && <p className="tg-notice" role="status">{notice}</p>}
