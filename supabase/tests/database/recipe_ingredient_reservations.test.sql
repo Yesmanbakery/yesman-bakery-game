@@ -37,18 +37,19 @@ select is(
   'legacy bread flour requirement is backfilled as a generic ingredient'
 );
 
-select lives_ok($$
-  insert into public.players (id, telegram_user_id, status)
-  values ('81000000-0000-4000-8000-000000000001', '8100000000000000001', 'active');
-  insert into public.player_wallets (player_id, coins)
-  values ('81000000-0000-4000-8000-000000000001', 100);
-  insert into public.player_inventory (player_id, item_code, quantity, unit)
-  values ('81000000-0000-4000-8000-000000000001', 'WHEAT_FLOUR', 4000, 'grams');
+insert into public.players (id, telegram_user_id, status)
+values ('81000000-0000-4000-8000-000000000001', '8100000000000000001', 'active');
+insert into public.player_wallets (player_id, coins)
+values ('81000000-0000-4000-8000-000000000001', 100);
+insert into public.player_inventory (player_id, item_code, quantity, unit)
+values ('81000000-0000-4000-8000-000000000001', 'WHEAT_FLOUR', 4000, 'grams');
+
+select lives_ok($
   select * from public.enqueue_production(
     '81000000-0000-4000-8000-000000000001',
     'BREAD_HOUSE', 1, 'generic-input-backfill'
   );
-$$, 'existing bread production continues to work after additive migration');
+$, 'existing bread production continues to work after additive migration');
 
 select is(
   (select count(*)::integer from public.production_job_inputs i
