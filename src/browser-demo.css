@@ -458,3 +458,15 @@ body{background:radial-gradient(ellipse at 50% -12%,#ffbd78 0,#f36d63 38%,#4c477
 @media(max-width:350px){
   .play-recipe-switch button{font-size:10px;padding:9px 5px}
 }
+
+
+/* Cookie playtest guidance: animate progress continuously and point to the next action. */
+.bake-track{overflow:hidden}
+.bake-track i{display:block;height:100%;min-width:0;transition:width .12s linear;will-change:width}
+.play-guided-action{position:relative!important;z-index:2;outline:3px solid #f4cb61!important;outline-offset:2px;filter:brightness(1.12);box-shadow:0 0 0 5px #f4cb6138,0 8px 20px #e7b84a55!important;animation:yesman-guide-pulse 1.25s ease-in-out infinite}
+.play-step-hint{display:inline-flex!important;align-items:center;justify-content:center;align-self:center;margin:5px auto 0;padding:4px 8px;border:1px solid #fff0b4;border-radius:999px;background:#ffe17b;color:#432817!important;font-size:9px!important;font-style:normal;font-weight:900;letter-spacing:.35px;line-height:1.2;text-shadow:none}
+.play-tabs .play-step-hint{position:absolute;top:-9px;right:3px;margin:0;white-space:nowrap}
+.play-primary .play-step-hint{margin-left:8px;background:#fff0b4}
+.play-progress-label{display:block;margin-top:7px;text-align:right;color:#f6dcae;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+@keyframes yesman-guide-pulse{0%,100%{transform:translateY(0);box-shadow:0 0 0 4px #f4cb6125,0 7px 16px #e7b84a35}50%{transform:translateY(-2px);box-shadow:0 0 0 7px #f4cb6145,0 10px 22px #e7b84a65}}
+@media(prefers-reduced-motion:reduce){.play-guided-action{animation:none}.bake-track i{transition:none}}
