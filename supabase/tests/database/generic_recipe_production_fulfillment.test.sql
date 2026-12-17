@@ -242,13 +242,12 @@ select is(
 );
 
 select is(
-  (select count(*)::integer from public.economy_ledger
-   where player_id = '82000000-0000-4000-8000-000000000001'
-     and item_code = 'TEST_COOKIE_FLOW'
-     and operation_type = 'ingredient_reservation'
-     and quantity_delta < 0),
+  (select count(*)::integer from public.production_job_inputs i
+   join public.production_jobs j on j.id = i.job_id
+   where j.player_id = '82000000-0000-4000-8000-000000000001'
+     and j.idempotency_key = 'cookie-flow-production'),
   2,
-  'the two ingredient reservations remain recorded exactly once each'
+  'both ingredient reservation records remain attached to the completed job'
 );
 
 select * from finish();
