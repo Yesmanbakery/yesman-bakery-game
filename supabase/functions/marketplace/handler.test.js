@@ -35,11 +35,12 @@ function fixture({ session = { playerId: PLAYER }, rpcError = null, listings = [
           if (table === "marketplace_listings") return Promise.resolve({ data: listings, error: null });
           return Promise.resolve({ data: [], error: null });
         },
-        in() {
+        in() { return query; },
+        then(resolve, reject) {
           return Promise.resolve({
             data: [{ id: PLAYER, display_name: "Mi Panadería" }, { id: "seller-2", display_name: "Otra Panadería" }],
             error: null,
-          });
+          }).then(resolve, reject);
         },
       };
       return query;
