@@ -1,6 +1,6 @@
 # Plan de integración de galletas en el juego conectado
 
-**Versión:** 0.2  
+**Versión:** 0.3  
 **Estado:** infraestructura genérica parcial implementada y validada en CI; producto galletas aún no habilitado.  
 **Base:** rama `fix/telegram-resource-feedback-visual-v2`.  
 **Objetivo:** trasladar el segundo producto desde la demo local del navegador al juego conectado de Telegram sin duplicar economías ni afectar partidas existentes.
@@ -45,14 +45,14 @@ La revisión del código de la rama confirmó inicialmente que el backend conect
 3. **Reserva genérica:** `enqueue_production` usa un procedimiento interno para validar y descontar cada ingrediente de forma transaccional. Si falta un ingrediente, la operación falla sin dejar un lote ni un descuento parcial.
 4. **Entrega genérica:** el contrato de entrega devuelve el código del producto y su inventario restante, preservando el campo legado de pan.
 5. **Identificación de salida:** el estado del juego expone el producto que genera cada lote, y el cliente restringe la entrega a pedidos del mismo producto.
-6. **Pruebas locales:** se añadieron pruebas para reserva de un ingrediente distinto de harina, rechazo por inventario insuficiente, entrega de un producto distinto del pan, idempotencia y compatibilidad del campo legado. La ejecución CI del commit `a63796a57699c35aaf2dbe8de4026fadc442fa42` terminó correctamente: pruebas de funciones, tipado Deno, migraciones, base de datos y concurrencia.
+6. **Pruebas locales:** se cubren reserva de ingredientes distintos de harina, rechazo por inventario insuficiente, entrega de un producto distinto del pan, idempotencia y compatibilidad del campo legado. En el commit `963dfc15b664663483202e6a32ce1db1b5f6cfcd` se amplió la prueba para una receta sintética con dos ingredientes: verifica ambos descuentos, ambos registros de reserva y ledger, y rollback total cuando falta el segundo ingrediente. La ejecución CI `49983345865` terminó correctamente en todas las etapas: pruebas de funciones, tipado Deno, migraciones, base de datos y concurrencia.
 
 ### Brechas que todavía deben resolverse
 
 1. **Catálogo de productos:** sembrar `COOKIES_HOME` y su salida solo después de aprobar precio, cantidades, duración, XP y desbloqueo.
-2. **Ingredientes reales:** definir los códigos y cantidades aprobadas para harina y kit de galletas, y probar la receta completa con más de un ingrediente.
+2. **Ingredientes reales:** definir los códigos y cantidades aprobadas para harina y kit de galletas. La reserva atómica multiingrediente ya está probada con una receta sintética; falta probar el recorrido completo con el catálogo y balance definitivos.
 3. **Pedidos globales:** conservar el máximo de seis pedidos abiertos y el ritmo global de reposición de cuatro horas. Cambiar la selección de producto mediante una regla explícita y versionada; no crear seis pedidos extra por añadir galletas.
-4. **Entrega completa:** ampliar las pruebas para cubrir un recorrido integrado de receta genérica, producción completada, inventario, pedido compatible y entrega.
+4. **Entrega completa:** ampliar las pruebas para cubrir un recorrido integrado de receta genérica, finalización de producción, acreditación de inventario, pedido compatible y entrega. La prueba de entrega genérica existente usa lotes/productos sintéticos precargados; no demuestra todavía el ciclo completo desde enqueue hasta fulfillment.
 5. **Compatibilidad:** comprobar jugadores antiguos sin campos ni inventario de galletas; las migraciones deben seguir siendo aditivas.
 
 No activar la receta ni cambiar valores económicos mientras no exista aprobación expresa. La infraestructura genérica puede seguir ampliándose en pruebas locales sin modificar datos remotos.
@@ -87,4 +87,4 @@ No activar la receta ni cambiar valores económicos mientras no exista aprobaci�
 
 Galletas solo se considera integrada cuando la producción, el inventario, los pedidos, la entrega, las recompensas, la persistencia y los reintentos funcionan en el servidor y pasan las pruebas anteriores. Que funcione en la demo del navegador o que compile la interfaz no es suficiente.
 
-**Estado actual:** demo local de navegador probada por el usuario; infraestructura genérica parcial validada en CI; receta, demanda de pedidos y economía de galletas no activadas; integración final en Telegram/Supabase pendiente.
+**Estado actual:** demo local de navegador probada por el usuario; reserva multiingrediente y entrega genérica parcial validadas en CI (run `49983345865`, commit `963dfc15b664663483202e6a32ce1db1b5f6cfcd`); receta, demanda de pedidos y economía de galletas no activadas; recorrido integrado completo e integración final en Telegram/Supabase pendientes.
