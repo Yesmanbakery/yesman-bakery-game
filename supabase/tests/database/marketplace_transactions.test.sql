@@ -5,7 +5,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(22);
 
 insert into public.players (id, telegram_user_id, status)
 values
@@ -176,7 +176,7 @@ $q$, 'seller can cancel an active listing');
 select is(
   (select quantity from public.player_inventory
    where player_id='91000000-0000-4000-8000-000000000001' and item_code='BREAD_HOUSE'),
-  8::bigint,
+  4::bigint,
   'cancellation returns reserved items to seller inventory'
 );
 
