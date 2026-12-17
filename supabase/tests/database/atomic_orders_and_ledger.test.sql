@@ -3,7 +3,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(34);
 
 insert into public.players (id, telegram_user_id)
 values
@@ -13,6 +13,8 @@ values
 
 insert into public.player_inventory (player_id, item_code, quantity, unit)
 values ('30000000-0000-4000-8000-000000000001', 'TEST_BREAD', 2, 'units');
+insert into public.player_inventory (player_id, item_code, quantity, unit)
+values ('30000000-0000-4000-8000-000000000001', 'TEST_COOKIE', 2, 'units');
 
 insert into public.player_wallets (player_id, coins)
 values
@@ -54,7 +56,9 @@ values
   ('50000000-0000-4000-8000-000000000002',
    '30000000-0000-4000-8000-000000000001', 'TEST_BREAD', 25),
   ('50000000-0000-4000-8000-000000000003',
-   '30000000-0000-4000-8000-000000000001', 'TEST_BREAD', 25);
+   '30000000-0000-4000-8000-000000000001', 'TEST_BREAD', 25),
+  ('50000000-0000-4000-8000-000000000004',
+   '30000000-0000-4000-8000-000000000001', 'TEST_COOKIE', 30);
 
 -- Ordinary coin movement: wallet and ledger change exactly once.
 select lives_ok($$
@@ -195,6 +199,57 @@ select is(
      and reference_id = '50000000-0000-4000-8000-000000000001'),
   1,
   'one order has exactly one sale ledger entry'
+);
+
+select is(
+  (select bread_after from public.fulfill_customer_order(
+    '30000000-0000-4000-8000-000000000001',
+    '50000000-0000-4000-8000-000000000001',
+    '40000000-0000-4000-8000-000000000001',
+    'atomic-order-fulfillment-1'
+  )),
+  1::bigint,
+  'legacy bread_after field remains available on an idempotent retry'
+);
+
+select is(
+  (select product_code from public.fulfill_customer_order(
+    '30000000-0000-4000-8000-000000000001',
+    '50000000-0000-4000-8000-000000000004',
+    '40000000-0000-4000-8000-000000000002',
+    'atomic-cookie-fulfillment-1'
+  )),
+  'TEST_COOKIE'::text,
+  'generic fulfillment response identifies the delivered product'
+);
+
+select is(
+  (select quantity_after from public.fulfill_customer_order(
+    '30000000-0000-4000-8000-000000000001',
+    '50000000-0000-4000-8000-000000000004',
+    '40000000-0000-4000-8000-000000000002',
+    'atomic-cookie-fulfillment-1'
+  )),
+  1::bigint,
+  'generic fulfillment response returns the remaining product quantity'
+);
+
+select is(
+  (select quantity from public.player_inventory
+   where player_id = '30000000-0000-4000-8000-000000000001'
+     and item_code = 'TEST_COOKIE'),
+  1::bigint,
+  'generic fulfillment consumes exactly the ordered product quantity'
+);
+
+select is(
+  (select count(*)::integer from public.economy_ledger
+   where player_id = '30000000-0000-4000-8000-000000000001'
+     and idempotency_key = 'order:50000000-0000-4000-8000-000000000004:inventory'
+     and item_code = 'TEST_COOKIE'
+     and quantity_delta = -1),
+  1,
+  'generic fulfillment records one inventory delivery ledger entry'
 );
 
 select throws_ok($$
