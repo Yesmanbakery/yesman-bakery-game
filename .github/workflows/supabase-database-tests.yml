@@ -6,6 +6,7 @@ on:
       - main
       - integration/staging-candidate-v1
       - integration/validation-target-v1
+      - fix/bakery-shelf-plant-clearance-v1
     paths:
       - "supabase/**"
       - "scripts/test-concurrent-economy.sh"
