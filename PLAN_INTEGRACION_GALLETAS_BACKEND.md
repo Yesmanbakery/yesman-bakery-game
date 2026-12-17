@@ -1,7 +1,7 @@
 # Plan de integración de galletas en el juego conectado
 
-**Versión:** 0.1  
-**Estado:** planificación técnica; no implementada.  
+**Versión:** 0.2  
+**Estado:** infraestructura genérica parcial implementada y validada en CI; producto galletas aún no habilitado.  
 **Base:** rama `fix/telegram-resource-feedback-visual-v2`.  
 **Objetivo:** trasladar el segundo producto desde la demo local del navegador al juego conectado de Telegram sin duplicar economías ni afectar partidas existentes.
 
@@ -27,28 +27,35 @@ No conectar ni modificar Supabase remoto durante esta etapa. No cambiar secretos
 
 ## 3. Auditoría del backend actual y cambios necesarios
 
-La revisión del código de la rama confirma que el backend conectado todavía es específico para pan. Los siguientes puntos son brechas reales, no cambios ya implementados:
+La revisión del código de la rama confirmó inicialmente que el backend conectado era específico para pan. Se han añadido partes de infraestructura genérica, pero las siguientes brechas funcionales siguen abiertas:
 
-- `recipe_versions` solo describe harina, costo operativo y producto de salida; no tiene una relación genérica de ingredientes complementarios.
-- `production_jobs` reserva únicamente harina (`reserved_flour_grams`) y costo operativo. No puede reservar el kit de galletas.
-- `enqueue_production` solo descuenta harina y monedas; no valida ni descuenta un kit.
-- `refresh_bakery_state` acredita el producto final como inventario en unidades, lo cual es reutilizable si se parametriza por receta.
-- `refresh_customer_orders` crea los seis pedidos iniciales y las reposiciones exclusivamente como `BREAD_HOUSE`.
-- `fulfill_customer_order` ya comprueba que la receta coincida con el producto del pedido y consume el inventario correspondiente, pero su contrato de respuesta expone `bread_after` y el cliente lo interpreta como pan.
-- `get-bakery-state` devuelve `breadUnits` como campo dedicado y también `inventory.items`, por lo que el inventario genérico ya tiene una base aprovechable.
-- `TelegramGame.tsx` muestra solo pan, etiqueta los trabajos como pan y bloquea entregas según `breadUnits`; debe pasar a leer el producto del pedido/lote y el inventario por código.
+- `recipe_versions` conserva el campo histórico de harina y ahora puede complementarse con ingredientes versionados.
+- `production_jobs` conserva `reserved_flour_grams`; la nueva tabla de consumos por lote permite registrar insumos adicionales.
+- `enqueue_production` ahora reserva transaccionalmente los ingredientes declarados en `recipe_ingredients`, mantiene el contrato legado de harina y descuenta el costo operativo una sola vez.
+- `refresh_bakery_state` acredita el producto final como inventario en unidades, reutilizable para distintos productos según la receta.
+- `refresh_customer_orders` sigue creando pedidos exclusivamente como `BREAD_HOUSE`. La selección y reposición de pedidos de varios productos todavía no está implementada.
+- `fulfill_customer_order` ahora devuelve `product_code` y `quantity_after`, conserva `bread_after` por compatibilidad y valida la coincidencia entre el producto del pedido y la salida de la receta.
+- `get-bakery-state` devuelve `inventory.items` y ahora añade `outputItemCode` a cada lote consultando la versión de su receta.
+- `TelegramGame.tsx` ya etiqueta los lotes por producto, solo ofrece lotes compatibles con cada pedido y calcula cambios de inventario por código de producto. El producto real de galletas aún no se muestra porque no se ha activado su receta ni sus pedidos.
 
-### Diseño técnico recomendado (aún no aplicado)
+### Infraestructura ya implementada
 
-1. **Ingredientes de receta:** añadir una tabla hija versionada, por ejemplo `recipe_ingredients(recipe_code, recipe_version, item_code, quantity, unit)`. Mantener `flour_grams` temporalmente para compatibilidad de la receta de pan existente, o migrarla de forma controlada cuando las pruebas demuestren equivalencia.
-2. **Reserva de insumos:** añadir una tabla de consumos reservados por lote, por ejemplo `production_job_inputs(job_id, item_code, quantity, unit)`, o una estructura equivalente con restricciones y claves foráneas. El procedimiento de producción debe bloquear y descontar cada recurso de forma transaccional.
-3. **Catálogo de productos:** sembrar `COOKIES_HOME` y su producto de salida solo después de aprobar precio, cantidades, duración, XP y desbloqueo. No codificar valores económicos provisionales como definitivos.
-4. **Pedidos globales:** conservar el máximo de seis pedidos abiertos y el ritmo global de reposición de cuatro horas. Cambiar la selección de producto mediante una regla explícita y versionada; no crear seis pedidos extra por añadir galletas.
-5. **Entrega genérica:** conservar la validación transaccional existente y devolver `productCode`, `quantityAfter` y recompensa/saldo confirmados, evitando campos exclusivos de pan.
-6. **Estado e interfaz:** representar el inventario por `item_code`; mostrar galletas y kits sin quitar el pan. Cada lote y pedido debe mostrar el producto correcto y solo ofrecer combinaciones compatibles.
-7. **Compatibilidad:** hacer migraciones aditivas, mantener códigos y datos actuales, y comprobar jugadores antiguos sin registros de ingredientes de galletas.
+1. **Ingredientes de receta:** tabla `recipe_ingredients` con clave por receta, versión e ingrediente; la harina de las recetas existentes se migró mediante backfill.
+2. **Reservas por lote:** tabla `production_job_inputs` registra los insumos reservados; las reservas históricas y las nuevas reservas de harina se conservan compatibles.
+3. **Reserva genérica:** `enqueue_production` usa un procedimiento interno para validar y descontar cada ingrediente de forma transaccional. Si falta un ingrediente, la operación falla sin dejar un lote ni un descuento parcial.
+4. **Entrega genérica:** el contrato de entrega devuelve el código del producto y su inventario restante, preservando el campo legado de pan.
+5. **Identificación de salida:** el estado del juego expone el producto que genera cada lote, y el cliente restringe la entrega a pedidos del mismo producto.
+6. **Pruebas locales:** se añadieron pruebas para reserva de un ingrediente distinto de harina, rechazo por inventario insuficiente, entrega de un producto distinto del pan, idempotencia y compatibilidad del campo legado. La ejecución CI del commit `a63796a57699c35aaf2dbe8de4026fadc442fa42` terminó correctamente: pruebas de funciones, tipado Deno, migraciones, base de datos y concurrencia.
 
-No conviene implementar todavía la migración: los valores económicos y la regla de mezcla de pedidos siguen sin aprobación. La estructura genérica sí puede diseñarse sin tocar datos remotos.
+### Brechas que todavía deben resolverse
+
+1. **Catálogo de productos:** sembrar `COOKIES_HOME` y su salida solo después de aprobar precio, cantidades, duración, XP y desbloqueo.
+2. **Ingredientes reales:** definir los códigos y cantidades aprobadas para harina y kit de galletas, y probar la receta completa con más de un ingrediente.
+3. **Pedidos globales:** conservar el máximo de seis pedidos abiertos y el ritmo global de reposición de cuatro horas. Cambiar la selección de producto mediante una regla explícita y versionada; no crear seis pedidos extra por añadir galletas.
+4. **Entrega completa:** ampliar las pruebas para cubrir un recorrido integrado de receta genérica, producción completada, inventario, pedido compatible y entrega.
+5. **Compatibilidad:** comprobar jugadores antiguos sin campos ni inventario de galletas; las migraciones deben seguir siendo aditivas.
+
+No activar la receta ni cambiar valores económicos mientras no exista aprobación expresa. La infraestructura genérica puede seguir ampliándose en pruebas locales sin modificar datos remotos.
 
 ## 4. Pruebas obligatorias antes de habilitarlo
 
@@ -68,9 +75,9 @@ No conviene implementar todavía la migración: los valores económicos y la reg
 ## 5. Secuencia segura de trabajo
 
 1. Aprobar el balance económico y la regla de desbloqueo.
-2. Revisar el esquema actual de recetas, inventario, producción y pedidos para reutilizar las transacciones existentes.
-3. Implementar primero pruebas locales de base de datos y funciones.
-4. Implementar funciones de servidor y contratos API.
+2. Completar pruebas locales de reserva multiingrediente y recorrido integral de producción a entrega.
+3. Implementar selección y reposición de pedidos compartidos por producto.
+4. Implementar la receta de galletas y los contratos de servidor solo después de la aprobación económica.
 5. Integrar la interfaz de Telegram sin alterar la demo local aprobada.
 6. Ejecutar CI completa, migraciones y pruebas concurrentes en entorno local.
 7. Preparar una preview separada y comprobar que está en estado READY.
@@ -80,4 +87,4 @@ No conviene implementar todavía la migración: los valores económicos y la reg
 
 Galletas solo se considera integrada cuando la producción, el inventario, los pedidos, la entrega, las recompensas, la persistencia y los reintentos funcionan en el servidor y pasan las pruebas anteriores. Que funcione en la demo del navegador o que compile la interfaz no es suficiente.
 
-**Estado actual:** demo local de navegador probada por el usuario; integración en Telegram/Supabase pendiente y no habilitada.
+**Estado actual:** demo local de navegador probada por el usuario; infraestructura genérica parcial validada en CI; receta, demanda de pedidos y economía de galletas no activadas; integración final en Telegram/Supabase pendiente.
