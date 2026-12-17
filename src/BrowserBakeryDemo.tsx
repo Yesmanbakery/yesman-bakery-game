@@ -45,7 +45,7 @@ export default function BrowserBakeryDemo() {
       setGame(g => g.readyAt !== null && now >= g.readyAt ? { ...g, bread: g.bread + 1, baked: g.baked + 1, xp: g.xp + 5, readyAt: null } : g);
       const nextXp = game.xp + 5;
       const levelUp = Math.floor(nextXp / 100) > Math.floor(game.xp / 100);
-      setNotice("¡Pan listo! +1 pan y +5 XP (total: " + nextXp + " XP)." + (levelUp ? " ¡Subiste al nivel " + (1 + Math.floor(nextXp / 100)) + "!" : ""));
+      setNotice("¡Horneado terminado! +1 pan (inventario: " + (game.bread + 1) + "), producción acumulada: " + (game.baked + 1) + " panes, +5 XP (total: " + nextXp + " XP)." + (levelUp ? " ¡Subiste al nivel " + (1 + Math.floor(nextXp / 100)) + "!" : ""));
     }
   }, [now, game.readyAt]);
   const level = 1 + Math.floor(game.xp / 100);

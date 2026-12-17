@@ -1,0 +1,45 @@
+import { useEffect, useState } from "react";
+import "./loading-screen.css";
+import BakeryLoading3D from "./BakeryLoading3D";
+
+type LoadingScreenProps = { caption?: string };
+
+export default function LoadingScreen({ caption = "Preparando tu panadería..." }: LoadingScreenProps) {
+  const [progress, setProgress] = useState(8);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setProgress((value) => Math.min(94, value + Math.max(1, (94 - value) * 0.075)));
+    }, 180);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <main className="yb-loading" aria-label="Cargando YESMAN BAKERY">
+      <div className="yb-loading-sky" aria-hidden="true">
+        <span className="yb-cloud yb-cloud-one" />
+        <span className="yb-cloud yb-cloud-two" />
+        <span className="yb-spark yb-spark-one">✦</span>
+        <span className="yb-spark yb-spark-two">✧</span>
+      </div>
+
+      <div className="yb-loading-content">
+        <div className="yb-loading-brand" aria-label="YESMAN BAKERY, tu historia comienza aquí">
+          <span className="yb-brand-kicker">UN MUNDO RECIÉN HORNEADO</span>
+          <h1 className="yb-brand-name">YESMAN <em>BAKERY</em></h1>
+          <span className="yb-brand-subtitle">TU HISTORIA COMIENZA AQUÍ</span>
+        </div>
+
+        <BakeryLoading3D />
+
+        <div className="yb-loading-footer">
+          <div className="yb-loading-message"><span className="yb-oven-dot" />{caption}</div>
+          <div className="yb-progress-track" role="progressbar" aria-label="Preparando el juego" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
+            <span style={{ width: progress + "%" }} />
+          </div>
+          <div className="yb-loading-note"><span>HARINA</span><i>✦</i><span>HORNO</span><i>✦</i><span>ILUSIÓN</span></div>
+        </div>
+      </div>
+    </main>
+  );
+}

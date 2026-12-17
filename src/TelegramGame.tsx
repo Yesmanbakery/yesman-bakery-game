@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BakeryState,
   buyFlour,
@@ -11,6 +11,8 @@ import {
   updatePlayerProfile,
 } from "./lib/api";
 import "./telegram-game.css";
+import LoadingScreen from "./LoadingScreen";
+import BakeryScene from "./BakeryScene";
 
 type ViewState =
   | { status: "loading" }
@@ -84,6 +86,8 @@ export default function TelegramGame() {
   const [notice, setNotice] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [clockNow, setClockNow] = useState(() => Date.now());
+  const [deliveredOrders, setDeliveredOrders] = useState(0);
+  const previousBakeryRef = useRef<BakeryState | null>(null);
 
   useEffect(() => {
     const interval = window.setInterval(() => setClockNow(Date.now()), 1000);
@@ -95,6 +99,7 @@ export default function TelegramGame() {
     loadPlayerState()
       .then((bakery) => {
         if (active) {
+          previousBakeryRef.current = bakery;
           setDisplayName(bakery.player.displayName ?? "");
           setView({ status: "ready", bakery });
         }
@@ -112,7 +117,22 @@ export default function TelegramGame() {
     const interval = window.setInterval(() => {
       getBakeryState()
         .then((bakery) => {
-          if (active) setView({ status: "ready", bakery });
+          if (!active) return;
+          const previous = previousBakeryRef.current;
+          const newlyCompleted = previous
+            ? bakery.production.jobs.filter((job) => job.status === "completed" && !previous.production.jobs.some((oldJob) => oldJob.id === job.id && oldJob.status === "completed"))
+            : [];
+          if (newlyCompleted.length > 0 && previous) {
+            const breadDelta = bakery.inventory.breadUnits - previous.inventory.breadUnits;
+            const xpDelta = bakery.progress.totalXp - previous.progress.totalXp;
+            const parts = [`${newlyCompleted.length} lote${newlyCompleted.length === 1 ? "" : "s"} terminado${newlyCompleted.length === 1 ? "" : "s"}`];
+            if (breadDelta !== 0) parts.push(`${breadDelta > 0 ? "+" : ""}${breadDelta} pan (inventario: ${bakery.inventory.breadUnits})`);
+            if (xpDelta !== 0) parts.push(`${xpDelta > 0 ? "+" : ""}${xpDelta} XP (total: ${bakery.progress.totalXp} XP)`);
+            if (bakery.progress.level > previous.progress.level) parts.push(`¡Subiste al nivel ${bakery.progress.level}!`);
+            setNotice(`¡Producción terminada! ${parts.join("; ")}.`);
+          }
+          previousBakeryRef.current = bakery;
+          setView({ status: "ready", bakery });
         })
         .catch((error: unknown) => {
           if (!active) return;
@@ -144,6 +164,7 @@ export default function TelegramGame() {
         bootstrapPromise = null;
         bakery = await loadPlayerState();
       }
+      previousBakeryRef.current = bakery;
       setDisplayName(bakery.player.displayName ?? "");
       setView({ status: "ready", bakery });
     } catch (error) {
@@ -159,10 +180,25 @@ export default function TelegramGame() {
     try {
       await action();
       actionCompleted = true;
+      const previous = view.status === "ready" ? view.bakery : null;
       const bakery = await getBakeryState();
+      previousBakeryRef.current = bakery;
       setDisplayName(bakery.player.displayName ?? "");
       setView({ status: "ready", bakery });
-      setNotice(successMessage);
+      const changes: string[] = [];
+      if (previous) {
+        const coinDelta = bakery.wallet.coins - previous.wallet.coins;
+        const flourDelta = (bakery.inventory.flourGrams - previous.inventory.flourGrams) / 1000;
+        const breadDelta = bakery.inventory.breadUnits - previous.inventory.breadUnits;
+        const xpDelta = bakery.progress.totalXp - previous.progress.totalXp;
+        const signed = (value: number) => `${value > 0 ? "+" : ""}${value.toLocaleString("es-CO", { maximumFractionDigits: 2 })}`;
+        if (coinDelta !== 0) changes.push(`${signed(coinDelta)} monedas (saldo: ${bakery.wallet.coins.toLocaleString("es-CO")})`);
+        if (flourDelta !== 0) changes.push(`${signed(flourDelta)} kg de harina (total: ${(bakery.inventory.flourGrams / 1000).toLocaleString("es-CO", { maximumFractionDigits: 2 })} kg)`);
+        if (breadDelta !== 0) changes.push(`${signed(breadDelta)} pan (inventario: ${bakery.inventory.breadUnits})`);
+        if (xpDelta !== 0) changes.push(`${signed(xpDelta)} XP (total: ${bakery.progress.totalXp.toLocaleString("es-CO")} XP)`);
+        if (bakery.progress.level > previous.progress.level) changes.push(`¡Subiste al nivel ${bakery.progress.level}!`);
+      }
+      setNotice(changes.length > 0 ? `${successMessage} ${changes.join("; ")}.` : successMessage);
     } catch (error) {
       if (actionCompleted) {
         // The server accepted the mutation. Force a fresh authenticated load
@@ -198,7 +234,7 @@ export default function TelegramGame() {
   }
 
   if (view.status === "loading") {
-    return <main className="tg-shell"><div className="tg-brand">🥐 YESMAN <i>BAKERY</i></div><div className="tg-panel"><div className="tg-loader" /><h1>Abriendo tu panadería</h1><p>Estamos preparando tu sesión segura de Telegram.</p></div></main>;
+    return <LoadingScreen caption="Preparando tu sesión segura de Telegram..." />;
   }
 
   if (view.status === "error") {
@@ -220,6 +256,17 @@ export default function TelegramGame() {
         <div className="tg-brand">🥐 YESMAN <i>BAKERY</i></div>
         <button className="tg-logout" onClick={signOut} disabled={busy}>Salir</button>
       </header>
+      <section className="tg-scene-panel" aria-label="Vista tridimensional de tu panadería">
+        <div className="tg-scene-heading"><span className="tg-kicker">ASÍ VA TU NEGOCIO</span><strong>Panadería 3D</strong></div>
+        <div className="tg-scene-stage">
+          <BakeryScene
+            isBaking={activeJobs > 0}
+            hasFreshBread={bakery.inventory.breadUnits > 0}
+            breadCount={bakery.inventory.breadUnits}
+            deliveredOrders={deliveredOrders}
+          />
+        </div>
+      </section>
       <section className="tg-welcome">
         <span className="tg-kicker">TU NEGOCIO, TU HISTORIA</span>
         <h1>¡Bienvenido{bakery.player.displayName ? ", " + bakery.player.displayName : ""}!</h1>
@@ -302,7 +349,7 @@ export default function TelegramGame() {
           : bakery.orders.map((order) => (
             <div className="tg-order" key={order.id}>
               <div className="tg-list-row"><span>🛍️</span><div><strong>{order.productCode} × {order.quantity}</strong><small>Recompensa: {order.rewardCoins} monedas</small></div></div>
-              {completedJobs.length > 0 && <div className="tg-order-actions">{completedJobs.map((job) => <button className="tg-secondary" key={String(job.id)} disabled={busy || bakery.inventory.breadUnits < order.quantity} onClick={() => void refreshAfter(() => fulfillCustomerOrder(order.id, String(job.id)), "Pedido entregado. Recibiste tus monedas.")}>Entregar con lote terminado</button>)}</div>}
+              {completedJobs.length > 0 && <div className="tg-order-actions">{completedJobs.map((job) => <button className="tg-secondary" key={String(job.id)} disabled={busy || bakery.inventory.breadUnits < order.quantity} onClick={() => void refreshAfter(async () => { await fulfillCustomerOrder(order.id, String(job.id)); setDeliveredOrders((count) => count + 1); }, "Pedido entregado. Recibiste tus monedas.")}>Entregar con lote terminado</button>)}</div>}
             </div>
           ))}
         {completedJobs.length === 0 && bakery.orders.length > 0 && <p className="tg-empty">Termina un lote de pan para poder entregar pedidos.</p>}
