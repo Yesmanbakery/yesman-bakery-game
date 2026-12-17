@@ -199,3 +199,57 @@ export async function logoutPlayer(): Promise<void> {
 export function clearPlayerSession(): void {
   accessToken = null;
 }
+
+
+export type MarketplaceListing = {
+  id: string;
+  itemCode: string;
+  quantity: number;
+  unit: string;
+  priceCoins: number;
+  createdAt: string;
+  sellerName: string;
+  isMine: boolean;
+};
+
+type MarketplaceListResponse = { listings: MarketplaceListing[] };
+
+export function getMarketplaceListings(): Promise<MarketplaceListResponse> {
+  return request<MarketplaceListResponse>("marketplace", {
+    method: "GET",
+    authenticated: true,
+  });
+}
+
+export function publishMarketplaceListing(quantity: number, priceCoins: number): Promise<unknown> {
+  return idempotentPost(
+    `marketplace-publish:BREAD_HOUSE:${quantity}:${priceCoins}`,
+    "marketplace-publish",
+    "marketplace",
+    (idempotencyKey) => ({
+      action: "publish",
+      itemCode: "BREAD_HOUSE",
+      quantity,
+      priceCoins,
+      idempotencyKey,
+    }),
+  );
+}
+
+export function cancelMarketplaceListing(listingId: string): Promise<unknown> {
+  return idempotentPost(
+    `marketplace-cancel:${listingId}`,
+    "marketplace-cancel",
+    "marketplace",
+    (idempotencyKey) => ({ action: "cancel", listingId, idempotencyKey }),
+  );
+}
+
+export function buyMarketplaceListing(listingId: string): Promise<unknown> {
+  return idempotentPost(
+    `marketplace-buy:${listingId}`,
+    "marketplace-buy",
+    "marketplace",
+    (idempotencyKey) => ({ action: "buy", listingId, idempotencyKey }),
+  );
+}
