@@ -211,7 +211,7 @@ select is(
     'atomic-order-fulfillment-1'
   )),
   1::bigint,
-  'legacy bread_after field remains available on an idempotent retry'
+  'legacy BREAD_HOUSE balance field remains available on an idempotent retry'
 );
 
 select is(
