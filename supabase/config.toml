@@ -55,3 +55,7 @@ verify_jwt = false
 [functions.logout-player]
 # The handler revokes the current opaque session token using its stored hash.
 verify_jwt = false
+
+[functions.marketplace]
+# Marketplace requests authenticate with the opaque player session in the handler.
+verify_jwt = false
