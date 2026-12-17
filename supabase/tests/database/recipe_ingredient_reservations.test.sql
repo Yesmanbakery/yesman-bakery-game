@@ -61,13 +61,13 @@ select is(
   'new legacy-compatible production job receives its migrated flour reservation record'
 );
 
-select throws_ok($$
+select throws_ok($test$
   insert into public.recipe_ingredients
     (recipe_code, recipe_version, item_code, quantity, unit)
   values ('BREAD_HOUSE', 1, 'INVALID_ZERO', 0, 'grams');
-$$, '23514', null, 'ingredient quantity must be positive');
+$test$, '23514', null, 'ingredient quantity must be positive');
 
-select throws_ok($$
+select throws_ok($test$
   insert into public.production_job_inputs
     (job_id, item_code, quantity, unit)
   values (
@@ -76,7 +76,7 @@ select throws_ok($$
      limit 1),
     'INVALID_UNIT', 1, 'litres'
   );
-$$, '23514', null, 'reservation unit must be supported');
+$test$, '23514', null, 'reservation unit must be supported');
 
 select * from finish();
 rollback;
