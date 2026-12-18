@@ -2450,8 +2450,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Full-height glass entrance door on the LEFT wall, with a brass frame and handle.
     const entranceDoor = new THREE.Group();
-    entranceDoor.position.set(-5.82, 0, 1.95);
-    entranceDoor.rotation.y = Math.PI / 2;
+    // Hinge sits at the rear jamb; the leaf spans the complete wall opening.
+    entranceDoor.position.set(-5.82, 0, 1.05);
+    entranceDoor.rotation.y = -Math.PI / 2;
     const doorFrameMat = new THREE.MeshStandardMaterial({ color: "#b98245", metalness: 0.52, roughness: 0.34 });
     const doorGlassMat = new THREE.MeshPhysicalMaterial({
       color: "#d9f2ef", transparent: true, opacity: 0.28, roughness: 0.08,
