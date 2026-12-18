@@ -2205,16 +2205,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     );
     world.add(cashier.group);
 
-    const server = makeStaff("#fffaf0", "#694331", "#49352b", "#fff3d7", 1);
+    // Use a clean alternate staff character: the previous GLB contains a baked-in
+    // covered serving prop and replacing the procedural group detached its tray arm.
+    const server = makeStaff("#f5f0e7", "#315b59", "#3a2d35", "#f3d58b", 2);
     server.group.position.set(4.35, 0, 2.2);
     server.group.rotation.y = -0.42;
     server.group.scale.setScalar(1.16);
-    replaceGroupWithCharacterAsset(
-      server.group,
-      "https://cdn.mint.gg/owned-artifacts/fdb93b332f6616afc66be989b4969a0ca5129643d62e475f2521c4990f8aea60",
-      1.82,
-      () => sceneDisposed
-    );
     world.add(server.group);
     const tray = new THREE.Group();
     // Flat serving board with a shallow raised rim; every piece of bread rests
@@ -2490,10 +2486,15 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // Stand at the clear front edge of the worktop, not inside the furniture.
         const bakerWorktable = { x: -1.25, z: -1.75 };
         // Keep the stop point beside the bread rack, clear of the wall and doorway.
-        const bakerBreadRack = { x: -4.5, z: -0.1 };
-        const bakerMove = (from: { x: number; z: number }, to: { x: number; z: number }, start: number, end: number) => {
-          const p = THREE.MathUtils.smoothstep(bakerCycle, start, end);
-          return { x: THREE.MathUtils.lerp(from.x, to.x, p), z: THREE.MathUtils.lerp(from.z, to.z, p) };
+        const bakerBreadRack = { x: -4.25, z: -0.55 };
+        const bakerRoute = (points: { x: number; z: number }[], start: number, end: number) => {
+          const progress = THREE.MathUtils.clamp((bakerCycle - start) / (end - start), 0, 0.999999);
+          const scaled = progress * (points.length - 1);
+          const segment = Math.floor(scaled);
+          const local = THREE.MathUtils.smoothstep(scaled - segment, 0, 1);
+          const from = points[segment];
+          const to = points[segment + 1];
+          return { x: THREE.MathUtils.lerp(from.x, to.x, local), z: THREE.MathUtils.lerp(from.z, to.z, local) };
         };
         const bakerFace = (from: { x: number; z: number }, to: { x: number; z: number }) =>
           Math.atan2(to.x - from.x, to.z - from.z);
@@ -2508,7 +2509,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           bakerPoint = bakerWorktable;
           bakerFacing = bakerWorktableFacing;
         } else if (bakerCycle < 20) {
-          bakerPoint = bakerMove(bakerWorktable, bakerOven, 2, 20);
+          // Go around the front of the preparation island before approaching the oven.
+          bakerPoint = bakerRoute([bakerWorktable, { x: -1.25, z: -1.25 }, { x: -4.3, z: -1.25 }, bakerOven], 2, 20);
           bakerWalking = true;
           bakerFacing = bakerFace(bakerWorktable, bakerOven);
         } else if (bakerCycle < 22) {
@@ -2516,7 +2518,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           bakerFacing = bakerOvenFacing;
         } else if (bakerCycle < 42) {
           // From the oven, continue to the bread rack beside the bakery entrance.
-          bakerPoint = bakerMove(bakerOven, bakerBreadRack, 22, 42);
+          // Pass in front of the rack, then approach its open side without crossing it.
+          bakerPoint = bakerRoute([bakerOven, { x: -5.75, z: -1.35 }, { x: -5.75, z: -0.75 }, { x: -4.45, z: -0.75 }, bakerBreadRack], 22, 42);
           bakerWalking = true;
           bakerFacing = bakerFace(bakerOven, bakerBreadRack);
         } else if (bakerCycle < 44) {
@@ -2524,7 +2527,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           bakerFacing = bakerRackFacing;
         } else {
           // Return to the worktable so the same order repeats every minute.
-          bakerPoint = bakerMove(bakerBreadRack, bakerWorktable, 44, 60);
+          // Return through the clear front aisle, staying outside the worktable footprint.
+          bakerPoint = bakerRoute([bakerBreadRack, { x: -4.25, z: -1.25 }, { x: -2.0, z: -1.25 }, bakerWorktable], 44, 60);
           bakerWalking = true;
           bakerFacing = bakerFace(bakerBreadRack, bakerWorktable);
         }
@@ -2557,14 +2561,20 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         cashier.group.position.y = Math.sin(t * 1.6) * 0.018;
         server.arms[0].rotation.z = serving ? -0.62 : Math.sin(t * 2.2) * 0.32 - 0.28;
         server.arms[1].rotation.z = serving ? 0.24 : -Math.sin(t * 1.9 + 1) * 0.24 + 0.1;
-        // The waiter makes a clear aisle route: cake cabinet -> open right-hand
-        // aisle -> end of the customer queue, then returns along that same aisle.
+        // The waiter starts beside (not inside) the pastry cabinet, follows the
+        // outer right aisle, then turns toward the queue through an open approach.
         const waiterCycle = t % 28;
-        const waiterCabinet = { x: 4.55, z: -1.72 };
-        const waiterQueue = { x: 4.2, z: 3.02 };
-        const waiterLerp = (from: { x: number; z: number }, to: { x: number; z: number }, start: number, end: number) => {
-          const p = THREE.MathUtils.smoothstep(waiterCycle, start, end);
-          return { x: THREE.MathUtils.lerp(from.x, to.x, p), z: THREE.MathUtils.lerp(from.z, to.z, p) };
+        const waiterCabinet = { x: 5.95, z: -1.65 };
+        const waiterAisleEnd = { x: 5.95, z: 2.55 };
+        const waiterQueue = { x: 4.55, z: 2.9 };
+        const waiterRoute = (points: { x: number; z: number }[], start: number, end: number) => {
+          const progress = THREE.MathUtils.clamp((waiterCycle - start) / (end - start), 0, 0.999999);
+          const scaled = progress * (points.length - 1);
+          const segment = Math.floor(scaled);
+          const local = THREE.MathUtils.smoothstep(scaled - segment, 0, 1);
+          const from = points[segment];
+          const to = points[segment + 1];
+          return { x: THREE.MathUtils.lerp(from.x, to.x, local), z: THREE.MathUtils.lerp(from.z, to.z, local) };
         };
         let waiterPoint = waiterCabinet;
         let waiterFacing = Math.PI;
@@ -2572,16 +2582,16 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           waiterPoint = waiterCabinet;
           waiterFacing = Math.PI;
         } else if (waiterCycle < 10) {
-          waiterPoint = waiterLerp(waiterCabinet, { x: 4.55, z: 2.35 }, 2, 10);
+          waiterPoint = waiterRoute([waiterCabinet, waiterAisleEnd], 2, 10);
           waiterFacing = 0;
         } else if (waiterCycle < 12) {
-          waiterPoint = waiterLerp({ x: 4.55, z: 2.35 }, waiterQueue, 10, 12);
+          waiterPoint = waiterRoute([waiterAisleEnd, waiterQueue], 10, 12);
           waiterFacing = -0.2;
         } else if (waiterCycle < 16) {
           waiterPoint = waiterQueue;
           waiterFacing = -0.2;
         } else {
-          waiterPoint = waiterLerp(waiterQueue, waiterCabinet, 16, 26);
+          waiterPoint = waiterRoute([waiterQueue, waiterAisleEnd, waiterCabinet], 16, 26);
           waiterFacing = Math.PI;
         }
         const waiterWalking = (waiterCycle >= 2 && waiterCycle < 12) || waiterCycle >= 16;
