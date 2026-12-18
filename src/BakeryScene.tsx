@@ -1296,7 +1296,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const coolingRack = new THREE.Group();
     // Move the bread rack toward the bakery doorway frame (left/wall side),
     // keeping its full footprint clear of the wall, doorway opening and oven.
-    coolingRack.position.set(-5.28, 0, -1.05);
+    coolingRack.position.set(-5.33, 0, -1.07);
     const coolingRackMetal = new THREE.MeshStandardMaterial({ color: "#647d82", metalness: 0.62, roughness: 0.34 });
     const rackTrim = new THREE.MeshStandardMaterial({ color: "#d6ad68", metalness: 0.55, roughness: 0.38 });
     // Solid tubular uprights and rails replace the old wireframe placeholder.
@@ -2218,9 +2218,24 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     replaceGroupWithStaticCharacterAsset(
       server.group,
       "https://cdn.mint.gg/owned-artifacts/d98fe8786935c023af75caa9b7f37fbc277f5ce0a0089cdfe0ade312bc72c7cb",
-      1.82,
+      1.78,
       () => sceneDisposed
     );
+
+    // Three small loaves rest directly on the waiter's integrated serving tray.
+    // Their bases are set at tray level and move with the same complete character.
+    const waiterTrayBreads = new THREE.Group();
+    for (const [x, z, color] of [
+      [-0.13, 0.18, "#d99a50"],
+      [0, 0.18, "#e5ad63"],
+      [0.13, 0.18, "#c9823e"],
+    ] as [number, number, string][]) {
+      const bread = loaf(color);
+      bread.scale.setScalar(0.3);
+      bread.position.set(x, 1.18, z);
+      waiterTrayBreads.add(bread);
+    }
+    server.group.add(waiterTrayBreads);
 
     // Six individually styled standing customers: three masculine and three feminine.
     // All are built with the same detailed character builder as the cashier/server,
@@ -2487,7 +2502,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         let bakerWalking = false;
         const bakerOvenFacing = bakerFace(bakerOven, { x: -3.65, z: -2.75 });
         const bakerWorktableFacing = bakerFace(bakerWorktable, { x: -1.25, z: -2.55 });
-        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.28, z: -1.05 });
+        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.33, z: -1.07 });
         let bakerFacing = bakerWorktableFacing;
         if (bakerCycle < 2) {
           // Starts at the worktable before heading to the oven.
