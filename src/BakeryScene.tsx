@@ -2584,7 +2584,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const waiterWalking = (waiterCycle >= 2 && waiterCycle < 12) || waiterCycle >= 16;
         server.group.position.set(waiterPoint.x, waiterWalking ? Math.abs(Math.sin(t * 8)) * 0.035 : Math.sin(t * 1.4) * 0.015, waiterPoint.z);
         server.group.rotation.y = waiterFacing + (waiterWalking ? Math.sin(t * 5) * 0.025 : 0);
-        // Tray motion comes only from the server's arm, keeping it supported by the hand.
+        // The waiter mesh includes its tray, so the whole assembly moves together.
         pendantLights.forEach((pendant, i) => {
           pendant.rotation.z = Math.sin(t * 0.7 + i * 1.4) * 0.018;
           pendant.rotation.x = Math.cos(t * 0.6 + i) * 0.012;
