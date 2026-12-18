@@ -1195,6 +1195,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const fallbackOvenParts: THREE.Object3D[] = [
       ovenBase, ovenTrim, ovenDoorHinge, ovenWindow, handle, ovenSideDetails, ovenFlame, ovenLight, rotaryRack, ...ovenFlames,
     ];
+    // Move every oven component together, keeping the door, controls and rotating rack aligned.
+    fallbackOvenParts.forEach((part) => { part.position.z -= 0.9; });
     const mintOvenUrl = import.meta.env.VITE_BAKERY_OVEN_GLB_URL;
     if (mintOvenUrl) {
       void loadMintOven(mintOvenUrl).then((runtime) => {
@@ -1202,7 +1204,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           runtime.dispose();
           return;
         }
-        runtime.group.position.set(-3.65, 0, -1.85);
+        runtime.group.position.set(-3.65, 0, -2.75);
         world.add(runtime.group);
         fallbackOvenParts.forEach((part) => { part.visible = false; });
         mintOvenRuntime = runtime;
@@ -1213,7 +1215,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Dough preparation island: mixing bowl, dough portions and a rolling pin.
     const prepIsland = new THREE.Group();
-    prepIsland.position.set(-1.25, 0, -1.05);
+    prepIsland.position.set(-1.25, 0, -2.55);
     const prepTop = roundedBox(1.65, 0.16, 1.0, "#f4d59d");
     prepTop.position.y = 1.02; prepIsland.add(prepTop);
     const prepBody = roundedBox(1.48, 0.9, 0.86, "#4a9c91");
@@ -1292,7 +1294,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Oven-side bread rack with visible warm baked loaves.
     const coolingRack = new THREE.Group();
-    coolingRack.position.set(-4.75, 0, 1.0);
+    coolingRack.position.set(-5.48, 0, -0.1);
     const coolingRackMetal = new THREE.MeshStandardMaterial({ color: "#647d82", metalness: 0.62, roughness: 0.34 });
     const rackTrim = new THREE.MeshStandardMaterial({ color: "#d6ad68", metalness: 0.55, roughness: 0.38 });
     // Solid tubular uprights and rails replace the old wireframe placeholder.
@@ -2467,10 +2469,11 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // A one-minute work circuit: oven corner -> prep table -> bread rack
         // beside the bakery entrance -> back to the oven corner.
         const bakerCycle = t % 60;
-        const bakerOven = { x: -5.05, z: -1.28 };
-        const bakerWorktable = { x: -1.25, z: 0.02 };
-        // Stop on the open side of the rack, clear of the entrance door and frame.
-        const bakerBreadRack = { x: -3.95, z: 1.12 };
+        const bakerOven = { x: -5.05, z: -1.35 };
+        // Stand just in front of the worktop, with enough clearance for the baker model.
+        const bakerWorktable = { x: -1.25, z: -1.75 };
+        // The rack is flush to the side wall, but outside the doorway and its frame.
+        const bakerBreadRack = { x: -4.72, z: -0.1 };
         const bakerMove = (from: { x: number; z: number }, to: { x: number; z: number }, start: number, end: number) => {
           const p = THREE.MathUtils.smoothstep(bakerCycle, start, end);
           return { x: THREE.MathUtils.lerp(from.x, to.x, p), z: THREE.MathUtils.lerp(from.z, to.z, p) };
@@ -2479,11 +2482,14 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           Math.atan2(to.x - from.x, to.z - from.z);
         let bakerPoint = bakerOven;
         let bakerWalking = false;
-        let bakerFacing = bakerFace(bakerOven, bakerWorktable);
+        const bakerOvenFacing = bakerFace(bakerOven, { x: -3.65, z: -2.75 });
+        const bakerWorktableFacing = bakerFace(bakerWorktable, { x: -1.25, z: -2.55 });
+        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.48, z: -0.1 });
+        let bakerFacing = bakerOvenFacing;
         if (bakerCycle < 2) {
           // Briefly attends to the oven door before leaving its corner.
           bakerPoint = bakerOven;
-          bakerFacing = bakerFace(bakerOven, bakerWorktable);
+          bakerFacing = bakerOvenFacing;
         } else if (bakerCycle < 20) {
           // Walk from the oven corner to the front edge of the preparation table.
           bakerPoint = bakerMove(bakerOven, bakerWorktable, 2, 20);
@@ -2491,7 +2497,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           bakerFacing = bakerFace(bakerOven, bakerWorktable);
         } else if (bakerCycle < 22) {
           bakerPoint = bakerWorktable;
-          bakerFacing = bakerFace(bakerWorktable, bakerBreadRack);
+          bakerFacing = bakerWorktableFacing;
         } else if (bakerCycle < 42) {
           // Continue from the worktable to the bread tins on the rack beside the entrance.
           bakerPoint = bakerMove(bakerWorktable, bakerBreadRack, 22, 42);
@@ -2499,7 +2505,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           bakerFacing = bakerFace(bakerWorktable, bakerBreadRack);
         } else if (bakerCycle < 44) {
           bakerPoint = bakerBreadRack;
-          bakerFacing = bakerFace(bakerBreadRack, bakerOven);
+          bakerFacing = bakerRackFacing;
         } else {
           // Complete the circuit by returning to the oven corner; the next minute repeats it.
           bakerPoint = bakerMove(bakerBreadRack, bakerOven, 44, 60);
