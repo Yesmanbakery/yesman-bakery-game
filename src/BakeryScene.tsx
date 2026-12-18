@@ -189,7 +189,8 @@ function replaceGroupWithStaticCharacterAsset(
   group: THREE.Group,
   url: string,
   targetHeight: number,
-  isDisposed: () => boolean
+  isDisposed: () => boolean,
+  onLoaded?: (model: THREE.Group) => void
 ) {
   group.visible = false;
   new GLTFLoader().load(
@@ -216,6 +217,8 @@ function replaceGroupWithStaticCharacterAsset(
         }
       });
       group.add(model);
+      model.updateMatrixWorld(true);
+      onLoaded?.(model);
       group.visible = true;
     },
     undefined,
@@ -1296,7 +1299,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const coolingRack = new THREE.Group();
     // Move the bread rack toward the bakery doorway frame (left/wall side),
     // keeping its full footprint clear of the wall, doorway opening and oven.
-    coolingRack.position.set(-5.33, 0, -1.07);
+    coolingRack.position.set(-5.33, 0, -0.62);
     const coolingRackMetal = new THREE.MeshStandardMaterial({ color: "#647d82", metalness: 0.62, roughness: 0.34 });
     const rackTrim = new THREE.MeshStandardMaterial({ color: "#d6ad68", metalness: 0.55, roughness: 0.38 });
     // Solid tubular uprights and rails replace the old wireframe placeholder.
@@ -2215,27 +2218,67 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     server.group.position.set(4.35, 0, 2.2);
     server.group.rotation.y = -0.42;
     world.add(server.group);
+    // Attach the breads to the actual flat tray mesh after the GLB loads.
+    // This uses the tray's own bounds, so the loaves sit on its surface rather than
+    // at guessed coordinates in front of the waiter's body.
     replaceGroupWithStaticCharacterAsset(
       server.group,
       "https://cdn.mint.gg/owned-artifacts/d98fe8786935c023af75caa9b7f37fbc277f5ce0a0089cdfe0ade312bc72c7cb",
-      2.1716,
-      () => sceneDisposed
+      2.35,
+      () => sceneDisposed,
+      (model) => {
+        model.updateMatrixWorld(true);
+        const candidates: Array<{ mesh: THREE.Mesh; score: number }> = [];
+        model.traverse((object) => {
+          if (!(object instanceof THREE.Mesh)) return;
+          object.geometry.computeBoundingBox();
+          const localBounds = object.geometry.boundingBox;
+          if (!localBounds) return;
+          const worldBounds = new THREE.Box3().setFromObject(object);
+          const worldSize = new THREE.Vector3();
+          const worldCenter = new THREE.Vector3();
+          worldBounds.getSize(worldSize);
+          worldBounds.getCenter(worldCenter);
+          const horizontal = Math.max(worldSize.x, worldSize.z);
+          const depth = Math.min(worldSize.x, worldSize.z);
+          const heightRatio = worldCenter.y / 2.35;
+          const isTrayLike =
+            worldSize.y < 0.13 &&
+            horizontal > 0.28 &&
+            depth > 0.12 &&
+            heightRatio > 0.42 &&
+            heightRatio < 0.88;
+          if (!isTrayLike) return;
+          const name = object.name.toLowerCase();
+          const nameBonus = /tray|plate|serv|bandeja/.test(name) ? 100 : 0;
+          const score = nameBonus + horizontal * depth - worldSize.y;
+          candidates.push({ mesh: object, score });
+        });
+        candidates.sort((a, b) => b.score - a.score);
+        const tray = candidates[0]?.mesh;
+        if (!tray) {
+          console.warn("No se encontró una superficie de bandeja para colocar los panes.");
+          return;
+        }
+        tray.geometry.computeBoundingBox();
+        const trayBounds = tray.geometry.boundingBox!;
+        const trayCenter = trayBounds.getCenter(new THREE.Vector3());
+        const traySize = trayBounds.getSize(new THREE.Vector3());
+        const loaves = new THREE.Group();
+        const loafScale = Math.min(0.24, Math.max(0.14, traySize.x * 0.16));
+        for (const [index, color] of ["#d99a50", "#e5ad63", "#c9823e"].entries()) {
+          const bread = loaf(color);
+          bread.scale.setScalar(loafScale);
+          bread.position.set(
+            trayCenter.x + (index - 1) * traySize.x * 0.23,
+            trayBounds.max.y + loafScale * 0.24,
+            trayCenter.z
+          );
+          loaves.add(bread);
+        }
+        tray.add(loaves);
+      }
     );
-
-    // Three small loaves rest directly on the waiter's integrated serving tray.
-    // Their bases are set at tray level and move with the same complete character.
-    const waiterTrayBreads = new THREE.Group();
-    for (const [x, z, color] of [
-      [-0.13, 0.18, "#d99a50"],
-      [0, 0.18, "#e5ad63"],
-      [0.13, 0.18, "#c9823e"],
-    ] as [number, number, string][]) {
-      const bread = loaf(color);
-      bread.scale.setScalar(0.3);
-      bread.position.set(x, 1.44, z + 0.04);
-      waiterTrayBreads.add(bread);
-    }
-    server.group.add(waiterTrayBreads);
 
     // Six individually styled standing customers: three masculine and three feminine.
     // All are built with the same detailed character builder as the cashier/server,
@@ -2486,7 +2529,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // The preparation island ends at z=-2.05; this stop stays in its clear front aisle.
         const bakerWorktable = { x: -1.25, z: -1.75 };
         // Stand to the right of the shifted rack, outside its x=-5.51..-4.59 footprint.
-        const bakerBreadRack = { x: -4.05, z: -1.05 };
+        const bakerBreadRack = { x: -4.05, z: -0.62 };
         const bakerRoute = (points: { x: number; z: number }[], start: number, end: number) => {
           const progress = THREE.MathUtils.clamp((bakerCycle - start) / (end - start), 0, 0.999999);
           const scaled = progress * (points.length - 1);
@@ -2502,7 +2545,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         let bakerWalking = false;
         const bakerOvenFacing = bakerFace(bakerOven, { x: -3.65, z: -2.75 });
         const bakerWorktableFacing = bakerFace(bakerWorktable, { x: -1.25, z: -2.55 });
-        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.33, z: -1.07 });
+        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.33, z: -0.62 });
         let bakerFacing = bakerWorktableFacing;
         if (bakerCycle < 2) {
           // Starts at the worktable before heading to the oven.
@@ -2520,7 +2563,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         } else if (bakerCycle < 42) {
           // Move across the clear aisle in front of the oven, then approach
           // the rack from its open right-hand side without crossing its footprint.
-          bakerPoint = bakerRoute([bakerOven, { x: -4.05, z: -1.18 }, bakerBreadRack], 22, 42);
+          bakerPoint = bakerRoute([bakerOven, { x: -4.05, z: -0.73 }, bakerBreadRack], 22, 42);
           bakerWalking = true;
           bakerFacing = bakerFace(bakerOven, bakerBreadRack);
         } else if (bakerCycle < 44) {
@@ -2530,7 +2573,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           // Return to the worktable so the same order repeats every minute.
           // Return through the oven's front aisle, then approach the worktable
           // from its clear front edge.
-          bakerPoint = bakerRoute([bakerBreadRack, { x: -4.05, z: -1.18 }, { x: -2.0, z: -1.18 }, bakerWorktable], 44, 60);
+          bakerPoint = bakerRoute([bakerBreadRack, { x: -4.05, z: -0.73 }, { x: -2.0, z: -1.18 }, bakerWorktable], 44, 60);
           bakerWalking = true;
           bakerFacing = bakerFace(bakerBreadRack, bakerWorktable);
         }
