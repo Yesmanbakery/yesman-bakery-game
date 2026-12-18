@@ -2218,7 +2218,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     replaceGroupWithStaticCharacterAsset(
       server.group,
       "https://cdn.mint.gg/owned-artifacts/d98fe8786935c023af75caa9b7f37fbc277f5ce0a0089cdfe0ade312bc72c7cb",
-      1.78,
+      2.1716,
       () => sceneDisposed
     );
 
@@ -2232,7 +2232,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     ] as [number, number, string][]) {
       const bread = loaf(color);
       bread.scale.setScalar(0.3);
-      bread.position.set(x, 1.18, z);
+      bread.position.set(x, 1.44, z + 0.04);
       waiterTrayBreads.add(bread);
     }
     server.group.add(waiterTrayBreads);
