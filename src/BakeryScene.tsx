@@ -110,7 +110,6 @@ function replaceGroupWithCharacterAsset(
   targetHeight: number,
   isDisposed: () => boolean,
   widthScale = 1,
-  heightScale = 1,
   materialOverrides?: Record<string, THREE.ColorRepresentation>
 ) {
   new GLTFLoader().load(
