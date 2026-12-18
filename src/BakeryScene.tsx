@@ -2228,58 +2228,73 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       () => sceneDisposed,
       (model) => {
         model.updateMatrixWorld(true);
-        const candidates: Array<{ mesh: THREE.Mesh; score: number }> = [];
+        const candidates: Array<{ mesh: THREE.Mesh; bounds: THREE.Box3; score: number }> = [];
+        model.updateMatrixWorld(true);
         model.traverse((object) => {
           if (!(object instanceof THREE.Mesh)) return;
           object.geometry.computeBoundingBox();
-          const localBounds = object.geometry.boundingBox;
-          if (!localBounds) return;
-          const worldBounds = new THREE.Box3().setFromObject(object);
-          const worldSize = new THREE.Vector3();
-          const worldCenter = new THREE.Vector3();
-          worldBounds.getSize(worldSize);
-          worldBounds.getCenter(worldCenter);
-          const horizontal = Math.max(worldSize.x, worldSize.z);
-          const depth = Math.min(worldSize.x, worldSize.z);
-          const heightRatio = worldCenter.y / 2.5;
-          const isTrayLike =
-            worldSize.y < 0.09 &&
-            horizontal > 0.32 &&
-            depth > 0.18 &&
-            horizontal / Math.max(depth, 0.001) < 3.5 &&
-            heightRatio > 0.48 &&
-            heightRatio < 0.82;
-          if (!isTrayLike) return;
+          if (!object.geometry.boundingBox) return;
+          const bounds = new THREE.Box3().setFromObject(object);
+          const size = bounds.getSize(new THREE.Vector3());
+          const center = bounds.getCenter(new THREE.Vector3());
+          const horizontal = Math.max(size.x, size.z);
+          const depth = Math.min(size.x, size.z);
+          const heightRatio = center.y / 2.5;
+          // The tray in this GLB is a thin, separate surface. Allow realistic
+          // thickness and avoid the previous overly strict 9 cm cutoff.
+          if (
+            size.y > 0.16 ||
+            horizontal < 0.22 ||
+            depth < 0.09 ||
+            horizontal / Math.max(depth, 0.001) > 4 ||
+            heightRatio < 0.42 ||
+            heightRatio > 0.88
+          ) return;
           const name = object.name.toLowerCase();
-          const nameBonus = /tray|plate|serv|bandeja/.test(name) ? 100 : 0;
-          const score = nameBonus + horizontal * depth * 4 - worldSize.y * 2;
-          candidates.push({ mesh: object, score });
+          const nameBonus = /tray|plate|serv|bandeja/.test(name) ? 1000 : 0;
+          const flatnessBonus = Math.max(0, 0.16 - size.y) * 8;
+          const handHeightBonus = Math.max(0, 1 - Math.abs(heightRatio - 0.65) * 3);
+          const score = nameBonus + horizontal * depth * 5 + flatnessBonus + handHeightBonus;
+          candidates.push({ mesh: object, bounds, score });
         });
         candidates.sort((a, b) => b.score - a.score);
-        const tray = candidates[0]?.mesh;
-        if (!tray) {
-          console.warn("No se encontró una superficie de bandeja para colocar los panes.");
+        const trayCandidate = candidates[0];
+        if (!trayCandidate) {
+          console.warn("No se encontró la bandeja del mesero; no se añadieron panes.");
           return;
         }
-        tray.geometry.computeBoundingBox();
-        const trayBounds = tray.geometry.boundingBox!;
-        const trayCenter = trayBounds.getCenter(new THREE.Vector3());
+
+        // Place bread relative to the model root using the tray's WORLD bounds.
+        // This avoids mixing mesh-local and world coordinates, which previously
+        // caused the loaves to be hidden inside or detached from the tray.
+        const trayBounds = trayCandidate.bounds;
         const traySize = trayBounds.getSize(new THREE.Vector3());
+        const trayCenter = trayBounds.getCenter(new THREE.Vector3());
+        const surfaceWorld = new THREE.Vector3(
+          trayCenter.x,
+          trayBounds.max.y + 0.006,
+          trayCenter.z
+        );
+        const surfaceLocal = model.worldToLocal(surfaceWorld.clone());
         const loaves = new THREE.Group();
-        const loafScale = Math.min(0.2, Math.max(0.12, traySize.x * 0.13));
+        loaves.position.copy(surfaceLocal);
+        model.add(loaves);
+
+        const modelScale = Math.max(model.scale.x, 0.001);
+        const worldLoafScale = THREE.MathUtils.clamp(Math.min(traySize.x, traySize.z) * 0.24, 0.11, 0.19);
+        const localLoafScale = worldLoafScale / modelScale;
+        const localGap = worldLoafScale * 0.92 / modelScale;
         for (const [index, color] of ["#d99a50", "#e5ad63", "#c9823e"].entries()) {
           const bread = loaf(color);
-          bread.scale.setScalar(loafScale);
+          bread.scale.setScalar(localLoafScale);
           const breadBounds = new THREE.Box3().setFromObject(bread);
-          const breadMinY = breadBounds.min.y;
           bread.position.set(
-            trayCenter.x + (index - 1) * traySize.x * 0.22,
-            trayBounds.max.y - breadMinY * loafScale + 0.008,
-            trayCenter.z
+            (index - 1) * localGap,
+            -breadBounds.min.y + 0.003 / modelScale,
+            0
           );
           loaves.add(bread);
         }
-        tray.add(loaves);
       }
     );
 
