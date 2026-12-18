@@ -339,22 +339,34 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     backWallRight.castShadow = true;
     backWallRight.receiveShadow = true;
     world.add(backWallRight);
-    const sideWall = roundedBox(0.28, 5.8, 7.3, "#70cfc4");
-    sideWall.position.set(-6, 2.85, 0);
-    sideWall.castShadow = true;
-    sideWall.receiveShadow = true;
-    world.add(sideWall);
+    // Left wall split around a full-height glass entrance opening.
+    const sideWallRear = roundedBox(0.28, 5.8, 4.7, "#70cfc4");
+    sideWallRear.position.set(-6, 2.85, -1.30);
+    sideWallRear.castShadow = true;
+    sideWallRear.receiveShadow = true;
+    world.add(sideWallRear);
+    const sideWallFront = roundedBox(0.28, 5.8, 0.8, "#70cfc4");
+    sideWallFront.position.set(-6, 2.85, 3.25);
+    sideWallFront.castShadow = true;
+    sideWallFront.receiveShadow = true;
+    world.add(sideWallFront);
+    const sideDoorHeader = roundedBox(0.28, 2.85, 1.8, "#70cfc4");
+    sideDoorHeader.position.set(-6, 4.425, 1.95);
+    sideDoorHeader.castShadow = true;
+    world.add(sideDoorHeader);
 
     // Matching timber wainscoting wraps the visible inner side wall.
     // The panels sit below the clock and plaque, with a continuous base rail.
-    const sideSkirting = roundedBox(0.075, 0.18, 7.05, "#98633f", 0.035);
-    sideSkirting.position.set(-5.81, 0.12, 0);
-    sideSkirting.castShadow = true;
-    world.add(sideSkirting);
-    const sideSkirtingCap = roundedBox(0.09, 0.045, 7.1, "#c18b57", 0.018);
-    sideSkirtingCap.position.set(-5.79, 0.225, 0);
-    world.add(sideSkirtingCap);
-    for (const panelZ of [-2.55, -0.85, 0.85, 2.55]) {
+    for (const segment of [{ z: -1.3, length: 4.7 }, { z: 3.25, length: 0.8 }]) {
+      const sideSkirting = roundedBox(0.075, 0.18, segment.length, "#98633f", 0.035);
+      sideSkirting.position.set(-5.81, 0.12, segment.z);
+      sideSkirting.castShadow = true;
+      world.add(sideSkirting);
+      const sideSkirtingCap = roundedBox(0.09, 0.045, segment.length + 0.05, "#c18b57", 0.018);
+      sideSkirtingCap.position.set(-5.79, 0.225, segment.z);
+      world.add(sideSkirtingCap);
+    }
+    for (const panelZ of [-2.55, -0.85]) {
       const sidePanelFrame = roundedBox(1.42, 0.42, 0.075, "#9a6846", 0.055);
       sidePanelFrame.rotation.y = Math.PI / 2;
       sidePanelFrame.position.set(-5.81, 0.49, panelZ);
@@ -2363,36 +2375,37 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       return customer;
     });
 
-    // Glass entrance door in the rear wall, with a brass frame and visible handle.
+    // Full-height glass entrance door on the LEFT wall, with a brass frame and handle.
     const entranceDoor = new THREE.Group();
-    entranceDoor.position.set(3.55, 0, -3.48);
+    entranceDoor.position.set(-5.82, 0, 1.95);
+    entranceDoor.rotation.y = Math.PI / 2;
     const doorFrameMat = new THREE.MeshStandardMaterial({ color: "#b98245", metalness: 0.52, roughness: 0.34 });
     const doorGlassMat = new THREE.MeshPhysicalMaterial({
       color: "#d9f2ef", transparent: true, opacity: 0.28, roughness: 0.08,
       metalness: 0.02, transmission: 0.35, thickness: 0.025, side: THREE.DoubleSide
     });
     const doorPanel = new THREE.Group();
-    const glassPanel = new THREE.Mesh(new THREE.BoxGeometry(1.48, 2.65, 0.055), doorGlassMat);
-    glassPanel.position.set(0.74, 1.325, 0);
+    const glassPanel = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.72, 0.055), doorGlassMat);
+    glassPanel.position.set(0.9, 1.36, 0);
     doorPanel.add(glassPanel);
-    for (const x of [0.035, 1.445]) {
-      const stile = roundedBox(0.075, 2.72, 0.09, "#b98245", 0.018);
-      stile.position.set(x, 1.36, 0.015); doorPanel.add(stile);
+    for (const x of [0.035, 1.765]) {
+      const stile = roundedBox(0.075, 2.8, 0.09, "#b98245", 0.018);
+      stile.position.set(x, 1.4, 0.015); doorPanel.add(stile);
     }
-    for (const y of [0.055, 2.68]) {
-      const rail = roundedBox(1.48, 0.075, 0.09, "#b98245", 0.018);
-      rail.position.set(0.74, y, 0.015); doorPanel.add(rail);
+    for (const y of [0.055, 2.745]) {
+      const rail = roundedBox(1.8, 0.075, 0.09, "#b98245", 0.018);
+      rail.position.set(0.9, y, 0.015); doorPanel.add(rail);
     }
     const doorHandle = new THREE.Mesh(new THREE.SphereGeometry(0.065, 14, 12), doorFrameMat);
-    doorHandle.position.set(1.25, 1.25, 0.09); doorPanel.add(doorHandle);
+    doorHandle.position.set(1.58, 1.3, 0.09); doorPanel.add(doorHandle);
     entranceDoor.add(doorPanel);
     const fixedDoorFrame = new THREE.Group();
-    for (const x of [0, 1.9]) {
-      const jamb = roundedBox(0.12, 2.86, 0.18, "#8d5b3b", 0.025);
-      jamb.position.set(x, 1.43, 0); fixedDoorFrame.add(jamb);
+    for (const x of [0, 1.8]) {
+      const jamb = roundedBox(0.12, 2.94, 0.18, "#8d5b3b", 0.025);
+      jamb.position.set(x, 1.47, 0); fixedDoorFrame.add(jamb);
     }
-    const lintel = roundedBox(2.02, 0.16, 0.2, "#8d5b3b", 0.025);
-    lintel.position.set(0.95, 2.86, 0); fixedDoorFrame.add(lintel);
+    const lintel = roundedBox(1.92, 0.16, 0.2, "#8d5b3b", 0.025);
+    lintel.position.set(0.9, 2.94, 0); fixedDoorFrame.add(lintel);
     entranceDoor.add(fixedDoorFrame);
     world.add(entranceDoor);
 
@@ -2466,21 +2479,26 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         lastPinchDistance = nextDistance;
         return;
       }
-      // One-finger / mouse dragging orbits the bakery so every side of the
-      // seated customers and their clothing can be inspected.
       const camera = cameraRef.current;
       if (camera) {
-        const offset = camera.position.clone().sub(cameraTarget);
-        const spherical = new THREE.Spherical().setFromVector3(offset);
-        spherical.theta -= dx * 0.006;
-        spherical.phi = THREE.MathUtils.clamp(
-          spherical.phi - dy * 0.006,
-          0.06,
-          Math.PI - 0.06
-        );
-        camera.position.copy(cameraTarget).add(
-          new THREE.Vector3().setFromSpherical(spherical)
-        );
+        // Mouse right-button / middle-button drag pans freely in the scene.
+        if ((event.buttons & 2) === 2 || (event.buttons & 4) === 4) {
+          const forward = cameraTarget.clone().sub(camera.position).normalize();
+          const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize();
+          const up = new THREE.Vector3().crossVectors(right, forward).normalize();
+          const distance = camera.position.distanceTo(cameraTarget);
+          const panScale = distance * 0.0018;
+          const pan = right.multiplyScalar(-dx * panScale).add(up.multiplyScalar(dy * panScale));
+          camera.position.add(pan);
+          cameraTarget.add(pan);
+        } else {
+          // Single finger / left mouse rotates freely around both axes.
+          const offset = camera.position.clone().sub(cameraTarget);
+          const spherical = new THREE.Spherical().setFromVector3(offset);
+          spherical.theta -= dx * 0.006;
+          spherical.phi = THREE.MathUtils.clamp(spherical.phi - dy * 0.006, 0.035, Math.PI - 0.035);
+          camera.position.copy(cameraTarget).add(new THREE.Vector3().setFromSpherical(spherical));
+        }
         camera.lookAt(cameraTarget);
       }
     };
@@ -2490,6 +2508,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       lastPinchDistance = activePointers.size === 2 ? getPinchDistance() : 0;
     };
     renderer.domElement.style.touchAction = "none";
+    renderer.domElement.addEventListener("contextmenu", (event) => event.preventDefault());
     container.addEventListener("pointerdown", onPointerDown);
     container.addEventListener("pointermove", onPointerMove);
     container.addEventListener("pointerup", onPointerUp);
@@ -2611,19 +2630,19 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
             ? THREE.MathUtils.smoothstep(visitorCycle - 13.5, 0, 3.4)
             : 0;
         const visitor = standingCustomers[5];
-        const outsideZ = -5.2;
-        const insideZ = -2.25;
+        const outsideX = -8.2;
+        const insideX = -4.85;
         visitor.group.position.set(
-          4.5 + Math.sin(visitorCycle * 0.45) * 0.035,
-          0,
           visitorEntering
-            ? THREE.MathUtils.lerp(outsideZ, insideZ, visitorProgress)
+            ? THREE.MathUtils.lerp(outsideX, insideX, visitorProgress)
             : visitorLeaving
-              ? THREE.MathUtils.lerp(insideZ, outsideZ, visitorProgress)
-              : insideZ
+              ? THREE.MathUtils.lerp(insideX, outsideX, visitorProgress)
+              : insideX,
+          0,
+          1.95
         );
         visitor.group.visible = visitorCycle < 16.9;
-        visitor.group.rotation.y = visitorEntering || visitorLeaving ? Math.PI : Math.PI + Math.sin(t * 0.6) * 0.08;
+        visitor.group.rotation.y = visitorEntering ? Math.PI / 2 : visitorLeaving ? -Math.PI / 2 : Math.PI / 2 + Math.sin(t * 0.6) * 0.08;
         doorPanel.rotation.y = visitorEntering
           ? -Math.sin(visitorProgress * Math.PI) * 0.92
           : visitorLeaving
