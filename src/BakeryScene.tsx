@@ -2217,13 +2217,30 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     );
     world.add(server.group);
     const tray = new THREE.Group();
-    const trayPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.045, 24), new THREE.MeshStandardMaterial({ color: "#d9e7f1", metalness: 0.25, roughness: 0.35 }));
-    tray.add(trayPlate);
-    const trayCup = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.17, 16), new THREE.MeshStandardMaterial({ color: "#fff6df" }));
-    trayCup.position.set(0.08, 0.1, 0); tray.add(trayCup);
-    // The tray is parented to the server's supporting forearm so it follows the hand,
-    // instead of hovering independently beside the character.
-    tray.position.set(0, -0.31, 0.19);
+    // Flat serving board with a shallow raised rim; every piece of bread rests
+    // directly on the tray surface, with no glass dome or unsupported props.
+    const trayMaterial = new THREE.MeshStandardMaterial({ color: "#d9e7f1", metalness: 0.2, roughness: 0.42 });
+    const trayBase = roundedBox(0.68, 0.055, 0.46, "#d9e7f1", 0.055);
+    trayBase.position.y = 0.015;
+    trayBase.material = trayMaterial;
+    tray.add(trayBase);
+    for (const [x, z, color] of [
+      [-0.2, -0.105, "#d28b43"],
+      [0.0, -0.105, "#e0a04d"],
+      [0.2, -0.105, "#c67b39"],
+      [-0.1, 0.105, "#e6aa5d"],
+      [0.12, 0.105, "#d68a42"],
+    ] as [number, number, string][]) {
+      const bread = loaf(color);
+      bread.scale.set(0.31, 0.23, 0.31);
+      // loaf() has a base slightly below its origin; lift it just enough to
+      // meet the upper face of the flat tray without floating or clipping.
+      bread.position.set(x, 0.065, z);
+      tray.add(bread);
+    }
+    // The tray sits immediately above the server's palm and is parented to the
+    // supporting forearm, so it remains physically attached during the walk.
+    tray.position.set(0, -0.285, 0.2);
     server.arms[0].add(tray);
 
     // Six individually styled standing customers: three masculine and three feminine.
@@ -2466,13 +2483,13 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         });
         arms[0].rotation.z = Math.sin(t * (active.isBaking ? 4.5 : 1.4)) * (active.isBaking ? 0.48 : 0.12) - 0.18;
         arms[1].rotation.z = -Math.sin(t * (active.isBaking ? 4.5 : 1.4) + 1) * (active.isBaking ? 0.42 : 0.1) + 0.18;
-        // A one-minute work circuit: oven corner -> prep table -> bread rack
-        // beside the bakery entrance -> back to the oven corner.
+        // One-minute circuit in the requested order: preparation table -> oven ->
+        // bread rack beside the entrance -> back to the preparation table.
         const bakerCycle = t % 60;
         const bakerOven = { x: -5.05, z: -1.35 };
-        // Stand just in front of the worktop, with enough clearance for the baker model.
+        // Stand at the clear front edge of the worktop, not inside the furniture.
         const bakerWorktable = { x: -1.25, z: -1.75 };
-        // The rack is flush to the side wall, but outside the doorway and its frame.
+        // Keep the stop point beside the bread rack, clear of the wall and doorway.
         const bakerBreadRack = { x: -4.5, z: -0.1 };
         const bakerMove = (from: { x: number; z: number }, to: { x: number; z: number }, start: number, end: number) => {
           const p = THREE.MathUtils.smoothstep(bakerCycle, start, end);
@@ -2480,37 +2497,36 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         };
         const bakerFace = (from: { x: number; z: number }, to: { x: number; z: number }) =>
           Math.atan2(to.x - from.x, to.z - from.z);
-        let bakerPoint = bakerOven;
+        let bakerPoint = bakerWorktable;
         let bakerWalking = false;
         const bakerOvenFacing = bakerFace(bakerOven, { x: -3.65, z: -2.75 });
         const bakerWorktableFacing = bakerFace(bakerWorktable, { x: -1.25, z: -2.55 });
         const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.13, z: -0.1 });
-        let bakerFacing = bakerOvenFacing;
+        let bakerFacing = bakerWorktableFacing;
         if (bakerCycle < 2) {
-          // Briefly attends to the oven door before leaving its corner.
-          bakerPoint = bakerOven;
-          bakerFacing = bakerOvenFacing;
-        } else if (bakerCycle < 20) {
-          // Walk from the oven corner to the front edge of the preparation table.
-          bakerPoint = bakerMove(bakerOven, bakerWorktable, 2, 20);
-          bakerWalking = true;
-          bakerFacing = bakerFace(bakerOven, bakerWorktable);
-        } else if (bakerCycle < 22) {
+          // Starts at the worktable before heading to the oven.
           bakerPoint = bakerWorktable;
           bakerFacing = bakerWorktableFacing;
-        } else if (bakerCycle < 42) {
-          // Continue from the worktable to the bread tins on the rack beside the entrance.
-          bakerPoint = bakerMove(bakerWorktable, bakerBreadRack, 22, 42);
+        } else if (bakerCycle < 20) {
+          bakerPoint = bakerMove(bakerWorktable, bakerOven, 2, 20);
           bakerWalking = true;
-          bakerFacing = bakerFace(bakerWorktable, bakerBreadRack);
+          bakerFacing = bakerFace(bakerWorktable, bakerOven);
+        } else if (bakerCycle < 22) {
+          bakerPoint = bakerOven;
+          bakerFacing = bakerOvenFacing;
+        } else if (bakerCycle < 42) {
+          // From the oven, continue to the bread rack beside the bakery entrance.
+          bakerPoint = bakerMove(bakerOven, bakerBreadRack, 22, 42);
+          bakerWalking = true;
+          bakerFacing = bakerFace(bakerOven, bakerBreadRack);
         } else if (bakerCycle < 44) {
           bakerPoint = bakerBreadRack;
           bakerFacing = bakerRackFacing;
         } else {
-          // Complete the circuit by returning to the oven corner; the next minute repeats it.
-          bakerPoint = bakerMove(bakerBreadRack, bakerOven, 44, 60);
+          // Return to the worktable so the same order repeats every minute.
+          bakerPoint = bakerMove(bakerBreadRack, bakerWorktable, 44, 60);
           bakerWalking = true;
-          bakerFacing = bakerFace(bakerBreadRack, bakerOven);
+          bakerFacing = bakerFace(bakerBreadRack, bakerWorktable);
         }
         baker.position.set(bakerPoint.x, bakerWalking ? Math.abs(Math.sin(t * 8)) * 0.045 : Math.sin(t * 2.1) * 0.018, bakerPoint.z);
         baker.rotation.y = bakerFacing;
@@ -2541,9 +2557,36 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         cashier.group.position.y = Math.sin(t * 1.6) * 0.018;
         server.arms[0].rotation.z = serving ? -0.62 : Math.sin(t * 2.2) * 0.32 - 0.28;
         server.arms[1].rotation.z = serving ? 0.24 : -Math.sin(t * 1.9 + 1) * 0.24 + 0.1;
-        server.group.position.x = serving ? 3.0 + Math.sin((t - saleStartedAt) * 2.2) * 0.12 : 4.35 + Math.sin(t * 0.42) * 0.22;
-        server.group.position.z = serving ? 2.85 : 2.2 + Math.sin(t * 0.65) * 0.34;
-        server.group.rotation.y = serving ? -0.1 : -0.42 + Math.sin(t * 0.5) * 0.16;
+        // The waiter makes a clear aisle route: cake cabinet -> open right-hand
+        // aisle -> end of the customer queue, then returns along that same aisle.
+        const waiterCycle = t % 28;
+        const waiterCabinet = { x: 4.55, z: -1.72 };
+        const waiterQueue = { x: 4.2, z: 3.02 };
+        const waiterLerp = (from: { x: number; z: number }, to: { x: number; z: number }, start: number, end: number) => {
+          const p = THREE.MathUtils.smoothstep(waiterCycle, start, end);
+          return { x: THREE.MathUtils.lerp(from.x, to.x, p), z: THREE.MathUtils.lerp(from.z, to.z, p) };
+        };
+        let waiterPoint = waiterCabinet;
+        let waiterFacing = Math.PI;
+        if (waiterCycle < 2) {
+          waiterPoint = waiterCabinet;
+          waiterFacing = Math.PI;
+        } else if (waiterCycle < 10) {
+          waiterPoint = waiterLerp(waiterCabinet, { x: 4.55, z: 2.35 }, 2, 10);
+          waiterFacing = 0;
+        } else if (waiterCycle < 12) {
+          waiterPoint = waiterLerp({ x: 4.55, z: 2.35 }, waiterQueue, 10, 12);
+          waiterFacing = -0.2;
+        } else if (waiterCycle < 16) {
+          waiterPoint = waiterQueue;
+          waiterFacing = -0.2;
+        } else {
+          waiterPoint = waiterLerp(waiterQueue, waiterCabinet, 16, 26);
+          waiterFacing = Math.PI;
+        }
+        const waiterWalking = (waiterCycle >= 2 && waiterCycle < 12) || waiterCycle >= 16;
+        server.group.position.set(waiterPoint.x, waiterWalking ? Math.abs(Math.sin(t * 8)) * 0.035 : Math.sin(t * 1.4) * 0.015, waiterPoint.z);
+        server.group.rotation.y = waiterFacing + (waiterWalking ? Math.sin(t * 5) * 0.025 : 0);
         // Tray motion comes only from the server's arm, keeping it supported by the hand.
         pendantLights.forEach((pendant, i) => {
           pendant.rotation.z = Math.sin(t * 0.7 + i * 1.4) * 0.018;
