@@ -2305,251 +2305,21 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     tray.position.set(0, -0.31, 0.19);
     server.arms[0].add(tray);
 
-    // Café seating area: two larger round tables, colorful chairs and seated guests.
-    const tables: THREE.Group[] = [];
-    const chairs: THREE.Group[] = [];
-    const seatedGuests: THREE.Group[] = [];
-    for (const [tx, tz] of [[-1.45, 3.55], [2.0, 3.75]] as number[][]) {
-      const table = new THREE.Group();
-      // Sculpted tabletop with a softly rolled edge instead of a sharp cylinder.
-      const tabletopProfile = [
-        new THREE.Vector2(0, -0.08),
-        new THREE.Vector2(0.74, -0.08),
-        new THREE.Vector2(0.80, -0.065),
-        new THREE.Vector2(0.825, -0.025),
-        new THREE.Vector2(0.825, 0.035),
-        new THREE.Vector2(0.80, 0.07),
-        new THREE.Vector2(0.75, 0.08),
-        new THREE.Vector2(0, 0.08),
-      ];
-      const tabletop = new THREE.Mesh(
-        new THREE.LatheGeometry(tabletopProfile, 48),
-        new THREE.MeshStandardMaterial({ color: "#ffcf70", roughness: 0.58 })
-      );
-      tabletop.position.y = 1.0;
-      tabletop.castShadow = true;
-      tabletop.receiveShadow = true;
-      table.add(tabletop);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.035, 10, 48), new THREE.MeshStandardMaterial({ color: "#e87957", roughness: 0.52 }));
-      rim.rotation.x = Math.PI / 2; rim.position.y = 1.055; table.add(rim);
-      // One continuous turned pedestal blends the stem into a broad, stable floor base.
-      const pedestalProfile = [
-        new THREE.Vector2(0, 0.025),
-        new THREE.Vector2(0.32, 0.025),
-        new THREE.Vector2(0.405, 0.055),
-        new THREE.Vector2(0.425, 0.105),
-        new THREE.Vector2(0.405, 0.15),
-        new THREE.Vector2(0.31, 0.19),
-        new THREE.Vector2(0.17, 0.26),
-        new THREE.Vector2(0.125, 0.34),
-        new THREE.Vector2(0.125, 0.76),
-        new THREE.Vector2(0.15, 0.83),
-        new THREE.Vector2(0.19, 0.87),
-        new THREE.Vector2(0.19, 0.91),
-        new THREE.Vector2(0, 0.91),
-      ];
-      const pedestal = new THREE.Mesh(
-        new THREE.LatheGeometry(pedestalProfile, 36),
-        new THREE.MeshStandardMaterial({ color: "#8c5c47", roughness: 0.68 })
-      );
-      pedestal.castShadow = true;
-      pedestal.receiveShadow = true;
-      table.add(pedestal);
-      const pedestalCollar = new THREE.Mesh(
-        new THREE.TorusGeometry(0.145, 0.018, 8, 28),
-        new THREE.MeshStandardMaterial({ color: "#d7b875", metalness: 0.35, roughness: 0.42 })
-      );
-      pedestalCollar.rotation.x = Math.PI / 2;
-      pedestalCollar.position.y = 0.31;
-      table.add(pedestalCollar);
-      table.position.set(tx, 0, tz);
-      // Soft round rug anchors each café table and visually separates the guest area.
-      const rug = new THREE.Group();
-      const rugBase = new THREE.Mesh(
-        new THREE.CircleGeometry(1.38, 48),
-        new THREE.MeshStandardMaterial({ color: tx < 0 ? "#d9b88e" : "#b7d8ce", roughness: 0.96 })
-      );
-      rugBase.rotation.x = -Math.PI / 2;
-      rugBase.position.y = 0.012;
-      rug.add(rugBase);
-      const rugBorder = new THREE.Mesh(
-        new THREE.TorusGeometry(1.27, 0.035, 8, 48),
-        new THREE.MeshStandardMaterial({ color: tx < 0 ? "#9a6848" : "#3d8f83", roughness: 0.82 })
-      );
-      rugBorder.rotation.x = Math.PI / 2;
-      rugBorder.position.y = 0.025;
-      rug.add(rugBorder);
-      const rugCenter = new THREE.Mesh(
-        new THREE.CircleGeometry(0.34, 32),
-        new THREE.MeshStandardMaterial({ color: tx < 0 ? "#f1d6a8" : "#e8c78e", roughness: 0.94 })
-      );
-      rugCenter.rotation.x = -Math.PI / 2;
-      rugCenter.position.y = 0.018;
-      rug.add(rugCenter);
-      rug.position.set(tx, 0, tz);
-      rug.scale.set(1.08, 1, 1.08);
-      table.scale.set(1.14, 1, 1.14);
-      world.add(rug);
-      world.add(table); tables.push(table);
-      for (const side of [-1, 1]) {
-        const chair = new THREE.Group();
-        const upholstery = side < 0 ? "#68cabb" : "#ed8b70";
-        const wood = "#80543e";
-        const seat = roundedBox(0.62, 0.13, 0.58, upholstery, 0.075);
-        seat.position.y = 0.57; chair.add(seat);
-        // A softly inflated ellipsoid gives the seat a genuinely padded,
-        // rounded silhouette rather than another flat decorative slab.
-        const seatCushion = new THREE.Mesh(
-          new THREE.SphereGeometry(0.5, 32, 22),
-          new THREE.MeshStandardMaterial({ color: side < 0 ? "#9ce3d8" : "#f5b09b", roughness: 0.86 })
-        );
-        seatCushion.scale.set(0.56, 0.11, 0.50);
-        seatCushion.position.set(0, 0.665, 0.015);
-        seatCushion.castShadow = true;
-        seatCushion.receiveShadow = true;
-        chair.add(seatCushion);
-        const back = roundedBox(0.62, 0.68, 0.12, upholstery, 0.075);
-        back.position.set(0, 0.91, -0.23); chair.add(back);
-        // The backrest insert is also sculpted as a plump cushion, with a
-        // shallow profile that remains inside the wooden/upholstered frame.
-        const backInset = new THREE.Mesh(
-          new THREE.SphereGeometry(0.5, 32, 22),
-          new THREE.MeshStandardMaterial({ color: side < 0 ? "#9ce3d8" : "#f5b09b", roughness: 0.86 })
-        );
-        backInset.scale.set(0.23, 0.235, 0.055);
-        backInset.position.set(0, 0.93, -0.145);
-        backInset.castShadow = true;
-        backInset.receiveShadow = true;
-        chair.add(backInset);
-        // Raised piping follows the upholstered backrest, giving the cushion a
-        // tailored, padded silhouette instead of a flat inset panel.
-        const backPiping = new THREE.Mesh(
-          new THREE.TorusGeometry(0.205, 0.012, 8, 40),
-          new THREE.MeshStandardMaterial({ color: side < 0 ? "#d5f4e9" : "#ffe0c5", roughness: 0.58 })
-        );
-        backPiping.scale.set(1, 1.04, 1);
-        backPiping.position.set(0, 0.93, -0.088);
-        chair.add(backPiping);
-        // A double welt seam around the seat cushion adds visible depth and finish.
-        const seatWelt = new THREE.Mesh(
-          new THREE.TorusGeometry(0.245, 0.012, 8, 40),
-          new THREE.MeshStandardMaterial({ color: side < 0 ? "#d5f4e9" : "#ffe0c5", roughness: 0.62 })
-        );
-        seatWelt.rotation.x = Math.PI / 2;
-        seatWelt.scale.set(1, 0.88, 1);
-        seatWelt.position.set(0, 0.705, 0.015);
-        chair.add(seatWelt);
-        const backButton = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), new THREE.MeshStandardMaterial({ color: "#f5d58d", metalness: 0.3, roughness: 0.5 }));
-        backButton.position.set(0, 0.94, -0.082); chair.add(backButton);
-        for (const studX of [-0.235, 0.235]) {
-          const upholsteryStud = new THREE.Mesh(
-            new THREE.SphereGeometry(0.022, 12, 10),
-            new THREE.MeshStandardMaterial({ color: "#d8b36f", metalness: 0.42, roughness: 0.42 })
-          );
-          upholsteryStud.position.set(studX, 0.94, -0.082);
-          chair.add(upholsteryStud);
-        }
-        // Upholstered armrests turn the simple dining chairs into complete,
-        // supportive café seats and visually frame the seated guests.
-        for (const sideArm of [-1, 1]) {
-          const armSupport = roundedBox(0.075, 0.25, 0.075, wood, 0.028);
-          armSupport.position.set(sideArm * 0.275, 0.735, 0.015);
-          chair.add(armSupport);
-          const armPad = roundedBox(0.105, 0.085, 0.48, upholstery, 0.04);
-          armPad.position.set(sideArm * 0.285, 0.865, 0.015);
-          chair.add(armPad);
-          const armPadTop = roundedBox(0.075, 0.018, 0.39, side < 0 ? "#9ce3d8" : "#f5b09b", 0.009);
-          armPadTop.position.set(sideArm * 0.285, 0.914, 0.015);
-          chair.add(armPadTop);
-        }
-        for (const lx of [-0.22, 0.22]) for (const lz of [-0.2, 0.2]) {
-          const leg = roundedBox(0.075, 0.56, 0.075, wood, 0.025);
-          leg.position.set(lx, 0.28, lz); chair.add(leg);
-          const footCap = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.045, 12), new THREE.MeshStandardMaterial({ color: "#d2ad77", metalness: 0.32, roughness: 0.55 }));
-          footCap.position.set(lx, 0.035, lz); chair.add(footCap);
-        }
-        const frontRail = roundedBox(0.42, 0.075, 0.065, "#986b4d", 0.025);
-        frontRail.position.set(0, 0.34, 0.18); chair.add(frontRail);
-        const backRail = roundedBox(0.42, 0.075, 0.065, "#986b4d", 0.025);
-        backRail.position.set(0, 0.34, -0.18); chair.add(backRail);
-        chair.position.set(tx + side * 1.28, 0, tz + 0.1);
-        // Turn each chair inward toward its own table; the backrest faces away from it.
-        chair.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
-        chair.scale.set(1.12, 1, 1.12);
-        world.add(chair); chairs.push(chair);
-        // Four coordinated civilian designs prevent the café from showing cloned pairs.
-        // Each guest keeps the same fully modeled body, face, hands, hair and articulated limbs.
-        const guestDesigns = [
-          { coat: "#8d82d7", hair: "#4c3441", style: 0 },
-          { coat: "#f08d70", hair: "#49352b", style: 1 },
-          { coat: "#6eaa92", hair: "#6b4734", style: 2 },
-          { coat: "#5d91c9", hair: "#303846", style: 1 },
-        ] as const;
-        const guestDesign = guestDesigns[seatedGuests.length] ?? guestDesigns[0];
-        const guest = makeStaff(guestDesign.coat, "#f2c86b", guestDesign.hair, undefined, guestDesign.style, true);
-        // First seated customer uses the new fixed-pose GLB; the procedural model remains
-        // visible as a fallback until the asset loads successfully.
-        const guestIndex = seatedGuests.length;
-        const isFirstGlbGuest = guestIndex === 0;
-        const isSecondGlbGuest = guestIndex === 1;
-        const isGlbGuest = isFirstGlbGuest || isSecondGlbGuest;
-        if (isFirstGlbGuest) {
-          replaceGroupWithCharacterAsset(
-            guest.group,
-            "/models/guests/create-one-complete-adult-v1.glb",
-            1.62,
-            () => sceneDisposed,
-            1.6
-          );
-        } else if (isSecondGlbGuest) {
-          // Experimental second customer: reuse the approved seated mesh with a
-          // distinct clothing palette while keeping the first customer untouched.
-          replaceGroupWithCharacterAsset(
-            guest.group,
-            "/models/guests/create-one-complete-adult-v1.glb",
-            1.62,
-            () => sceneDisposed,
-            1.45,
-            {
-              Trousers_Mustard: "#40566f",
-              Shoe_Coral: "#e6a15c",
-              Sweater_Teal: "#e87957",
-              Hair_Auburn: "#342d35",
-              Button_Wood: "#e8c477"
-            }
-          );
-        }
-        // Keep the GLB guests grounded and move their hips slightly farther forward
-        // over the cushion, clear of the backrest. Their height is increased independently
-        // in the asset loader so the shoes remain at floor level.
-        guest.group.position.set(
-          tx + side * (isGlbGuest ? 0.78 : 1.28),
-          isGlbGuest ? 0 : 0.36,
-          tz + 0.1
-        );
-        guest.group.rotation.set(0, side < 0 ? Math.PI / 2 : -Math.PI / 2, 0);
-        guest.group.scale.setScalar(isGlbGuest ? 1 : 0.88);
-        // Fold the thighs toward the table and bring the shins back down,
-        // leaving both knees and shoes visible in front of the chair.
-        guest.legs.forEach((leg) => { leg.rotation.x = -0.92; });
-        guest.knees.forEach((knee) => { knee.rotation.x = 1.05; });
-        // Rest the arms forward over the table edge, with a slight outward elbow angle.
-        guest.arms.forEach((arm, index) => {
-          arm.position.z = 0.045;
-          arm.rotation.x = -0.92;
-          arm.rotation.z = index === 0 ? 0.12 : -0.12;
-        });
-        world.add(guest.group); seatedGuests.push(guest.group);
-      }
-    }
-    // Small table details make the café area feel used and welcoming.
-    for (const [x, z] of [[-1.45, 3.55], [2.0, 3.75]] as number[][]) {
-      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.025, 24), new THREE.MeshStandardMaterial({ color: "#fff9ec" }));
-      plate.position.set(x - 0.12, 1.1, z);      world.add(plate);
-      const pastry = loaf("#d98b45"); pastry.scale.set(0.35, 0.3, 0.35); pastry.position.set(x - 0.12, 1.22, z); world.add(pastry);
-      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.16, 16), new THREE.MeshStandardMaterial({ color: "#f7f1e7" }));
-      cup.position.set(x + 0.25, 1.18, z - 0.12); world.add(cup);
-    }
+    // Standing customer queue replaces the former café seating service.
+    // Three distinct guests wait near the counter with clear walking space.
+    const queueGuests = [
+      { coat: "#8d82d7", hair: "#4c3441", x: -2.55, z: 2.45, rotation: 0.22, style: 0 },
+      { coat: "#f08d70", hair: "#49352b", x: -1.25, z: 2.9, rotation: 0.08, style: 1 },
+      { coat: "#6eaa92", hair: "#6b4734", x: 0.15, z: 3.05, rotation: -0.12, style: 2 },
+    ] as const;
+    const standingCustomers = queueGuests.map((design) => {
+      const customer = makeStaff(design.coat, "#f2c86b", design.hair, undefined, design.style, true);
+      customer.group.position.set(design.x, 0, design.z);
+      customer.group.rotation.y = design.rotation;
+      customer.group.scale.setScalar(1.02);
+      world.add(customer.group);
+      return customer;
+    });
 
     // Another guest waits near the entrance; idle gestures keep the shop lively.
     const waitingGuest = makeStaff("#83c5a4", "#e99b68", "#4b3430", undefined, 1, true);
@@ -2808,9 +2578,11 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           leaf.rotation.z = Math.sin(t * 0.8 + i * 0.7) * 0.035;
           leaf.rotation.x = Math.cos(t * 0.65 + i * 0.55) * 0.025;
         });
-        // Seated guests stay anchored to their chairs; no root bobbing that lifts them off the seat.
-        seatedGuests.forEach((guest, i) => {
-          guest.rotation.y = i % 2 === 0 ? Math.PI / 2 : -Math.PI / 2;
+        // Customers remain standing in a loose queue, with subtle idle gestures.
+        standingCustomers.forEach((customer, i) => {
+          customer.group.rotation.y += Math.sin(t * 0.55 + i * 0.9) * 0.0008;
+          customer.arms[0].rotation.z = -0.08 + Math.sin(t * 1.1 + i) * 0.035;
+          customer.arms[1].rotation.z = 0.08 - Math.sin(t * 0.9 + i * 0.7) * 0.03;
         });
         // A recurring customer walks into the bakery, waits, then leaves.
         const visitorCycle = t % 22;
@@ -2837,7 +2609,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         waitingGuest.arms[0].rotation.z = visitorWalking ? Math.sin(t * 9) * 0.22 - 0.1 : Math.sin(t * 1.1) * 0.12 - 0.1;
         waitingGuest.arms[1].rotation.z = visitorWalking ? -Math.sin(t * 9) * 0.22 + 0.1 : Math.sin(t * 1.3 + 1) * 0.1 + 0.1;
         if (waiting) waitingGuest.group.rotation.y = 0.35 + Math.sin(t * 0.7) * 0.08;
-        // Café tables remain fixed so chair alignment and tabletop props never drift.
 
         customerLegs[0].rotation.x = Math.sin(t * 1.8) * 0.025;
         customerLegs[1].rotation.x = -customerLegs[0].rotation.x;
