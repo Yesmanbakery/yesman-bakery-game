@@ -2365,7 +2365,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Glass entrance door in the rear wall, with a brass frame and visible handle.
     const entranceDoor = new THREE.Group();
-    entranceDoor.position.set(4.5, 0, -3.48);
+    entranceDoor.position.set(3.55, 0, -3.48);
     const doorFrameMat = new THREE.MeshStandardMaterial({ color: "#b98245", metalness: 0.52, roughness: 0.34 });
     const doorGlassMat = new THREE.MeshPhysicalMaterial({
       color: "#d9f2ef", transparent: true, opacity: 0.28, roughness: 0.08,
@@ -2387,12 +2387,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     doorHandle.position.set(1.25, 1.25, 0.09); doorPanel.add(doorHandle);
     entranceDoor.add(doorPanel);
     const fixedDoorFrame = new THREE.Group();
-    for (const x of [3.55, 5.45]) {
+    for (const x of [0, 1.9]) {
       const jamb = roundedBox(0.12, 2.86, 0.18, "#8d5b3b", 0.025);
-      jamb.position.set(x - 4.5, 1.43, 0); fixedDoorFrame.add(jamb);
+      jamb.position.set(x, 1.43, 0); fixedDoorFrame.add(jamb);
     }
     const lintel = roundedBox(2.02, 0.16, 0.2, "#8d5b3b", 0.025);
-    lintel.position.set(0, 2.86, 0); fixedDoorFrame.add(lintel);
+    lintel.position.set(0.95, 2.86, 0); fixedDoorFrame.add(lintel);
     entranceDoor.add(fixedDoorFrame);
     world.add(entranceDoor);
 
