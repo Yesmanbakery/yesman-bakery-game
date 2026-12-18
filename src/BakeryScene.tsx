@@ -2235,7 +2235,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       bread.scale.set(0.31, 0.23, 0.31);
       // loaf() has a base slightly below its origin; lift it just enough to
       // meet the upper face of the flat tray without floating or clipping.
-      bread.position.set(x, 0.065, z);
+      bread.position.set(x, 0.1, z);
       tray.add(bread);
     }
     // The tray sits immediately above the server's palm and is parented to the
