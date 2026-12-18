@@ -2489,10 +2489,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         } else if (bakerCycle < 10.8) {
           bakerPoint = bakerMove(bakerRackApproach, bakerRack, 8.8, 10.8);
           bakerWalking = true;
-          bakerFacing = -Math.PI / 4;
+          bakerFacing = Math.atan2(bakerRack.x - bakerRackApproach.x, bakerRack.z - bakerRackApproach.z);
         } else if (bakerCycle < 12.2) {
           bakerPoint = bakerRack;
-          bakerFacing = Math.PI * 0.75;
+          bakerFacing = Math.atan2(bakerRackApproach.x - bakerRack.x, bakerRackApproach.z - bakerRack.z);
         } else if (bakerCycle < 14.2) {
           bakerPoint = bakerMove(bakerRack, bakerRackApproach, 12.2, 14.2);
           bakerWalking = true;
