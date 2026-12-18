@@ -2365,7 +2365,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       rug.add(rugCenter);
       rug.position.set(tx, 0, tz);
       rug.scale.set(1.08, 1, 1.08);
-      table.scale.set(1.08, 1, 1.08);
+      table.scale.set(1.14, 1, 1.14);
       world.add(rug);
       world.add(table); tables.push(table);
       for (const side of [-1, 1]) {
@@ -2452,7 +2452,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         chair.position.set(tx + side * 1.28, 0, tz + 0.1);
         // Turn each chair inward toward its own table; the backrest faces away from it.
         chair.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
-        chair.scale.set(1.06, 1, 1.06);
+        chair.scale.set(1.12, 1, 1.12);
         world.add(chair); chairs.push(chair);
         // Four coordinated civilian designs prevent the café from showing cloned pairs.
         // Each guest keeps the same fully modeled body, face, hands, hair and articulated limbs.
@@ -2474,7 +2474,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           replaceGroupWithCharacterAsset(
             guest.group,
             "/models/guests/create-one-complete-adult-v1.glb",
-            1.55,
+            1.62,
             () => sceneDisposed,
             1.6
           );
@@ -2484,7 +2484,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           replaceGroupWithCharacterAsset(
             guest.group,
             "/models/guests/create-one-complete-adult-v1.glb",
-            1.55,
+            1.62,
             () => sceneDisposed,
             1.45,
             {
@@ -2496,12 +2496,12 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
             }
           );
         }
-        // The GLB is a complete seated pose: lift its feet above floor level and
-        // shift it toward the table so the pelvis clears the backrest and sits over
-        // the front half of the cushion. Procedural guests keep their original placement.
+        // Keep the GLB guests grounded and move their hips slightly farther forward
+        // over the cushion, clear of the backrest. Their height is increased independently
+        // in the asset loader so the shoes remain at floor level.
         guest.group.position.set(
-          tx + side * (isGlbGuest ? 1.08 : 1.28),
-          isGlbGuest ? 0.28 : 0.36,
+          tx + side * (isGlbGuest ? 1.0 : 1.28),
+          isGlbGuest ? 0 : 0.36,
           tz + 0.1
         );
         guest.group.rotation.set(0, side < 0 ? Math.PI / 2 : -Math.PI / 2, 0);
