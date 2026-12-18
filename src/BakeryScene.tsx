@@ -2464,9 +2464,57 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         });
         arms[0].rotation.z = Math.sin(t * (active.isBaking ? 4.5 : 1.4)) * (active.isBaking ? 0.48 : 0.12) - 0.18;
         arms[1].rotation.z = -Math.sin(t * (active.isBaking ? 4.5 : 1.4) + 1) * (active.isBaking ? 0.42 : 0.1) + 0.18;
-        baker.position.y = Math.sin(t * 2.1) * 0.025;
+        // Every 30 seconds the baker walks from the prep area to the bread tins
+        // on the cooling rack, turns around, and retraces the same clear aisle.
+        const bakerCycle = t % 30;
+        const bakerStart = { x: 3.45, z: 1.45 };
+        const bakerAisle = { x: 3.45, z: 2.08 };
+        const bakerRackApproach = { x: -4.02, z: 2.08 };
+        const bakerRack = { x: -4.75, z: 1.0 };
+        const bakerMove = (from: { x: number; z: number }, to: { x: number; z: number }, start: number, end: number) => {
+          const p = THREE.MathUtils.smoothstep(bakerCycle, start, end);
+          return { x: THREE.MathUtils.lerp(from.x, to.x, p), z: THREE.MathUtils.lerp(from.z, to.z, p) };
+        };
+        let bakerPoint = bakerStart;
+        let bakerWalking = false;
+        let bakerFacing = 0;
+        if (bakerCycle < 1.2) {
+          bakerPoint = bakerMove(bakerStart, bakerAisle, 0, 1.2);
+          bakerWalking = true;
+          bakerFacing = 0;
+        } else if (bakerCycle < 8.8) {
+          bakerPoint = bakerMove(bakerAisle, bakerRackApproach, 1.2, 8.8);
+          bakerWalking = true;
+          bakerFacing = -Math.PI / 2;
+        } else if (bakerCycle < 10.8) {
+          bakerPoint = bakerMove(bakerRackApproach, bakerRack, 8.8, 10.8);
+          bakerWalking = true;
+          bakerFacing = -Math.PI / 4;
+        } else if (bakerCycle < 12.2) {
+          bakerPoint = bakerRack;
+          bakerFacing = Math.PI * 0.75;
+        } else if (bakerCycle < 14.2) {
+          bakerPoint = bakerMove(bakerRack, bakerRackApproach, 12.2, 14.2);
+          bakerWalking = true;
+          bakerFacing = Math.PI * 0.75;
+        } else if (bakerCycle < 21.8) {
+          bakerPoint = bakerMove(bakerRackApproach, bakerAisle, 14.2, 21.8);
+          bakerWalking = true;
+          bakerFacing = Math.PI / 2;
+        } else if (bakerCycle < 23.0) {
+          bakerPoint = bakerMove(bakerAisle, bakerStart, 21.8, 23.0);
+          bakerWalking = true;
+          bakerFacing = Math.PI;
+        }
+        baker.position.set(bakerPoint.x, bakerWalking ? Math.abs(Math.sin(t * 8)) * 0.045 : Math.sin(t * 2.1) * 0.018, bakerPoint.z);
+        baker.rotation.y = bakerFacing;
+        if (bakerWalking) {
+          legs[0].rotation.x = Math.sin(t * 8) * 0.42;
+          legs[1].rotation.x = -legs[0].rotation.x;
+          arms[0].rotation.z = Math.sin(t * 8 + Math.PI) * 0.22 - 0.18;
+          arms[1].rotation.z = -Math.sin(t * 8) * 0.22 + 0.18;
+        }
         // The prep island and rolling pin remain physically planted on the worktop.
-        // Only the baker's arms animate; tools move only during an explicit rolling action.
         dough.scale.x = 1.25 + Math.sin(t * 1.8) * 0.06;
         // Dough rests on the worktop; it no longer bobs above the surface between actions.
         legs[0].rotation.x = Math.sin(t * (active.isBaking ? 5.2 : 1.5)) * (active.isBaking ? 0.18 : 0.035);
@@ -2510,8 +2558,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const customerTurnInterval = 20;
         const customerTurnDuration = 18;
         const queueLaneZ = 2.65;
-        const serviceX = 1.15;
-        const serviceZ = 0.95;
+        const serviceX = 0.45;
+        // The customer stops on the public side of the showcase, with a clear gap
+        // between the character and the glass; the cashier is directly behind it.
+        const serviceZ = 2.25;
         const doorwayInsideX = -5.0;
         const doorwayOutsideX = -6.75;
         let doorOpenAmount = 0;
@@ -2529,64 +2579,73 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
           const move = (from: number, to: number, startAt: number, endAt: number) =>
             THREE.MathUtils.lerp(from, to, THREE.MathUtils.smoothstep(turnPhase, startAt, endAt));
+          const faceToward = (fromX: number, fromZ: number, toX: number, toZ: number) =>
+            Math.atan2(toX - fromX, toZ - fromZ);
 
           if (activeTurn) {
             if (turnPhase < 1.4) {
-              // Step two paces forward out of the queue before crossing the clear aisle.
+              // Step out of the queue toward the open aisle.
               x = home.x;
               z = move(home.z, queueLaneZ, 0, 1.4);
-              facing = 0;
+              facing = Math.PI;
             } else if (turnPhase < 4.4) {
-              // Walk along the aisle in front of the queue; never pass between waiting guests.
+              // Walk along the clear aisle without passing between waiting guests.
               x = move(home.x, serviceX, 1.4, 4.4);
               z = queueLaneZ;
-              facing = -Math.PI / 2;
+              facing = faceToward(home.x, queueLaneZ, serviceX, queueLaneZ);
             } else if (turnPhase < 5.8) {
-              // Approach the cashier and the glass bread showcase from the customer side.
+              // Approach the front of the showcase, stopping before its glass.
               x = serviceX;
               z = move(queueLaneZ, serviceZ, 4.4, 5.8);
-              facing = 0;
-            } else if (turnPhase < 7.0) {
+              facing = Math.PI;
+            } else if (turnPhase < 7.2) {
+              // Wait at the showcase, facing the cashier across the display.
               x = serviceX;
               z = serviceZ;
-              facing = Math.sin(t * 1.1 + i) * 0.035;
-            } else if (turnPhase < 8.4) {
-              // Turn away from the counter and head toward the entrance corridor.
-              x = serviceX;
-              z = move(serviceZ, 1.95, 7.0, 8.4);
               facing = Math.PI;
+            } else if (turnPhase < 8.4) {
+              // Step back into the aisle before turning toward the entrance.
+              x = serviceX;
+              z = move(serviceZ, queueLaneZ, 7.2, 8.4);
+              facing = 0;
             } else if (turnPhase < 11.4) {
+              // Walk toward the doorway while looking in its direction.
               x = move(serviceX, doorwayInsideX, 8.4, 11.4);
-              z = 1.95;
-              facing = Math.PI / 2;
-            } else if (turnPhase < 12.9) {
-              // Exit through the clear glass opening, not through either brass jamb.
-              x = move(doorwayInsideX, doorwayOutsideX, 11.4, 12.9);
-              z = 1.95;
-              facing = Math.PI / 2;
-              doorOpenAmount = Math.max(doorOpenAmount, Math.sin(THREE.MathUtils.smoothstep(turnPhase, 11.4, 12.9) * Math.PI));
-            } else if (turnPhase < 13.5) {
-              x = doorwayOutsideX;
-              z = 1.95;
-              facing = Math.PI / 2;
-            } else if (turnPhase < 15.0) {
-              // Re-enter facing into the bakery, crossing the same open doorway.
-              x = move(doorwayOutsideX, doorwayInsideX, 13.5, 15.0);
-              z = 1.95;
-              facing = -Math.PI / 2;
-              doorOpenAmount = Math.max(doorOpenAmount, Math.sin(THREE.MathUtils.smoothstep(turnPhase, 13.5, 15.0) * Math.PI));
-            } else if (turnPhase < 17.0) {
-              x = move(doorwayInsideX, home.x, 15.0, 17.0);
               z = queueLaneZ;
               facing = -Math.PI / 2;
+            } else if (turnPhase < 12.0) {
+              // Align with the actual open doorway before crossing its glass opening.
+              x = doorwayInsideX;
+              z = move(queueLaneZ, 1.95, 11.4, 12.0);
+              facing = Math.PI;
+            } else if (turnPhase < 13.5) {
+              x = move(doorwayInsideX, doorwayOutsideX, 12.0, 13.5);
+              z = 1.95;
+              facing = -Math.PI / 2;
+              doorOpenAmount = Math.max(doorOpenAmount, Math.sin(THREE.MathUtils.smoothstep(turnPhase, 12.0, 13.5) * Math.PI));
+            } else if (turnPhase < 14.0) {
+              x = doorwayOutsideX;
+              z = 1.95;
+              facing = -Math.PI / 2;
+            } else if (turnPhase < 15.5) {
+              // Re-enter through the same opening, now facing into the bakery/front.
+              x = move(doorwayOutsideX, doorwayInsideX, 14.0, 15.5);
+              z = 1.95;
+              facing = Math.PI / 2;
+              doorOpenAmount = Math.max(doorOpenAmount, Math.sin(THREE.MathUtils.smoothstep(turnPhase, 14.0, 15.5) * Math.PI));
+            } else if (turnPhase < 17.2) {
+              // Return along the clear aisle to the customer's original place.
+              x = move(doorwayInsideX, home.x, 15.5, 17.2);
+              z = queueLaneZ;
+              facing = Math.PI / 2;
             } else {
               x = home.x;
-              z = move(queueLaneZ, home.z, 17.0, customerTurnDuration);
-              facing = Math.PI;
+              z = move(queueLaneZ, home.z, 17.2, customerTurnDuration);
+              facing = 0;
             }
           }
 
-          const walking = activeTurn && (turnPhase < 5.8 || (turnPhase >= 7.0 && turnPhase < 12.9) || (turnPhase >= 13.5));
+          const walking = activeTurn && (turnPhase < 5.8 || (turnPhase >= 7.2 && turnPhase < 13.5) || (turnPhase >= 14.0));
           const stepBob = walking ? Math.abs(Math.sin(t * 9 + i)) * 0.055 : Math.sin(t * 1.25 + i) * 0.012;
           group.position.set(x, stepBob, z);
           group.rotation.y = facing + (walking ? Math.sin(t * 5.5 + i) * 0.025 : Math.sin(t * 0.55 + i * 0.9) * 0.018);
