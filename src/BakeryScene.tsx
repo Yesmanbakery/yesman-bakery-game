@@ -1299,7 +1299,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const coolingRack = new THREE.Group();
     // Move the bread rack toward the bakery doorway frame (left/wall side),
     // advancing it slightly toward the customer-facing aisle while keeping clear of the wall, doorway and oven.
-    coolingRack.position.set(-5.33, 0, -0.42);
+    coolingRack.position.set(-5.33, 0, -0.27);
     const coolingRackMetal = new THREE.MeshStandardMaterial({ color: "#647d82", metalness: 0.62, roughness: 0.34 });
     const rackTrim = new THREE.MeshStandardMaterial({ color: "#d6ad68", metalness: 0.55, roughness: 0.38 });
     // Solid tubular uprights and rails replace the old wireframe placeholder.
@@ -2243,15 +2243,16 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           const depth = Math.min(worldSize.x, worldSize.z);
           const heightRatio = worldCenter.y / 2.5;
           const isTrayLike =
-            worldSize.y < 0.13 &&
-            horizontal > 0.28 &&
-            depth > 0.12 &&
-            heightRatio > 0.42 &&
-            heightRatio < 0.88;
+            worldSize.y < 0.09 &&
+            horizontal > 0.32 &&
+            depth > 0.18 &&
+            horizontal / Math.max(depth, 0.001) < 3.5 &&
+            heightRatio > 0.48 &&
+            heightRatio < 0.82;
           if (!isTrayLike) return;
           const name = object.name.toLowerCase();
           const nameBonus = /tray|plate|serv|bandeja/.test(name) ? 100 : 0;
-          const score = nameBonus + horizontal * depth - worldSize.y;
+          const score = nameBonus + horizontal * depth * 4 - worldSize.y * 2;
           candidates.push({ mesh: object, score });
         });
         candidates.sort((a, b) => b.score - a.score);
@@ -2265,13 +2266,15 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         const trayCenter = trayBounds.getCenter(new THREE.Vector3());
         const traySize = trayBounds.getSize(new THREE.Vector3());
         const loaves = new THREE.Group();
-        const loafScale = Math.min(0.24, Math.max(0.14, traySize.x * 0.16));
+        const loafScale = Math.min(0.2, Math.max(0.12, traySize.x * 0.13));
         for (const [index, color] of ["#d99a50", "#e5ad63", "#c9823e"].entries()) {
           const bread = loaf(color);
           bread.scale.setScalar(loafScale);
+          const breadBounds = new THREE.Box3().setFromObject(bread);
+          const breadMinY = breadBounds.min.y;
           bread.position.set(
-            trayCenter.x + (index - 1) * traySize.x * 0.23,
-            trayBounds.max.y + loafScale * 0.16,
+            trayCenter.x + (index - 1) * traySize.x * 0.22,
+            trayBounds.max.y - breadMinY * loafScale + 0.008,
             trayCenter.z
           );
           loaves.add(bread);
@@ -2545,7 +2548,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         let bakerWalking = false;
         const bakerOvenFacing = bakerFace(bakerOven, { x: -3.65, z: -2.75 });
         const bakerWorktableFacing = bakerFace(bakerWorktable, { x: -1.25, z: -2.55 });
-        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.33, z: -0.42 });
+        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.33, z: -0.27 });
         let bakerFacing = bakerWorktableFacing;
         if (bakerCycle < 2) {
           // Starts at the worktable before heading to the oven.
@@ -2563,7 +2566,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         } else if (bakerCycle < 42) {
           // Move across the clear aisle in front of the oven, then approach
           // the rack from its open right-hand side without crossing its footprint.
-          bakerPoint = bakerRoute([bakerOven, { x: -4.05, z: -0.53 }, bakerBreadRack], 22, 42);
+          bakerPoint = bakerRoute([bakerOven, { x: -4.05, z: -0.38 }, bakerBreadRack], 22, 42);
           bakerWalking = true;
           bakerFacing = bakerFace(bakerOven, bakerBreadRack);
         } else if (bakerCycle < 44) {
