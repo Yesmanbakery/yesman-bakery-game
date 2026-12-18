@@ -1714,6 +1714,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       1.78,
       () => sceneDisposed
     );
+    customer.visible = false; // Replaced by the four distinct standing customer GLBs.
     world.add(customer);
     const customerCoat = new THREE.MeshStandardMaterial({ color: "#397fce", roughness: 0.72 });
     const customerSkin = new THREE.MeshStandardMaterial({ color: "#c98761", roughness: 0.82 });
@@ -2305,78 +2306,25 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     tray.position.set(0, -0.31, 0.19);
     server.arms[0].add(tray);
 
-    // Standing customer queue replaces the former café seating service.
-    // Three distinct guests wait near the counter with clear walking space.
+    // Four premium-quality standing customers: two masculine and two feminine appearances.
+    // Each uses a distinct existing stylized GLB asset, matching the cashier/server finish.
+    // They stand farther from the display case, in a mix of frontal and three-quarter views.
     const queueGuests = [
-      { coat: "#8d82d7", hair: "#4c3441", x: -2.55, z: 2.45, rotation: 0.22, style: 0 },
-      { coat: "#f08d70", hair: "#49352b", x: -1.25, z: 2.9, rotation: 0.08, style: 1 },
-      { coat: "#6eaa92", hair: "#6b4734", x: 0.15, z: 3.05, rotation: -0.12, style: 2 },
+      { coat: "#8d82d7", hair: "#4c3441", x: -3.05, z: 3.55, rotation: 0.08, style: 0, asset: "https://cdn.mint.gg/owned-artifacts/d22de429aaa7eb80047e714af87a6d0c5a9216f7ec32571c8f1629e92c9c6865" },
+      { coat: "#f08d70", hair: "#49352b", x: -1.55, z: 3.82, rotation: -0.42, style: 1, asset: "https://cdn.mint.gg/owned-artifacts/f0638c45dff96496ecc044d8f048cd6f0a21a331bb7cfbb0fb7cdd41b9675eae" },
+      { coat: "#6eaa92", hair: "#6b4734", x: 0.0, z: 3.78, rotation: 0.38, style: 2, asset: "https://cdn.mint.gg/owned-artifacts/fdb93b332f6616afc66be989b4969a0ca5129643d62e475f2521c4990f8aea60" },
+      { coat: "#d6a2c8", hair: "#49352b", x: 1.55, z: 3.5, rotation: -0.12, style: 0, asset: "https://cdn.mint.gg/owned-artifacts/1f599b54df2352202b997351e887b624b59ad53f0350a7014640c2c4baeea01d" },
     ] as const;
     const standingCustomers = queueGuests.map((design) => {
       const customer = makeStaff(design.coat, "#f2c86b", design.hair, undefined, design.style, true);
       customer.group.position.set(design.x, 0, design.z);
       customer.group.rotation.y = design.rotation;
       customer.group.scale.setScalar(1.02);
+      replaceGroupWithCharacterAsset(customer.group, design.asset, 1.78, () => sceneDisposed);
       world.add(customer.group);
       return customer;
     });
 
-    // Another guest waits near the entrance; idle gestures keep the shop lively.
-    const waitingGuest = makeStaff("#83c5a4", "#e99b68", "#4b3430", undefined, 1, true);
-    waitingGuest.group.position.set(-4.55, 0, 2.7);
-    waitingGuest.group.rotation.y = 0.35;
-    waitingGuest.group.scale.setScalar(1.04);
-    // Replace the procedural placeholder with a complete stylized CC0 character model.
-    // The original rig remains visible as a fallback if the model cannot be reached.
-    replaceGroupWithCharacterAsset(
-      waitingGuest.group,
-      "https://cdn.mint.gg/owned-artifacts/1f599b54df2352202b997351e887b624b59ad53f0350a7014640c2c4baeea01d",
-      1.78,
-      () => sceneDisposed
-    );
-    world.add(waitingGuest.group);
-    // A low woven welcome mat marks the entrance without narrowing the visitor path.
-    const welcomeMat = new THREE.Group();
-    welcomeMat.position.set(-4.55, 0, 3.72);
-    const matBase = roundedBox(1.32, 0.045, 1.52, "#356f68");
-    matBase.position.y = 0.025;
-    welcomeMat.add(matBase);
-    const matInset = roundedBox(1.18, 0.018, 1.38, "#d9b887");
-    matInset.position.y = 0.055;
-    welcomeMat.add(matInset);
-    for (let stripe = 0; stripe < 5; stripe++) {
-      const wovenStripe = roundedBox(0.92, 0.012, 0.055, stripe % 2 ? "#9c6848" : "#fff0d1");
-      wovenStripe.position.set(0, 0.07, -0.48 + stripe * 0.24);
-      welcomeMat.add(wovenStripe);
-    }
-    world.add(welcomeMat);
-
-    // Optional real Mixamo visitor. When no FBX URLs are configured, the existing    // procedural visitor remains untouched as a safe fallback.
-    const mixamoModelUrl = import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_MODEL_URL;
-    const mixamoWalkingUrl = import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_WALKING_URL;
-    const mixamoRunningUrl = import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_RUNNING_URL;    const configuredScale = Number(import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_SCALE);
-    const mixamoScale = Number.isFinite(configuredScale) && configuredScale > 0 ? configuredScale : 0.01;
-    let mixamoVisitorReady = false;
-    const mixamoVisitor = mixamoModelUrl ? new MixamoCharacter({
-      modelUrl: mixamoModelUrl,
-      animations: {
-        ...(mixamoWalkingUrl ? { walking: mixamoWalkingUrl } : {}),
-        ...(mixamoRunningUrl ? { running: mixamoRunningUrl } : {}),
-      },
-      position: [-4.55, 0, 2.7],
-      rotationY: 0.35,
-      scale: mixamoScale,      onLoadError: (error) => console.warn("[YESMAN BAKERY] Mixamo visitor could not load; keeping procedural fallback.", error),
-      onLoadWarning: (message, error) => console.warn("[YESMAN BAKERY] Mixamo animation warning:", message, error),
-    }) : null;
-    if (mixamoVisitor) {
-      world.add(mixamoVisitor.group);
-      void mixamoVisitor.load().then(() => {
-        if (!sceneDisposed && mixamoVisitor.group.children.length > 0) {
-          mixamoVisitorReady = true;
-          waitingGuest.group.visible = false;
-        }
-      });
-    }
     // Decorative pastry jars and small warm details on the counter.
     for (let i = 0; i < 3; i++) {
       const jar = new THREE.Mesh(
@@ -2578,38 +2526,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           leaf.rotation.z = Math.sin(t * 0.8 + i * 0.7) * 0.035;
           leaf.rotation.x = Math.cos(t * 0.65 + i * 0.55) * 0.025;
         });
-        // Customers remain standing in a loose queue, with subtle idle gestures.
+        // Four customers hold their queue positions with subtle, varied idle turns.
         standingCustomers.forEach((customer, i) => {
-          customer.group.rotation.y = queueGuests[i].rotation + Math.sin(t * 0.55 + i * 0.9) * 0.045;
-          customer.arms[0].rotation.z = -0.08 + Math.sin(t * 1.1 + i) * 0.035;
-          customer.arms[1].rotation.z = 0.08 - Math.sin(t * 0.9 + i * 0.7) * 0.03;
+          customer.group.rotation.y = queueGuests[i].rotation + Math.sin(t * 0.55 + i * 0.9) * 0.035;
         });
-        // A recurring customer walks into the bakery, waits, then leaves.
-        const visitorCycle = t % 22;
-        const entering = visitorCycle < 3.2;
-        const waiting = visitorCycle >= 3.2 && visitorCycle < 15.5;
-        const leaving = visitorCycle >= 15.5 && visitorCycle < 18.7;
-        const walkIn = THREE.MathUtils.clamp(visitorCycle / 3.2, 0, 1);
-        const walkOut = THREE.MathUtils.clamp((visitorCycle - 15.5) / 3.2, 0, 1);
-        const visitorWalking = entering || leaving;
-        waitingGuest.group.visible = visitorCycle < 18.7 && !mixamoVisitorReady;
-        if (mixamoVisitor && mixamoVisitorReady) {
-          mixamoVisitor.group.visible = visitorCycle < 18.7;
-          mixamoVisitor.group.position.x = entering ? -5.8 + walkIn * 1.25 : leaving ? -4.55 - walkOut * 1.25 : -4.55;
-          mixamoVisitor.group.position.y = waiting ? Math.sin(t * 1.6) * 0.018 : 0;
-          mixamoVisitor.group.rotation.y = waiting ? 0.35 + Math.sin(t * 0.7) * 0.08 : 0.35;
-          const motion = visitorWalking
-            ? ((entering && visitorCycle < 1.1) || (leaving && visitorCycle > 17.6) ? "running" : "walking")
-            : "talking";
-          mixamoVisitor.setMotion(motion);
-        }
-        waitingGuest.group.position.x = entering ? -5.8 + walkIn * 1.25 : leaving ? -4.55 - walkOut * 1.25 : -4.55;
-        waitingGuest.group.position.y = waiting ? Math.sin(t * 1.6) * 0.018 : 0;
-        waitingGuest.legs.forEach((leg, i) => { leg.rotation.x = visitorWalking ? Math.sin(t * 9 + i * Math.PI) * 0.48 : 0; });
-        waitingGuest.arms[0].rotation.z = visitorWalking ? Math.sin(t * 9) * 0.22 - 0.1 : Math.sin(t * 1.1) * 0.12 - 0.1;
-        waitingGuest.arms[1].rotation.z = visitorWalking ? -Math.sin(t * 9) * 0.22 + 0.1 : Math.sin(t * 1.3 + 1) * 0.1 + 0.1;
-        if (waiting) waitingGuest.group.rotation.y = 0.35 + Math.sin(t * 0.7) * 0.08;
-
         customerLegs[0].rotation.x = Math.sin(t * 1.8) * 0.025;
         customerLegs[1].rotation.x = -customerLegs[0].rotation.x;
         steam.forEach((puff, i) => {
