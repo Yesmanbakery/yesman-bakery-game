@@ -1467,7 +1467,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Original baker mascot, built from simple 3D forms and animated while the oven works.
     const baker = new THREE.Group();
-    baker.position.set(3.45, 0, 1.45);
+    baker.position.set(-5.05, 0, -1.28);
     world.add(baker);
     const uniform = new THREE.MeshStandardMaterial({ color: "#fffaf0", roughness: 0.88 });
     const apron = new THREE.MeshStandardMaterial({ color: "#694331", roughness: 0.84 });
@@ -2464,57 +2464,47 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         });
         arms[0].rotation.z = Math.sin(t * (active.isBaking ? 4.5 : 1.4)) * (active.isBaking ? 0.48 : 0.12) - 0.18;
         arms[1].rotation.z = -Math.sin(t * (active.isBaking ? 4.5 : 1.4) + 1) * (active.isBaking ? 0.42 : 0.1) + 0.18;
-        // Every 30 seconds the baker walks from the prep area to the bread tins
-        // on the cooling rack, turns around, and retraces the same clear aisle.
-        const bakerCycle = t % 30;
-        const bakerStart = { x: 3.45, z: 1.45 };
-        // Go around the right end of the showcase before entering the front aisle.
-        const bakerSide = { x: 4.25, z: 1.45 };
-        const bakerAisle = { x: 4.25, z: 2.08 };
-        const bakerRackApproach = { x: -4.02, z: 2.08 };
-        const bakerRack = { x: -4.75, z: 1.0 };
+        // A one-minute work circuit: oven corner -> prep table -> bread rack
+        // beside the bakery entrance -> back to the oven corner.
+        const bakerCycle = t % 60;
+        const bakerOven = { x: -5.05, z: -1.28 };
+        const bakerWorktable = { x: -1.25, z: 0.02 };
+        // Stop on the open side of the rack, clear of the entrance door and frame.
+        const bakerBreadRack = { x: -3.95, z: 1.12 };
         const bakerMove = (from: { x: number; z: number }, to: { x: number; z: number }, start: number, end: number) => {
           const p = THREE.MathUtils.smoothstep(bakerCycle, start, end);
           return { x: THREE.MathUtils.lerp(from.x, to.x, p), z: THREE.MathUtils.lerp(from.z, to.z, p) };
         };
-        let bakerPoint = bakerStart;
+        const bakerFace = (from: { x: number; z: number }, to: { x: number; z: number }) =>
+          Math.atan2(to.x - from.x, to.z - from.z);
+        let bakerPoint = bakerOven;
         let bakerWalking = false;
-        let bakerFacing = 0;
-        if (bakerCycle < 1.2) {
-          bakerPoint = bakerMove(bakerStart, bakerSide, 0, 1.2);
+        let bakerFacing = bakerFace(bakerOven, bakerWorktable);
+        if (bakerCycle < 2) {
+          // Briefly attends to the oven door before leaving its corner.
+          bakerPoint = bakerOven;
+          bakerFacing = bakerFace(bakerOven, bakerWorktable);
+        } else if (bakerCycle < 20) {
+          // Walk from the oven corner to the front edge of the preparation table.
+          bakerPoint = bakerMove(bakerOven, bakerWorktable, 2, 20);
           bakerWalking = true;
-          bakerFacing = Math.PI / 2;
-        } else if (bakerCycle < 2.4) {
-          bakerPoint = bakerMove(bakerSide, bakerAisle, 1.2, 2.4);
+          bakerFacing = bakerFace(bakerOven, bakerWorktable);
+        } else if (bakerCycle < 22) {
+          bakerPoint = bakerWorktable;
+          bakerFacing = bakerFace(bakerWorktable, bakerBreadRack);
+        } else if (bakerCycle < 42) {
+          // Continue from the worktable to the bread tins on the rack beside the entrance.
+          bakerPoint = bakerMove(bakerWorktable, bakerBreadRack, 22, 42);
           bakerWalking = true;
-          bakerFacing = 0;
-        } else if (bakerCycle < 9.8) {
-          bakerPoint = bakerMove(bakerAisle, bakerRackApproach, 2.4, 9.8);
+          bakerFacing = bakerFace(bakerWorktable, bakerBreadRack);
+        } else if (bakerCycle < 44) {
+          bakerPoint = bakerBreadRack;
+          bakerFacing = bakerFace(bakerBreadRack, bakerOven);
+        } else {
+          // Complete the circuit by returning to the oven corner; the next minute repeats it.
+          bakerPoint = bakerMove(bakerBreadRack, bakerOven, 44, 60);
           bakerWalking = true;
-          bakerFacing = -Math.PI / 2;
-        } else if (bakerCycle < 11.8) {
-          bakerPoint = bakerMove(bakerRackApproach, bakerRack, 9.8, 11.8);
-          bakerWalking = true;
-          bakerFacing = Math.atan2(bakerRack.x - bakerRackApproach.x, bakerRack.z - bakerRackApproach.z);
-        } else if (bakerCycle < 13.2) {
-          bakerPoint = bakerRack;
-          bakerFacing = Math.atan2(bakerRackApproach.x - bakerRack.x, bakerRackApproach.z - bakerRack.z);
-        } else if (bakerCycle < 15.2) {
-          bakerPoint = bakerMove(bakerRack, bakerRackApproach, 13.2, 15.2);
-          bakerWalking = true;
-          bakerFacing = Math.atan2(bakerRackApproach.x - bakerRack.x, bakerRackApproach.z - bakerRack.z);
-        } else if (bakerCycle < 22.6) {
-          bakerPoint = bakerMove(bakerRackApproach, bakerAisle, 15.2, 22.6);
-          bakerWalking = true;
-          bakerFacing = Math.PI / 2;
-        } else if (bakerCycle < 23.8) {
-          bakerPoint = bakerMove(bakerAisle, bakerSide, 22.6, 23.8);
-          bakerWalking = true;
-          bakerFacing = Math.PI;
-        } else if (bakerCycle < 25.0) {
-          bakerPoint = bakerMove(bakerSide, bakerStart, 23.8, 25.0);
-          bakerWalking = true;
-          bakerFacing = -Math.PI / 2;
+          bakerFacing = bakerFace(bakerBreadRack, bakerOven);
         }
         baker.position.set(bakerPoint.x, bakerWalking ? Math.abs(Math.sin(t * 8)) * 0.045 : Math.sin(t * 2.1) * 0.018, bakerPoint.z);
         baker.rotation.y = bakerFacing;
