@@ -110,6 +110,7 @@ function replaceGroupWithCharacterAsset(
   targetHeight: number,
   isDisposed: () => boolean,
   widthScale = 1,
+  heightScale = 1,
   materialOverrides?: Record<string, THREE.ColorRepresentation>
 ) {
   new GLTFLoader().load(
@@ -128,7 +129,9 @@ function replaceGroupWithCharacterAsset(
       const scale = targetHeight / Math.max(size.y, 0.001);
       // Widen the seated guest independently of height so the body looks fuller
       // without changing its seat clearance or overall height.
-      model.scale.set(scale * widthScale, scale, scale * widthScale);
+      // Stretch the seated body vertically without lifting the feet off the floor.
+      // This gives the torso and legs more natural adult proportions.
+      model.scale.set(scale * widthScale, scale * heightScale, scale * widthScale);
       model.position.set(
         -center.x * scale * widthScale,
         -bounds.min.y * scale,
@@ -2476,7 +2479,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
             "/models/guests/create-one-complete-adult-v1.glb",
             1.62,
             () => sceneDisposed,
-            1.6
+            1.6,
+            1.22
           );
         } else if (isSecondGlbGuest) {
           // Experimental second customer: reuse the approved seated mesh with a
@@ -2487,6 +2491,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
             1.62,
             () => sceneDisposed,
             1.45,
+            1.22,
             {
               Trousers_Mustard: "#40566f",
               Shoe_Coral: "#e6a15c",
@@ -2500,7 +2505,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // over the cushion, clear of the backrest. Their height is increased independently
         // in the asset loader so the shoes remain at floor level.
         guest.group.position.set(
-          tx + side * (isGlbGuest ? 1.0 : 1.28),
+          tx + side * (isGlbGuest ? 0.9 : 1.28),
           isGlbGuest ? 0 : 0.36,
           tz + 0.1
         );
