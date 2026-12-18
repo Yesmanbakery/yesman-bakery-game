@@ -2230,17 +2230,17 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     // Six independent CC0 cartoon GLB customers: three masculine and three feminine.
     // They are separate complete models, not recolors or copies of the cashier/server.
     const queueGuests = [
-      { url: "https://cdn.mint.gg/owned-artifacts/71d740a7be459d2437069d0282e3f8637965ad3466dbc07084a6acf19dc9d05b", x: -3.35, z: 3.55, rotation: 0.06, height: 1.72, gender: "masculine" },
-      { url: "https://cdn.mint.gg/owned-artifacts/c19fc6c991c1c091eeff9bc6842e149bd5de66f98bf3416704a3db968c2db67b", x: -2.0, z: 3.85, rotation: -0.32, height: 1.70, gender: "feminine" },
-      { url: "https://cdn.mint.gg/owned-artifacts/d0cc8fdd8ce0bdfbf6e85c7dde6968111be5aae9e9f298f2e5d4015cf1b2714f", x: -0.55, z: 3.72, rotation: 0.28, height: 1.68, gender: "masculine" },
-      { url: "https://cdn.mint.gg/owned-artifacts/e6e340049420637ba9ba5045228f654c95afe3010f90b096b949369e260e39b5", x: 0.9, z: 3.9, rotation: -0.18, height: 1.66, gender: "feminine" },
-      { url: "https://cdn.mint.gg/owned-artifacts/b5bbcd5a52116663b6fc53c37137ddce69909c8a295249d815e6d8a4559e128d", x: 2.25, z: 3.62, rotation: 0.36, height: 1.74, gender: "masculine" },
-      { url: "https://cdn.mint.gg/owned-artifacts/d22de429aaa7eb80047e714af87a6d0c5a9216f7ec32571c8f1629e92c9c6865", x: 3.25, z: 3.95, rotation: -0.08, height: 1.68, gender: "feminine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/71d740a7be459d2437069d0282e3f8637965ad3466dbc07084a6acf19dc9d05b", x: -3.35, z: 3.55, rotation: 0.06, height: 1.78, gender: "masculine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/c19fc6c991c1c091eeff9bc6842e149bd5de66f98bf3416704a3db968c2db67b", x: -2.0, z: 3.85, rotation: -0.32, height: 1.78, gender: "feminine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/d0cc8fdd8ce0bdfbf6e85c7dde6968111be5aae9e9f298f2e5d4015cf1b2714f", x: -0.55, z: 3.72, rotation: 0.28, height: 1.78, gender: "masculine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/e6e340049420637ba9ba5045228f654c95afe3010f90b096b949369e260e39b5", x: 0.9, z: 3.9, rotation: -0.18, height: 1.78, gender: "feminine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/b5bbcd5a52116663b6fc53c37137ddce69909c8a295249d815e6d8a4559e128d", x: 2.25, z: 3.62, rotation: 0.36, height: 1.78, gender: "masculine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/d22de429aaa7eb80047e714af87a6d0c5a9216f7ec32571c8f1629e92c9c6865", x: 3.25, z: 3.95, rotation: -0.08, height: 1.78, gender: "feminine" },
     ] as const;
     const standingCustomers = queueGuests.map((design, i) => {
       const group = new THREE.Group();
       group.rotation.y = design.rotation;
-      if (i < 5) group.position.set(design.x, 0, design.z);
+      group.position.set(design.x, 0, design.z);
       world.add(group);
       replaceGroupWithStaticCharacterAsset(group, design.url, design.height, () => sceneDisposed);
       return { group };
@@ -2505,39 +2505,60 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           leaf.rotation.z = Math.sin(t * 0.8 + i * 0.7) * 0.035;
           leaf.rotation.x = Math.cos(t * 0.65 + i * 0.55) * 0.025;
         });
-        // Five customers wait in the shop; the sixth repeatedly walks through the glass door.
+        // The six original customers take turns: one starts every 15 seconds.
+        // Each walks to the entrance, comes inside, pauses, exits, then returns to their place.
+        const customerTurnInterval = 15;
+        const customerTurnDuration = 12;
+        const customerOutsideX = -8.2;
+        const customerInsideX = -4.85;
+        let doorOpenAmount = 0;
         standingCustomers.forEach((customer, i) => {
-          if (i < 5) {
-            customer.group.rotation.y = queueGuests[i].rotation + Math.sin(t * 0.55 + i * 0.9) * 0.035;
+          const home = queueGuests[i];
+          const turnTime = t - 4 - i * customerTurnInterval;
+          const turnPhase = ((turnTime % (customerTurnInterval * standingCustomers.length)) +
+            customerTurnInterval * standingCustomers.length) % (customerTurnInterval * standingCustomers.length);
+          const activeTurn = turnPhase < customerTurnDuration;
+          const group = customer.group;
+          let x = home.x;
+          let z = home.z;
+          let facing = home.rotation;
+
+          if (activeTurn) {
+            if (turnPhase < 2.8) {
+              const p = THREE.MathUtils.smoothstep(turnPhase, 0, 2.8);
+              x = THREE.MathUtils.lerp(home.x, customerOutsideX, p);
+              z = THREE.MathUtils.lerp(home.z, 1.95, p);
+              facing = Math.PI / 2;
+            } else if (turnPhase < 5.4) {
+              const p = THREE.MathUtils.smoothstep(turnPhase, 2.8, 5.4);
+              x = THREE.MathUtils.lerp(customerOutsideX, customerInsideX, p);
+              z = 1.95;
+              facing = Math.PI / 2;
+              doorOpenAmount = Math.max(doorOpenAmount, Math.sin(p * Math.PI));
+            } else if (turnPhase < 7.4) {
+              x = customerInsideX;
+              z = 1.95;
+              facing = Math.PI / 2 + Math.sin(t * 1.2 + i) * 0.08;
+            } else if (turnPhase < 10) {
+              const p = THREE.MathUtils.smoothstep(turnPhase, 7.4, 10);
+              x = THREE.MathUtils.lerp(customerInsideX, customerOutsideX, p);
+              z = 1.95;
+              facing = -Math.PI / 2;
+              doorOpenAmount = Math.max(doorOpenAmount, Math.sin(p * Math.PI));
+            } else {
+              const p = THREE.MathUtils.smoothstep(turnPhase, 10, customerTurnDuration);
+              x = THREE.MathUtils.lerp(customerOutsideX, home.x, p);
+              z = THREE.MathUtils.lerp(1.95, home.z, p);
+              facing = -Math.PI / 2;
+            }
           }
+
+          const walking = activeTurn && (turnPhase < 5.4 || turnPhase >= 7.4);
+          group.position.set(x, walking ? Math.abs(Math.sin(t * 8 + i)) * 0.045 : Math.sin(t * 1.25 + i) * 0.012, z);
+          group.rotation.y = facing + (walking ? Math.sin(t * 5 + i) * 0.035 : Math.sin(t * 0.55 + i * 0.9) * 0.025);
+          group.rotation.z = walking ? Math.sin(t * 8 + i) * 0.018 : 0;
         });
-        const visitorCycle = t % 18;
-        const visitorEntering = visitorCycle < 3.4;
-        const visitorLeaving = visitorCycle >= 13.5 && visitorCycle < 16.9;
-        const visitorProgress = visitorEntering
-          ? THREE.MathUtils.smoothstep(visitorCycle, 0, 3.4)
-          : visitorLeaving
-            ? THREE.MathUtils.smoothstep(visitorCycle - 13.5, 0, 3.4)
-            : 0;
-        const visitor = standingCustomers[5];
-        const outsideX = -8.2;
-        const insideX = -4.85;
-        visitor.group.position.set(
-          visitorEntering
-            ? THREE.MathUtils.lerp(outsideX, insideX, visitorProgress)
-            : visitorLeaving
-              ? THREE.MathUtils.lerp(insideX, outsideX, visitorProgress)
-              : insideX,
-          0,
-          1.95
-        );
-        visitor.group.visible = visitorCycle < 16.9;
-        visitor.group.rotation.y = visitorEntering ? Math.PI / 2 : visitorLeaving ? -Math.PI / 2 : Math.PI / 2 + Math.sin(t * 0.6) * 0.08;
-        doorPanel.rotation.y = visitorEntering
-          ? -Math.sin(visitorProgress * Math.PI) * 0.92
-          : visitorLeaving
-            ? -Math.sin(visitorProgress * Math.PI) * 0.92
-            : 0;
+        doorPanel.rotation.y = -doorOpenAmount * 0.92;
         steam.forEach((puff, i) => {
           const material = puff.material as THREE.MeshBasicMaterial;
           material.opacity = active.hasFreshBread ? 0.34 + (Math.sin(t * 2.5 + i) + 1) * 0.12 : 0;
