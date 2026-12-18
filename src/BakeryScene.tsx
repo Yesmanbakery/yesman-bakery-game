@@ -2471,7 +2471,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // Dough rests on the worktop; it no longer bobs above the surface between actions.
         legs[0].rotation.x = Math.sin(t * (active.isBaking ? 5.2 : 1.5)) * (active.isBaking ? 0.18 : 0.035);
         legs[1].rotation.x = -legs[0].rotation.x;
-        customer.position.y = Math.sin(t * 1.45 + 1.2) * 0.018;
 
 
         const serving = t < saleUntil;
