@@ -1298,8 +1298,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     // Oven-side bread rack with visible warm baked loaves.
     const coolingRack = new THREE.Group();
     // Move the bread rack toward the bakery doorway frame (left/wall side),
-    // keeping its full footprint clear of the wall, doorway opening and oven.
-    coolingRack.position.set(-5.33, 0, -0.62);
+    // advancing it slightly toward the customer-facing aisle while keeping clear of the wall, doorway and oven.
+    coolingRack.position.set(-5.33, 0, -0.42);
     const coolingRackMetal = new THREE.MeshStandardMaterial({ color: "#647d82", metalness: 0.62, roughness: 0.34 });
     const rackTrim = new THREE.MeshStandardMaterial({ color: "#d6ad68", metalness: 0.55, roughness: 0.38 });
     // Solid tubular uprights and rails replace the old wireframe placeholder.
@@ -2224,7 +2224,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     replaceGroupWithStaticCharacterAsset(
       server.group,
       "https://cdn.mint.gg/owned-artifacts/d98fe8786935c023af75caa9b7f37fbc277f5ce0a0089cdfe0ade312bc72c7cb",
-      2.35,
+      2.5,
       () => sceneDisposed,
       (model) => {
         model.updateMatrixWorld(true);
@@ -2241,7 +2241,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           worldBounds.getCenter(worldCenter);
           const horizontal = Math.max(worldSize.x, worldSize.z);
           const depth = Math.min(worldSize.x, worldSize.z);
-          const heightRatio = worldCenter.y / 2.35;
+          const heightRatio = worldCenter.y / 2.5;
           const isTrayLike =
             worldSize.y < 0.13 &&
             horizontal > 0.28 &&
@@ -2271,7 +2271,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           bread.scale.setScalar(loafScale);
           bread.position.set(
             trayCenter.x + (index - 1) * traySize.x * 0.23,
-            trayBounds.max.y + loafScale * 0.24,
+            trayBounds.max.y + loafScale * 0.16,
             trayCenter.z
           );
           loaves.add(bread);
@@ -2529,7 +2529,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // The preparation island ends at z=-2.05; this stop stays in its clear front aisle.
         const bakerWorktable = { x: -1.25, z: -1.75 };
         // Stand to the right of the shifted rack, outside its x=-5.51..-4.59 footprint.
-        const bakerBreadRack = { x: -4.05, z: -0.62 };
+        const bakerBreadRack = { x: -4.05, z: -0.42 };
         const bakerRoute = (points: { x: number; z: number }[], start: number, end: number) => {
           const progress = THREE.MathUtils.clamp((bakerCycle - start) / (end - start), 0, 0.999999);
           const scaled = progress * (points.length - 1);
@@ -2545,7 +2545,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         let bakerWalking = false;
         const bakerOvenFacing = bakerFace(bakerOven, { x: -3.65, z: -2.75 });
         const bakerWorktableFacing = bakerFace(bakerWorktable, { x: -1.25, z: -2.55 });
-        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.33, z: -0.62 });
+        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.33, z: -0.42 });
         let bakerFacing = bakerWorktableFacing;
         if (bakerCycle < 2) {
           // Starts at the worktable before heading to the oven.
@@ -2563,7 +2563,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         } else if (bakerCycle < 42) {
           // Move across the clear aisle in front of the oven, then approach
           // the rack from its open right-hand side without crossing its footprint.
-          bakerPoint = bakerRoute([bakerOven, { x: -4.05, z: -0.73 }, bakerBreadRack], 22, 42);
+          bakerPoint = bakerRoute([bakerOven, { x: -4.05, z: -0.53 }, bakerBreadRack], 22, 42);
           bakerWalking = true;
           bakerFacing = bakerFace(bakerOven, bakerBreadRack);
         } else if (bakerCycle < 44) {
@@ -2573,7 +2573,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           // Return to the worktable so the same order repeats every minute.
           // Return through the oven's front aisle, then approach the worktable
           // from its clear front edge.
-          bakerPoint = bakerRoute([bakerBreadRack, { x: -4.05, z: -0.73 }, { x: -2.0, z: -1.18 }, bakerWorktable], 44, 60);
+          bakerPoint = bakerRoute([bakerBreadRack, { x: -4.05, z: -0.53 }, { x: -2.0, z: -1.18 }, bakerWorktable], 44, 60);
           bakerWalking = true;
           bakerFacing = bakerFace(bakerBreadRack, bakerWorktable);
         }
