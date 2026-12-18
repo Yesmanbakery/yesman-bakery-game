@@ -1294,9 +1294,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Oven-side bread rack with visible warm baked loaves.
     const coolingRack = new THREE.Group();
-    // Shift the bread rack slightly toward the entrance frame while keeping
-    // a clear gap from the wall jamb and the oven.
-    coolingRack.position.set(-5.05, 0, -1.05);
+    // Move the bread rack toward the bakery doorway frame (left/wall side),
+    // keeping its full footprint clear of the wall, doorway opening and oven.
+    coolingRack.position.set(-5.28, 0, -1.05);
     const coolingRackMetal = new THREE.MeshStandardMaterial({ color: "#647d82", metalness: 0.62, roughness: 0.34 });
     const rackTrim = new THREE.MeshStandardMaterial({ color: "#d6ad68", metalness: 0.55, roughness: 0.38 });
     // Solid tubular uprights and rails replace the old wireframe placeholder.
@@ -2208,63 +2208,19 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     );
     world.add(cashier.group);
 
-    // Use a clean alternate staff character: the previous GLB contains a baked-in
-    // covered serving prop and replacing the procedural group detached its tray arm.
-    // A distinct stylized character from the same visual family as the customers,
-    // not a copy of the cashier or any of the six approved customer models.
+    // Complete male waiter model: the uniform and serving tray are part of
+    // the same GLB mesh, so no phone, separate apron or unsupported tray can float.
+    // It is distinct from the cashier and all six approved customer models.
     const server = { group: new THREE.Group() };
     server.group.position.set(4.35, 0, 2.2);
     server.group.rotation.y = -0.42;
     world.add(server.group);
     replaceGroupWithStaticCharacterAsset(
       server.group,
-      "https://cdn.mint.gg/owned-artifacts/1f599b54df2352202b997351e887b624b59ad53f0350a7014640c2c4baeea01d",
+      "https://cdn.mint.gg/owned-artifacts/d98fe8786935c023af75caa9b7f37fbc277f5ce0a0089cdfe0ade312bc72c7cb",
       1.82,
       () => sceneDisposed
     );
-    // A tailored teal apron makes the new stylized character read as bakery staff.
-    const serverApron = roundedBox(0.46, 0.62, 0.055, "#315b59", 0.055);
-    serverApron.position.set(0, 0.91, 0.245);
-    server.group.add(serverApron);
-    const serverApronBib = roundedBox(0.34, 0.26, 0.05, "#315b59", 0.04);
-    serverApronBib.position.set(0, 1.28, 0.245);
-    server.group.add(serverApronBib);
-    for (const side of [-1, 1]) {
-      const apronStrap = roundedBox(0.055, 0.27, 0.045, "#315b59", 0.02);
-      apronStrap.position.set(side * 0.14, 1.43, 0.2);
-      apronStrap.rotation.z = side * -0.12;
-      server.group.add(apronStrap);
-    }
-    const tray = new THREE.Group();
-    // Flat serving board with a shallow raised rim; every piece of bread rests
-    // directly on the tray surface, with no glass dome or unsupported props.
-    const trayMaterial = new THREE.MeshStandardMaterial({ color: "#d9e7f1", metalness: 0.2, roughness: 0.42 });
-    const trayBase = roundedBox(0.68, 0.055, 0.46, "#d9e7f1", 0.055);
-    trayBase.position.y = 0.015;
-    trayBase.material = trayMaterial;
-    tray.add(trayBase);
-    for (const [x, z, color] of [
-      [-0.2, -0.105, "#d28b43"],
-      [0.0, -0.105, "#e0a04d"],
-      [0.2, -0.105, "#c67b39"],
-      [-0.1, 0.105, "#e6aa5d"],
-      [0.12, 0.105, "#d68a42"],
-    ] as [number, number, string][]) {
-      const bread = loaf(color);
-      bread.scale.set(0.31, 0.23, 0.31);
-      // loaf() has a base slightly below its origin; lift it just enough to
-      // meet the upper face of the flat tray without floating or clipping.
-      bread.position.set(x, 0.1, z);
-      tray.add(bread);
-    }
-    // The tray sits immediately above the server's palm and is parented to the
-    // supporting forearm, so it remains physically attached during the walk.
-    // The tray is placed at the raised hand position of the new static pose;
-    // the bread and board are separate scene objects, never baked into the GLB.
-    // The raised hand is on the model's left; the tray covers its original phone prop.
-    tray.position.set(-0.36, 1.28, 0.16);
-    tray.rotation.z = -0.04;
-    server.group.add(tray);
 
     // Six individually styled standing customers: three masculine and three feminine.
     // All are built with the same detailed character builder as the cashier/server,
@@ -2531,7 +2487,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         let bakerWalking = false;
         const bakerOvenFacing = bakerFace(bakerOven, { x: -3.65, z: -2.75 });
         const bakerWorktableFacing = bakerFace(bakerWorktable, { x: -1.25, z: -2.55 });
-        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.05, z: -1.05 });
+        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.28, z: -1.05 });
         let bakerFacing = bakerWorktableFacing;
         if (bakerCycle < 2) {
           // Starts at the worktable before heading to the oven.
