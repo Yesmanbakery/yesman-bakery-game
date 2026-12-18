@@ -2261,7 +2261,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     // supporting forearm, so it remains physically attached during the walk.
     // The tray is placed at the raised hand position of the new static pose;
     // the bread and board are separate scene objects, never baked into the GLB.
-    tray.position.set(0.34, 1.48, 0.16);
+    // The raised hand is on the model's left; the tray covers its original phone prop.
+    tray.position.set(-0.36, 1.28, 0.16);
     tray.rotation.z = -0.04;
     server.group.add(tray);
 
@@ -2589,8 +2590,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         cashier.arms[0].rotation.z = serving ? Math.sin((t - saleStartedAt) * 12) * 0.52 - 0.48 : Math.sin(t * 1.7) * 0.22 - 0.15;
         cashier.arms[1].rotation.z = serving ? -0.52 : -Math.sin(t * 1.5 + 0.7) * 0.2 + 0.12;
         cashier.group.position.y = Math.sin(t * 1.6) * 0.018;
-        server.arms[0].rotation.z = serving ? -0.62 : Math.sin(t * 2.2) * 0.32 - 0.28;
-        server.arms[1].rotation.z = serving ? 0.24 : -Math.sin(t * 1.9 + 1) * 0.24 + 0.1;
+        // The replacement waiter is a static GLB pose; keep the flat bread tray steady.
+        server.group.position.y = Math.sin(t * 1.6) * 0.012;
         // The waiter starts beside (not inside) the pastry cabinet, follows the
         // outer right aisle, then turns toward the queue through an open approach.
         const waiterCycle = t % 28;
