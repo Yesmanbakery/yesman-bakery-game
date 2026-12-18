@@ -2232,7 +2232,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // not the already-scaled scene units. Mint's front/top views place the tray
         // on the character's left, at approximately 1.42 m high and toward the front.
         const trayBread = new THREE.Group();
-        trayBread.position.set(-0.24, 1.05, 0.145);
+        trayBread.position.set(-0.24, 0.75, 0.145);
         model.add(trayBread);
         const loafScale = 0.15;
         for (const [index, color] of ["#d99a50", "#e5ad63", "#c9823e"].entries()) {
