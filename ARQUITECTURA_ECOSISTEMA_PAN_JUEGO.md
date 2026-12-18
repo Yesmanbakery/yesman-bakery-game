@@ -96,7 +96,7 @@ La protección antiabuso deberá respetar la participación legítima de varias 
 
 Los límites ordinarios se aplicarán por jugador y por operación. Las señales de red serán auxiliares y deberán combinarse con evidencia independiente de comportamiento abusivo. Se priorizarán medidas proporcionales, reversibles y revisables, con explicación y mecanismo de apelación. La privacidad y la minimización de datos serán requisitos de diseño.
 
-La política completa y sus requisitos de pruebas están documentados en [POLITICA_CUENTAS_USO_JUSTO_ANTIABUSO_V0_1.md](POLITICA_CUENTAS_USO_JUSTO_ANTIABUSO_V0_1.md). Esta política es de diseño; no activa controles ni modifica cuentas existentes.
+La política completa y sus requisitos de pruebas están documentados en [POLITICA_CUENTAS_USO_JUSTO_ANTIABUSO_V0_1.md](POLITICA_CUENTAS_USO_JUSTO_ANTIABUSO_V0_1.md). Esta política es de diseño; no activa controles ni modifica cuentas existentes. La evaluación de señales de IP y de confianza de encabezados está documentada en [REVISION_FUENTE_IP_SUPABASE_EDGE_FUNCTIONS_V0_1.md](REVISION_FUENTE_IP_SUPABASE_EDGE_FUNCTIONS_V0_1.md); por ahora no se recopilan IP ni se aplican límites por IP.
 
 ## 8. Métricas de sostenibilidad
 
