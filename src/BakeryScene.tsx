@@ -407,19 +407,21 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Low timber skirting finishes the rear wall and visually joins it to the floor.
     // It sits below the tiled backsplash and does not cover the window or work areas.
-    const rearSkirting = roundedBox(11.72, 0.18, 0.075, "#98633f");
-    rearSkirting.position.set(0, 0.12, -3.475);
-    rearSkirting.castShadow = true;
-    rearSkirting.receiveShadow = true;
-    world.add(rearSkirting);
-    const skirtingCap = roundedBox(11.76, 0.045, 0.09, "#c18b57");
-    skirtingCap.position.set(0, 0.225, -3.47);
-    skirtingCap.castShadow = true;
-    world.add(skirtingCap);
+    for (const segment of [{ width: 9.45, x: -1.275 }, { width: 0.45, x: 5.775 }]) {
+      const rearSkirting = roundedBox(segment.width, 0.18, 0.075, "#98633f");
+      rearSkirting.position.set(segment.x, 0.12, -3.475);
+      rearSkirting.castShadow = true;
+      rearSkirting.receiveShadow = true;
+      world.add(rearSkirting);
+      const skirtingCap = roundedBox(segment.width + 0.04, 0.045, 0.09, "#c18b57");
+      skirtingCap.position.set(segment.x, 0.225, -3.47);
+      skirtingCap.castShadow = true;
+      world.add(skirtingCap);
+    }
 
     // Framed lower wall panelling gives the rear structure a finished, built-in base.
     // Panels sit below the ceramic backsplash and stay clear of the window opening.
-    for (const panelX of [-4.75, -2.85, -0.95, 0.95, 2.85, 4.75]) {
+    for (const panelX of [-4.75, -2.85, -0.95, 0.95, 2.85]) {
       const panelFrame = roundedBox(1.48, 0.39, 0.075, "#9a6846", 0.055);
       panelFrame.position.set(panelX, 0.47, -3.465);
       panelFrame.castShadow = true;
@@ -433,18 +435,20 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
 
     // A continuous raised chair rail ties the rear wainscoting into one crafted wall assembly.
-    const rearChairRail = roundedBox(11.78, 0.105, 0.13, "#8d5b3b", 0.035);
-    rearChairRail.position.set(0, 0.79, -3.43);
-    rearChairRail.castShadow = true;
-    rearChairRail.receiveShadow = true;
-    world.add(rearChairRail);
-    const rearChairRailCap = roundedBox(11.86, 0.045, 0.15, "#e0b77f", 0.018);
-    rearChairRailCap.position.set(0, 0.865, -3.42);
-    rearChairRailCap.castShadow = true;
-    world.add(rearChairRailCap);
-    const rearChairRailShadow = roundedBox(11.72, 0.035, 0.075, "#68452f", 0.012);
-    rearChairRailShadow.position.set(0, 0.705, -3.465);
-    world.add(rearChairRailShadow);
+    for (const segment of [{ width: 9.45, x: -1.275 }, { width: 0.45, x: 5.775 }]) {
+      const rearChairRail = roundedBox(segment.width, 0.105, 0.13, "#8d5b3b", 0.035);
+      rearChairRail.position.set(segment.x, 0.79, -3.43);
+      rearChairRail.castShadow = true;
+      rearChairRail.receiveShadow = true;
+      world.add(rearChairRail);
+      const rearChairRailCap = roundedBox(segment.width + 0.08, 0.045, 0.15, "#e0b77f", 0.018);
+      rearChairRailCap.position.set(segment.x, 0.865, -3.42);
+      rearChairRailCap.castShadow = true;
+      world.add(rearChairRailCap);
+      const rearChairRailShadow = roundedBox(segment.width - 0.04, 0.035, 0.075, "#68452f", 0.012);
+      rearChairRailShadow.position.set(segment.x, 0.705, -3.465);
+      world.add(rearChairRailShadow);
+    }
 
     // The front column and lintel were removed to keep the bakery entrance fully open.
 
