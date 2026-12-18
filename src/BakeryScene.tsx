@@ -2580,7 +2580,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         });
         // Customers remain standing in a loose queue, with subtle idle gestures.
         standingCustomers.forEach((customer, i) => {
-          customer.group.rotation.y += Math.sin(t * 0.55 + i * 0.9) * 0.0008;
+          customer.group.rotation.y = queueGuests[i].rotation + Math.sin(t * 0.55 + i * 0.9) * 0.045;
           customer.arms[0].rotation.z = -0.08 + Math.sin(t * 1.1 + i) * 0.035;
           customer.arms[1].rotation.z = 0.08 - Math.sin(t * 0.9 + i * 0.7) * 0.03;
         });
