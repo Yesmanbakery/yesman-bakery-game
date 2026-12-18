@@ -2524,15 +2524,23 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     let saleUntil = -100;
     const activePointers = new Map<number, { x: number; y: number }>();
     let lastPinchDistance = 0;
+    let lastPinchCenter = { x: 0, y: 0 };
     const getPinchDistance = () => {
       const points = Array.from(activePointers.values());
       if (points.length < 2) return 0;
       return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
     };
+    const getPinchCenter = () => {
+      const points = Array.from(activePointers.values());
+      return points.length < 2 ? { x: 0, y: 0 } : {
+        x: (points[0].x + points[1].x) / 2,
+        y: (points[0].y + points[1].y) / 2,
+      };
+    };
     const onPointerDown = (event: PointerEvent) => {
       activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       try { renderer.domElement.setPointerCapture(event.pointerId); } catch { /* Pointer capture may be unavailable in embedded browsers. */ }
-      if (activePointers.size === 2) lastPinchDistance = getPinchDistance();
+      if (activePointers.size === 2) { lastPinchDistance = getPinchDistance(); lastPinchCenter = getPinchCenter(); }
     };
     const onPointerMove = (event: PointerEvent) => {
       const previous = activePointers.get(event.pointerId);
@@ -2542,14 +2550,27 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (activePointers.size >= 2) {
         const nextDistance = getPinchDistance();
-        if (lastPinchDistance > 0 && nextDistance > 0) {
-          const camera = cameraRef.current;
-          if (camera) {
+        const nextCenter = getPinchCenter();
+        const camera = cameraRef.current;
+        if (camera) {
+          if (lastPinchDistance > 0 && nextDistance > 0) {
             camera.zoom = THREE.MathUtils.clamp(camera.zoom * (nextDistance / lastPinchDistance), 0.75, 3.2);
             camera.updateProjectionMatrix();
           }
+          // Two-finger movement pans the view while the pinch distance controls zoom.
+          const centerDx = nextCenter.x - lastPinchCenter.x;
+          const centerDy = nextCenter.y - lastPinchCenter.y;
+          const forward = cameraTarget.clone().sub(camera.position).normalize();
+          const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize();
+          const up = new THREE.Vector3().crossVectors(right, forward).normalize();
+          const panScale = camera.position.distanceTo(cameraTarget) * 0.0018;
+          const pan = right.multiplyScalar(-centerDx * panScale).add(up.multiplyScalar(centerDy * panScale));
+          camera.position.add(pan);
+          cameraTarget.add(pan);
+          camera.lookAt(cameraTarget);
         }
         lastPinchDistance = nextDistance;
+        lastPinchCenter = nextCenter;
         return;
       }
       const camera = cameraRef.current;
@@ -2579,6 +2600,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       activePointers.delete(event.pointerId);
       try { if (renderer.domElement.hasPointerCapture(event.pointerId)) renderer.domElement.releasePointerCapture(event.pointerId); } catch { /* Ignore unsupported pointer capture. */ }
       lastPinchDistance = activePointers.size === 2 ? getPinchDistance() : 0;
+      lastPinchCenter = activePointers.size === 2 ? getPinchCenter() : { x: 0, y: 0 };
     };
     renderer.domElement.style.touchAction = "none";
     renderer.domElement.addEventListener("contextmenu", (event) => event.preventDefault());
