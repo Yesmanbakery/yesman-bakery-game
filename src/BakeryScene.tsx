@@ -2519,9 +2519,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
             customerTurnInterval * standingCustomers.length) % (customerTurnInterval * standingCustomers.length);
           const activeTurn = turnPhase < customerTurnDuration;
           const group = customer.group;
-          let x = home.x;
-          let z = home.z;
-          let facing = home.rotation;
+          let x: number = home.x;
+          let z: number = home.z;
+          let facing: number = home.rotation;
 
           if (activeTurn) {
             if (turnPhase < 2.8) {
