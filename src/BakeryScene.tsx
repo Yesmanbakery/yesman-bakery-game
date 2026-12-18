@@ -1294,7 +1294,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Oven-side bread rack with visible warm baked loaves.
     const coolingRack = new THREE.Group();
-    coolingRack.position.set(-5.13, 0, -0.1);
+    // Shift the bread rack slightly toward the entrance frame while keeping
+    // a clear gap from the wall jamb and the oven.
+    coolingRack.position.set(-5.05, 0, -1.05);
     const coolingRackMetal = new THREE.MeshStandardMaterial({ color: "#647d82", metalness: 0.62, roughness: 0.34 });
     const rackTrim = new THREE.MeshStandardMaterial({ color: "#d6ad68", metalness: 0.55, roughness: 0.38 });
     // Solid tubular uprights and rails replace the old wireframe placeholder.
@@ -1469,7 +1471,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Original baker mascot, built from simple 3D forms and animated while the oven works.
     const baker = new THREE.Group();
-    baker.position.set(-5.05, 0, -1.28);
+    // Start beside the preparation island; the animation owns all later positions.
+    baker.position.set(-1.25, 0, -1.75);
     world.add(baker);
     const uniform = new THREE.MeshStandardMaterial({ color: "#fffaf0", roughness: 0.88 });
     const apron = new THREE.MeshStandardMaterial({ color: "#694331", roughness: 0.84 });
@@ -2207,11 +2210,31 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Use a clean alternate staff character: the previous GLB contains a baked-in
     // covered serving prop and replacing the procedural group detached its tray arm.
-    const server = makeStaff("#f5f0e7", "#315b59", "#3a2d35", "#f3d58b", 2);
+    // A distinct stylized character from the same visual family as the customers,
+    // not a copy of the cashier or any of the six approved customer models.
+    const server = { group: new THREE.Group() };
     server.group.position.set(4.35, 0, 2.2);
     server.group.rotation.y = -0.42;
-    server.group.scale.setScalar(1.16);
     world.add(server.group);
+    replaceGroupWithStaticCharacterAsset(
+      server.group,
+      "https://cdn.mint.gg/owned-artifacts/1f599b54df2352202b997351e887b624b59ad53f0350a7014640c2c4baeea01d",
+      1.82,
+      () => sceneDisposed
+    );
+    // A tailored teal apron makes the new stylized character read as bakery staff.
+    const serverApron = roundedBox(0.46, 0.62, 0.055, "#315b59", 0.055);
+    serverApron.position.set(0, 0.91, 0.245);
+    server.group.add(serverApron);
+    const serverApronBib = roundedBox(0.34, 0.26, 0.05, "#315b59", 0.04);
+    serverApronBib.position.set(0, 1.28, 0.245);
+    server.group.add(serverApronBib);
+    for (const side of [-1, 1]) {
+      const apronStrap = roundedBox(0.055, 0.27, 0.045, "#315b59", 0.02);
+      apronStrap.position.set(side * 0.14, 1.43, 0.2);
+      apronStrap.rotation.z = side * -0.12;
+      server.group.add(apronStrap);
+    }
     const tray = new THREE.Group();
     // Flat serving board with a shallow raised rim; every piece of bread rests
     // directly on the tray surface, with no glass dome or unsupported props.
@@ -2236,8 +2259,11 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
     // The tray sits immediately above the server's palm and is parented to the
     // supporting forearm, so it remains physically attached during the walk.
-    tray.position.set(0, -0.285, 0.2);
-    server.arms[0].add(tray);
+    // The tray is placed at the raised hand position of the new static pose;
+    // the bread and board are separate scene objects, never baked into the GLB.
+    tray.position.set(0.34, 1.48, 0.16);
+    tray.rotation.z = -0.04;
+    server.group.add(tray);
 
     // Six individually styled standing customers: three masculine and three feminine.
     // All are built with the same detailed character builder as the cashier/server,
@@ -2482,11 +2508,13 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // One-minute circuit in the requested order: preparation table -> oven ->
         // bread rack beside the entrance -> back to the preparation table.
         const bakerCycle = t % 60;
-        const bakerOven = { x: -5.05, z: -1.35 };
-        // Stand at the clear front edge of the worktop, not inside the furniture.
+        // The oven occupies roughly x=-4.68..-2.62 and z=-3.53..-1.98.
+        // Stop in its open front aisle, never inside its footprint.
+        const bakerOven = { x: -3.65, z: -1.18 };
+        // The preparation island ends at z=-2.05; this stop stays in its clear front aisle.
         const bakerWorktable = { x: -1.25, z: -1.75 };
-        // Keep the stop point beside the bread rack, clear of the wall and doorway.
-        const bakerBreadRack = { x: -4.25, z: -0.55 };
+        // Stand to the right of the shifted rack, outside its x=-5.51..-4.59 footprint.
+        const bakerBreadRack = { x: -4.05, z: -1.05 };
         const bakerRoute = (points: { x: number; z: number }[], start: number, end: number) => {
           const progress = THREE.MathUtils.clamp((bakerCycle - start) / (end - start), 0, 0.999999);
           const scaled = progress * (points.length - 1);
@@ -2502,24 +2530,25 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         let bakerWalking = false;
         const bakerOvenFacing = bakerFace(bakerOven, { x: -3.65, z: -2.75 });
         const bakerWorktableFacing = bakerFace(bakerWorktable, { x: -1.25, z: -2.55 });
-        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.13, z: -0.1 });
+        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.05, z: -1.05 });
         let bakerFacing = bakerWorktableFacing;
         if (bakerCycle < 2) {
           // Starts at the worktable before heading to the oven.
           bakerPoint = bakerWorktable;
           bakerFacing = bakerWorktableFacing;
         } else if (bakerCycle < 20) {
-          // Go around the front of the preparation island before approaching the oven.
-          bakerPoint = bakerRoute([bakerWorktable, { x: -1.25, z: -1.25 }, { x: -4.3, z: -1.25 }, bakerOven], 2, 20);
+          // Stay in the open aisle in front of the island and oven; do not cut
+          // diagonally through either piece of furniture.
+          bakerPoint = bakerRoute([bakerWorktable, { x: -1.25, z: -1.18 }, { x: -3.65, z: -1.18 }, bakerOven], 2, 20);
           bakerWalking = true;
           bakerFacing = bakerFace(bakerWorktable, bakerOven);
         } else if (bakerCycle < 22) {
           bakerPoint = bakerOven;
           bakerFacing = bakerOvenFacing;
         } else if (bakerCycle < 42) {
-          // From the oven, continue to the bread rack beside the bakery entrance.
-          // Pass in front of the rack, then approach its open side without crossing it.
-          bakerPoint = bakerRoute([bakerOven, { x: -5.75, z: -1.35 }, { x: -5.75, z: -0.75 }, { x: -4.45, z: -0.75 }, bakerBreadRack], 22, 42);
+          // Move across the clear aisle in front of the oven, then approach
+          // the rack from its open right-hand side without crossing its footprint.
+          bakerPoint = bakerRoute([bakerOven, { x: -4.05, z: -1.18 }, bakerBreadRack], 22, 42);
           bakerWalking = true;
           bakerFacing = bakerFace(bakerOven, bakerBreadRack);
         } else if (bakerCycle < 44) {
@@ -2527,8 +2556,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           bakerFacing = bakerRackFacing;
         } else {
           // Return to the worktable so the same order repeats every minute.
-          // Return through the clear front aisle, staying outside the worktable footprint.
-          bakerPoint = bakerRoute([bakerBreadRack, { x: -4.25, z: -1.25 }, { x: -2.0, z: -1.25 }, bakerWorktable], 44, 60);
+          // Return through the oven's front aisle, then approach the worktable
+          // from its clear front edge.
+          bakerPoint = bakerRoute([bakerBreadRack, { x: -4.05, z: -1.18 }, { x: -2.0, z: -1.18 }, bakerWorktable], 44, 60);
           bakerWalking = true;
           bakerFacing = bakerFace(bakerBreadRack, bakerWorktable);
         }
