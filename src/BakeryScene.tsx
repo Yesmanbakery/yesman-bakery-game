@@ -2370,6 +2370,79 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         fringe.position.set(-0.08, 1.79, 0.19);
         customer.group.add(fringe);
       }
+      // Individual silhouettes and accessories: no two customers share the same complete look.
+      const accessoryGold = new THREE.MeshStandardMaterial({ color: "#d9b16e", metalness: 0.58, roughness: 0.34 });
+      const accessoryDark = new THREE.MeshStandardMaterial({ color: "#352b2a", roughness: 0.52 });
+      const accessoryCream = new THREE.MeshStandardMaterial({ color: "#fff0d8", roughness: 0.76 });
+      if (i === 0) {
+        // Short side-part with a raised quiff and round glasses.
+        const quiff = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 14), new THREE.MeshStandardMaterial({ color: design.hair }));
+        quiff.scale.set(1.15, 0.7, 0.8); quiff.position.set(0.13, 1.86, 0.15); customer.group.add(quiff);
+        for (const x of [-0.105, 0.105]) {
+          const lens = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 8, 20), accessoryDark);
+          lens.position.set(x, 1.65, 0.29); customer.group.add(lens);
+        }
+        const bridge = roundedBox(0.09, 0.018, 0.018, "#352b2a", 0.008);
+        bridge.position.set(0, 1.65, 0.29); customer.group.add(bridge);
+      } else if (i === 1) {
+        // High bun, earrings and a small shoulder handbag.
+        const bun = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 14), new THREE.MeshStandardMaterial({ color: design.hair }));
+        bun.position.set(0, 2.02, -0.045); customer.group.add(bun);
+        for (const x of [-0.29, 0.29]) {
+          const earring = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), accessoryGold);
+          earring.position.set(x, 1.57, 0.035); customer.group.add(earring);
+        }
+        const bag = roundedBox(0.3, 0.34, 0.17, "#8b5a42", 0.06);
+        bag.position.set(0.42, 0.72, -0.18); bag.rotation.z = -0.12; customer.group.add(bag);
+        const strap = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.025, 8, 24, Math.PI), accessoryDark);
+        strap.position.set(0.2, 1.05, -0.05); strap.rotation.z = 0.3; customer.group.add(strap);
+      } else if (i === 2) {
+        // Textured short curls, neck scarf and wristwatch.
+        for (const [x, y] of [[-0.2,1.83],[-0.08,1.91],[0.08,1.91],[0.2,1.83]] as number[][]) {
+          const curl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 12), new THREE.MeshStandardMaterial({ color: design.hair }));
+          curl.position.set(x, y, 0.13); customer.group.add(curl);
+        }
+        const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.045, 8, 24), new THREE.MeshStandardMaterial({ color: "#e8b85d" }));
+        scarf.position.set(0, 1.32, 0.04); scarf.rotation.x = Math.PI / 2; customer.group.add(scarf);
+        const watch = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.018, 8, 18), accessoryGold);
+        watch.position.set(-0.31, 0.78, 0.02); customer.group.add(watch);
+      } else if (i === 3) {
+        // Braided side locks, beret and pendant necklace.
+        const beret = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 14), new THREE.MeshStandardMaterial({ color: "#a34e54" }));
+        beret.scale.set(1.08, 0.28, 0.92); beret.position.set(-0.06, 1.91, -0.045); customer.group.add(beret);
+        for (const x of [-0.25, 0.25]) {
+          for (let bead = 0; bead < 3; bead++) {
+            const braid = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), new THREE.MeshStandardMaterial({ color: design.hair }));
+            braid.position.set(x, 1.54 - bead * 0.13, 0.04); customer.group.add(braid);
+          }
+        }
+        const pendant = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), accessoryGold);
+        pendant.position.set(0, 1.22, 0.3); customer.group.add(pendant);
+      } else if (i === 4) {
+        // Curved cap, moustache and a messenger satchel.
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 14), new THREE.MeshStandardMaterial({ color: "#3d6684" }));
+        cap.scale.set(1.05, 0.42, 0.95); cap.position.set(0, 1.91, -0.035); customer.group.add(cap);
+        const brim = roundedBox(0.42, 0.045, 0.2, "#3d6684", 0.02);
+        brim.position.set(0, 1.78, 0.2); customer.group.add(brim);
+        const moustache = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), accessoryDark);
+        moustache.scale.set(1.8, 0.38, 0.48); moustache.position.set(0, 1.52, 0.27); customer.group.add(moustache);
+        const satchel = roundedBox(0.32, 0.3, 0.13, "#9a6846", 0.045);
+        satchel.position.set(-0.42, 0.76, -0.12); customer.group.add(satchel);
+      } else {
+        // Curly bob with a hairband, colorful bracelet and shopping tote.
+        const bob = new THREE.Mesh(new THREE.SphereGeometry(0.29, 20, 16), new THREE.MeshStandardMaterial({ color: design.hair }));
+        bob.scale.set(1.1, 1.08, 0.82); bob.position.set(0, 1.61, -0.04); customer.group.add(bob);
+        const hairband = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.025, 8, 28, Math.PI), accessoryGold);
+        hairband.position.set(0, 1.82, 0.03); customer.group.add(hairband);
+        const bracelet = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.02, 8, 18), new THREE.MeshStandardMaterial({ color: "#cf7e88" }));
+        bracelet.position.set(0.31, 0.79, 0.02); customer.group.add(bracelet);
+        const tote = roundedBox(0.34, 0.38, 0.12, "#d9a45c", 0.04);
+        tote.position.set(0.42, 0.72, -0.16); customer.group.add(tote);
+        const toteHandle = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 8, 20, Math.PI), accessoryCream);
+        toteHandle.position.set(0.42, 0.94, -0.16); customer.group.add(toteHandle);
+      }
+      // Distinct body proportions and outfit silhouettes, while retaining the detailed staff character construction.
+      customer.group.scale.set(0.94 + (i % 3) * 0.055, 0.97 + (i % 2) * 0.06, 0.94 + ((i + 1) % 3) * 0.045);
       if (i < 5) customer.group.position.set(design.x, 0, design.z);
       world.add(customer.group);
       return customer;
