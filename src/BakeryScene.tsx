@@ -2447,7 +2447,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       frame = window.requestAnimationFrame(animate);
       const deltaSeconds = clock.getDelta();
       const t = clock.elapsedTime;
-      if (!reducedMotion) mixamoVisitor?.update(deltaSeconds);
       const liveActivity = activity.current;
       if (previousBaking && !liveActivity.isBaking) ovenOpenUntil = t + 2.8;
       previousBaking = liveActivity.isBaking;
@@ -2557,7 +2556,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     return () => {
       sceneDisposed = true;
-      mixamoVisitor?.dispose();
       mintOvenRuntime?.dispose();
       window.cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibilityChange);
