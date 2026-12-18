@@ -328,12 +328,17 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
     // The front timber threshold was removed to keep the entrance edge clear.
 
-    // Back and side walls form a small open-front 3D bakery diorama.
-    const backWall = roundedBox(12, 5.8, 0.28, "#f5ead7");
-    backWall.position.set(0, 2.85, -3.65);
-    backWall.castShadow = true;
-    backWall.receiveShadow = true;
-    world.add(backWall);
+    // Rear wall leaves a real doorway opening for the glass entrance.
+    const backWallLeft = roundedBox(9.55, 5.8, 0.28, "#f5ead7");
+    backWallLeft.position.set(-1.225, 2.85, -3.65);
+    backWallLeft.castShadow = true;
+    backWallLeft.receiveShadow = true;
+    world.add(backWallLeft);
+    const backWallRight = roundedBox(0.55, 5.8, 0.28, "#f5ead7");
+    backWallRight.position.set(5.725, 2.85, -3.65);
+    backWallRight.castShadow = true;
+    backWallRight.receiveShadow = true;
+    world.add(backWallRight);
     const sideWall = roundedBox(0.28, 5.8, 7.3, "#70cfc4");
     sideWall.position.set(-6, 2.85, 0);
     sideWall.castShadow = true;
@@ -2306,24 +2311,86 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     tray.position.set(0, -0.31, 0.19);
     server.arms[0].add(tray);
 
-    // Four premium-quality standing customers: two masculine and two feminine appearances.
-    // Each uses a distinct existing stylized GLB asset, matching the cashier/server finish.
-    // They stand farther from the display case, in a mix of frontal and three-quarter views.
+    // Six individually styled standing customers: three masculine and three feminine.
+    // All are built with the same detailed character builder as the cashier/server,
+    // not reused staff GLBs. Five browse/wait; one repeatedly enters and exits.
     const queueGuests = [
-      { coat: "#8d82d7", hair: "#4c3441", x: -3.05, z: 3.55, rotation: 0.08, style: 0, asset: "https://cdn.mint.gg/owned-artifacts/d22de429aaa7eb80047e714af87a6d0c5a9216f7ec32571c8f1629e92c9c6865" },
-      { coat: "#f08d70", hair: "#49352b", x: -1.55, z: 3.82, rotation: -0.42, style: 1, asset: "https://cdn.mint.gg/owned-artifacts/f0638c45dff96496ecc044d8f048cd6f0a21a331bb7cfbb0fb7cdd41b9675eae" },
-      { coat: "#6eaa92", hair: "#6b4734", x: 0.0, z: 3.78, rotation: 0.38, style: 2, asset: "https://cdn.mint.gg/owned-artifacts/fdb93b332f6616afc66be989b4969a0ca5129643d62e475f2521c4990f8aea60" },
-      { coat: "#d6a2c8", hair: "#49352b", x: 1.55, z: 3.5, rotation: -0.12, style: 0, asset: "https://cdn.mint.gg/owned-artifacts/1f599b54df2352202b997351e887b624b59ad53f0350a7014640c2c4baeea01d" },
+      { coat: "#536f9e", hair: "#30252b", x: -3.35, z: 3.55, rotation: 0.06, style: 0, gender: "masculine" },
+      { coat: "#c77b54", hair: "#633d2d", x: -2.0, z: 3.85, rotation: -0.32, style: 1, gender: "feminine" },
+      { coat: "#6e9b78", hair: "#292c35", x: -0.55, z: 3.72, rotation: 0.28, style: 2, gender: "masculine" },
+      { coat: "#a77bb5", hair: "#b87942", x: 0.9, z: 3.9, rotation: -0.18, style: 0, gender: "feminine" },
+      { coat: "#c1a05b", hair: "#514036", x: 2.25, z: 3.62, rotation: 0.36, style: 1, gender: "masculine" },
+      { coat: "#5d9eaa", hair: "#493044", x: 3.25, z: 3.95, rotation: -0.08, style: 2, gender: "feminine" },
     ] as const;
-    const standingCustomers = queueGuests.map((design) => {
+    const standingCustomers = queueGuests.map((design, i) => {
       const customer = makeStaff(design.coat, "#f2c86b", design.hair, undefined, design.style, true);
-      customer.group.position.set(design.x, 0, design.z);
+      customer.group.scale.setScalar(1.0);
       customer.group.rotation.y = design.rotation;
-      customer.group.scale.setScalar(1.02);
-      replaceGroupWithCharacterAsset(customer.group, design.asset, 1.78, () => sceneDisposed);
+      if (design.gender === "feminine") {
+        // Distinct longer hairstyles frame the face and shoulders.
+        const longHair = new THREE.Mesh(
+          new THREE.SphereGeometry(0.285, 20, 16),
+          new THREE.MeshStandardMaterial({ color: design.hair, roughness: 0.9 })
+        );
+        longHair.scale.set(1.02, 1.52, 0.78);
+        longHair.position.set(0, 1.57, -0.105);
+        customer.group.add(longHair);
+        for (const side of [-1, 1]) {
+          const lock = new THREE.Mesh(
+            new THREE.CapsuleGeometry(0.075, 0.34, 6, 12),
+            new THREE.MeshStandardMaterial({ color: design.hair, roughness: 0.9 })
+          );
+          lock.position.set(side * 0.245, 1.48, 0.035);
+          lock.rotation.z = side * -0.08;
+          customer.group.add(lock);
+        }
+      } else {
+        // A short swept fringe gives the masculine variants a distinct silhouette.
+        const fringe = new THREE.Mesh(
+          new THREE.SphereGeometry(0.16, 16, 12),
+          new THREE.MeshStandardMaterial({ color: design.hair, roughness: 0.9 })
+        );
+        fringe.scale.set(1.2, 0.48, 0.62);
+        fringe.position.set(-0.08, 1.79, 0.19);
+        customer.group.add(fringe);
+      }
+      if (i < 5) customer.group.position.set(design.x, 0, design.z);
       world.add(customer.group);
       return customer;
     });
+
+    // Glass entrance door in the rear wall, with a brass frame and visible handle.
+    const entranceDoor = new THREE.Group();
+    entranceDoor.position.set(4.5, 0, -3.48);
+    const doorFrameMat = new THREE.MeshStandardMaterial({ color: "#b98245", metalness: 0.52, roughness: 0.34 });
+    const doorGlassMat = new THREE.MeshPhysicalMaterial({
+      color: "#d9f2ef", transparent: true, opacity: 0.28, roughness: 0.08,
+      metalness: 0.02, transmission: 0.35, thickness: 0.025, side: THREE.DoubleSide
+    });
+    const doorPanel = new THREE.Group();
+    const glassPanel = new THREE.Mesh(new THREE.BoxGeometry(1.48, 2.65, 0.055), doorGlassMat);
+    glassPanel.position.set(0.74, 1.325, 0);
+    doorPanel.add(glassPanel);
+    for (const x of [0.035, 1.445]) {
+      const stile = roundedBox(0.075, 2.72, 0.09, "#b98245", 0.018);
+      stile.position.set(x, 1.36, 0.015); doorPanel.add(stile);
+    }
+    for (const y of [0.055, 2.68]) {
+      const rail = roundedBox(1.48, 0.075, 0.09, "#b98245", 0.018);
+      rail.position.set(0.74, y, 0.015); doorPanel.add(rail);
+    }
+    const doorHandle = new THREE.Mesh(new THREE.SphereGeometry(0.065, 14, 12), doorFrameMat);
+    doorHandle.position.set(1.25, 1.25, 0.09); doorPanel.add(doorHandle);
+    entranceDoor.add(doorPanel);
+    const fixedDoorFrame = new THREE.Group();
+    for (const x of [3.55, 5.45]) {
+      const jamb = roundedBox(0.12, 2.86, 0.18, "#8d5b3b", 0.025);
+      jamb.position.set(x - 4.5, 1.43, 0); fixedDoorFrame.add(jamb);
+    }
+    const lintel = roundedBox(2.02, 0.16, 0.2, "#8d5b3b", 0.025);
+    lintel.position.set(0, 2.86, 0); fixedDoorFrame.add(lintel);
+    entranceDoor.add(fixedDoorFrame);
+    world.add(entranceDoor);
 
     // Decorative pastry jars and small warm details on the counter.
     for (let i = 0; i < 3; i++) {
@@ -2525,10 +2592,39 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           leaf.rotation.z = Math.sin(t * 0.8 + i * 0.7) * 0.035;
           leaf.rotation.x = Math.cos(t * 0.65 + i * 0.55) * 0.025;
         });
-        // Four customers hold their queue positions with subtle, varied idle turns.
+        // Five customers wait in the shop; the sixth repeatedly walks through the glass door.
         standingCustomers.forEach((customer, i) => {
-          customer.group.rotation.y = queueGuests[i].rotation + Math.sin(t * 0.55 + i * 0.9) * 0.035;
+          if (i < 5) {
+            customer.group.rotation.y = queueGuests[i].rotation + Math.sin(t * 0.55 + i * 0.9) * 0.035;
+          }
         });
+        const visitorCycle = t % 18;
+        const visitorEntering = visitorCycle < 3.4;
+        const visitorLeaving = visitorCycle >= 13.5 && visitorCycle < 16.9;
+        const visitorProgress = visitorEntering
+          ? THREE.MathUtils.smoothstep(visitorCycle, 0, 3.4)
+          : visitorLeaving
+            ? THREE.MathUtils.smoothstep(visitorCycle - 13.5, 0, 3.4)
+            : 0;
+        const visitor = standingCustomers[5];
+        const outsideZ = -5.2;
+        const insideZ = -2.25;
+        visitor.group.position.set(
+          4.5 + Math.sin(visitorCycle * 0.45) * 0.035,
+          0,
+          visitorEntering
+            ? THREE.MathUtils.lerp(outsideZ, insideZ, visitorProgress)
+            : visitorLeaving
+              ? THREE.MathUtils.lerp(insideZ, outsideZ, visitorProgress)
+              : insideZ
+        );
+        visitor.group.visible = visitorCycle < 16.9;
+        visitor.group.rotation.y = visitorEntering || visitorLeaving ? Math.PI : Math.PI + Math.sin(t * 0.6) * 0.08;
+        doorPanel.rotation.y = visitorEntering
+          ? -Math.sin(visitorProgress * Math.PI) * 0.92
+          : visitorLeaving
+            ? -Math.sin(visitorProgress * Math.PI) * 0.92
+            : 0;
         customerLegs[0].rotation.x = Math.sin(t * 1.8) * 0.025;
         customerLegs[1].rotation.x = -customerLegs[0].rotation.x;
         steam.forEach((puff, i) => {
