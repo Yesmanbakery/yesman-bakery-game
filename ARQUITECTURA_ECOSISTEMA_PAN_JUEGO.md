@@ -89,6 +89,15 @@ La integración de TON deberá ser opcional y tolerante a fallos. Una wallet des
 - Documentar cualquier cambio de contrato, metadata, administración o suministro antes de ejecutarlo.
 - No ejecutar mint, burn, transferencias administrativas, venta, liquidez o cambio de metadata sin autorización expresa y revisión.
 
+
+### 7.1 Uso justo de cuentas y protección antiabuso
+
+La protección antiabuso deberá respetar la participación legítima de varias personas desde un mismo hogar, dispositivo o conexión. Compartir una IP pública no demuestra que varias cuentas pertenezcan a una sola persona y nunca será, por sí solo, motivo suficiente para bloquear, suspender o descalificar cuentas.
+
+Los límites ordinarios se aplicarán por jugador y por operación. Las señales de red serán auxiliares y deberán combinarse con evidencia independiente de comportamiento abusivo. Se priorizarán medidas proporcionales, reversibles y revisables, con explicación y mecanismo de apelación. La privacidad y la minimización de datos serán requisitos de diseño.
+
+La política completa y sus requisitos de pruebas están documentados en [POLITICA_CUENTAS_USO_JUSTO_ANTIABUSO_V0_1.md](POLITICA_CUENTAS_USO_JUSTO_ANTIABUSO_V0_1.md). Esta política es de diseño; no activa controles ni modifica cuentas existentes.
+
 ## 8. Métricas de sostenibilidad
 
 Medir antes de activar PAN:
