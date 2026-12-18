@@ -999,7 +999,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // A compact flower box is fixed beneath the rear window, with brackets visibly supporting it.
     const windowPlanter = new THREE.Group();
-    windowPlanter.position.set(-3.65, 1.88, -3.02);
+    windowPlanter.position.set(-3.65, 2.28, -3.02);
     const planterBody = roundedBox(2.18, 0.3, 0.48, "#b8794b");
     planterBody.position.y = 0.12;
     windowPlanter.add(planterBody);
@@ -1094,23 +1094,23 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // New mint-and-brass control fascia gives the replacement oven a distinct identity.
     const ovenDisplay = roundedBox(0.58, 0.22, 0.055, "#183b3a");
-    ovenDisplay.position.set(-3.65, 1.82, -0.91);
+    ovenDisplay.position.set(-3.65, 1.82, -1.81);
     world.add(ovenDisplay);
     const ovenDisplayGlow = roundedBox(0.38, 0.075, 0.018, "#9ce6c9");
-    ovenDisplayGlow.position.set(-3.65, 1.83, -0.875);
+    ovenDisplayGlow.position.set(-3.65, 1.83, -1.775);
     world.add(ovenDisplayGlow);
     for (const knobX of [-4.28, -3.02]) {
       const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.075, 24), new THREE.MeshStandardMaterial({ color: "#f2d69b", metalness: 0.62, roughness: 0.28 }));
       knob.rotation.x = Math.PI / 2;
-      knob.position.set(knobX, 1.78, -0.91);
+      knob.position.set(knobX, 1.78, -1.81);
       world.add(knob);
       const knobCenter = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), new THREE.MeshStandardMaterial({ color: "#805638", metalness: 0.3 }));
-      knobCenter.position.set(knobX, 1.78, -0.855);
+      knobCenter.position.set(knobX, 1.78, -1.755);
       world.add(knobCenter);
     }
     for (const footX of [-4.35, -2.95]) {
       const foot = roundedBox(0.34, 0.18, 0.34, "#76513a");
-      foot.position.set(footX, 0.06, -1.82);
+      foot.position.set(footX, 0.06, -2.72);
       world.add(foot);
     }
     // Raised side ventilation gives the oven a finished, mechanical 3D profile.
@@ -1294,7 +1294,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Oven-side bread rack with visible warm baked loaves.
     const coolingRack = new THREE.Group();
-    coolingRack.position.set(-5.48, 0, -0.1);
+    coolingRack.position.set(-5.13, 0, -0.1);
     const coolingRackMetal = new THREE.MeshStandardMaterial({ color: "#647d82", metalness: 0.62, roughness: 0.34 });
     const rackTrim = new THREE.MeshStandardMaterial({ color: "#d6ad68", metalness: 0.55, roughness: 0.38 });
     // Solid tubular uprights and rails replace the old wireframe placeholder.
@@ -2473,7 +2473,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // Stand just in front of the worktop, with enough clearance for the baker model.
         const bakerWorktable = { x: -1.25, z: -1.75 };
         // The rack is flush to the side wall, but outside the doorway and its frame.
-        const bakerBreadRack = { x: -4.72, z: -0.1 };
+        const bakerBreadRack = { x: -4.5, z: -0.1 };
         const bakerMove = (from: { x: number; z: number }, to: { x: number; z: number }, start: number, end: number) => {
           const p = THREE.MathUtils.smoothstep(bakerCycle, start, end);
           return { x: THREE.MathUtils.lerp(from.x, to.x, p), z: THREE.MathUtils.lerp(from.z, to.z, p) };
@@ -2484,7 +2484,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         let bakerWalking = false;
         const bakerOvenFacing = bakerFace(bakerOven, { x: -3.65, z: -2.75 });
         const bakerWorktableFacing = bakerFace(bakerWorktable, { x: -1.25, z: -2.55 });
-        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.48, z: -0.1 });
+        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.13, z: -0.1 });
         let bakerFacing = bakerOvenFacing;
         if (bakerCycle < 2) {
           // Briefly attends to the oven door before leaving its corner.
