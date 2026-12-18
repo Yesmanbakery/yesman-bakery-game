@@ -185,6 +185,44 @@ function replaceGroupWithCharacterAsset(
   );
 }
 
+function replaceGroupWithStaticCharacterAsset(
+  group: THREE.Group,
+  url: string,
+  targetHeight: number,
+  isDisposed: () => boolean
+) {
+  group.visible = false;
+  new GLTFLoader().load(
+    url,
+    (gltf) => {
+      const model = gltf.scene;
+      if (isDisposed()) {
+        disposeCharacterObject(model);
+        return;
+      }
+      const bounds = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      bounds.getSize(size);
+      bounds.getCenter(center);
+      const scale = targetHeight / Math.max(size.y, 0.001);
+      model.scale.setScalar(scale);
+      model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+      model.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          object.castShadow = true;
+          object.receiveShadow = true;
+          object.frustumCulled = false;
+        }
+      });
+      group.add(model);
+      group.visible = true;
+    },
+    undefined,
+    (error) => console.warn("No se pudo cargar uno de los seis clientes 3D.", error)
+  );
+}
+
 function loaf(color = "#c9823e") {
   const group = new THREE.Group();
   const body = new THREE.Mesh(
@@ -1725,147 +1763,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       }
     );
 
-    // A friendly customer waits by the counter; subtle idle motion makes the shop feel inhabited; subtle idle motion makes the shop feel inhabited.
-    const customer = new THREE.Group();
-    customer.position.set(-4.45, 0, 1.25);
-    customer.rotation.y = -0.2;
-    replaceGroupWithCharacterAsset(
-      customer,
-      "https://cdn.mint.gg/owned-artifacts/d22de429aaa7eb80047e714af87a6d0c5a9216f7ec32571c8f1629e92c9c6865",
-      1.78,
-      () => sceneDisposed
-    );
-    customer.visible = false; // Replaced by the four distinct standing customer GLBs.
-    world.add(customer);
-    const customerCoat = new THREE.MeshStandardMaterial({ color: "#397fce", roughness: 0.72 });
-    const customerSkin = new THREE.MeshStandardMaterial({ color: "#c98761", roughness: 0.82 });
-    const customerHair = new THREE.MeshStandardMaterial({ color: "#4b3028", roughness: 0.9 });
-    // A continuous shaped jacket silhouette gives the customer the same
-    // rounded, connected anatomy as the upgraded staff characters.
-    const customerTorsoProfile = [
-      new THREE.Vector2(0.18, 0),
-      new THREE.Vector2(0.245, 0.08),
-      new THREE.Vector2(0.295, 0.22),
-      new THREE.Vector2(0.31, 0.42),
-      new THREE.Vector2(0.285, 0.62),
-      new THREE.Vector2(0.32, 0.82),
-      new THREE.Vector2(0.365, 1.0),
-      new THREE.Vector2(0.335, 1.09),
-      new THREE.Vector2(0.22, 1.16),
-      new THREE.Vector2(0.14, 1.18),
-    ];
-    const customerTorsoGeometry = new THREE.LatheGeometry(customerTorsoProfile, 36);
-    customerTorsoGeometry.computeVertexNormals();
-    const customerBody = new THREE.Mesh(customerTorsoGeometry, customerCoat);
-    customerBody.scale.set(0.9, 1, 0.82);
-    customerBody.position.set(0, 0.47, 0);
-    customer.add(customerBody);
-    const customerCollar = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.16, 4), new THREE.MeshStandardMaterial({ color: "#e8edf5", roughness: 0.78 }));
-    customerCollar.rotation.y = Math.PI / 4; customerCollar.position.set(0, 1.22, 0.17); customer.add(customerCollar);
-    const customerPocket = roundedBox(0.15, 0.17, 0.035, "#2b68ae", 0.025);
-    customerPocket.position.set(0.13, 0.99, 0.225); customer.add(customerPocket);
-    const customerPocketFlap = roundedBox(0.17, 0.055, 0.025, "#e8edf5", 0.018);
-    customerPocketFlap.position.set(0.13, 1.07, 0.245); customer.add(customerPocketFlap);
-    const jacketSeam = roundedBox(0.018, 0.54, 0.02, "#e8edf5", 0.008);
-    jacketSeam.position.set(0, 0.94, 0.245); customer.add(jacketSeam);
-    for (const side of [-1, 1]) {
-      const lapel = roundedBox(0.13, 0.22, 0.035, "#e8edf5", 0.025);
-      lapel.position.set(side * 0.09, 1.2, 0.215);
-      lapel.rotation.z = side * -0.28;
-      customer.add(lapel);
-    }
-    for (let i = 0; i < 3; i++) {
-      const button = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), new THREE.MeshStandardMaterial({ color: "#f2d18a", metalness: 0.25, roughness: 0.45 }));
-      button.position.set(0, 1.08 - i * 0.13, 0.245); customer.add(button);
-    }
-    const customerHead = new THREE.Mesh(new THREE.SphereGeometry(0.235, 18, 14), customerSkin);
-    customerHead.position.y = 1.58;
-    customer.add(customerHead);
-    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 18), customerHair);
-    hairCap.scale.set(1.02, 0.58, 1.02);
-    hairCap.position.set(0, 1.72, -0.035);
-    customer.add(hairCap);
-    // Layered curls and a soft front fringe make the customer's hairstyle dimensional.
-    for (const [x, y, z, scale] of [
-      [-0.17, 1.76, 0.115, 0.9], [-0.06, 1.81, 0.13, 0.78],
-      [0.07, 1.82, 0.13, 0.82], [0.18, 1.76, 0.105, 0.9],
-    ] as number[][]) {
-      const curl = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 12), customerHair);
-      curl.scale.set(scale, 0.72, 0.78);
-      curl.position.set(x, y, z);
-      customer.add(curl);
-    }
-    for (const side of [-1, 1]) {
-      const sideLock = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), customerHair);
-      sideLock.scale.set(0.72, 1.45, 0.7);
-      sideLock.position.set(side * 0.19, 1.59, 0.02); customer.add(sideLock);
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), customerSkin);
-      ear.scale.set(0.62, 1, 0.55); ear.position.set(side * 0.225, 1.57, 0.015); customer.add(ear);
-    }
-    const customerScarf = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.045, 8, 20), new THREE.MeshStandardMaterial({ color: "#e9c16d", roughness: 0.7 }));
-    customerScarf.position.set(0, 1.28, 0.015); customerScarf.rotation.x = Math.PI / 2; customer.add(customerScarf);
-    const customerEyeWhite = new THREE.MeshStandardMaterial({ color: "#fffaf0", roughness: 0.45 });
-    const customerPupil = new THREE.MeshStandardMaterial({ color: "#342d35", roughness: 0.45 });
-    for (const side of [-1, 1]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), customerEyeWhite);
-      eye.position.set(side * 0.085, 1.6, 0.205); customer.add(eye);
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), customerPupil);
-      pupil.position.set(side * 0.085, 1.595, 0.25); customer.add(pupil);
-      const brow = roundedBox(0.075, 0.014, 0.018, customerHair.color, 0.006);
-      brow.position.set(side * 0.085, 1.68, 0.205); customer.add(brow);
-    }
-    const customerNose = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), customerSkin);
-    customerNose.position.set(0, 1.54, 0.235); customer.add(customerNose);
-    const customerSmile = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.01, 6, 14, Math.PI), new THREE.MeshStandardMaterial({ color: "#8b514b" }));
-    customerSmile.position.set(0, 1.49, 0.218); customerSmile.rotation.z = Math.PI; customer.add(customerSmile);
-    const customerArms: THREE.Group[] = [];
-    for (const side of [-1, 1]) {
-      const arm = new THREE.Group();
-      arm.position.set(side * 0.27, 1.12, 0);
-      const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.32, 6, 10), customerCoat);
-      sleeve.position.y = -0.16;
-      arm.add(sleeve);
-      const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), customerCoat);
-      elbow.position.set(0, -0.29, 0);
-      arm.add(elbow);
-      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.06, 16), new THREE.MeshStandardMaterial({ color: "#e8edf5", roughness: 0.7 }));
-      cuff.position.y = -0.335;
-      arm.add(cuff);
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.082, 16, 12), customerSkin);
-      hand.scale.set(0.95, 0.84, 1.1);
-      hand.position.set(0, -0.38, 0.025);
-      arm.add(hand);
-      const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), customerSkin);
-      thumb.position.set(0.052, -0.37, 0.07);
-      arm.add(thumb);
-      for (let finger = 0; finger < 3; finger++) {
-        const digit = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.045, 3, 7), customerSkin);
-        digit.position.set(-0.03 + finger * 0.03, -0.435, 0.075);
-        digit.rotation.z = (finger - 1) * 0.1;
-        arm.add(digit);
-      }
-      customer.add(arm);
-      customerArms.push(arm);
-    }
-    const customerLegs: THREE.Group[] = [];
-    for (const side of [-1, 1]) {
-      const leg = new THREE.Group();
-      leg.position.set(side * 0.12, 0.62, 0);
-      const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.32, 4, 8), dark);
-      lower.position.y = -0.16;
-      leg.add(lower);
-      const shoeMat = new THREE.MeshStandardMaterial({ color: "#46342f", roughness: 0.82 });
-      const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14), shoeMat);
-      shoe.scale.set(1.22, 0.66, 1.55); shoe.position.set(0, -0.36, 0.07); leg.add(shoe);
-      const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.035, 18), new THREE.MeshStandardMaterial({ color: "#2f2929", roughness: 0.9 }));
-      sole.scale.set(1.18, 1, 1.48); sole.position.set(0, -0.425, 0.075); leg.add(sole);
-      const toe = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), new THREE.MeshStandardMaterial({ color: "#6b5145", roughness: 0.68 }));
-      toe.scale.set(1.2, 0.48, 0.72); toe.position.set(0, -0.34, 0.15); leg.add(toe);
-      customer.add(leg);
-      customerLegs.push(leg);
-    }
-
-
     // Illustrated character builder: expressive eyes, cheeks, uniforms and articulated limbs.
     const makeStaff = (coatColor: string, apronColor: string, hairColor: string, hatColor?: string, styleVariant?: number, isGuest = false) => {
       const group = new THREE.Group();
@@ -2330,122 +2227,23 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     // Six individually styled standing customers: three masculine and three feminine.
     // All are built with the same detailed character builder as the cashier/server,
     // not reused staff GLBs. Five browse/wait; one repeatedly enters and exits.
+    // Six independent CC0 cartoon GLB customers: three masculine and three feminine.
+    // They are separate complete models, not recolors or copies of the cashier/server.
     const queueGuests = [
-      { coat: "#536f9e", hair: "#30252b", x: -3.35, z: 3.55, rotation: 0.06, style: 0, gender: "masculine" },
-      { coat: "#c77b54", hair: "#633d2d", x: -2.0, z: 3.85, rotation: -0.32, style: 1, gender: "feminine" },
-      { coat: "#6e9b78", hair: "#292c35", x: -0.55, z: 3.72, rotation: 0.28, style: 2, gender: "masculine" },
-      { coat: "#a77bb5", hair: "#b87942", x: 0.9, z: 3.9, rotation: -0.18, style: 0, gender: "feminine" },
-      { coat: "#c1a05b", hair: "#514036", x: 2.25, z: 3.62, rotation: 0.36, style: 1, gender: "masculine" },
-      { coat: "#5d9eaa", hair: "#493044", x: 3.25, z: 3.95, rotation: -0.08, style: 2, gender: "feminine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/71d740a7be459d2437069d0282e3f8637965ad3466dbc07084a6acf19dc9d05b", x: -3.35, z: 3.55, rotation: 0.06, height: 1.72, gender: "masculine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/c19fc6c991c1c091eeff9bc6842e149bd5de66f98bf3416704a3db968c2db67b", x: -2.0, z: 3.85, rotation: -0.32, height: 1.70, gender: "feminine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/d0cc8fdd8ce0bdfbf6e85c7dde6968111be5aae9e9f298f2e5d4015cf1b2714f", x: -0.55, z: 3.72, rotation: 0.28, height: 1.68, gender: "masculine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/e6e340049420637ba9ba5045228f654c95afe3010f90b096b949369e260e39b5", x: 0.9, z: 3.9, rotation: -0.18, height: 1.66, gender: "feminine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/b5bbcd5a52116663b6fc53c37137ddce69909c8a295249d815e6d8a4559e128d", x: 2.25, z: 3.62, rotation: 0.36, height: 1.74, gender: "masculine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/d22de429aaa7eb80047e714af87a6d0c5a9216f7ec32571c8f1629e92c9c6865", x: 3.25, z: 3.95, rotation: -0.08, height: 1.68, gender: "feminine" },
     ] as const;
     const standingCustomers = queueGuests.map((design, i) => {
-      const customer = makeStaff(design.coat, "#f2c86b", design.hair, undefined, design.style, true);
-      customer.group.scale.setScalar(1.0);
-      customer.group.rotation.y = design.rotation;
-      if (design.gender === "feminine") {
-        // Distinct longer hairstyles frame the face and shoulders.
-        const longHair = new THREE.Mesh(
-          new THREE.SphereGeometry(0.285, 20, 16),
-          new THREE.MeshStandardMaterial({ color: design.hair, roughness: 0.9 })
-        );
-        longHair.scale.set(1.02, 1.52, 0.78);
-        longHair.position.set(0, 1.57, -0.105);
-        customer.group.add(longHair);
-        for (const side of [-1, 1]) {
-          const lock = new THREE.Mesh(
-            new THREE.CapsuleGeometry(0.075, 0.34, 6, 12),
-            new THREE.MeshStandardMaterial({ color: design.hair, roughness: 0.9 })
-          );
-          lock.position.set(side * 0.245, 1.48, 0.035);
-          lock.rotation.z = side * -0.08;
-          customer.group.add(lock);
-        }
-      } else {
-        // A short swept fringe gives the masculine variants a distinct silhouette.
-        const fringe = new THREE.Mesh(
-          new THREE.SphereGeometry(0.16, 16, 12),
-          new THREE.MeshStandardMaterial({ color: design.hair, roughness: 0.9 })
-        );
-        fringe.scale.set(1.2, 0.48, 0.62);
-        fringe.position.set(-0.08, 1.79, 0.19);
-        customer.group.add(fringe);
-      }
-      // Individual silhouettes and accessories: no two customers share the same complete look.
-      const accessoryGold = new THREE.MeshStandardMaterial({ color: "#d9b16e", metalness: 0.58, roughness: 0.34 });
-      const accessoryDark = new THREE.MeshStandardMaterial({ color: "#352b2a", roughness: 0.52 });
-      const accessoryCream = new THREE.MeshStandardMaterial({ color: "#fff0d8", roughness: 0.76 });
-      if (i === 0) {
-        // Short side-part with a raised quiff and round glasses.
-        const quiff = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 14), new THREE.MeshStandardMaterial({ color: design.hair }));
-        quiff.scale.set(1.15, 0.7, 0.8); quiff.position.set(0.13, 1.86, 0.15); customer.group.add(quiff);
-        for (const x of [-0.105, 0.105]) {
-          const lens = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 8, 20), accessoryDark);
-          lens.position.set(x, 1.65, 0.29); customer.group.add(lens);
-        }
-        const bridge = roundedBox(0.09, 0.018, 0.018, "#352b2a", 0.008);
-        bridge.position.set(0, 1.65, 0.29); customer.group.add(bridge);
-      } else if (i === 1) {
-        // High bun, earrings and a small shoulder handbag.
-        const bun = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 14), new THREE.MeshStandardMaterial({ color: design.hair }));
-        bun.position.set(0, 2.02, -0.045); customer.group.add(bun);
-        for (const x of [-0.29, 0.29]) {
-          const earring = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), accessoryGold);
-          earring.position.set(x, 1.57, 0.035); customer.group.add(earring);
-        }
-        const bag = roundedBox(0.3, 0.34, 0.17, "#8b5a42", 0.06);
-        bag.position.set(0.42, 0.72, -0.18); bag.rotation.z = -0.12; customer.group.add(bag);
-        const strap = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.025, 8, 24, Math.PI), accessoryDark);
-        strap.position.set(0.2, 1.05, -0.05); strap.rotation.z = 0.3; customer.group.add(strap);
-      } else if (i === 2) {
-        // Textured short curls, neck scarf and wristwatch.
-        for (const [x, y] of [[-0.2,1.83],[-0.08,1.91],[0.08,1.91],[0.2,1.83]] as number[][]) {
-          const curl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 12), new THREE.MeshStandardMaterial({ color: design.hair }));
-          curl.position.set(x, y, 0.13); customer.group.add(curl);
-        }
-        const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.045, 8, 24), new THREE.MeshStandardMaterial({ color: "#e8b85d" }));
-        scarf.position.set(0, 1.32, 0.04); scarf.rotation.x = Math.PI / 2; customer.group.add(scarf);
-        const watch = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.018, 8, 18), accessoryGold);
-        watch.position.set(-0.31, 0.78, 0.02); customer.group.add(watch);
-      } else if (i === 3) {
-        // Braided side locks, beret and pendant necklace.
-        const beret = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 14), new THREE.MeshStandardMaterial({ color: "#a34e54" }));
-        beret.scale.set(1.08, 0.28, 0.92); beret.position.set(-0.06, 1.91, -0.045); customer.group.add(beret);
-        for (const x of [-0.25, 0.25]) {
-          for (let bead = 0; bead < 3; bead++) {
-            const braid = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), new THREE.MeshStandardMaterial({ color: design.hair }));
-            braid.position.set(x, 1.54 - bead * 0.13, 0.04); customer.group.add(braid);
-          }
-        }
-        const pendant = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), accessoryGold);
-        pendant.position.set(0, 1.22, 0.3); customer.group.add(pendant);
-      } else if (i === 4) {
-        // Curved cap, moustache and a messenger satchel.
-        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 14), new THREE.MeshStandardMaterial({ color: "#3d6684" }));
-        cap.scale.set(1.05, 0.42, 0.95); cap.position.set(0, 1.91, -0.035); customer.group.add(cap);
-        const brim = roundedBox(0.42, 0.045, 0.2, "#3d6684", 0.02);
-        brim.position.set(0, 1.78, 0.2); customer.group.add(brim);
-        const moustache = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), accessoryDark);
-        moustache.scale.set(1.8, 0.38, 0.48); moustache.position.set(0, 1.52, 0.27); customer.group.add(moustache);
-        const satchel = roundedBox(0.32, 0.3, 0.13, "#9a6846", 0.045);
-        satchel.position.set(-0.42, 0.76, -0.12); customer.group.add(satchel);
-      } else {
-        // Curly bob with a hairband, colorful bracelet and shopping tote.
-        const bob = new THREE.Mesh(new THREE.SphereGeometry(0.29, 20, 16), new THREE.MeshStandardMaterial({ color: design.hair }));
-        bob.scale.set(1.1, 1.08, 0.82); bob.position.set(0, 1.61, -0.04); customer.group.add(bob);
-        const hairband = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.025, 8, 28, Math.PI), accessoryGold);
-        hairband.position.set(0, 1.82, 0.03); customer.group.add(hairband);
-        const bracelet = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.02, 8, 18), new THREE.MeshStandardMaterial({ color: "#cf7e88" }));
-        bracelet.position.set(0.31, 0.79, 0.02); customer.group.add(bracelet);
-        const tote = roundedBox(0.34, 0.38, 0.12, "#d9a45c", 0.04);
-        tote.position.set(0.42, 0.72, -0.16); customer.group.add(tote);
-        const toteHandle = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 8, 20, Math.PI), accessoryCream);
-        toteHandle.position.set(0.42, 0.94, -0.16); customer.group.add(toteHandle);
-      }
-      // Distinct body proportions and outfit silhouettes, while retaining the detailed staff character construction.
-      customer.group.scale.set(0.94 + (i % 3) * 0.055, 0.97 + (i % 2) * 0.06, 0.94 + ((i + 1) % 3) * 0.045);
-      if (i < 5) customer.group.position.set(design.x, 0, design.z);
-      world.add(customer.group);
-      return customer;
+      const group = new THREE.Group();
+      group.rotation.y = design.rotation;
+      if (i < 5) group.position.set(design.x, 0, design.z);
+      world.add(group);
+      replaceGroupWithStaticCharacterAsset(group, design.url, design.height, () => sceneDisposed);
+      return { group };
     });
 
     // Full-height glass entrance door on the LEFT wall, with a brass frame and handle.
@@ -2688,9 +2486,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         cashier.arms[0].rotation.z = serving ? Math.sin((t - saleStartedAt) * 12) * 0.52 - 0.48 : Math.sin(t * 1.7) * 0.22 - 0.15;
         cashier.arms[1].rotation.z = serving ? -0.52 : -Math.sin(t * 1.5 + 0.7) * 0.2 + 0.12;
         cashier.group.position.y = Math.sin(t * 1.6) * 0.018;
-        customerArms[0].rotation.z = serving ? -0.42 : Math.sin(t * 1.1) * 0.07 - 0.12;
-        customerArms[1].rotation.z = serving ? 0.42 : Math.sin(t * 0.9 + 1.5) * 0.06 + 0.1;
-        customer.rotation.y = serving ? 0.16 : -0.2 + Math.sin(t * 0.65) * 0.035;
         server.arms[0].rotation.z = serving ? -0.62 : Math.sin(t * 2.2) * 0.32 - 0.28;
         server.arms[1].rotation.z = serving ? 0.24 : -Math.sin(t * 1.9 + 1) * 0.24 + 0.1;
         server.group.position.x = serving ? 3.0 + Math.sin((t - saleStartedAt) * 2.2) * 0.12 : 4.35 + Math.sin(t * 0.42) * 0.22;
@@ -2744,8 +2539,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           : visitorLeaving
             ? -Math.sin(visitorProgress * Math.PI) * 0.92
             : 0;
-        customerLegs[0].rotation.x = Math.sin(t * 1.8) * 0.025;
-        customerLegs[1].rotation.x = -customerLegs[0].rotation.x;
         steam.forEach((puff, i) => {
           const material = puff.material as THREE.MeshBasicMaterial;
           material.opacity = active.hasFreshBread ? 0.34 + (Math.sin(t * 2.5 + i) + 1) * 0.12 : 0;
