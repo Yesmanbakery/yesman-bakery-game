@@ -2227,16 +2227,18 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       2.5,
       () => sceneDisposed,
       (model) => {
-        // Model coordinates are centered on its full bounds and scaled to 2.5 m.
-        // The extended hand and silver tray sit to the model's left, near shoulder height.
+        // The GLB is uniformly scaled by replaceGroupWithStaticCharacterAsset.
+        // Child positions must stay in the GLB's original local units (1.91 m tall),
+        // not the already-scaled scene units. Mint's front/top views place the tray
+        // on the character's left, at approximately 1.42 m high and toward the front.
         const trayBread = new THREE.Group();
-        trayBread.position.set(-0.34, 1.855, 0.19);
+        trayBread.position.set(-0.24, 1.47, 0.145);
         model.add(trayBread);
-        const loafScale = 0.135;
+        const loafScale = 0.15;
         for (const [index, color] of ["#d99a50", "#e5ad63", "#c9823e"].entries()) {
           const bread = loaf(color);
           bread.scale.setScalar(loafScale);
-          bread.position.set((index - 1) * 0.145, 0.045, 0);
+          bread.position.set((index - 1) * 0.13, 0, 0);
           trayBread.add(bread);
         }
       }
