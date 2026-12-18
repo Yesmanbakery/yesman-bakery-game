@@ -127,11 +127,32 @@ function replaceGroupWithCharacterAsset(
       bounds.getSize(size);
       bounds.getCenter(center);
       const scale = targetHeight / Math.max(size.y, 0.001);
-      // Widen the seated guest independently of height so the body looks fuller
-      // without changing its seat clearance or overall height.
-      // Stretch the seated body vertically without lifting the feet off the floor.
-      // This gives the torso and legs more natural adult proportions.
-      model.scale.set(scale * widthScale, scale * heightScale, scale * widthScale);
+      // The source seated GLB is a static, unrigged mesh. Stretching the whole
+      // model makes the legs unnaturally long, so lengthen only the upper body
+      // and thigh region while preserving the lower legs and floor contact.
+      model.updateMatrixWorld(true);
+      const upperBodyStart = bounds.min.y + size.y * 0.28;
+      model.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        const geometry = object.geometry.clone();
+        const positions = geometry.getAttribute("position");
+        const inverseWorld = object.matrixWorld.clone().invert();
+        const point = new THREE.Vector3();
+        for (let vertex = 0; vertex < positions.count; vertex++) {
+          point.fromBufferAttribute(positions, vertex).applyMatrix4(object.matrixWorld);
+          if (point.y > upperBodyStart) {
+            point.y = upperBodyStart + (point.y - upperBodyStart) * 1.18;
+          }
+          point.applyMatrix4(inverseWorld);
+          positions.setXYZ(vertex, point.x, point.y, point.z);
+        }
+        positions.needsUpdate = true;
+        geometry.computeVertexNormals();
+        geometry.computeBoundingBox();
+        geometry.computeBoundingSphere();
+        object.geometry = geometry;
+      });
+      model.scale.set(scale * widthScale, scale, scale * widthScale);
       model.position.set(
         -center.x * scale * widthScale,
         -bounds.min.y * scale,
@@ -2479,8 +2500,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
             "/models/guests/create-one-complete-adult-v1.glb",
             1.62,
             () => sceneDisposed,
-            1.6,
-            1.22
+            1.6
           );
         } else if (isSecondGlbGuest) {
           // Experimental second customer: reuse the approved seated mesh with a
@@ -2491,7 +2511,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
             1.62,
             () => sceneDisposed,
             1.45,
-            1.22,
             {
               Trousers_Mustard: "#40566f",
               Shoe_Coral: "#e6a15c",
@@ -2505,7 +2524,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         // over the cushion, clear of the backrest. Their height is increased independently
         // in the asset loader so the shoes remain at floor level.
         guest.group.position.set(
-          tx + side * (isGlbGuest ? 0.9 : 1.28),
+          tx + side * (isGlbGuest ? 0.78 : 1.28),
           isGlbGuest ? 0 : 0.36,
           tz + 0.1
         );
