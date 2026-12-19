@@ -61,8 +61,14 @@ Existe `supabase/diagnostics/economy_read_only_audit.sql`, un diagnóstico de so
 - pedidos cumplidos con ingresos;
 - trabajos de producción con costos e ingredientes reservados;
 - claves de idempotencia duplicadas.
+- reservas/devoluciones de publicaciones del marketplace y su correspondencia con el estado de cada anuncio;
+- débito del comprador, crédito del vendedor y transferencia de inventario de cada compra P2P.
 
 El diagnóstico **no se ha ejecutado**. No hay resultados de conciliación y no se debe afirmar que los datos estén conciliados.
+
+## 5. Ampliación del diagnóstico de solo lectura
+
+Se añadieron tres consultas para comprobar las reservas y devoluciones de artículos publicados, la liquidación monetaria de cada compra P2P y los movimientos de inventario de comprador/vendedor. El archivo continúa siendo SELECT-only y usa una transacción read-only. Esta ampliación **no se ha ejecutado**; requiere validación en una base local desechable con datos sintéticos antes de confiar en sus resultados.
 
 ## 5. Condiciones antes de activar
 
