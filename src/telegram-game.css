@@ -105,3 +105,28 @@
 .tg-market-listing-copy b{font-size:11px;color:#805328}
 .tg-market-listing>.tg-secondary{flex:0 0 auto;min-height:38px;padding:8px 10px}
 @media(max-width:360px){.tg-market-fields{gap:6px}.tg-market-listing{gap:7px}.tg-market-listing-icon{flex-basis:34px;height:34px}.tg-market-listing>.tg-secondary{padding:7px}}
+
+
+/* Main bakery navigation inspired by the supplied five-button reference. */
+.tg-main-nav{
+  position:sticky;top:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:3px;margin:12px -20px 14px;padding:8px 10px 7px;
+  background:linear-gradient(180deg,#50301f,#3b2419);border-top:1px solid #805638;
+  border-bottom:1px solid #8b603d;box-shadow:0 5px 14px #3a241b30;
+}
+.tg-main-nav button{
+  display:flex;min-width:0;min-height:65px;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;padding:5px 2px;border:1px solid transparent;border-radius:10px;
+  background:transparent;color:#e8d8c6;font:inherit;cursor:pointer;
+}
+.tg-main-nav button>span{font-size:25px;line-height:1.1;filter:drop-shadow(0 2px 1px #1c100b66)}
+.tg-main-nav button>small{font-size:10px;line-height:1.15;font-weight:800;white-space:nowrap}
+.tg-main-nav button.active{color:#ffd16d;background:linear-gradient(180deg,#6a4329,#51321f);border-color:#a87843;box-shadow:inset 0 1px #ffffff20,0 2px 5px #1b100a55}
+.tg-main-nav button:focus-visible{outline:3px solid #f2c66c;outline-offset:2px}
+.tg-shell #tg-nav-bakery,.tg-shell #tg-nav-shop,.tg-shell #tg-nav-produce,.tg-shell #tg-nav-sell,.tg-shell #tg-nav-earn{scroll-margin-top:100px}
+@media(max-width:380px){
+ .tg-main-nav{margin-left:-13px;margin-right:-13px;padding-left:5px;padding-right:5px;gap:1px}
+ .tg-main-nav button{min-height:60px}
+ .tg-main-nav button>span{font-size:22px}
+ .tg-main-nav button>small{font-size:9px;letter-spacing:-.2px}
+}
