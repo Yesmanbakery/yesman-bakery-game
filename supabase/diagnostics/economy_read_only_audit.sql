@@ -197,10 +197,12 @@ select
   count(e.id) filter (
     where e.player_id = p.buyer_player_id
       and e.quantity_delta = p.quantity
+      and e.idempotency_key = 'marketplace:purchase:' || p.id::text || ':buyer-stock'
   ) as buyer_item_credits,
   count(e.id) filter (
     where e.player_id = p.seller_player_id
       and e.quantity_delta = 0
+      and e.idempotency_key = 'marketplace:purchase:' || p.id::text || ':seller-stock'
   ) as seller_reservation_markers
 from public.marketplace_purchases p
 left join public.economy_ledger e
