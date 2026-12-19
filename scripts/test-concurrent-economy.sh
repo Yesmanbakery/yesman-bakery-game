@@ -156,8 +156,7 @@ insert into public.player_inventory (player_id, item_code, quantity, unit) value
 SQL
 
 echo "Marketplace concurrency check 1/3: duplicate cancellation with the same key"
-"${PSQL[@]}" -At -c "select listing_id from public.marketplace_publish('96000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 2, 20, 'parallel-cancel-listing')"
-  >"$TMP_DIR/cancel-listing-id"
+"${PSQL[@]}" -At -c "select listing_id from public.marketplace_publish('96000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 2, 20, 'parallel-cancel-listing')" >"$TMP_DIR/cancel-listing-id"
 cancel_listing_id="$(tr -d '[:space:]' <"$TMP_DIR/cancel-listing-id")"
 (
   "${PSQL[@]}" -c "select pg_sleep(0.2); select * from public.marketplace_cancel('96000000-0000-4000-8000-000000000001', '$cancel_listing_id', 'parallel-cancel-same-key');"
@@ -183,8 +182,7 @@ end
 SQL
 
 echo "Marketplace concurrency check 2/3: two buyers competing for one listing"
-"${PSQL[@]}" -At -c "select listing_id from public.marketplace_publish('96000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 2, 30, 'parallel-buy-listing')"
-  >"$TMP_DIR/buy-listing-id"
+"${PSQL[@]}" -At -c "select listing_id from public.marketplace_publish('96000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 2, 30, 'parallel-buy-listing')" >"$TMP_DIR/buy-listing-id"
 buy_listing_id="$(tr -d '[:space:]' <"$TMP_DIR/buy-listing-id")"
 (
   "${PSQL[@]}" -c "select pg_sleep(0.2); select * from public.marketplace_buy('97000000-0000-4000-8000-000000000001', '$buy_listing_id', 'parallel-buy-a');"
