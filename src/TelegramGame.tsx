@@ -353,8 +353,14 @@ export default function TelegramGame() {
       </section>
       <section className="tg-resources" aria-label="Recursos de la panadería">
         <article><span className="tg-coin-icon" aria-hidden="true">🪙</span><small>MONEDAS</small><strong>{bakery.wallet.coins.toLocaleString("es-CO")}</strong></article>
-        <article><span>🌾</span><small>HARINA</small><strong>{flourKg} kg</strong></article>
-        <article><span>🥖</span><small>PAN LISTO</small><strong>{bakery.inventory.breadUnits}</strong></article>
+        <button type="button" className="tg-resource-card" onClick={() => goToSection("shop", "tg-nav-shop")}><span>🌾</span><small>HARINA</small><strong>{flourKg} kg</strong></button>
+        <button type="button" className="tg-resource-card" onClick={() => goToSection("sell", "tg-nav-sell")}><span>🥖</span><small>PAN LISTO</small><strong>{bakery.inventory.breadUnits}</strong></button>
+        <button type="button" className="tg-resource-card" onClick={() => goToSection("sell", "tg-nav-sell")}><span>🍪</span><small>GALLETAS</small><strong>{bakery.inventory.items["COOKIES_HOME"]?.quantity ?? 0}</strong></button>
+      </section>
+      <section className="tg-token-balances" aria-label="Activos digitales, aún no conectados">
+        <article><span className="tg-pan-token-mark">PAN</span><small>TOKEN PAN</small><strong>—</strong><em>No disponible todavía</em></article>
+        <article><span>💵</span><small>USDT</small><strong>—</strong><em>Billetera no conectada</em></article>
+        <article><span>🪙</span><small>GRAM</small><strong>—</strong><em>Billetera no conectada</em></article>
       </section>
 
       <section id="tg-nav-earn" className="tg-panel tg-progress-panel" aria-label="Progreso y recompensas de la panadería">
