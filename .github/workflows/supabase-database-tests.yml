@@ -12,6 +12,7 @@ on:
       - "scripts/test-concurrent-economy.sh"
       - "scripts/test-marketplace-reconciliation.sh"
       - "scripts/test-rate-limit-concurrency.sh"
+      - "scripts/measure-rate-limit-latency.sh"
       - ".github/workflows/supabase-database-tests.yml"
   workflow_dispatch:
 
@@ -84,3 +85,6 @@ jobs:
 
       - name: Run concurrent rate-limit integration checks
         run: bash scripts/test-rate-limit-concurrency.sh
+
+      - name: Measure bounded rate-limit latency on local database
+        run: bash scripts/measure-rate-limit-latency.sh
