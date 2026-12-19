@@ -141,3 +141,24 @@ Esta sección actualiza observaciones que quedaron superadas después del commit
 - La evidencia confirma la atomicidad concurrente de los contadores en la base PostgreSQL local de CI para este escenario acotado.
 - No mide carga sostenida, latencia/contención a escala, circuit breaker ni capacidad de producción. Por ello, la recomendación de medir antes de diseñar presupuestos globales y umbrales permanece vigente.
 - No se usó Supabase remoto ni datos reales de jugadores; no se implementó ni activó protección global.
+
+
+## 12. Medición local acotada de latencia y validación concurrente — 19 de diciembre de 2026
+
+La prueba de latencia del rate limiter se corrigió después de descartar la ejecución inicial, cuyas duraciones negativas no eran válidas. La ejecución válida fue GitHub Actions [50527527027](https://github.com/Yesmanbakery/yesman-bakery-game/actions/runs/50527527027), commit `3aea6fe9a4c6dcdfc05da7d7e9be0694a03c708a`, con resultado `success`.
+
+Medición en Supabase/PostgreSQL local desechable, dos rondas y 122 muestras:
+
+| Concurrencia | Media (ms) | p50 (ms) | p95 (ms) | p99 (ms) | Máximo (ms) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 1.488 | 1.474 | 1.502 | 1.502 | 1.502 |
+| 4 | 2.490 | 1.969 | 3.938 | 3.938 | 3.938 |
+| 8 | 1.793 | 1.698 | 2.970 | 2.970 | 2.970 |
+| 16 | 3.532 | 2.868 | 7.100 | 8.435 | 8.435 |
+| 32 | 10.554 | 6.135 | 23.739 | 24.950 | 24.950 |
+
+La espera aumenta en la muestra de concurrencia 32; esto orienta a investigar contención, pero no demuestra capacidad o límite seguro de producción. La prueba concurrente separada validó 32 solicitudes al mismo ámbito (5 permitidas, 27 rechazadas) y aislamiento de un segundo ámbito. El mismo workflow completó 379 pruebas de base de datos y comprobaciones sintéticas de reconciliación y concurrencia económica/marketplace.
+
+Se descartan explícitamente las cifras negativas de la ejecución anterior. Las cifras anteriores a esta sección no deben confundirse con la medición válida actual. El script limpia los buckets sintéticos al terminar. Todo se ejecutó en CI/Supabase local; no hubo datos de jugadores, Supabase remoto ni activación de controles globales.
+
+Decisión: mantener pendientes la definición numérica de presupuestos globales y la activación del circuit breaker. La siguiente evidencia necesaria es una línea base representativa y pruebas aisladas de carga sostenida, contención y recuperación; esta prueba breve no justifica umbrales.
