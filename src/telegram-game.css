@@ -141,3 +141,9 @@
   border-top:1px solid #805638;border-bottom:0;
   box-shadow:0 -5px 18px #3a241b35;
 }
+
+
+/* Keep selected navigation labels readable and consistent with the browser demo. */
+.tg-main-nav button.active,.tg-main-nav button.active>small{color:#fff8ed}
+.tg-main-nav button.active>small{font-weight:900;text-shadow:0 1px 2px #241308}
+@media(max-width:380px){.tg-resources,.tg-token-balances{gap:6px}.tg-resource-card,.tg-resources article,.tg-token-balances article{padding:10px 8px}}
