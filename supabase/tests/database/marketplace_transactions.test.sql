@@ -238,7 +238,7 @@ select is(
 create function public.marketplace_test_force_ledger_failure()
 returns trigger
 language plpgsql
-as $
+as $$
 begin
   if new.operation_type = 'marketplace_purchase' then
     raise exception 'forced marketplace rollback test failure'
@@ -246,7 +246,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 create trigger marketplace_test_force_ledger_failure
 before insert on public.economy_ledger
