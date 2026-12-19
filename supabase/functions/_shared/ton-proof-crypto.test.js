@@ -142,6 +142,14 @@ test("rejects malformed raw wallet addresses", async () => {
   }), false);
 });
 
+test("rejects malformed domain labels", async () => {
+  const { input, trustedPublicKey } = await signedFixture();
+  assert.equal(await verifyTonProofSignature({
+    ...input, expectedDomain: "-bad.example", expectedNetwork: network,
+    expectedPayload, trustedPublicKey, nowSeconds,
+  }), false);
+});
+
 test("rejects native-wallet style domains without a dot", async () => {
   const { input, trustedPublicKey } = await signedFixture();
   assert.equal(await verifyTonProofSignature({
