@@ -3,8 +3,8 @@ set -euo pipefail
 
 : "${DB_URL:?DB_URL must point to the disposable local Supabase database}"
 
-SELLER="99000000-0000-4000-8000-000000000001"
-BUYER="99000000-0000-4000-8000-000000000002"
+SELLER="99500000-0000-4000-8000-000000000001"
+BUYER="99500000-0000-4000-8000-000000000002"
 BAD_LISTING="99999990-0000-4000-8000-000000000001"
 BAD_PURCHASE="99999990-0000-4000-8000-000000000002"
 DIAGNOSTIC="supabase/diagnostics/economy_read_only_audit.sql"
@@ -21,41 +21,41 @@ begin;
 
 insert into public.players (id, telegram_user_id, status)
 values
-  ('99000000-0000-4000-8000-000000000001', '9900000000000000001', 'active'),
-  ('99000000-0000-4000-8000-000000000002', '9900000000000000002', 'active');
+  ('99500000-0000-4000-8000-000000000001', '9950000000000000001', 'active'),
+  ('99500000-0000-4000-8000-000000000002', '9950000000000000002', 'active');
 
 insert into public.player_wallets (player_id, coins)
 values
-  ('99000000-0000-4000-8000-000000000001', 100),
-  ('99000000-0000-4000-8000-000000000002', 100);
+  ('99500000-0000-4000-8000-000000000001', 100),
+  ('99500000-0000-4000-8000-000000000002', 100);
 
 insert into public.economy_ledger
   (player_id, operation_type, amount_coins, idempotency_key, reason)
 values
-  ('99000000-0000-4000-8000-000000000001', 'starter_grant', 100, 'recon-fixture-seller-grant', 'Synthetic reconciliation fixture'),
-  ('99000000-0000-4000-8000-000000000002', 'starter_grant', 100, 'recon-fixture-buyer-grant', 'Synthetic reconciliation fixture');
+  ('99500000-0000-4000-8000-000000000001', 'starter_grant', 100, 'recon-fixture-seller-grant', 'Synthetic reconciliation fixture'),
+  ('99500000-0000-4000-8000-000000000002', 'starter_grant', 100, 'recon-fixture-buyer-grant', 'Synthetic reconciliation fixture');
 
 insert into public.player_inventory (player_id, item_code, quantity, unit)
-values ('99000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 10, 'units');
+values ('99500000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 10, 'units');
 
 insert into public.economy_ledger
   (player_id, operation_type, amount_coins, item_code, quantity_delta, idempotency_key, reason)
 values
-  ('99000000-0000-4000-8000-000000000001', 'adjustment', 0, 'BREAD_HOUSE', 10, 'recon-fixture-initial-stock', 'Synthetic reconciliation fixture');
+  ('99500000-0000-4000-8000-000000000001', 'adjustment', 0, 'BREAD_HOUSE', 10, 'recon-fixture-initial-stock', 'Synthetic reconciliation fixture');
 
 select * from public.marketplace_publish(
-  '99000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 3, 40, 'recon-fixture-sold-listing'
+  '99500000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 3, 40, 'recon-fixture-sold-listing'
 );
 select * from public.marketplace_buy(
-  '99000000-0000-4000-8000-000000000002',
+  '99500000-0000-4000-8000-000000000002',
   (select id from public.marketplace_listings where idempotency_key = 'recon-fixture-sold-listing'),
   'recon-fixture-purchase'
 );
 select * from public.marketplace_publish(
-  '99000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 2, 20, 'recon-fixture-cancelled-listing'
+  '99500000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 2, 20, 'recon-fixture-cancelled-listing'
 );
 select * from public.marketplace_cancel(
-  '99000000-0000-4000-8000-000000000001',
+  '99500000-0000-4000-8000-000000000001',
   (select id from public.marketplace_listings where idempotency_key = 'recon-fixture-cancelled-listing'),
   'recon-fixture-cancellation'
 );
