@@ -94,6 +94,7 @@ export default function TelegramGame() {
   const [notice, setNotice] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [clockNow, setClockNow] = useState(() => Date.now());
+  const [activeNav, setActiveNav] = useState("bakery");
   const [deliveredOrders, setDeliveredOrders] = useState(0);
   const previousBakeryRef = useRef<BakeryState | null>(null);
 
@@ -117,6 +118,37 @@ export default function TelegramGame() {
       });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (view.status !== "ready") return;
+    const targets = [
+      ["bakery", "tg-nav-bakery"],
+      ["shop", "tg-nav-shop"],
+      ["produce", "tg-nav-produce"],
+      ["sell", "tg-nav-sell"],
+      ["earn", "tg-nav-earn"],
+    ] as const;
+    const elements = targets
+      .map(([key, id]) => ({ key, element: document.getElementById(id) }))
+      .filter((item): item is { key: string; element: HTMLElement } => item.element instanceof HTMLElement);
+    if (typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) {
+        const match = elements.find((item) => item.element === visible.target);
+        if (match) setActiveNav(match.key);
+      }
+    }, { rootMargin: "-18% 0px -62% 0px", threshold: [0, 0.15, 0.35, 0.6] });
+    elements.forEach(({ element }) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [view.status]);
+
+  function goToSection(key: string, id: string) {
+    setActiveNav(key);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   // Refresh server-authoritative production and order state while the game is open.
   useEffect(() => {
@@ -295,7 +327,14 @@ export default function TelegramGame() {
         <div className="tg-brand">🥐 YESMAN <i>BAKERY</i></div>
         <button className="tg-logout" onClick={signOut} disabled={busy}>Salir</button>
       </header>
-      <section className="tg-scene-panel" aria-label="Vista tridimensional de tu panadería">
+      <nav className="tg-main-nav" aria-label="Navegación principal">
+        <button type="button" className={activeNav === "bakery" ? "active" : ""} aria-current={activeNav === "bakery" ? "page" : undefined} onClick={() => goToSection("bakery", "tg-nav-bakery")}><span aria-hidden="true">🏠</span><small>Panadería</small></button>
+        <button type="button" className={activeNav === "shop" ? "active" : ""} aria-current={activeNav === "shop" ? "page" : undefined} onClick={() => goToSection("shop", "tg-nav-shop")}><span aria-hidden="true">🛒</span><small>Tienda</small></button>
+        <button type="button" className={activeNav === "produce" ? "active" : ""} aria-current={activeNav === "produce" ? "page" : undefined} onClick={() => goToSection("produce", "tg-nav-produce")}><span aria-hidden="true">🍞</span><small>Producir</small></button>
+        <button type="button" className={activeNav === "sell" ? "active" : ""} aria-current={activeNav === "sell" ? "page" : undefined} onClick={() => goToSection("sell", "tg-nav-sell")}><span aria-hidden="true">🛍️</span><small>Vender</small></button>
+        <button type="button" className={activeNav === "earn" ? "active" : ""} aria-current={activeNav === "earn" ? "page" : undefined} onClick={() => goToSection("earn", "tg-nav-earn")}><span aria-hidden="true">🎁</span><small>Ganar</small></button>
+      </nav>
+      <section id="tg-nav-bakery" className="tg-scene-panel" aria-label="Vista tridimensional de tu panadería">
         <div className="tg-scene-heading"><span className="tg-kicker">ASÍ VA TU NEGOCIO</span><strong>Panadería 3D</strong></div>
         <div className="tg-scene-stage">
           <BakeryScene
@@ -317,7 +356,7 @@ export default function TelegramGame() {
         <article><span>🥖</span><small>PAN LISTO</small><strong>{bakery.inventory.breadUnits}</strong></article>
       </section>
 
-      <section className="tg-panel tg-progress-panel" aria-label="Progreso de la panadería">
+      <section id="tg-nav-earn" className="tg-panel tg-progress-panel" aria-label="Progreso y recompensas de la panadería">
         <div className="tg-progress-heading">
           <div><span className="tg-kicker">TU PROGRESO</span><h2>Nivel {bakery.progress.level}</h2></div>
           <strong>{bakery.progress.totalXp.toLocaleString("es-CO")} XP</strong>
@@ -336,7 +375,7 @@ export default function TelegramGame() {
         </form>
       </section>
 
-      <section className="tg-panel">
+      <section id="tg-nav-shop" className="tg-panel">
         <div className="tg-section-title"><div><span className="tg-kicker">ABASTECIMIENTO</span><h2>Comprar harina</h2></div><b>5 monedas / kg</b></div>
         <p>La harina se descuenta de tus monedas y se acredita en tu inventario al confirmar el servidor.</p>
         <div className="tg-action-buttons">
@@ -345,7 +384,7 @@ export default function TelegramGame() {
         </div>
       </section>
 
-      <section className="tg-panel">
+      <section id="tg-nav-produce" className="tg-panel">
         <div className="tg-section-title"><div><span className="tg-kicker">EL OBRADOR</span><h2>Tu producción</h2></div><b>{activeJobs} en cola</b></div>
         <p>Un lote de pan consume 2 kg de harina y 8 monedas. La preparación tarda 5 minutos de tiempo real.</p>
         <button className="tg-primary" disabled={busy || bakery.inventory.flourGrams < 2000 || bakery.wallet.coins < 8 || activeJobs >= 6} onClick={() => void refreshAfter(() => enqueueProduction(), "Lote añadido a producción.")}>🥐 Preparar un lote</button>
@@ -381,7 +420,7 @@ export default function TelegramGame() {
           })}
       </section>
 
-      <section className="tg-panel">
+      <section id="tg-nav-sell" className="tg-panel">
         <div className="tg-section-title"><div><span className="tg-kicker">VENTAS</span><h2>Pedidos de clientes</h2></div><b>{bakery.orders.length} abiertos</b></div>
         {bakery.orders.length === 0
           ? <p className="tg-empty">Cuando lleguen pedidos, aparecerán aquí.</p>
