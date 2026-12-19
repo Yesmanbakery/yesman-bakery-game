@@ -157,3 +157,17 @@ Se detectó que el workflow `.github/workflows/build.yml` no incluía la rama ba
 Se corrigió el filtro para incluir esa rama. El workflow de base de datos ya contempla esa rama y filtra cambios en `supabase/**`, scripts de pruebas y su propio archivo. Los cambios exclusivamente documentales no disparan el workflow de base de datos por ese filtro.
 
 La corrección del filtro de build no publica en Pages: el job de despliegue sigue condicionado a eventos `push` y a la rama `main`. La ejecución resultante debe comprobarse en GitHub Actions antes de declarar la cobertura validada.
+
+
+## 13. Prueba concurrente del rate limiter añadida — pendiente de CI
+
+Se añadió `scripts/test-rate-limit-concurrency.sh` y se integró en el workflow local de pruebas de Supabase:
+
+- Lanza 32 conexiones PostgreSQL simultáneas contra un mismo ámbito sintético con presupuesto de 5 solicitudes.
+- Comprueba que exactamente 5 sean permitidas y 27 rechazadas.
+- Comprueba que un segundo ámbito independiente conserve su propio presupuesto.
+- Usa hashes sintéticos únicos y una ventana de 24 horas para evitar que una frontera de minuto divida accidentalmente el lote.
+- Rechaza ejecutar si `DB_URL` no contiene un host loopback; el workflow obtiene esa URL de `supabase status` después de iniciar Supabase local.
+- No crea jugadores, no cambia inventario ni saldos, no conecta con servicios remotos y no requiere secretos.
+
+La prueba está añadida al workflow y su ejecución CI debe terminar correctamente antes de considerar validada la atomicidad concurrente del rate limiter. No prueba todavía comportamiento de circuit breaker, latencia bajo carga sostenida ni capacidad de producción.
