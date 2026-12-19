@@ -67,7 +67,7 @@ select throws_ok($$
 $$, '23514', null, 'unsupported TON networks are rejected');
 
 insert into public.ton_proof_challenges
-  (payload_hash, player_id, session_id, network, expires_at)
+  (payload_hash, player_id, session_id, network, expires_at, created_at)
 values
   (repeat('a', 64), '62000000-0000-4000-8000-000000000001',
    '62000000-0000-4000-8000-000000000011', '-3', now() + interval '5 minutes'),
@@ -75,7 +75,7 @@ values
    '62000000-0000-4000-8000-000000000011', '-239', now() + interval '5 minutes'),
   (repeat('c', 64), '62000000-0000-4000-8000-000000000001',
    '62000000-0000-4000-8000-000000000011', '-3',
-   now() - interval '1 hour' + interval '1 minute');
+   now() - interval '2 hours', now() - interval '1 hour' + interval '1 minute');
 
 select is(
   public.consume_ton_proof_challenge(
