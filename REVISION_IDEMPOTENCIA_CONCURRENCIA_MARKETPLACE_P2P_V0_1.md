@@ -1,64 +1,76 @@
-# Revisión técnica de idempotencia y concurrencia del marketplace P2P — v0.2
+# Revisión técnica de idempotencia, concurrencia y permisos del marketplace P2P — v0.3
 
-**Estado:** corrección de cancelación y tres escenarios concurrentes específicos del marketplace validados por CI en base Supabase local desechable; pendientes rollback inducido, conciliación, revisión de permisos e invocación y aprobación. No aprobada para activación ni producción.  
-**Rama:** `fix/telegram-resource-feedback-visual-v2`  
-**Alcance:** revisión estática de migraciones y pruebas automatizadas en una base Supabase local desechable de CI. No se conectó ni se ejecutó SQL contra Supabase remoto.
+**Estado:** migraciones, 37 comprobaciones pgTAP, rollback inducido y seis escenarios concurrentes aprobados por CI en Supabase local desechable. Revisión estática de permisos e invocación completada. Conciliación de datos aún no ejecutada. No aprobado para activación remota ni producción.
+**Rama:** `fix/telegram-resource-feedback-visual-v2`
+**Commit validado:** `1f381b43bdfa89b00fa8e15726849e1b662e7cd6`
+**CI:** [ejecución 50432465140](https://github.com/Yesmanbakery/yesman-bakery-game/actions/runs/50432465140)
+**Alcance:** pruebas automatizadas en una base Supabase local desechable de CI y revisión estática del código. No se conectó ni se ejecutó SQL contra Supabase remoto.
 
 ## 1. Hallazgo y corrección de idempotencia de cancelación
 
-La versión original de `marketplace_cancel(p_seller_player_id, p_listing_id, p_idempotency_key)` validaba la longitud de la clave, pero no la persistía ni la comparaba con una operación anterior. Si la publicación ya estaba cancelada, devolvía su estado sin comprobar que la clave correspondiera a la cancelación original.
+La primera versión de `marketplace_cancel(p_seller_player_id, p_listing_id, p_idempotency_key)` validaba la longitud de la clave, pero no la persistía ni la comparaba con una operación anterior. Si la publicación ya estaba cancelada, devolvía su estado sin comprobar que la clave correspondiera a la cancelación original.
 
-Se añadió `20261218000200_marketplace_cancel_idempotency.sql` con estos cambios:
-- columna `cancel_idempotency_key` en la publicación;
-- índice único parcial por vendedor y clave de cancelación;
-- comprobación de que un reintento use la clave original;
-- rechazo de una clave ya usada para cancelar otra publicación del mismo vendedor;
-- persistencia de la clave junto con el cambio de estado;
-- conservación de la devolución de inventario y del asiento contable en la misma transacción.
+La migración `20261218000200_marketplace_cancel_idempotency.sql`:
+- añade `cancel_idempotency_key` a la publicación;
+- crea un índice único parcial por vendedor y clave;
+- exige que los reintentos usen la clave original;
+- rechaza reutilizar una clave para cancelar otra publicación del mismo vendedor;
+- persiste la clave junto con el cambio de estado;
+- mantiene la devolución de inventario y el asiento del ledger en la misma transacción.
 
-La función bloquea primero la fila del vendedor y después la publicación. El bloqueo del vendedor serializa las cancelaciones de esa cuenta; el índice único aporta una defensa adicional de integridad.
+Las publicaciones canceladas antes de esta migración no tienen una clave histórica recuperable. Un reintento con clave desconocida se rechaza en lugar de fingir que puede verificarse.
 
-Las publicaciones ya canceladas antes de esta migración no tienen una clave histórica recuperable. Si alguna existiera en un entorno, el reintento con clave desconocida se rechazaría en lugar de fingir que puede verificarse. No se ha aplicado esta migración en ningún Supabase remoto.
+## 2. Pruebas automatizadas aprobadas
 
-## 2. Cobertura de pruebas
+La suite `supabase/tests/database/marketplace_transactions.test.sql` declara 37 comprobaciones pgTAP. Incluye:
+- publicación, reserva de inventario, allowlist de artículos y límite de cinco publicaciones;
+- compra, débito/crédito, transferencia de inventario, reintento y fondos insuficientes;
+- cancelación, devolución única de inventario, persistencia y validación de clave;
+- fallo forzado al insertar el ledger durante una compra, verificando rollback de billeteras, compra, publicación e inventario.
 
-La suite `supabase/tests/database/marketplace_transactions.test.sql` se amplió de 22 a 29 comprobaciones. Añade:
-- reintento de cancelación con la misma clave;
-- verificación de que el inventario no se devuelve dos veces;
-- verificación de un único asiento de devolución en el ledger;
-- persistencia de la clave original;
-- rechazo de otra clave para la misma publicación cancelada;
-- rechazo de reutilizar la misma clave para otra publicación;
-- verificación de que la segunda publicación permanece activa tras el rechazo.
+El CI del commit anterior ejecutó la suite completa y reportó `All tests successful`. En el conjunto de base de datos pasaron **359 comprobaciones en 15 archivos**.
 
-CI completado con éxito para el commit `c04438b1cff6393a0327ca62ef7091fc28714401`: Supabase local se inició, `supabase db reset` aplicó las migraciones, `supabase test db` pasó y las 29 comprobaciones pgTAP finalizaron correctamente. También pasaron compilación frontend, validación Telegram initData y type-check de Edge Functions. Esto valida la migración y la suite en el entorno local desechable de CI; no equivale a aplicar cambios en Supabase remoto.
+También pasaron seis escenarios concurrentes mediante procesos PostgreSQL independientes:
+1. compra de harina duplicada con la misma clave;
+2. producción concurrente compitiendo por harina;
+3. doble cumplimiento de pedido;
+4. doble cancelación concurrente con la misma clave;
+5. dos compradores compitiendo por una publicación;
+6. dos vendedores/publicaciones concurrentes compitiendo por el quinto cupo de un vendedor.
 
-Después se amplió `scripts/test-concurrent-economy.sh` con tres escenarios específicos del marketplace, ejecutados mediante procesos `psql` separados (sesiones PostgreSQL independientes). El CI del commit `7c7d38de2df9fa84ecbb35301fcc38ea4258b52f`, ejecución #385, terminó en `success`:
-- Dos cancelaciones simultáneas de una publicación con la misma clave: ambas solicitudes terminan correctamente y solo se devuelve el inventario una vez, con un único asiento de ledger.
-- Dos compradores simultáneos sobre la misma publicación: exactamente uno compra; se verifica una sola compra, estado `sold`, saldos y asientos de ledger.
-- Dos publicaciones simultáneas cuando el vendedor ya tiene cuatro activas: exactamente una ocupa el quinto cupo; se verifica que no se supera el límite y que solo se reserva el inventario correspondiente.
+El resultado de CI fue `success`. Las migraciones se aplicaron únicamente al Supabase local desechable del workflow.
 
-Los tres escenarios anteriores, junto con los tres escenarios concurrentes de economía ya existentes (compra de harina duplicada, producción compitiendo por harina y doble cumplimiento de pedido), pasaron en el entorno local desechable de CI. No se ha conectado ni modificado Supabase remoto.
+## 3. Revisión estática de permisos e invocación
 
-## 3. Restricciones de inventario y ledger revisadas
+- Las tres tablas del marketplace tienen RLS habilitado.
+- Los privilegios directos de las tablas se revocan a `public`, `anon`, `authenticated` y `service_role`; `service_role` recibe solo `SELECT` para las lecturas que necesita el handler.
+- Las funciones `marketplace_publish`, `marketplace_cancel` y `marketplace_buy` son `SECURITY DEFINER`, fijan `search_path = ''`, revocan ejecución a los roles públicos/cliente y conceden `EXECUTE` únicamente a `service_role`.
+- `supabase/config.toml` define `verify_jwt = false` para la función Edge `marketplace`, porque usa el token opaco propio del juego; el handler exige un Bearer de 64 caracteres hexadecimales, resuelve la sesión almacenada y deriva el jugador desde esa sesión. No confía en un ID de jugador enviado por el cliente.
+- El handler aplica límites por jugador y acción: lectura 30/min, publicar 10/min, cancelar 20/min y comprar 20/min.
+- El cliente mantiene el token de sesión solo en memoria, y llama a `/functions/v1/marketplace`; no lo persiste en almacenamiento web.
+- El panel `MarketplacePanel` sí está incluido en `TelegramGame` en esta rama y llama al handler. Por tanto, no es correcto describir la interfaz como ausente. La presencia del panel en el código/preview no significa que el backend esté desplegado o que las migraciones estén aplicadas remotamente.
 
-- `player_inventory` tiene clave primaria `(player_id, item_code)`, cantidades no negativas y unidad restringida a `grams` o `units`.
-- Las reservas de producción bloquean las filas de inventario y descuentan con condición de cantidad suficiente.
-- `economy_ledger` tiene unicidad por `(player_id, idempotency_key)`.
-- El ledger es append-only: un trigger rechaza UPDATE/DELETE y los permisos directos de escritura están revocados.
-- La publicación reserva stock dentro de la misma transacción en la que crea la publicación y el asiento de reserva.
-- La cancelación devuelve stock, cambia el estado, persiste la clave y crea el asiento de devolución dentro de una misma transacción.
-- La compra bloquea la publicación y ambas billeteras en orden UUID determinista; sus cambios de billetera, inventario, estado y ledger forman una sola transacción.
+Esta revisión es estática. No se consultaron permisos efectivos en una instancia remota ni se probó una invocación real contra un backend desplegado.
 
-Estos puntos son revisión estática del SQL, no sustituyen las pruebas de ejecución.
+## 4. Conciliación pendiente
 
-## 4. Trabajo pendiente antes de activar
+Existe `supabase/diagnostics/economy_read_only_audit.sql`, un diagnóstico de solo lectura que compara:
+- saldos de billeteras con movimientos monetarios del ledger;
+- inventario con deltas de cantidades del ledger;
+- artículos con movimientos pero sin fila de inventario;
+- pedidos cumplidos con ingresos;
+- trabajos de producción con costos e ingredientes reservados;
+- claves de idempotencia duplicadas.
 
-1. CI completado correctamente para el SHA `7c7d38de2df9fa84ecbb35301fcc38ea4258b52f`: migraciones, 29 pruebas pgTAP, tres escenarios concurrentes generales y tres escenarios concurrentes específicos del marketplace pasaron en la base local desechable de CI.
-2. Añadir pruebas de rollback inducido y conciliación de billeteras, ledger e inventario.
-3. Revisar permisos efectivos y ruta de invocación desde Edge Functions.
-4. Mantener el marketplace fuera de la interfaz y sin acceso de jugadores hasta que la revisión sea aprobada.
+El diagnóstico **no se ha ejecutado**. No hay resultados de conciliación y no se debe afirmar que los datos estén conciliados.
 
-## 5. Límites
+## 5. Condiciones antes de activar
 
-Esta corrección solo está preparada en la rama de trabajo. No se ha aplicado a Supabase remoto, no activa el marketplace, no crea comisiones, no conecta wallets, no habilita PAN ni retiros y no autoriza despliegue de producción.
+1. Ejecutar y revisar el diagnóstico de conciliación únicamente en una base local desechable con datos sintéticos.
+2. Añadir pruebas explícitas de privilegios efectivos si la revisión de despliegue lo requiere.
+3. Verificar configuración y despliegue de Edge Functions solo cuando exista una autorización separada para conectar el entorno remoto.
+4. Mantener el marketplace sin activación remota hasta completar revisión técnica, operativa y aprobación expresa.
+
+## 6. Límites
+
+No se aplicó ninguna migración a Supabase remoto ni se desplegó una Edge Function en este trabajo. No se habilitó PAN, wallet, retiros, comisiones ni conversión a dinero real. El marketplace usa exclusivamente monedas internas del juego. El PR permanece como borrador y no se fusiona ni se despliega a producción.
