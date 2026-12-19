@@ -92,3 +92,10 @@ No se aplicó ninguna migración a Supabase remoto ni se desplegó una Edge Func
 - El paso `Run read-only reconciliation diagnostic against local database` ejecutó `psql ... -f supabase/diagnostics/economy_read_only_audit.sql` sobre `127.0.0.1` del Supabase local del workflow y completó con `ROLLBACK`, sin errores.
 - Las once consultas devolvieron cero filas; la base estaba vacía porque las pruebas pgTAP anteriores habían revertido sus fixtures. Esto es solo smoke test de ejecución. No equivale a una conciliación de datos ni valida detección de anomalías.
 - Próximo paso técnico: ejecutar el diagnóstico con publicaciones y compras sintéticas presentes, y verificar tanto el caso consistente (cero anomalías) como casos deliberadamente inconsistentes (deben aparecer en las consultas correspondientes). Solo en base local desechable.
+
+## 9. Prueba semántica de conciliación añadida (pendiente de CI)
+- Se amplió `marketplace_transactions.test.sql` de 37 a 43 comprobaciones pgTAP.
+- Las seis comprobaciones nuevas reutilizan los predicados de las secciones 9–11 del diagnóstico: tres validan que fixtures correctos no generan anomalías y tres comprueban que una publicación sin reserva y una compra sin liquidación/marcadores de inventario sí aparecen como anomalías.
+- Los registros deliberadamente inconsistentes usan IDs sintéticos y quedan dentro de la transacción de prueba, que termina en `ROLLBACK`; no son datos de jugadores reales.
+- El commit de esta ampliación es `883210e96845cd6406f756facd71ccb215b2d837`. La ejecución de CI correspondiente aún no ha sido confirmada. Hasta que pase, la prueba está añadida pero no validada.
+- Esto prueba la lógica de detección equivalente de las tres consultas marketplace; todavía queda ejecutar el archivo diagnóstico completo con fixtures vivos para verificar su salida integral. Solo Supabase local desechable; remoto y producción siguen intactos.
