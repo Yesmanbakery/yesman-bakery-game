@@ -128,9 +128,10 @@ export default function TelegramGame() {
       ["sell", "tg-nav-sell"],
       ["earn", "tg-nav-earn"],
     ] as const;
-    const elements = targets
-      .map(([key, id]) => ({ key, element: document.getElementById(id) }))
-      .filter((item): item is { key: string; element: HTMLElement } => item.element instanceof HTMLElement);
+    const elements = targets.flatMap(([key, id]) => {
+      const element = document.getElementById(id);
+      return element instanceof HTMLElement ? [{ key, element }] : [];
+    });
     if (typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver((entries) => {
       const visible = entries
