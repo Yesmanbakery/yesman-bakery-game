@@ -1,8 +1,8 @@
 # Revisión técnica de idempotencia y concurrencia del marketplace P2P — v0.2
 
-**Estado:** corrección de cancelación validada por CI en base Supabase local desechable; pendientes pruebas concurrentes específicas del marketplace, revisión final y aprobación. No aprobada para activación ni producción.  
+**Estado:** corrección de cancelación y tres escenarios concurrentes específicos del marketplace validados por CI en base Supabase local desechable; pendientes rollback inducido, conciliación, revisión de permisos e invocación y aprobación. No aprobada para activación ni producción.  
 **Rama:** `fix/telegram-resource-feedback-visual-v2`  
-**Alcance:** revisión estática de migraciones de economía, inventario y marketplace, más la suite pgTAP. No se ejecutó SQL ni se conectó a Supabase remoto.
+**Alcance:** revisión estática de migraciones y pruebas automatizadas en una base Supabase local desechable de CI. No se conectó ni se ejecutó SQL contra Supabase remoto.
 
 ## 1. Hallazgo y corrección de idempotencia de cancelación
 
