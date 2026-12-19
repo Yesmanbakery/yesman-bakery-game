@@ -1,6 +1,6 @@
 # Revisión técnica de idempotencia y concurrencia del marketplace P2P — v0.2
 
-**Estado:** corrección de cancelación preparada en la rama de trabajo; pendiente de CI y pruebas locales de concurrencia. No aprobada para activación ni producción.  
+**Estado:** corrección de cancelación validada por CI en base Supabase local desechable; pendientes pruebas concurrentes específicas del marketplace, revisión final y aprobación. No aprobada para activación ni producción.  
 **Rama:** `fix/telegram-resource-feedback-visual-v2`  
 **Alcance:** revisión estática de migraciones de economía, inventario y marketplace, más la suite pgTAP. No se ejecutó SQL ni se conectó a Supabase remoto.
 
@@ -31,7 +31,9 @@ La suite `supabase/tests/database/marketplace_transactions.test.sql` se amplió 
 - rechazo de reutilizar la misma clave para otra publicación;
 - verificación de que la segunda publicación permanece activa tras el rechazo.
 
-Estas pruebas pgTAP todavía deben ejecutarse en CI/local para acreditar el resultado. La suite no acredita por sí sola concurrencia real entre sesiones.
+CI completado con éxito para el commit `c04438b1cff6393a0327ca62ef7091fc28714401`: Supabase local se inició, `supabase db reset` aplicó las migraciones, `supabase test db` pasó y las 29 comprobaciones pgTAP finalizaron correctamente. También pasaron compilación frontend, validación Telegram initData y type-check de Edge Functions. Esto valida la migración y la suite en el entorno local desechable de CI; no equivale a aplicar cambios en Supabase remoto.
+
+El workflow ejecuta además `scripts/test-concurrent-economy.sh`, que pasó sus tres escenarios concurrentes: compra de harina duplicada con la misma clave, dos solicitudes de producción compitiendo por la misma harina y doble cumplimiento de un pedido. Ninguno de esos escenarios ejercita funciones del marketplace. La suite pgTAP del marketplace tampoco crea sesiones PostgreSQL simultáneas; por tanto, aún no acredita concurrencia real entre sesiones para doble cancelación, compradores simultáneos sobre una publicación ni el límite de publicaciones.
 
 ## 3. Restricciones de inventario y ledger revisadas
 
@@ -47,12 +49,11 @@ Estos puntos son revisión estática del SQL, no sustituyen las pruebas de ejecu
 
 ## 4. Trabajo pendiente antes de activar
 
-1. Confirmar CI exitoso para el SHA que contiene la nueva migración y las 29 pruebas.
-2. Ejecutar migraciones y suite completa en una base Supabase local desechable.
-3. Añadir pruebas concurrentes reales con dos sesiones PostgreSQL para doble cancelación, compra simultánea por dos compradores y límite de publicaciones.
-4. Añadir pruebas de rollback inducido y conciliación de billeteras, ledger e inventario.
-5. Revisar permisos efectivos y ruta de invocación desde Edge Functions.
-6. Mantener el marketplace fuera de la interfaz y sin acceso de jugadores hasta que la revisión sea aprobada.
+1. CI ya completó correctamente para el SHA `c04438b1cff6393a0327ca62ef7091fc28714401`; migraciones y las 29 pruebas pgTAP pasaron en la base local desechable de CI.
+2. Añadir pruebas concurrentes reales con dos sesiones PostgreSQL para doble cancelación, compra simultánea por dos compradores y límite de publicaciones.
+3. Añadir pruebas de rollback inducido y conciliación de billeteras, ledger e inventario.
+4. Revisar permisos efectivos y ruta de invocación desde Edge Functions.
+5. Mantener el marketplace fuera de la interfaz y sin acceso de jugadores hasta que la revisión sea aprobada.
 
 ## 5. Límites
 
