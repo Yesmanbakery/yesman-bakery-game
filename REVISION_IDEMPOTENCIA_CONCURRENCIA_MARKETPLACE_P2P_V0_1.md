@@ -80,3 +80,8 @@ Se añadieron tres consultas para comprobar las reservas y devoluciones de artí
 ## 6. Límites
 
 No se aplicó ninguna migración a Supabase remoto ni se desplegó una Edge Function en este trabajo. No se habilitó PAN, wallet, retiros, comisiones ni conversión a dinero real. El marketplace usa exclusivamente monedas internas del juego. El PR permanece como borrador y no se fusiona ni se despliega a producción.
+
+
+## Ajuste del diagnóstico de transferencia
+- La sección 11 del diagnóstico read-only ahora exige también las claves de idempotencia exactas `marketplace:purchase:<id>:buyer-stock` y `marketplace:purchase:<id>:seller-stock`, tanto en los conteos como en los filtros de anomalías.
+- Esto evita que movimientos de inventario ajenos a la compra oculten una transferencia faltante. El diagnóstico sigue sin ejecutarse y debe validarse con datos sintéticos en una base local desechable.
