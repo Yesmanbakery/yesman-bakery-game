@@ -170,15 +170,6 @@ cancel_b=$!
 wait "$cancel_a"
 wait "$cancel_b"
 
-"${PSQL[@]}" <<'SQL'
-do $$
-begin
-  if (select status from public.marketplace_listings
-      where id = '00000000-0000-0000-0000-000000000000') = 'impossible' then
-    raise exception 'unreachable guard';
-  end if;
-end $$;
-SQL
 "${PSQL[@]}" <<SQL
 do \$\$
 begin
