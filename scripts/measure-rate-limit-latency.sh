@@ -48,7 +48,7 @@ for concurrency in "${CONCURRENCY_LEVELS[@]}"; do
 
     for i in $(seq 1 "$concurrency"); do
       (
-        "${PSQL[@]}" -c "with started as materialized (select clock_timestamp() as ts), consumed as materialized (select allowed from public.consume_rate_limit('$SCOPE_HASH', $LIMIT, $WINDOW_SECONDS)), finished as materialized (select clock_timestamp() as ts from consumed) select consumed.allowed, round((extract(epoch from (finished.ts - started.ts)) * 1000)::numeric, 3) from started cross join consumed cross join finished;" \
+        "${PSQL[@]}" -c "with started as materialized (select clock_timestamp() as ts), consumed as materialized (select started.ts as started_at, result.allowed from started cross join lateral (select allowed from public.consume_rate_limit('$SCOPE_HASH', $LIMIT, $WINDOW_SECONDS)) as result), finished as materialized (select consumed.allowed, consumed.started_at, clock_timestamp() as finished_at from consumed) select finished.allowed, round((extract(epoch from (finished.finished_at - finished.started_at)) * 1000)::numeric, 3) from finished;" \
           > "$ROUND_DIR/request-$i.out" 2> "$ROUND_DIR/request-$i.err"
       ) &
       echo "$!" >> "$PIDS_FILE"
