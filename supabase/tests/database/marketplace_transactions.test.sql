@@ -5,7 +5,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(29);
 
 insert into public.players (id, telegram_user_id, status)
 values
@@ -178,6 +178,59 @@ select is(
    where player_id='91000000-0000-4000-8000-000000000001' and item_code='BREAD_HOUSE'),
   4::bigint,
   'cancellation returns reserved items to seller inventory'
+);
+
+select lives_ok($q$
+  select * from public.marketplace_cancel(
+    '91000000-0000-4000-8000-000000000001',
+    (select id from public.marketplace_listings where idempotency_key='market-test-listing-2'),
+    'market-test-cancel-2'
+  );
+$q$, 'retry with the original cancellation key returns the cancelled listing');
+
+select is(
+  (select quantity from public.player_inventory
+   where player_id='91000000-0000-4000-8000-000000000001' and item_code='BREAD_HOUSE'),
+  4::bigint,
+  'cancellation retry does not return inventory twice'
+);
+
+select is(
+  (select count(*)::integer from public.economy_ledger
+   where reference_id=(select id from public.marketplace_listings where idempotency_key='market-test-listing-2')
+     and idempotency_key='marketplace:listing:' ||
+       (select id::text from public.marketplace_listings where idempotency_key='market-test-listing-2') || ':return'),
+  1,
+  'cancellation retry creates only one inventory-return ledger entry'
+);
+
+select is(
+  (select cancel_idempotency_key
+   from public.marketplace_listings where idempotency_key='market-test-listing-2'),
+  'market-test-cancel-2',
+  'listing persists its original cancellation key'
+);
+
+select throws_ok($q$
+  select * from public.marketplace_cancel(
+    '91000000-0000-4000-8000-000000000001',
+    (select id from public.marketplace_listings where idempotency_key='market-test-listing-2'),
+    'market-test-cancel-different'
+  );
+$q$, '22023', null, 'cancelled listing rejects a different retry key');
+
+select throws_ok($q$
+  select * from public.marketplace_cancel(
+    '91000000-0000-4000-8000-000000000001',
+    (select id from public.marketplace_listings where idempotency_key='market-test-listing-3'),
+    'market-test-cancel-2'
+  );
+$q$, '22023', null, 'seller cannot reuse a cancellation key for another listing');
+
+select is(
+  (select status from public.marketplace_listings where idempotency_key='market-test-listing-3'),
+  'active'::text,
+  'rejected cancellation key reuse leaves the other listing active'
 );
 
 select * from finish();
