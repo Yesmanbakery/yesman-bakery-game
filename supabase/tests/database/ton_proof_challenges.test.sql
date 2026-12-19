@@ -75,7 +75,7 @@ values
    '62000000-0000-4000-8000-000000000011', '-239', now(), now() + interval '5 minutes'),
   (repeat('c', 64), '62000000-0000-4000-8000-000000000001',
    '62000000-0000-4000-8000-000000000011', '-3',
-   now() - interval '2 hours', now() - interval '1 hour' + interval '1 minute');
+   now() - interval '2 hours', now() - interval '1 hour' - interval '55 minutes');
 
 select is(
   public.consume_ton_proof_challenge(
