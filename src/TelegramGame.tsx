@@ -351,16 +351,11 @@ export default function TelegramGame() {
         <h1>¡Bienvenido{bakery.player.displayName ? ", " + bakery.player.displayName : ""}!</h1>
         <p>Tu panadería está lista para seguir creciendo.</p>
       </section>
-      <section className="tg-resources" aria-label="Recursos de la panadería">
-        <article><span className="tg-coin-icon" aria-hidden="true">🪙</span><small>MONEDAS</small><strong>{bakery.wallet.coins.toLocaleString("es-CO")}</strong></article>
-        <button type="button" className="tg-resource-card" onClick={() => goToSection("shop", "tg-nav-shop")}><span>🌾</span><small>HARINA</small><strong>{flourKg} kg</strong></button>
-        <button type="button" className="tg-resource-card" onClick={() => goToSection("sell", "tg-nav-sell")}><span>🥖</span><small>PAN LISTO</small><strong>{bakery.inventory.breadUnits}</strong></button>
-        <button type="button" className="tg-resource-card" onClick={() => goToSection("sell", "tg-nav-sell")}><span>🍪</span><small>GALLETAS</small><strong>{bakery.inventory.items["COOKIES_HOME"]?.quantity ?? 0}</strong></button>
-      </section>
-      <section className="tg-token-balances" aria-label="Activos digitales, aún no conectados">
-        <article><span className="tg-pan-token-mark">PAN</span><small>TOKEN PAN</small><strong>—</strong><em>No disponible todavía</em></article>
-        <article><span>💵</span><small>USDT</small><strong>—</strong><em>Billetera no conectada</em></article>
-        <article><span>🪙</span><small>GRAM</small><strong>—</strong><em>Billetera no conectada</em></article>
+      <section className="tg-resources" aria-label="Monedas y activos digitales">
+        <article><span className="tg-coin-icon" aria-hidden="true">🪙</span><small>MONEDAS DEL JUEGO</small><strong>{bakery.wallet.coins.toLocaleString("es-CO")}</strong></article>
+        <article className="tg-token-card"><span className="tg-pan-token-mark">PAN</span><small>TOKEN PAN</small><strong>—</strong><em>En preparación</em></article>
+        <article className="tg-token-card"><span>💵</span><small>USDT</small><strong>—</strong><em>No conectado</em></article>
+        <article className="tg-token-card"><span>🪙</span><small>GRAM</small><strong>—</strong><em>No conectado</em></article>
       </section>
 
       <section id="tg-nav-earn" className="tg-panel tg-progress-panel" aria-label="Progreso y recompensas de la panadería">
@@ -384,6 +379,7 @@ export default function TelegramGame() {
 
       <section id="tg-nav-shop" className="tg-panel">
         <div className="tg-section-title"><div><span className="tg-kicker">ABASTECIMIENTO</span><h2>Comprar harina</h2></div><b>5 monedas / kg</b></div>
+        <div className="tg-stock-summary"><span>🌾</span><div><small>HARINA DISPONIBLE</small><strong>{flourKg} kg</strong></div></div>
         <p>La harina se descuenta de tus monedas y se acredita en tu inventario al confirmar el servidor.</p>
         <div className="tg-action-buttons">
           <button className="tg-secondary" aria-label="Comprar 1 kg de harina por 5 monedas" disabled={busy || bakery.wallet.coins < 5} onClick={() => void refreshAfter(() => buyFlour(1), "Compraste 1 kg de harina.")}>+1 kg · 5 <span className="tg-coin-icon" aria-hidden="true">🪙</span></button>
@@ -393,6 +389,7 @@ export default function TelegramGame() {
 
       <section id="tg-nav-produce" className="tg-panel">
         <div className="tg-section-title"><div><span className="tg-kicker">EL OBRADOR</span><h2>Tu producción</h2></div><b>{activeJobs} en cola</b></div>
+        <div className="tg-stock-grid" aria-label="Productos disponibles"><article><span>🥖</span><small>PAN LISTO</small><strong>{bakery.inventory.breadUnits}</strong></article><article><span>🍪</span><small>GALLETAS</small><strong>{bakery.inventory.items["COOKIES_HOME"]?.quantity ?? 0}</strong></article></div>
         <p>Un lote de pan consume 2 kg de harina y 8 monedas. La preparación tarda 5 minutos de tiempo real.</p>
         <button className="tg-primary" disabled={busy || bakery.inventory.flourGrams < 2000 || bakery.wallet.coins < 8 || activeJobs >= 6} onClick={() => void refreshAfter(() => enqueueProduction(), "Lote añadido a producción.")}>🥐 Preparar un lote</button>
         {bakery.production.jobs.length === 0
