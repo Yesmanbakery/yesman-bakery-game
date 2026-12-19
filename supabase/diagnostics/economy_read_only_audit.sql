@@ -213,10 +213,12 @@ group by p.id, p.buyer_player_id, p.seller_player_id, p.item_code, p.quantity
 having count(e.id) filter (
          where e.player_id = p.buyer_player_id
            and e.quantity_delta = p.quantity
+           and e.idempotency_key = 'marketplace:purchase:' || p.id::text || ':buyer-stock'
        ) <> 1
     or count(e.id) filter (
          where e.player_id = p.seller_player_id
            and e.quantity_delta = 0
+           and e.idempotency_key = 'marketplace:purchase:' || p.id::text || ':seller-stock'
        ) <> 1
 order by p.id;
 
