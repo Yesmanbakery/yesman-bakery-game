@@ -11,17 +11,8 @@ DIAGNOSTIC="supabase/diagnostics/economy_read_only_audit.sql"
 VALID_OUTPUT="/tmp/economy-audit-valid-fixtures.txt"
 ANOMALY_OUTPUT="/tmp/economy-audit-anomaly-fixtures.txt"
 
-cleanup() {
-  psql "$DB_URL" -X -v ON_ERROR_STOP=1 >/dev/null <<SQL || true
-delete from public.economy_ledger where player_id in ('$SELLER', '$BUYER');
-delete from public.marketplace_purchases where id = '$BAD_PURCHASE' or buyer_player_id in ('$SELLER', '$BUYER');
-delete from public.marketplace_listings where id = '$BAD_LISTING' or seller_player_id in ('$SELLER', '$BUYER');
-delete from public.player_wallets where player_id in ('$SELLER', '$BUYER');
-delete from public.player_inventory where player_id in ('$SELLER', '$BUYER');
-delete from public.players where id in ('$SELLER', '$BUYER');
-SQL
-}
-trap cleanup EXIT
+# This workflow starts a fresh disposable local database for each job.
+# Fixtures are intentionally left in that database; the runner discards it after the job.
 
 # Commit a fully balanced synthetic marketplace lifecycle so the read-only
 # diagnostic can inspect it from a separate database connection.
