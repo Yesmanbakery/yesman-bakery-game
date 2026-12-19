@@ -1,6 +1,6 @@
 # Revisión técnica de idempotencia, concurrencia y permisos del marketplace P2P — v0.3
 
-**Estado:** migraciones, 37 comprobaciones pgTAP, rollback inducido y seis escenarios concurrentes aprobados por CI en Supabase local desechable. Revisión estática de permisos e invocación completada. El diagnóstico SQL read-only ya se ejecutó en CI local sin errores, pero devolvió cero filas porque se ejecutó sobre la base vacía después del rollback de los fixtures. Esto valida sintaxis/compatibilidad, no la detección semántica de anomalías. No aprobado para activación remota ni producción.
+**Estado:** migraciones, 43 comprobaciones pgTAP, rollback inducido y seis escenarios concurrentes aprobados por CI en Supabase local desechable. Revisión estática de permisos e invocación completada. Las seis comprobaciones semánticas nuevas para los predicados marketplace de las secciones 9–11 también pasaron. El diagnóstico SQL completo sigue ejecutándose después del rollback de fixtures y devuelve cero filas; por tanto, su salida integral con fixtures persistentes aún no está validada. No aprobado para activación remota ni producción.
 **Rama:** `fix/telegram-resource-feedback-visual-v2`
 **Commit validado:** `1f381b43bdfa89b00fa8e15726849e1b662e7cd6`
 **CI:** [ejecución 50432465140](https://github.com/Yesmanbakery/yesman-bakery-game/actions/runs/50432465140)
@@ -22,7 +22,7 @@ Las publicaciones canceladas antes de esta migración no tienen una clave histó
 
 ## 2. Pruebas automatizadas aprobadas
 
-La suite `supabase/tests/database/marketplace_transactions.test.sql` declara 37 comprobaciones pgTAP. Incluye:
+La suite `supabase/tests/database/marketplace_transactions.test.sql` declara 43 comprobaciones pgTAP. Incluye:
 - publicación, reserva de inventario, allowlist de artículos y límite de cinco publicaciones;
 - compra, débito/crédito, transferencia de inventario, reintento y fondos insuficientes;
 - cancelación, devolución única de inventario, persistencia y validación de clave;
@@ -93,9 +93,10 @@ No se aplicó ninguna migración a Supabase remoto ni se desplegó una Edge Func
 - Las once consultas devolvieron cero filas; la base estaba vacía porque las pruebas pgTAP anteriores habían revertido sus fixtures. Esto es solo smoke test de ejecución. No equivale a una conciliación de datos ni valida detección de anomalías.
 - Próximo paso técnico: ejecutar el diagnóstico con publicaciones y compras sintéticas presentes, y verificar tanto el caso consistente (cero anomalías) como casos deliberadamente inconsistentes (deben aparecer en las consultas correspondientes). Solo en base local desechable.
 
-## 9. Prueba semántica de conciliación añadida (pendiente de CI)
-- Se amplió `marketplace_transactions.test.sql` de 37 a 43 comprobaciones pgTAP.
+## 9. Prueba semántica de conciliación aprobada por CI
+- Se amplió `marketplace_transactions.test.sql` de 37 a 43 comprobaciones pgTAP en el commit `883210e96845cd6406f756facd71ccb215b2d837`.
 - Las seis comprobaciones nuevas reutilizan los predicados de las secciones 9–11 del diagnóstico: tres validan que fixtures correctos no generan anomalías y tres comprueban que una publicación sin reserva y una compra sin liquidación/marcadores de inventario sí aparecen como anomalías.
 - Los registros deliberadamente inconsistentes usan IDs sintéticos y quedan dentro de la transacción de prueba, que termina en `ROLLBACK`; no son datos de jugadores reales.
-- El commit de esta ampliación es `883210e96845cd6406f756facd71ccb215b2d837`. La ejecución de CI correspondiente aún no ha sido confirmada. Hasta que pase, la prueba está añadida pero no validada.
-- Esto prueba la lógica de detección equivalente de las tres consultas marketplace; todavía queda ejecutar el archivo diagnóstico completo con fixtures vivos para verificar su salida integral. Solo Supabase local desechable; remoto y producción siguen intactos.
+- La ejecución posterior `50451726160` terminó `success` e incluyó el paso `Run database tests`, confirmando que las 43 comprobaciones pasaron en Supabase local desechable.
+- El mismo run completó con éxito el build del cliente, las pruebas de Telegram, el chequeo de tipos de Edge Functions, migraciones locales, diagnóstico SQL y seis comprobaciones concurrentes.
+- Alcance exacto: queda validada la lógica de detección equivalente de las tres consultas marketplace. El archivo diagnóstico completo todavía corre después del rollback de fixtures y no ha sido ejecutado con fixtures persistentes vivos; su salida integral sigue pendiente. Solo Supabase local desechable; remoto y producción siguen intactos.
