@@ -130,3 +130,14 @@
  .tg-main-nav button>span{font-size:22px}
  .tg-main-nav button>small{font-size:9px;letter-spacing:-.2px}
 }
+
+
+/* Bottom-anchored primary navigation, matching the supplied mobile reference. */
+.tg-shell{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.tg-main-nav{
+  position:fixed;top:auto;bottom:0;left:50%;transform:translateX(-50%);
+  width:min(100%,560px);margin:0;z-index:100;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid #805638;border-bottom:0;
+  box-shadow:0 -5px 18px #3a241b35;
+}
