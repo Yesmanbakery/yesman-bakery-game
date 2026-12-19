@@ -70,7 +70,7 @@ El diagnóstico **no se ha ejecutado**. No hay resultados de conciliación y no 
 
 Se añadieron tres consultas para comprobar las reservas y devoluciones de artículos publicados, la liquidación monetaria de cada compra P2P y los movimientos de inventario de comprador/vendedor. El archivo continúa siendo SELECT-only y usa una transacción read-only. Esta ampliación **no se ha ejecutado**; requiere validación en una base local desechable con datos sintéticos antes de confiar en sus resultados.
 
-## 5. Condiciones antes de activar
+## 6. Condiciones antes de activar
 
 1. Ejecutar y revisar el diagnóstico de conciliación únicamente en una base local desechable con datos sintéticos.
 2. Añadir pruebas explícitas de privilegios efectivos si la revisión de despliegue lo requiere.
