@@ -183,3 +183,27 @@ Esta evidencia valida la atomicidad del contador bajo esa carga concurrente acot
 - El workflow `Build and publish web prototype`, run [50505017392](https://github.com/Yesmanbakery/yesman-bakery-game/actions/runs/50505017392), también terminó `success`; el job de despliegue a Pages fue omitido según su condición, por lo que este run no publicó producción.
 
 El resultado es exclusivamente de CI y Supabase local desechable. No se conectó Supabase remoto ni se activaron presupuestos globales o circuit breaker.
+
+
+## 15. Medición acotada de latencia del rate limiter — CI local, 19 de diciembre de 2026
+
+La medición se corrigió para capturar el instante inicial antes de invocar `consume_rate_limit` y el instante final después de su resultado. La versión anterior produjo duraciones negativas y sus cifras se descartan expresamente.
+
+Ejecución válida:
+- GitHub Actions run [50527527027](https://github.com/Yesmanbakery/yesman-bakery-game/actions/runs/50527527027), job `Migration and database security tests`, commit `3aea6fe9a4c6dcdfc05da7d7e9be0694a03c708a`; conclusión `success`.
+- Script `scripts/measure-rate-limit-latency.sh`: dos rondas en concurrencias 1, 4, 8, 16 y 32; 122 muestras en total. La medición se toma dentro de PostgreSQL alrededor de la RPC.
+- Resultados reportados por el script:
+
+| Concurrencia | Muestras | Media (ms) | p50 (ms) | p95 (ms) | p99 (ms) | Máximo (ms) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 2 | 1.488 | 1.474 | 1.502 | 1.502 | 1.502 |
+| 4 | 8 | 2.490 | 1.969 | 3.938 | 3.938 | 3.938 |
+| 8 | 16 | 1.793 | 1.698 | 2.970 | 2.970 | 2.970 |
+| 16 | 32 | 3.532 | 2.868 | 7.100 | 8.435 | 8.435 |
+| 32 | 64 | 10.554 | 6.135 | 23.739 | 24.950 | 24.950 |
+
+Interpretación: la muestra muestra mayor espera en concurrencia 32, compatible con contención del ámbito compartido. Es una medición corta sobre PostgreSQL local desechable y runner de CI; no es un SLO, no representa latencia de red ni carga sostenida, y no permite fijar umbrales globales o dimensionar producción. Los buckets sintéticos se eliminan al finalizar el script. La prueba de concurrencia complementaria confirmó 5 permitidas y 27 rechazadas de 32 llamadas en el mismo ámbito, y presupuesto independiente en un segundo ámbito.
+
+El workflow también completó correctamente 379 pruebas de base de datos, pruebas de initData, build frontend, type-check de Edge Functions, pruebas de reconciliación sintética y seis comprobaciones concurrentes de economía/marketplace/rate limit. Todo ocurrió en CI con Supabase local; no se conectó Supabase remoto.
+
+Conclusión y decisión: conservar el diseño de presupuestos globales y circuit breaker como propuesta no implementada. Antes de fijar umbrales o activar controles, se necesita una línea base representativa, pruebas de carga sostenida y recuperación en un entorno aislado, además de métricas por familia de operación.
