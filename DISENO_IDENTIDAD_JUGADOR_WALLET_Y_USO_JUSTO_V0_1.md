@@ -51,3 +51,24 @@ La wallet NO es una prueba de humanidad. No incorporar ahora proveedores de iden
 ## Límites de activación
 
 No conectar Supabase remoto, no activar el marketplace, no habilitar transacciones, no hacer cambios on-chain ni desplegar a producción como parte de este diseño. Cualquier integración futura debe pasar pruebas y revisión antes de activarse.
+
+## Situación técnica observada en el código (19 dic 2026)
+
+- La función `player-session` valida el `initData` de Telegram en servidor y obtiene el identificador de Telegram verificado.
+- La tabla `players` mantiene `telegram_user_id` como identificador único del jugador del juego.
+- El backend crea sesiones opacas; la base almacena el hash del token y aplica límites de sesiones activas.
+- El token de sesión del cliente se mantiene en memoria del módulo y no se escribe en `localStorage`, `sessionStorage` ni parámetros URL.
+- Las pruebas de `player_sessions` ya comprueban RLS y privilegios para roles públicos y de servicio.
+- No existe todavía una integración de wallet ni una prueba de humanidad. No se debe presentar el identificador de Telegram como verificación de identidad civil.
+
+## Criterios mínimos de aceptación para la futura vinculación de wallet
+
+- Firma de un mensaje de autenticación no transaccional; nunca solicitar firma de transferencia o aprobación de gasto.
+- Nonce criptográficamente aleatorio, ligado al jugador, a la dirección y al dominio/origen esperado; uso único y caducidad corta.
+- El servidor valida la prueba criptográfica, no basta con recibir una dirección desde el navegador.
+- Pruebas negativas: firma incorrecta, nonce expirado, nonce repetido, dominio/origen distinto, wallet de otra red y solicitud manipulada.
+- Pruebas de concurrencia: dos solicitudes que intentan consumir el mismo nonce o vincular simultáneamente la misma dirección.
+- Política explícita de wallet ya vinculada a otra cuenta; no transferir la vinculación ni bloquear automáticamente a nadie.
+- Desvinculación autenticada, registro mínimo de auditoría y borrado/retención documentados.
+- La wallet no se usa como identificador civil ni como prueba de humanidad.
+
