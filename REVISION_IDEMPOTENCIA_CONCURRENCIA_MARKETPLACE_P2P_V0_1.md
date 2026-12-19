@@ -1,53 +1,59 @@
-# Revisión técnica de idempotencia y concurrencia del marketplace P2P — v0.1
+# Revisión técnica de idempotencia y concurrencia del marketplace P2P — v0.2
 
-**Estado:** revisión estática; no aprobada para activación ni producción.  
+**Estado:** corrección de cancelación preparada en la rama de trabajo; pendiente de CI y pruebas locales de concurrencia. No aprobada para activación ni producción.  
 **Rama:** `fix/telegram-resource-feedback-visual-v2`  
-**Alcance:** lectura de la migración `20261218000100_player_marketplace_foundation.sql` y de `supabase/tests/database/marketplace_transactions.test.sql`. No se ejecutó SQL, no se conectó a Supabase remoto y no se consultaron datos reales.
+**Alcance:** revisión estática de migraciones de economía, inventario y marketplace, más la suite pgTAP. No se ejecutó SQL ni se conectó a Supabase remoto.
 
-## 1. Hallazgo principal: idempotencia de cancelación incompleta
+## 1. Hallazgo y corrección de idempotencia de cancelación
 
-La función `marketplace_cancel(p_seller_player_id, p_listing_id, p_idempotency_key)` valida que la clave tenga longitud válida, pero no la persiste ni la compara con una operación anterior. Si la publicación ya está cancelada, devuelve su estado actual sin verificar que la clave corresponda a la cancelación original.
+La versión original de `marketplace_cancel(p_seller_player_id, p_listing_id, p_idempotency_key)` validaba la longitud de la clave, pero no la persistía ni la comparaba con una operación anterior. Si la publicación ya estaba cancelada, devolvía su estado sin comprobar que la clave correspondiera a la cancelación original.
 
-La protección contra doble devolución depende del estado `cancelled` y del bloqueo de la fila de publicación. Esto reduce el riesgo de duplicar inventario en reintentos secuenciales, pero no cumple un contrato uniforme de idempotencia y no detecta la reutilización de una clave con parámetros distintos.
+Se añadió `20261218000200_marketplace_cancel_idempotency.sql` con estos cambios:
+- columna `cancel_idempotency_key` en la publicación;
+- índice único parcial por vendedor y clave de cancelación;
+- comprobación de que un reintento use la clave original;
+- rechazo de una clave ya usada para cancelar otra publicación del mismo vendedor;
+- persistencia de la clave junto con el cambio de estado;
+- conservación de la devolución de inventario y del asiento contable en la misma transacción.
 
-**Recomendación:** antes de ampliar el marketplace, definir un registro persistente de operaciones de cancelación o un identificador único de cancelación ligado al vendedor y publicación. Una repetición con la misma clave y los mismos parámetros debe devolver el resultado original; la misma clave con parámetros distintos debe rechazarse. Las cancelaciones concurrentes deben producir una sola devolución y un solo asiento de ledger.
+La función bloquea primero la fila del vendedor y después la publicación. El bloqueo del vendedor serializa las cancelaciones de esa cuenta; el índice único aporta una defensa adicional de integridad.
 
-## 2. Cobertura de pruebas observada
+Las publicaciones ya canceladas antes de esta migración no tienen una clave histórica recuperable. Si alguna existiera en un entorno, el reintento con clave desconocida se rechazaría en lugar de fingir que puede verificarse. No se ha aplicado esta migración en ningún Supabase remoto.
 
-La prueba pgTAP declara un plan de 22 y cubre publicación, reserva de inventario, artículo no comerciable, límite de cinco publicaciones, compra, débito/crédito, transferencia de inventario, reintento de compra, fondos insuficientes y cancelación con devolución.
+## 2. Cobertura de pruebas
 
-No se observan en ese archivo pruebas específicas para:
+La suite `supabase/tests/database/marketplace_transactions.test.sql` se amplió de 22 a 29 comprobaciones. Añade:
 - reintento de cancelación con la misma clave;
-- reutilización de la clave de cancelación con otra publicación;
-- dos cancelaciones concurrentes de la misma publicación;
-- dos compradores concurrentes intentando comprar la misma publicación;
-- publicación concurrente que intente superar el límite de cinco;
-- fallos inyectados entre débito, crédito, transferencia y ledger para demostrar rollback;
-- colisiones/reutilización de claves de publicación y compra con parámetros diferentes;
-- integridad de conciliación entre billeteras, ledger e inventario tras concurrencia.
+- verificación de que el inventario no se devuelve dos veces;
+- verificación de un único asiento de devolución en el ledger;
+- persistencia de la clave original;
+- rechazo de otra clave para la misma publicación cancelada;
+- rechazo de reutilizar la misma clave para otra publicación;
+- verificación de que la segunda publicación permanece activa tras el rechazo.
 
-La ausencia en este archivo no demuestra que no existan pruebas en otros lugares; indica que esta suite no las acredita.
+Estas pruebas pgTAP todavía deben ejecutarse en CI/local para acreditar el resultado. La suite no acredita por sí sola concurrencia real entre sesiones.
 
-## 3. Aspectos positivos observados en el SQL
+## 3. Restricciones de inventario y ledger revisadas
 
-- Publicar bloquea la fila del jugador vendedor antes de contar publicaciones activas, serializando las publicaciones de ese vendedor.
-- Comprar bloquea la publicación y bloquea las dos billeteras en orden UUID determinista.
-- La compra y sus cambios de billetera, inventario, estado de publicación y ledger se ejecutan en una misma función transaccional.
-- Las claves únicas de publicación y compra ofrecen protección persistente para esos dos flujos.
-- La allowlist inicial habilita solo `BREAD_HOUSE`.
-- Las funciones son `SECURITY DEFINER`, usan `search_path = ''` y limitan ejecución a `service_role`.
+- `player_inventory` tiene clave primaria `(player_id, item_code)`, cantidades no negativas y unidad restringida a `grams` o `units`.
+- Las reservas de producción bloquean las filas de inventario y descuentan con condición de cantidad suficiente.
+- `economy_ledger` tiene unicidad por `(player_id, idempotency_key)`.
+- El ledger es append-only: un trigger rechaza UPDATE/DELETE y los permisos directos de escritura están revocados.
+- La publicación reserva stock dentro de la misma transacción en la que crea la publicación y el asiento de reserva.
+- La cancelación devuelve stock, cambia el estado, persiste la clave y crea el asiento de devolución dentro de una misma transacción.
+- La compra bloquea la publicación y ambas billeteras en orden UUID determinista; sus cambios de billetera, inventario, estado y ledger forman una sola transacción.
 
-Estos aspectos son señales favorables de diseño, no sustituyen la ejecución de pruebas ni la revisión integral de privilegios y llamadas.
+Estos puntos son revisión estática del SQL, no sustituyen las pruebas de ejecución.
 
-## 4. Condiciones antes de activar
+## 4. Trabajo pendiente antes de activar
 
-1. Completar contrato persistente de idempotencia para cancelación.
-2. Añadir pruebas concurrentes con dos sesiones PostgreSQL reales en base local desechable.
-3. Añadir pruebas de rollback y conciliación de billeteras, ledger e inventario.
-4. Revisar permisos efectivos de tablas y funciones, incluyendo políticas RLS y ruta de invocación desde Edge Functions.
-5. Ejecutar migración y suite completa solo en Supabase local desechable; conservar evidencia de CI ligada al SHA exacto.
+1. Confirmar CI exitoso para el SHA que contiene la nueva migración y las 29 pruebas.
+2. Ejecutar migraciones y suite completa en una base Supabase local desechable.
+3. Añadir pruebas concurrentes reales con dos sesiones PostgreSQL para doble cancelación, compra simultánea por dos compradores y límite de publicaciones.
+4. Añadir pruebas de rollback inducido y conciliación de billeteras, ledger e inventario.
+5. Revisar permisos efectivos y ruta de invocación desde Edge Functions.
 6. Mantener el marketplace fuera de la interfaz y sin acceso de jugadores hasta que la revisión sea aprobada.
 
 ## 5. Límites
 
-Este documento no modifica código, migraciones, pruebas, datos ni configuración. No activa el marketplace, no crea comisiones, no conecta wallets, no habilita PAN ni retiros y no autoriza despliegue remoto.
+Esta corrección solo está preparada en la rama de trabajo. No se ha aplicado a Supabase remoto, no activa el marketplace, no crea comisiones, no conecta wallets, no habilita PAN ni retiros y no autoriza despliegue de producción.
