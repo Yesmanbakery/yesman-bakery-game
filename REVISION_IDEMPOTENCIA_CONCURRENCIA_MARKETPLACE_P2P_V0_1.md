@@ -33,7 +33,12 @@ La suite `supabase/tests/database/marketplace_transactions.test.sql` se amplió 
 
 CI completado con éxito para el commit `c04438b1cff6393a0327ca62ef7091fc28714401`: Supabase local se inició, `supabase db reset` aplicó las migraciones, `supabase test db` pasó y las 29 comprobaciones pgTAP finalizaron correctamente. También pasaron compilación frontend, validación Telegram initData y type-check de Edge Functions. Esto valida la migración y la suite en el entorno local desechable de CI; no equivale a aplicar cambios en Supabase remoto.
 
-El workflow ejecuta además `scripts/test-concurrent-economy.sh`, que pasó sus tres escenarios concurrentes: compra de harina duplicada con la misma clave, dos solicitudes de producción compitiendo por la misma harina y doble cumplimiento de un pedido. Ninguno de esos escenarios ejercita funciones del marketplace. La suite pgTAP del marketplace tampoco crea sesiones PostgreSQL simultáneas; por tanto, aún no acredita concurrencia real entre sesiones para doble cancelación, compradores simultáneos sobre una publicación ni el límite de publicaciones.
+Después se amplió `scripts/test-concurrent-economy.sh` con tres escenarios específicos del marketplace, ejecutados mediante procesos `psql` separados (sesiones PostgreSQL independientes). El CI del commit `7c7d38de2df9fa84ecbb35301fcc38ea4258b52f`, ejecución #385, terminó en `success`:
+- Dos cancelaciones simultáneas de una publicación con la misma clave: ambas solicitudes terminan correctamente y solo se devuelve el inventario una vez, con un único asiento de ledger.
+- Dos compradores simultáneos sobre la misma publicación: exactamente uno compra; se verifica una sola compra, estado `sold`, saldos y asientos de ledger.
+- Dos publicaciones simultáneas cuando el vendedor ya tiene cuatro activas: exactamente una ocupa el quinto cupo; se verifica que no se supera el límite y que solo se reserva el inventario correspondiente.
+
+Los tres escenarios anteriores, junto con los tres escenarios concurrentes de economía ya existentes (compra de harina duplicada, producción compitiendo por harina y doble cumplimiento de pedido), pasaron en el entorno local desechable de CI. No se ha conectado ni modificado Supabase remoto.
 
 ## 3. Restricciones de inventario y ledger revisadas
 
@@ -49,11 +54,10 @@ Estos puntos son revisión estática del SQL, no sustituyen las pruebas de ejecu
 
 ## 4. Trabajo pendiente antes de activar
 
-1. CI ya completó correctamente para el SHA `c04438b1cff6393a0327ca62ef7091fc28714401`; migraciones y las 29 pruebas pgTAP pasaron en la base local desechable de CI.
-2. Añadir pruebas concurrentes reales con dos sesiones PostgreSQL para doble cancelación, compra simultánea por dos compradores y límite de publicaciones.
-3. Añadir pruebas de rollback inducido y conciliación de billeteras, ledger e inventario.
-4. Revisar permisos efectivos y ruta de invocación desde Edge Functions.
-5. Mantener el marketplace fuera de la interfaz y sin acceso de jugadores hasta que la revisión sea aprobada.
+1. CI completado correctamente para el SHA `7c7d38de2df9fa84ecbb35301fcc38ea4258b52f`: migraciones, 29 pruebas pgTAP, tres escenarios concurrentes generales y tres escenarios concurrentes específicos del marketplace pasaron en la base local desechable de CI.
+2. Añadir pruebas de rollback inducido y conciliación de billeteras, ledger e inventario.
+3. Revisar permisos efectivos y ruta de invocación desde Edge Functions.
+4. Mantener el marketplace fuera de la interfaz y sin acceso de jugadores hasta que la revisión sea aprobada.
 
 ## 5. Límites
 
