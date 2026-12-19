@@ -159,7 +159,7 @@ Se corrigió el filtro para incluir esa rama. El workflow de base de datos ya co
 La corrección del filtro de build no publica en Pages: el job de despliegue sigue condicionado a eventos `push` y a la rama `main`. La ejecución resultante debe comprobarse en GitHub Actions antes de declarar la cobertura validada.
 
 
-## 13. Prueba concurrente del rate limiter añadida — pendiente de CI
+## 13. Prueba concurrente del rate limiter — CI aprobada
 
 Se añadió `scripts/test-rate-limit-concurrency.sh` y se integró en el workflow local de pruebas de Supabase:
 
@@ -170,4 +170,16 @@ Se añadió `scripts/test-rate-limit-concurrency.sh` y se integró en el workflo
 - Rechaza ejecutar si `DB_URL` no contiene un host loopback; el workflow obtiene esa URL de `supabase status` después de iniciar Supabase local.
 - No crea jugadores, no cambia inventario ni saldos, no conecta con servicios remotos y no requiere secretos.
 
-La prueba está añadida al workflow y su ejecución CI debe terminar correctamente antes de considerar validada la atomicidad concurrente del rate limiter. No prueba todavía comportamiento de circuit breaker, latencia bajo carga sostenida ni capacidad de producción.
+La prueba se ejecutó correctamente en GitHub Actions, run `50505017318`, job `Migration and database security tests`, step `Run concurrent rate-limit integration checks`, sobre el commit `3da4a73a3e155a8963f32bafd39cd4ee917b5100`. El log confirma ambas comprobaciones: 32 llamadas simultáneas comparten un presupuesto fijo y un ámbito independiente conserva su propio presupuesto. El script terminó con `Both rate-limit concurrency checks passed.`
+
+Esta evidencia valida la atomicidad del contador bajo esa carga concurrente acotada en PostgreSQL local. No prueba comportamiento de circuit breaker, latencia bajo carga sostenida, límites globales por familia ni capacidad de producción.
+
+## 14. Resultado de CI de la prueba concurrente — 19 de diciembre de 2026
+
+- Workflow: [50505017318](https://github.com/Yesmanbakery/yesman-bakery-game/actions/runs/50505017318), completado con `success`.
+- Job `Migration and database security tests`: `success`.
+- El paso `Run concurrent rate-limit integration checks` terminó `success`.
+- La segunda comprobación confirmó que un ámbito independiente no consume el presupuesto del primero.
+- El workflow `Build and publish web prototype`, run [50505017392](https://github.com/Yesmanbakery/yesman-bakery-game/actions/runs/50505017392), también terminó `success`; el job de despliegue a Pages fue omitido según su condición, por lo que este run no publicó producción.
+
+El resultado es exclusivamente de CI y Supabase local desechable. No se conectó Supabase remoto ni se activaron presupuestos globales o circuit breaker.
