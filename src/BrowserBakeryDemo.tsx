@@ -179,11 +179,16 @@ export default function BrowserBakeryDemo() {
   return <main className="play-shell">
     <div className="play-demo-banner"><b>VERSIÓN DE PRUEBA · DATOS FICTICIOS</b><span>Tu progreso se guarda solo en este navegador. No usa $PAN ni dinero real.</span></div>
     <header className="play-header"><div className="play-logo">🥐</div><div className="play-brand"><small>EL COMIENZO DE UN IMPERIO</small><b>YESMAN <i>BAKERY</i></b></div><div className="play-level"><small>NIVEL</small><b>{level}</b></div></header>
-    <section className="play-wallet">
+    <section className="play-wallet" aria-label="Recursos del juego">
       <div><span>🪙</span><small>MONEDAS</small><b>{game.coins}</b></div>
-      <div><span>🌾</span><small>HARINA</small><b>{game.flour} kg</b></div>
-      <div><span>🥖</span><small>PAN LISTO</small><b>{game.bread}</b></div>
-      <div><span>🍪</span><small>GALLETAS</small><b>{game.cookies}</b></div>
+      <button type="button" onClick={()=>navigate("shop","shop","play-shop")}><span>🌾</span><small>HARINA</small><b>{game.flour} kg</b></button>
+      <button type="button" onClick={()=>navigate("sell","home","play-sales")}><span>🥖</span><small>PAN LISTO</small><b>{game.bread}</b></button>
+      <button type="button" onClick={()=>navigate("sell","home","play-sales")}><span>🍪</span><small>GALLETAS</small><b>{game.cookies}</b></button>
+    </section>
+    <section className="play-token-balances" aria-label="Activos digitales aún no conectados">
+      <div><span className="play-pan-token">PAN</span><small>TOKEN PAN</small><b>—</b><em>No disponible todavía</em></div>
+      <div><span>💵</span><small>USDT</small><b>—</b><em>Billetera no conectada</em></div>
+      <div><span>🪙</span><small>GRAM</small><b>—</b><em>Billetera no conectada</em></div>
     </section>
     <section className="play-xp"><div><b>Tu progreso</b><strong>{game.xp} XP</strong></div><div className="play-track"><i style={{width: xpInLevel + "%"}}/></div><small>{xpInLevel}/100 XP para el siguiente nivel</small></section>
     <section className="play-scene"><div className="play-scene-label"><span>✦ TU PRIMER LOCAL</span><span className="play-open">● ABIERTA</span></div><BakeryScene isBaking={game.readyAt !== null} hasFreshBread={game.bread > 0} deliveredOrders={game.sold} breadCount={game.bread}/><div className="play-scene-caption">HORNEADO FRESCO, TODOS LOS DÍAS</div></section>
