@@ -118,6 +118,106 @@ group by j.id, j.player_id, i.item_code, i.unit, i.quantity
 having coalesce(sum(l.quantity_delta), 0) <> -i.quantity
 order by j.player_id, j.id, i.item_code;
 
+-- 9. Marketplace listing reservation/return ledger must match listing state.
+-- Active and sold listings retain the reservation; cancelled listings also have one return.
+select
+  l.id as listing_id,
+  l.seller_player_id,
+  l.item_code,
+  l.quantity,
+  l.status,
+  count(*) filter (
+    where e.idempotency_key = 'marketplace:listing:' || l.id::text || ':reserve'
+      and e.quantity_delta = -l.quantity
+  ) as reserve_entries,
+  count(*) filter (
+    where e.idempotency_key = 'marketplace:listing:' || l.id::text || ':return'
+      and e.quantity_delta = l.quantity
+  ) as return_entries
+from public.marketplace_listings l
+left join public.economy_ledger e
+  on e.player_id = l.seller_player_id
+ and e.reference_id = l.id
+ and e.operation_type = 'adjustment'
+ and e.item_code = l.item_code
+group by l.id, l.seller_player_id, l.item_code, l.quantity, l.status
+having count(*) filter (
+         where e.idempotency_key = 'marketplace:listing:' || l.id::text || ':reserve'
+           and e.quantity_delta = -l.quantity
+       ) <> 1
+    or count(*) filter (
+         where e.idempotency_key = 'marketplace:listing:' || l.id::text || ':return'
+           and e.quantity_delta = l.quantity
+       ) <> case when l.status = 'cancelled' then 1 else 0 end
+order by l.seller_player_id, l.id;
+
+-- 10. Every marketplace purchase must have exactly one matching buyer debit
+-- and one seller credit for the exact purchase price.
+select
+  p.id as purchase_id,
+  p.buyer_player_id,
+  p.seller_player_id,
+  p.price_coins,
+  count(e.id) filter (
+    where e.player_id = p.buyer_player_id
+      and e.operation_type = 'marketplace_purchase'
+      and e.amount_coins = -p.price_coins
+  ) as buyer_debits,
+  count(e.id) filter (
+    where e.player_id = p.seller_player_id
+      and e.operation_type = 'marketplace_sale'
+      and e.amount_coins = p.price_coins
+  ) as seller_credits
+from public.marketplace_purchases p
+left join public.economy_ledger e
+  on e.reference_id = p.id
+ and e.operation_type in ('marketplace_purchase', 'marketplace_sale')
+group by p.id, p.buyer_player_id, p.seller_player_id, p.price_coins
+having count(e.id) filter (
+         where e.player_id = p.buyer_player_id
+           and e.operation_type = 'marketplace_purchase'
+           and e.amount_coins = -p.price_coins
+       ) <> 1
+    or count(e.id) filter (
+         where e.player_id = p.seller_player_id
+           and e.operation_type = 'marketplace_sale'
+           and e.amount_coins = p.price_coins
+       ) <> 1
+order by p.id;
+
+-- 11. Every purchase must have exactly one buyer item credit and one seller
+-- reservation-consumption marker; the seller marker is zero because the item
+-- was already removed from inventory when the listing was published.
+select
+  p.id as purchase_id,
+  p.buyer_player_id,
+  p.seller_player_id,
+  p.item_code,
+  p.quantity,
+  count(e.id) filter (
+    where e.player_id = p.buyer_player_id
+      and e.quantity_delta = p.quantity
+  ) as buyer_item_credits,
+  count(e.id) filter (
+    where e.player_id = p.seller_player_id
+      and e.quantity_delta = 0
+  ) as seller_reservation_markers
+from public.marketplace_purchases p
+left join public.economy_ledger e
+  on e.reference_id = p.id
+ and e.operation_type = 'adjustment'
+ and e.item_code = p.item_code
+group by p.id, p.buyer_player_id, p.seller_player_id, p.item_code, p.quantity
+having count(e.id) filter (
+         where e.player_id = p.buyer_player_id
+           and e.quantity_delta = p.quantity
+       ) <> 1
+    or count(e.id) filter (
+         where e.player_id = p.seller_player_id
+           and e.quantity_delta = 0
+       ) <> 1
+order by p.id;
+
 -- 8. Idempotency key collisions should be impossible under the current unique constraint.
 -- This query is a defensive check in case constraints changed or data was imported.
 select player_id, idempotency_key, count(*) as entries
