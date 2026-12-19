@@ -40,9 +40,9 @@ button{font:inherit;cursor:pointer}
 .play-scene-caption{position:absolute;z-index:2;bottom:11px;left:14px;font-size:8px;letter-spacing:1.35px;font-weight:800;color:#fff4df;text-shadow:0 2px 5px #57351e,0 1px 2px #57351e}
 .play-notice{position:relative;display:flex;gap:8px;align-items:center;margin:14px 0 13px;padding:12px 14px;border:1px solid #e5d2b5;border-left:4px solid #bd854e;border-radius:13px;background:linear-gradient(105deg,#fff6e5,#f8ecda);color:#785b40;font-size:10px;line-height:1.5;box-shadow:0 5px 14px #694b240d;animation:notice-enter .25s ease-out}
 .play-notice:first-letter{color:#b47a42}
-.play-tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0 12px;padding:6px;border:1px solid #e8dac6;border-radius:16px;background:#eadcc8;box-shadow:inset 0 2px 4px #76553513}
-.play-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border:1px solid transparent;border-radius:11px;padding:7px 5px;background:transparent;color:#917c65;font-size:21px;transition:transform .18s,background .18s,color .18s,box-shadow .18s}
-.play-tabs button small{font-size:8px;font-weight:800;letter-spacing:.3px}
+.play-tabs{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:13px 0 12px;padding:6px 5px;border:1px solid #e8dac6;border-radius:16px;background:linear-gradient(180deg,#50301f,#3b2419);box-shadow:0 5px 14px #3a241b30}
+.play-tabs button{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;border:1px solid transparent;border-radius:10px;padding:5px 1px;background:transparent;color:#e8d8c6;font-size:22px;transition:transform .18s,background .18s,color .18s,box-shadow .18s}
+.play-tabs button small{font-size:9px;line-height:1.15;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
 .play-tabs button.selected{background:linear-gradient(145deg,#81583b,#5e3e2b);border-color:#80583a;color:#fff8ed;box-shadow:0 5px 12px #51331f35,inset 0 1px 0 #ffffff25}
 .play-panel{position:relative;padding:17px;border:1px solid #eadcc8;border-radius:20px;background:linear-gradient(145deg,#fffefa 0%,#f8f0e5 100%);box-shadow:0 10px 24px #694b2413,inset 0 1px 0 #fff}
 .play-panel-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:14px}
