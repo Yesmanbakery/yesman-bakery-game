@@ -41,6 +41,7 @@ begin
     or p_payload_hash !~ '^[a-f0-9]{64}$'
     or p_player_id is null
     or p_session_id is null
+    or p_network is null
     or p_network not in ('-239', '-3') then
     return false;
   end if;
