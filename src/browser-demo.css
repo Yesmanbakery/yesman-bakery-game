@@ -521,3 +521,29 @@ body{background:radial-gradient(ellipse at 50% -12%,#ffbd78 0,#f36d63 38%,#4c477
 @media(max-width:380px){.play-token-balances{gap:5px}.play-token-balances>div{padding:8px 5px}.play-token-balances em{font-size:6px}}
 
 .play-wallet{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+
+/* Dashboard token tiles keep the established brown/gold bakery palette. */
+.play-wallet{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.play-wallet>div,.play-wallet>.play-token-card{
+  background:linear-gradient(145deg,#65432e,#4b3021);border:1px solid #9a7048;
+  box-shadow:inset 0 1px #ffffff18,0 5px 12px #321d1325;color:#fff0d8;
+}
+.play-wallet>div:after{background:linear-gradient(90deg,transparent,#d7ae70,transparent)}
+.play-wallet>div>span{background:#815b39;color:#ffe6b4}
+.play-wallet small{color:#e7c89e}
+.play-wallet b{color:#fff5e5}
+.play-wallet em{grid-column:2;font-size:8px;line-height:1.2;color:#d7b58c;font-style:normal}
+.play-wallet .play-pan-token{background:linear-gradient(145deg,#f5d47a,#bd842e);color:#54351d}
+.play-stock-summary,.play-stock-grid>div{
+  display:flex;align-items:center;gap:10px;padding:11px 12px;margin:10px 0;
+  border:1px solid #9a7048;border-radius:13px;
+  background:linear-gradient(145deg,#65432e,#4b3021);color:#fff0d8
+}
+.play-stock-summary>span,.play-stock-grid>div>span{font-size:22px}
+.play-stock-summary>div{display:grid;gap:3px}
+.play-stock-summary small,.play-stock-grid small{font-size:8px;letter-spacing:.8px;color:#e7c89e;font-weight:800}
+.play-stock-summary b,.play-stock-grid b{font-size:15px;color:#fff5e5}
+.play-stock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.play-stock-grid>div{display:grid;grid-template-columns:28px 1fr;gap:3px 7px;margin:0;padding:10px}
+.play-stock-grid>div>span{grid-row:span 2}
