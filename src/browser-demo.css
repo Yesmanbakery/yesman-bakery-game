@@ -500,3 +500,22 @@ body{background:radial-gradient(ellipse at 50% -12%,#ffbd78 0,#f36d63 38%,#4c477
   border:1px solid #e9dac5;border-bottom:0;
   box-shadow:0 -5px 18px #65432220;
 }
+
+
+/* Clickable stock cards and clearly separated, non-connected token balances. */
+.play-wallet>button{position:relative;display:grid;grid-template-columns:28px 1fr;align-items:center;column-gap:6px;min-width:0;padding:12px 10px;border:1px solid #eee0cb;border-radius:16px;background:linear-gradient(145deg,#fffefa,#f9f0e4);box-shadow:0 7px 17px #694b2410,inset 0 1px 0 #fff;color:#543b29;text-align:left;font:inherit;cursor:pointer}
+.play-wallet>button:after{content:"";position:absolute;top:0;left:13px;right:13px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#d7b27d,transparent)}
+.play-wallet>button>span{grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:10px;background:#f5e7d0;font-size:19px}
+.play-wallet>button>small{font-size:7px;letter-spacing:.9px;color:#9c8064;font-weight:800;white-space:nowrap}
+.play-wallet>button>b{font-size:14px;font-weight:800;color:#543b29;white-space:nowrap}
+.play-wallet>button:focus-visible{outline:3px solid #d6a34c;outline-offset:2px}
+.play-token-balances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 13px}
+.play-token-balances>div{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 8px;border:1px solid #e6d6bf;border-radius:13px;background:linear-gradient(145deg,#fffefa,#f7eddf);color:#543b29}
+.play-token-balances>div>span{font-size:18px}
+.play-token-balances small{font-size:7px;letter-spacing:.5px;font-weight:900;color:#947858}
+.play-token-balances b{font-size:14px}
+.play-token-balances em{font-size:7px;line-height:1.2;color:#947858;font-style:normal}
+.play-pan-token{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(145deg,#f5d47a,#bd842e);color:#54351d;font-size:8px;font-weight:1000;border:2px solid #fff0c2}
+.play-tabs button.selected,.play-tabs button.selected small{color:#fff8ed}
+.play-tabs button.selected small{font-weight:900;text-shadow:0 1px 2px #241308}
+@media(max-width:380px){.play-token-balances{gap:5px}.play-token-balances>div{padding:8px 5px}.play-token-balances em{font-size:6px}}
