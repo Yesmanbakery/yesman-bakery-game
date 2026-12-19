@@ -132,3 +132,12 @@ Esta sección actualiza observaciones que quedaron superadas después del commit
 - **Especificación de protección global:** se añadió `docs/ESPECIFICACION_TECNICA_PROTECCION_GLOBAL_CIRCUIT_BREAKER_V0_1.md`. Detalla familias de operación, métricas, estados de degradación, integridad transaccional y pruebas obligatorias. Es diseño solamente; no implementa límites globales ni circuit breaker.
 - **Estado de implementación:** no hay aún presupuesto global por familia ni circuit breaker activo. No se fijaron umbrales porque todavía no existe una línea base de tráfico/latencia de un entorno aislado.
 - **Próxima validación segura:** medir el rate limiter actual y escenarios de carga en una base local desechable; documentar contención, latencia y recuperación antes de elegir algoritmo o valores. No usar Supabase remoto ni datos reales de jugadores.
+
+
+## 11. Resultado de la prueba concurrente del rate limiter — 19 de diciembre de 2026
+
+- GitHub Actions run [50505017318](https://github.com/Yesmanbakery/yesman-bakery-game/actions/runs/50505017318) terminó correctamente; el job `Migration and database security tests` y el paso `Run concurrent rate-limit integration checks` figuran como `success`.
+- El script ejecutó 32 llamadas simultáneas sobre un ámbito sintético con presupuesto fijo de 5 y verificó un segundo ámbito independiente. Ambos controles terminaron correctamente.
+- La evidencia confirma la atomicidad concurrente de los contadores en la base PostgreSQL local de CI para este escenario acotado.
+- No mide carga sostenida, latencia/contención a escala, circuit breaker ni capacidad de producción. Por ello, la recomendación de medir antes de diseñar presupuestos globales y umbrales permanece vigente.
+- No se usó Supabase remoto ni datos reales de jugadores; no se implementó ni activó protección global.
