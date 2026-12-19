@@ -111,3 +111,18 @@ Se añadieron en la rama de trabajo, pendientes de CI, una migración y pruebas 
 La tabla almacena únicamente el hash SHA-256 del payload, junto al jugador, la sesión, la red y la caducidad. RLS está activo y el acceso queda limitado al backend de servicio. La función `consume_ton_proof_challenge` elimina el desafío en una sola operación SQL, de modo que solo una solicitud concurrente puede consumirlo.
 
 Esta es únicamente la base de almacenamiento: todavía no genera desafíos, no verifica firmas TON, no registra wallets y no está aplicada a Supabase remoto. Las pruebas de base de datos deben pasar en CI antes de considerar validada esta base.
+
+
+## Resultado de validación local CI (19 dic 2026)
+
+La ejecución GitHub Actions **50463534498** sobre el commit `530cc746a0418325cefd689f76cdf0a5a2864c2f` finalizó correctamente.
+
+- La migración `20261219000100_ton_proof_challenges.sql` se aplicó en Supabase local.
+- La suite completa de base de datos pasó: **379 pruebas en 16 archivos**, incluida `ton_proof_challenges.test.sql`.
+- Pasaron validación Telegram initData, compilación frontend y comprobación de tipos de Edge Functions.
+- El diagnóstico de conciliación pasó con fixtures sintéticos coherentes e intencionalmente inconsistentes.
+- Pasaron las tres pruebas concurrentes de economía y las tres de marketplace.
+
+Este resultado valida migraciones y pruebas en infraestructura local desechable. **No** valida Supabase remoto, una Mini App real de Telegram, ni la verificación criptográfica TON Proof. La tabla sigue siendo solo almacenamiento/consumo atómico de desafíos; no se generan desafíos ni se verifica una firma, y no se registra ninguna wallet.
+
+Siguiente etapa técnica: diseñar y probar de forma aislada la generación segura de desafíos y el verificador criptográfico TON Proof, con pruebas de replay, firma inválida, dominio, timestamp, red y concurrencia. No conectar wallets ni activar nada remoto hasta completar esa revisión.
