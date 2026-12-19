@@ -5,7 +5,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(37);
+select plan(43);
 
 insert into public.players (id, telegram_user_id, status)
 values
@@ -308,6 +308,158 @@ select is(
 
 drop trigger marketplace_test_force_ledger_failure on public.economy_ledger;
 drop function public.marketplace_test_force_ledger_failure();
+
+
+-- Exercise the same marketplace reconciliation predicates used by the read-only
+-- diagnostic. First verify the valid fixtures produce no marketplace anomalies.
+select is((
+  select count(*)::integer from (
+    select l.id
+    from public.marketplace_listings l
+    left join public.economy_ledger e
+      on e.player_id = l.seller_player_id
+     and e.reference_id = l.id
+     and e.operation_type = 'adjustment'
+     and e.item_code = l.item_code
+    group by l.id, l.seller_player_id, l.item_code, l.quantity, l.status
+    having count(*) filter (
+      where e.idempotency_key = 'marketplace:listing:' || l.id::text || ':reserve'
+        and e.quantity_delta = -l.quantity
+    ) <> 1
+       or count(*) filter (
+      where e.idempotency_key = 'marketplace:listing:' || l.id::text || ':return'
+        and e.quantity_delta = l.quantity
+    ) <> case when l.status = 'cancelled' then 1 else 0 end
+  ) anomalies
+), 0, 'reconciliation section 9 accepts consistent listing reservations and returns');
+
+select is((
+  select count(*)::integer from (
+    select p.id
+    from public.marketplace_purchases p
+    left join public.economy_ledger e
+      on e.reference_id = p.id
+     and e.operation_type in ('marketplace_purchase', 'marketplace_sale')
+    group by p.id, p.buyer_player_id, p.seller_player_id, p.price_coins
+    having count(e.id) filter (
+      where e.player_id = p.buyer_player_id
+        and e.operation_type = 'marketplace_purchase'
+        and e.amount_coins = -p.price_coins
+    ) <> 1
+       or count(e.id) filter (
+      where e.player_id = p.seller_player_id
+        and e.operation_type = 'marketplace_sale'
+        and e.amount_coins = p.price_coins
+    ) <> 1
+  ) anomalies
+), 0, 'reconciliation section 10 accepts balanced purchase debit and credit');
+
+select is((
+  select count(*)::integer from (
+    select p.id
+    from public.marketplace_purchases p
+    left join public.economy_ledger e
+      on e.reference_id = p.id
+     and e.operation_type = 'adjustment'
+     and e.item_code = p.item_code
+    group by p.id, p.buyer_player_id, p.seller_player_id, p.item_code, p.quantity
+    having count(e.id) filter (
+      where e.player_id = p.buyer_player_id
+        and e.quantity_delta = p.quantity
+        and e.idempotency_key = 'marketplace:purchase:' || p.id::text || ':buyer-stock'
+    ) <> 1
+       or count(e.id) filter (
+      where e.player_id = p.seller_player_id
+        and e.quantity_delta = 0
+        and e.idempotency_key = 'marketplace:purchase:' || p.id::text || ':seller-stock'
+    ) <> 1
+  ) anomalies
+), 0, 'reconciliation section 11 accepts complete buyer and seller inventory markers');
+
+-- Add one deliberately incomplete synthetic listing/purchase. No ledger rows
+-- are created for it, so each relevant diagnostic must report the anomaly.
+insert into public.marketplace_listings (
+  id, seller_player_id, item_code, quantity, unit, price_coins, status, idempotency_key
+) values (
+  '91999999-0000-4000-8000-000000000001',
+  '91000000-0000-4000-8000-000000000001',
+  'BREAD_HOUSE', 1, 'units', 10, 'active', 'market-test-corrupt-listing'
+);
+
+insert into public.marketplace_purchases (
+  id, listing_id, buyer_player_id, seller_player_id,
+  item_code, quantity, price_coins, idempotency_key
+) values (
+  '92999999-0000-4000-8000-000000000001',
+  '91999999-0000-4000-8000-000000000001',
+  '91000000-0000-4000-8000-000000000002',
+  '91000000-0000-4000-8000-000000000001',
+  'BREAD_HOUSE', 1, 10, 'market-test-corrupt-purchase'
+);
+
+select is((
+  select count(*)::integer from (
+    select l.id
+    from public.marketplace_listings l
+    left join public.economy_ledger e
+      on e.player_id = l.seller_player_id
+     and e.reference_id = l.id
+     and e.operation_type = 'adjustment'
+     and e.item_code = l.item_code
+    group by l.id, l.seller_player_id, l.item_code, l.quantity, l.status
+    having count(*) filter (
+      where e.idempotency_key = 'marketplace:listing:' || l.id::text || ':reserve'
+        and e.quantity_delta = -l.quantity
+    ) <> 1
+       or count(*) filter (
+      where e.idempotency_key = 'marketplace:listing:' || l.id::text || ':return'
+        and e.quantity_delta = l.quantity
+    ) <> case when l.status = 'cancelled' then 1 else 0 end
+  ) anomalies
+), 1, 'reconciliation section 9 detects a listing with no reservation ledger');
+
+select is((
+  select count(*)::integer from (
+    select p.id
+    from public.marketplace_purchases p
+    left join public.economy_ledger e
+      on e.reference_id = p.id
+     and e.operation_type in ('marketplace_purchase', 'marketplace_sale')
+    group by p.id, p.buyer_player_id, p.seller_player_id, p.price_coins
+    having count(e.id) filter (
+      where e.player_id = p.buyer_player_id
+        and e.operation_type = 'marketplace_purchase'
+        and e.amount_coins = -p.price_coins
+    ) <> 1
+       or count(e.id) filter (
+      where e.player_id = p.seller_player_id
+        and e.operation_type = 'marketplace_sale'
+        and e.amount_coins = p.price_coins
+    ) <> 1
+  ) anomalies
+), 1, 'reconciliation section 10 detects a purchase without monetary settlement');
+
+select is((
+  select count(*)::integer from (
+    select p.id
+    from public.marketplace_purchases p
+    left join public.economy_ledger e
+      on e.reference_id = p.id
+     and e.operation_type = 'adjustment'
+     and e.item_code = p.item_code
+    group by p.id, p.buyer_player_id, p.seller_player_id, p.item_code, p.quantity
+    having count(e.id) filter (
+      where e.player_id = p.buyer_player_id
+        and e.quantity_delta = p.quantity
+        and e.idempotency_key = 'marketplace:purchase:' || p.id::text || ':buyer-stock'
+    ) <> 1
+       or count(e.id) filter (
+      where e.player_id = p.seller_player_id
+        and e.quantity_delta = 0
+        and e.idempotency_key = 'marketplace:purchase:' || p.id::text || ':seller-stock'
+    ) <> 1
+  ) anomalies
+), 1, 'reconciliation section 11 detects missing buyer and seller inventory markers');
 
 select * from finish();
 rollback;
