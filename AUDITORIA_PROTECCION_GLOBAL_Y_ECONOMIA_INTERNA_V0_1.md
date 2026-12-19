@@ -122,3 +122,13 @@ Observaciones pendientes antes de activar el mercado:
 ## 9. Límites de esta revisión
 
 Este documento no implementa límites globales, circuit breaker, cambios de economía ni cambios en el marketplace. No activa funciones, no programa tareas, no ejecuta migraciones, no modifica datos, no cambia PAN y no autoriza despliegues o integración con Supabase remoto.
+
+
+## 10. Seguimiento y correcciones posteriores — 19 de diciembre de 2026
+
+Esta sección actualiza observaciones que quedaron superadas después del commit de referencia de esta auditoría:
+
+- **Idempotencia de cancelación P2P:** la observación 3 de la sección 7 es histórica y ya no describe la rama actual. La migración `20261218000200_marketplace_cancel_idempotency.sql` persiste `cancel_idempotency_key` en la publicación, exige la misma clave en un reintento exacto y rechaza claves distintas o reutilizadas en otra publicación del mismo vendedor. La prueba de base de datos cubre reintentos exactos, ausencia de devolución/ledger duplicados, clave distinta y reutilización cruzada. La validación CI reportada en el PR #56 incluye esta corrección. Sigue siendo validación local sintética; no autoriza activación remota.
+- **Especificación de protección global:** se añadió `docs/ESPECIFICACION_TECNICA_PROTECCION_GLOBAL_CIRCUIT_BREAKER_V0_1.md`. Detalla familias de operación, métricas, estados de degradación, integridad transaccional y pruebas obligatorias. Es diseño solamente; no implementa límites globales ni circuit breaker.
+- **Estado de implementación:** no hay aún presupuesto global por familia ni circuit breaker activo. No se fijaron umbrales porque todavía no existe una línea base de tráfico/latencia de un entorno aislado.
+- **Próxima validación segura:** medir el rate limiter actual y escenarios de carga en una base local desechable; documentar contención, latencia y recuperación antes de elegir algoritmo o valores. No usar Supabase remoto ni datos reales de jugadores.
