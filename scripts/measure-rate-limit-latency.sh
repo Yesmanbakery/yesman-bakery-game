@@ -19,8 +19,8 @@ touch "$SCOPES_FILE"
 
 cleanup() {
   if [[ -s "$SCOPES_FILE" ]]; then
-    SCOPE_LIST="$(paste -sd "',' " "$SCOPES_FILE" | tr -d ' ')"
-    "${PSQL[@]}" -c "delete from public.rate_limit_buckets where scope_hash in ('$SCOPE_LIST');" >/dev/null 2>&1 || true
+    SCOPE_LIST="$(paste -sd ',' "$SCOPES_FILE")"
+    "\${PSQL[@]}" -c "delete from public.rate_limit_buckets where scope_hash = any (string_to_array('$SCOPE_LIST', ','));" >/dev/null 2>&1 || truen ('$SCOPE_LIST');" >/dev/null 2>&1 || true
   fi
   rm -rf "$TMP_DIR"
 }
