@@ -136,3 +136,24 @@ Esta especificación no:
 - autoriza merge, despliegue de producción ni gastos de servicios.
 
 **Condición para avanzar:** completar una prueba de carga local/desarrollo desechable y disponer de métricas suficientes para seleccionar el algoritmo y los umbrales. Hasta entonces, no activar contadores globales arbitrarios ni un interruptor de emergencia sin observabilidad.
+
+
+## 11. Evidencia de pruebas y detalles del código actual — 19 de diciembre de 2026
+
+Inspección estática adicional de la rama:
+
+- La prueba SQL `rate_limit_buckets.test.sql` cubre RLS, permisos, primera solicitud, límite alcanzado, independencia entre dos ámbitos y validación de parámetros. No contiene una prueba de concurrencia real de múltiples transacciones contra el mismo hash.
+- `rate-limit.test.js` prueba el hash del ámbito, decisión permitida/rechazada, fallo cerrado y ámbito inválido mediante un RPC simulado. No mide latencia ni contención de PostgreSQL.
+- El RPC actual serializa cada ámbito con `pg_advisory_xact_lock(hashtextextended(...))`. Es adecuado para la atomicidad del contador, pero un presupuesto global por familia concentraría muchas peticiones en el mismo bloqueo. Esta es una razón concreta para medir antes de adoptarlo.
+- La limpieza `cleanup_security_retention()` elimina como máximo 1.000 sesiones antiguas y 1.000 buckets expirados por invocación. La prueba de retención valida el límite por lote y que una segunda invocación elimina el remanente. No se encontró un scheduler configurado que invoque periódicamente esta función; sin él, los registros antiguos pueden acumularse.
+- `get-bakery-state` ejecuta `refresh_bakery_state` y `refresh_customer_orders` antes de devolver el estado, además de varias consultas. Por tanto, un refresco repetido del cliente genera trabajo de escritura/actualización y no debe agruparse sin distinción con lecturas ligeras.
+- Los handlers económicos aplican límites por jugador y acción antes de llamar a sus RPC transaccionales. El helper de rate limit falla cerrado cuando el RPC falla. El rechazo por límite responde 429 con `Retry-After`; no se observó presupuesto global ni estado de circuit breaker.
+- La prueba concurrente existente del juego se centra en economía y marketplace; no demuestra concurrencia del propio rate limiter ni degradación/recuperación del servicio.
+
+## 12. Cobertura de CI para la rama del PR
+
+Se detectó que el workflow `.github/workflows/build.yml` no incluía la rama base `fix/bakery-shelf-plant-clearance-v1` en su filtro de eventos `pull_request.branches`, aunque esa es la rama base aprobada del PR #56. Esto podía dejar sin ejecutar el build de navegador de GitHub Actions para este PR, aun cuando Vercel generara previews.
+
+Se corrigió el filtro para incluir esa rama. El workflow de base de datos ya contempla esa rama y filtra cambios en `supabase/**`, scripts de pruebas y su propio archivo. Los cambios exclusivamente documentales no disparan el workflow de base de datos por ese filtro.
+
+La corrección del filtro de build no publica en Pages: el job de despliegue sigue condicionado a eventos `push` y a la rama `main`. La ejecución resultante debe comprobarse en GitHub Actions antes de declarar la cobertura validada.
