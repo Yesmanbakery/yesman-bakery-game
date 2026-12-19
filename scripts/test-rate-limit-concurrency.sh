@@ -26,15 +26,23 @@ echo "Rate-limit concurrency check 1/2: $REQUESTS simultaneous calls share one f
 
 for i in $(seq 1 "$REQUESTS"); do
   (
-    "${PSQL[@]}" -c "select allowed from public.consume_rate_limit('$SCOPE_HASH', $LIMIT, 60);" \
+    "${PSQL[@]}" -c "select allowed from public.consume_rate_limit('$SCOPE_HASH', $LIMIT, 86400);" \
       >"$TMP_DIR/request-$i.out" 2>"$TMP_DIR/request-$i.err"
   ) &
   echo "$!" >> "$TMP_DIR/pids"
 done
 
+set +e
+FAILED=0
 while IFS= read -r pid; do
-  wait "$pid"
+  wait "$pid" || FAILED=1
 done < "$TMP_DIR/pids"
+set -e
+
+if [[ "$FAILED" -ne 0 ]]; then
+  cat "$TMP_DIR"/request-*.err >&2
+  exit 1
+fi
 
 cat "$TMP_DIR"/request-*.out > "$TMP_DIR/results"
 ALLOWED="$(grep -xc 't' "$TMP_DIR/results" || true)"
@@ -47,7 +55,7 @@ if [[ "$ALLOWED" -ne "$LIMIT" || "$DENIED" -ne "$((REQUESTS - LIMIT))" ]]; then
 fi
 
 echo "Rate-limit concurrency check 2/2: an independent scope has its own budget"
-INDEPENDENT_RESULT="$("${PSQL[@]}" -c "select allowed from public.consume_rate_limit('$OTHER_SCOPE_HASH', $LIMIT, 60);")"
+INDEPENDENT_RESULT="$("${PSQL[@]}" -c "select allowed from public.consume_rate_limit('$OTHER_SCOPE_HASH', $LIMIT, 86400);")"
 if [[ "$INDEPENDENT_RESULT" != "t" ]]; then
   echo "An independent rate-limit scope was unexpectedly denied." >&2
   exit 1
