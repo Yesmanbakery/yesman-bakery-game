@@ -359,8 +359,8 @@ export default function TelegramGame() {
       </section>
       <section className="tg-panel tg-wallet-actions" aria-label="Conexión de wallet e invitaciones">
         <div className="tg-section-title"><div><span className="tg-kicker">ACTIVOS DIGITALES</span><h2>Tu wallet</h2></div></div>
-        <button className="tg-secondary" type="button" disabled aria-disabled="true">🔗 Conectar wallet · Próximamente</button>
-        <p className="tg-empty">La conexión se habilitará primero para TON mediante TON Connect, después de revisar permisos y seguridad. Nunca compartas tu frase de recuperación.</p>
+        <button className="tg-secondary" type="button" disabled aria-disabled="true">🔐 Verificar wallet (opcional) · Próximamente</button>
+        <p className="tg-empty">Telegram ya identifica tu sesión de juego. Una wallet TON podrá vincularse opcionalmente para demostrar que controlas esa dirección; no demuestra por sí sola que seas una persona única. No requiere pagos ni transferencias. Nunca compartas tu frase de recuperación.</p>
       </section>
 
       <section id="tg-nav-earn" className="tg-panel tg-progress-panel" aria-label="Progreso y recompensas de la panadería">
