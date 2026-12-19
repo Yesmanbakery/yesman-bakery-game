@@ -10,6 +10,7 @@ on:
     paths:
       - "supabase/**"
       - "scripts/test-concurrent-economy.sh"
+      - "scripts/test-marketplace-reconciliation.sh"
       - ".github/workflows/supabase-database-tests.yml"
   workflow_dispatch:
 
@@ -73,8 +74,8 @@ jobs:
           eval "$(supabase status -o env)"
           echo "DB_URL=$DB_URL" >> "$GITHUB_ENV"
 
-      - name: Run read-only reconciliation diagnostic against local database
-        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/diagnostics/economy_read_only_audit.sql
+      - name: Validate reconciliation diagnostic with consistent and inconsistent synthetic fixtures
+        run: bash scripts/test-marketplace-reconciliation.sh
 
       - name: Run concurrent economy integration checks
         run: bash scripts/test-concurrent-economy.sh
