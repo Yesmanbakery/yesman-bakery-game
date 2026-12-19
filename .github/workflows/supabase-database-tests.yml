@@ -57,7 +57,7 @@ jobs:
           version: 3.6.0
 
       - name: Start local Supabase
-        run: supabase start -x studio,imgproxy,mailpit
+        run: supabase start --db-port 54332 -x studio,imgproxy,mailpit
 
       - name: Apply migrations to local database
         run: supabase db reset
