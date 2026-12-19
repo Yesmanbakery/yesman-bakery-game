@@ -1,0 +1,138 @@
+# Especificación técnica — protección global y circuit breaker v0.1
+
+**Estado:** diseño técnico pendiente de revisión; no implementado ni aprobado para activación.  
+**Rama:** `fix/telegram-resource-feedback-visual-v2`  
+**Alcance:** protección de infraestructura para Telegram Mini App y Edge Functions. No modifica reglas de cuentas, economía, saldos ni PAN.
+
+## 1. Decisión de arquitectura
+
+La protección debe tener tres capas independientes:
+
+1. **Límite por jugador y acción:** conserva los límites existentes. Controla repetición de una acción de una cuenta.
+2. **Presupuesto global por familia de operación:** protege la capacidad compartida de una función o grupo de funciones. No identifica ni sanciona personas.
+3. **Circuit breaker:** reduce temporalmente trabajo no esencial cuando las señales del servicio muestran degradación. No debe confundirse con un rate limit ni con una sanción.
+
+No usar IP, huella de dispositivo ni red compartida como clave de identidad o sanción. Un límite global puede devolver una respuesta temporal a todos los usuarios de una operación cuando la infraestructura está saturada, pero nunca debe marcar sus cuentas como abusivas.
+
+## 2. Estado técnico observado
+
+- `consumeRateLimit` calcula SHA-256 del ámbito en el servidor y llama al RPC transaccional `consume_rate_limit`.
+- El RPC usa ventanas fijas, bloqueo advisory por hash y contadores persistidos en `rate_limit_buckets`.
+- Los ámbitos actuales revisados son por jugador/acción; no existe un presupuesto global independiente por familia.
+- El helper lanza error si el RPC falla o devuelve una respuesta inválida. Los handlers deben conservar este comportamiento explícito y no asumir que el control de límites está disponible.
+- La limpieza de buckets y sesiones tiene una función acotada por lotes, pero no se encontró un programador automático configurado.
+- La auditoría de preparación Telegram confirma que no hay entorno Supabase remoto configurado ni prueba de extremo a extremo con Telegram.
+
+## 3. Familias de operación
+
+Mantener presupuestos separados para evitar que una carga de una familia bloquee innecesariamente otra:
+
+| Familia | Funciones / trabajo | Prioridad en degradación |
+|---|---|---|
+| Autenticación | `player-session` y creación/renovación de sesión | Alta; proteger contra saturación, pero mantener acceso legítimo cuando sea seguro |
+| Estado de juego | `get-bakery-state`, incluyendo refrescos auxiliares | Media; evitar refrescos repetidos y permitir respuesta mínima si es posible |
+| Lecturas de marketplace | `marketplace:list` | Baja/media; puede limitarse temporalmente o responder con datos cacheados si esa caché se diseña |
+| Escrituras económicas | compra, producción, entrega, publicación, compra/cancelación P2P | Alta para integridad; nunca interrumpir una transacción ya iniciada |
+| Perfil y tareas auxiliares | actualización de perfil y logout | Media; deben seguir siendo independientes de la carga del marketplace |
+
+La clasificación final debe verificarse contra los handlers y las transacciones reales antes de implementar.
+
+## 4. Presupuestos globales: requisitos
+
+- Un presupuesto por familia, no un contador único para todo el juego.
+- Las claves se generan exclusivamente en servidor y no contienen identificadores personales en claro.
+- El algoritmo y la granularidad se eligen después de medir tráfico y contención. No fijar umbrales arbitrarios ni copiar límites por jugador.
+- El rate limit actual usa un bloqueo advisory asociado a cada hash. Un único hash global muy concurrido podría serializar todas las solicitudes de esa familia y convertirse en cuello de botella.
+- Antes de adoptar contadores globales en PostgreSQL, medir latencia, contención, coste de escritura, limpieza y comportamiento bajo concurrencia.
+- Si se evalúan contadores particionados, documentar el margen de sobrepaso posible; no presentarlos como un límite global exacto.
+- Respuestas temporales deben incluir una señal clara de reintento (por ejemplo, `Retry-After` cuando el reset sea conocido), sin revelar configuración interna.
+- No contar como éxito una operación rechazada por capacidad. No consumir ni duplicar una clave de idempotencia por un rechazo previo a la transacción.
+- Un fallo del servicio de límites no debe convertirse silenciosamente en permiso ilimitado. Definir por operación el modo seguro: escrituras económicas fail-closed; lecturas no esenciales pueden degradarse de forma controlada.
+
+## 5. Circuit breaker: estados y comportamiento
+
+### Normal
+- Las familias operan bajo sus límites normales.
+- Se recogen métricas agregadas de latencia, errores y saturación.
+
+### Degradado
+- Se reduce o pausa trabajo no esencial de la familia afectada.
+- Se priorizan respuestas mínimas y operaciones necesarias para consultar el resultado de una acción previa.
+- Se pueden pausar refrescos auxiliares y listados no prioritarios.
+- No se deshabilitan todas las familias por un problema localizado.
+- No se cancela una transacción económica ya iniciada ni se cambia su resultado.
+
+### Recuperación
+- Se reabre gradualmente la familia después de un periodo estable medido.
+- Se vigilan errores y latencia durante la reapertura.
+- Si reaparece la degradación, vuelve al estado degradado con registro del evento.
+
+### Intervención operativa
+- Debe existir una forma autenticada y auditada de pausar una familia concreta durante un incidente confirmado.
+- Toda intervención requiere motivo, actor de servicio, hora, alcance, expiración o condición de levantamiento y registro de reversión.
+- No crear un interruptor público ni permitir que una petición del cliente cambie el estado del sistema.
+
+## 6. Métricas necesarias antes de calibrar
+
+Recoger por función y familia, con ventanas temporales consistentes:
+
+- solicitudes recibidas, permitidas, limitadas y fallidas;
+- latencia p50, p95 y p99;
+- códigos de error y fallos del RPC de rate limit;
+- errores, latencia y saturación de PostgreSQL/Supabase;
+- concurrencia y duración de transacciones de escritura;
+- tiempo en cada estado del circuit breaker y número de aperturas;
+- frecuencia de reintentos e idempotencias repetidas.
+
+Privacidad:
+- No registrar tokens de sesión, secretos ni cuerpos de solicitud completos.
+- No recopilar IP para esta protección.
+- Agregar métricas por función/familia y limitar retención a lo necesario.
+- Evitar etiquetas de alta cardinalidad que contengan IDs de jugadores.
+
+## 7. Reglas de integridad económica
+
+- Las escrituras de monedas, inventario, XP, pedidos y marketplace siguen siendo transaccionales e idempotentes.
+- El circuit breaker debe decidir antes de iniciar la transacción. Nunca abortar una operación a mitad de su ejecución.
+- Ante timeout o respuesta incierta, el cliente conserva la misma clave de idempotencia y consulta el estado; no genera una clave nueva hasta recibir un rechazo definitivo según el contrato de la operación.
+- No responder éxito si el servidor no puede confirmar el resultado.
+- El control global no crea monedas, XP, artículos ni recompensas.
+- PAN, wallets y operaciones on-chain quedan fuera de este diseño.
+
+## 8. Pruebas obligatorias en entorno local desechable
+
+1. Una familia alcanza su presupuesto y las demás siguen funcionando.
+2. Varias sesiones simultáneas compiten por el mismo presupuesto.
+3. El RPC de rate limit falla o expira: las escrituras económicas no continúan sin control.
+4. Un rechazo temporal no crea efectos económicos ni consume indebidamente una clave de idempotencia.
+5. Una transacción ya iniciada termina atómicamente aunque el circuit breaker cambie de estado.
+6. Las consultas de resultado permiten resolver una respuesta incierta sin duplicar efectos.
+7. El circuit breaker abre, se mantiene degradado, recupera gradualmente y vuelve a abrir si reaparecen errores.
+8. Una intervención operativa queda registrada y expira o se revierte según su condición.
+9. Las métricas no contienen tokens, secretos, IP ni identificadores personales en claro.
+10. Hogares con varias cuentas no reciben sanciones individuales por compartir red.
+
+## 9. Secuencia de implementación propuesta
+
+1. Obtener una línea base de tráfico y latencia en un entorno de pruebas aislado.
+2. Medir el RPC actual bajo concurrencia y revisar el coste de limpieza de buckets.
+3. Elegir algoritmo y almacenamiento del presupuesto global por familia.
+4. Especificar contrato HTTP de rechazo temporal y consulta de estado.
+5. Implementar primero métricas sin bloquear usuarios.
+6. Añadir presupuestos globales detrás de configuración de servidor con valores conservadores derivados de mediciones.
+7. Añadir circuit breaker por familia y probar recuperación.
+8. Ejecutar pruebas de concurrencia, fallos e idempotencia.
+9. Revisar privacidad, alertas, retención y runbook de incidentes.
+10. Solo después de una revisión explícita, decidir si se configura en un entorno remoto de prueba.
+
+## 10. Fuera de alcance y bloqueos
+
+Esta especificación no:
+- implementa ni activa límites globales o circuit breaker;
+- cambia los límites existentes por jugador;
+- configura alertas, tareas programadas, Supabase remoto o BotFather;
+- aplica migraciones ni consulta datos reales de jugadores;
+- cambia la economía, el marketplace, saldos, PAN o wallets;
+- autoriza merge, despliegue de producción ni gastos de servicios.
+
+**Condición para avanzar:** completar una prueba de carga local/desarrollo desechable y disponer de métricas suficientes para seleccionar el algoritmo y los umbrales. Hasta entonces, no activar contadores globales arbitrarios ni un interruptor de emergencia sin observabilidad.
