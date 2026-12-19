@@ -59,9 +59,7 @@ test("accepts the protocol timestamp as a decimal string", async () => {
   const { input, trustedPublicKey } = await signedFixture();
   input.proof.timestamp = String(input.proof.timestamp);
   const digest = await buildTonProofSigningDigest({ address, proof: input.proof });
-  const key = await crypto.subtle.importKey("raw", trustedPublicKey, { name: "Ed25519" }, false, ["sign"]);
-  // Re-sign with a generated private key is required because the timestamp's wire representation
-  // normalizes to the same integer; the original signature remains valid.
+  // The protocol timestamp is normalized to the same integer before message reconstruction.
   assert.ok(digest instanceof Uint8Array);
   assert.equal(await verifyTonProofSignature({
     ...input, expectedDomain, expectedNetwork: network, expectedPayload,
