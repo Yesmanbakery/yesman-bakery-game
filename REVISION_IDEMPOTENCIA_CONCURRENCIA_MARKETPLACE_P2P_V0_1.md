@@ -1,6 +1,6 @@
 # Revisión técnica de idempotencia, concurrencia y permisos del marketplace P2P — v0.3
 
-**Estado:** migraciones, 37 comprobaciones pgTAP, rollback inducido y seis escenarios concurrentes aprobados por CI en Supabase local desechable. Revisión estática de permisos e invocación completada. Conciliación de datos aún no ejecutada. No aprobado para activación remota ni producción.
+**Estado:** migraciones, 37 comprobaciones pgTAP, rollback inducido y seis escenarios concurrentes aprobados por CI en Supabase local desechable. Revisión estática de permisos e invocación completada. El diagnóstico SQL read-only ya se ejecutó en CI local sin errores, pero devolvió cero filas porque se ejecutó sobre la base vacía después del rollback de los fixtures. Esto valida sintaxis/compatibilidad, no la detección semántica de anomalías. No aprobado para activación remota ni producción.
 **Rama:** `fix/telegram-resource-feedback-visual-v2`
 **Commit validado:** `1f381b43bdfa89b00fa8e15726849e1b662e7cd6`
 **CI:** [ejecución 50432465140](https://github.com/Yesmanbakery/yesman-bakery-game/actions/runs/50432465140)
@@ -64,11 +64,11 @@ Existe `supabase/diagnostics/economy_read_only_audit.sql`, un diagnóstico de so
 - reservas/devoluciones de publicaciones del marketplace y su correspondencia con el estado de cada anuncio;
 - débito del comprador, crédito del vendedor y transferencia de inventario de cada compra P2P.
 
-El diagnóstico **no se ha ejecutado**. No hay resultados de conciliación y no se debe afirmar que los datos estén conciliados.
+El diagnóstico se ejecutó en CI sobre Supabase local desechable y completó sin errores. Sin embargo, devolvió cero filas porque los fixtures de `supabase test db` se revierten al finalizar y el diagnóstico corre después. Por tanto, todavía no hay una prueba semántica con publicaciones/compras sintéticas presentes ni resultados que permitan afirmar conciliación.
 
 ## 5. Ampliación del diagnóstico de solo lectura
 
-Se añadieron tres consultas para comprobar las reservas y devoluciones de artículos publicados, la liquidación monetaria de cada compra P2P y los movimientos de inventario de comprador/vendedor. El archivo continúa siendo SELECT-only y usa una transacción read-only. Esta ampliación **no se ha ejecutado**; requiere validación en una base local desechable con datos sintéticos antes de confiar en sus resultados.
+Se añadieron tres consultas para comprobar las reservas y devoluciones de artículos publicados, la liquidación monetaria de cada compra P2P y los movimientos de inventario de comprador/vendedor. El archivo continúa siendo SELECT-only y usa una transacción read-only. Esta ampliación ya se ejecutó como smoke test SQL en CI local desechable, sin errores de sintaxis ni columnas inexistentes. Como la base estaba vacía, falta validarla con fixtures sintéticos persistentes durante la ejecución del diagnóstico antes de confiar en que detecte correctamente anomalías.
 
 ## 6. Condiciones antes de activar
 
@@ -77,7 +77,7 @@ Se añadieron tres consultas para comprobar las reservas y devoluciones de artí
 3. Verificar configuración y despliegue de Edge Functions solo cuando exista una autorización separada para conectar el entorno remoto.
 4. Mantener el marketplace sin activación remota hasta completar revisión técnica, operativa y aprobación expresa.
 
-## 6. Límites
+## 7. Límites
 
 No se aplicó ninguna migración a Supabase remoto ni se desplegó una Edge Function en este trabajo. No se habilitó PAN, wallet, retiros, comisiones ni conversión a dinero real. El marketplace usa exclusivamente monedas internas del juego. El PR permanece como borrador y no se fusiona ni se despliega a producción.
 
@@ -85,3 +85,10 @@ No se aplicó ninguna migración a Supabase remoto ni se desplegó una Edge Func
 ## Ajuste del diagnóstico de transferencia
 - La sección 11 del diagnóstico read-only ahora exige también las claves de idempotencia exactas `marketplace:purchase:<id>:buyer-stock` y `marketplace:purchase:<id>:seller-stock`, tanto en los conteos como en los filtros de anomalías.
 - Esto evita que movimientos de inventario ajenos a la compra oculten una transferencia faltante. El diagnóstico sigue sin ejecutarse y debe validarse con datos sintéticos en una base local desechable.
+
+
+## 8. Ejecución smoke test del diagnóstico (19 dic 2026)
+- CI run [50451121736](https://github.com/Yesmanbakery/yesman-bakery-game/actions/runs/50451121736), commit `b3dd532de8123cd8901a9c38f3a777636d629be2`, terminó `success`.
+- El paso `Run read-only reconciliation diagnostic against local database` ejecutó `psql ... -f supabase/diagnostics/economy_read_only_audit.sql` sobre `127.0.0.1` del Supabase local del workflow y completó con `ROLLBACK`, sin errores.
+- Las once consultas devolvieron cero filas; la base estaba vacía porque las pruebas pgTAP anteriores habían revertido sus fixtures. Esto es solo smoke test de ejecución. No equivale a una conciliación de datos ni valida detección de anomalías.
+- Próximo paso técnico: ejecutar el diagnóstico con publicaciones y compras sintéticas presentes, y verificar tanto el caso consistente (cero anomalías) como casos deliberadamente inconsistentes (deben aparecer en las consultas correspondientes). Solo en base local desechable.
