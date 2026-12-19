@@ -108,8 +108,91 @@ function replaceGroupWithCharacterAsset(
   group: THREE.Group,
   url: string,
   targetHeight: number,
-  isDisposed: () => boolean
+  isDisposed: () => boolean,
+  widthScale = 1,
+  materialOverrides?: Record<string, THREE.ColorRepresentation>
 ) {
+  new GLTFLoader().load(
+    url,
+    (gltf) => {
+      const model = gltf.scene;
+      if (isDisposed()) {
+        disposeCharacterObject(model);
+        return;
+      }
+      const bounds = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      bounds.getSize(size);
+      bounds.getCenter(center);
+      const scale = targetHeight / Math.max(size.y, 0.001);
+      // The source seated GLB is a static, unrigged mesh. Stretching the whole
+      // model makes the legs unnaturally long, so lengthen only the upper body
+      // and thigh region while preserving the lower legs and floor contact.
+      model.updateMatrixWorld(true);
+      const upperBodyStart = bounds.min.y + size.y * 0.28;
+      model.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        const geometry = object.geometry.clone();
+        const positions = geometry.getAttribute("position");
+        const inverseWorld = object.matrixWorld.clone().invert();
+        const point = new THREE.Vector3();
+        for (let vertex = 0; vertex < positions.count; vertex++) {
+          point.fromBufferAttribute(positions, vertex).applyMatrix4(object.matrixWorld);
+          if (point.y > upperBodyStart) {
+            point.y = upperBodyStart + (point.y - upperBodyStart) * 1.18;
+          }
+          point.applyMatrix4(inverseWorld);
+          positions.setXYZ(vertex, point.x, point.y, point.z);
+        }
+        positions.needsUpdate = true;
+        geometry.computeVertexNormals();
+        geometry.computeBoundingBox();
+        geometry.computeBoundingSphere();
+        object.geometry = geometry;
+      });
+      model.scale.set(scale * widthScale, scale, scale * widthScale);
+      model.position.set(
+        -center.x * scale * widthScale,
+        -bounds.min.y * scale,
+        -center.z * scale * widthScale
+      );
+      model.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          if (materialOverrides) {
+            const sourceMaterials = Array.isArray(object.material) ? object.material : [object.material];
+            const variantMaterials = sourceMaterials.map((sourceMaterial) => {
+              const material = sourceMaterial.clone();
+              const override = materialOverrides[material.name];
+              if (override && "color" in material) material.color.set(override);
+              return material;
+            });
+            object.material = Array.isArray(object.material) ? variantMaterials : variantMaterials[0];
+          }
+          object.castShadow = true;
+          object.receiveShadow = true;
+          object.frustumCulled = false;
+        }
+      });
+      for (const child of [...group.children]) {
+        group.remove(child);
+        disposeCharacterObject(child);
+      }
+      group.add(model);
+    },
+    undefined,
+    (error) => console.warn("No se pudo cargar el personaje 3D; se conserva el modelo de respaldo.", error)
+  );
+}
+
+function replaceGroupWithStaticCharacterAsset(
+  group: THREE.Group,
+  url: string,
+  targetHeight: number,
+  isDisposed: () => boolean,
+  onLoaded?: (model: THREE.Group) => void
+) {
+  group.visible = false;
   new GLTFLoader().load(
     url,
     (gltf) => {
@@ -133,14 +216,13 @@ function replaceGroupWithCharacterAsset(
           object.frustumCulled = false;
         }
       });
-      for (const child of [...group.children]) {
-        group.remove(child);
-        disposeCharacterObject(child);
-      }
       group.add(model);
+      model.updateMatrixWorld(true);
+      onLoaded?.(model);
+      group.visible = true;
     },
     undefined,
-    (error) => console.warn("No se pudo cargar el personaje 3D; se conserva el modelo de respaldo.", error)
+    (error) => console.warn("No se pudo cargar uno de los seis clientes 3D.", error)
   );
 }
 
@@ -287,28 +369,45 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
     // The front timber threshold was removed to keep the entrance edge clear.
 
-    // Back and side walls form a small open-front 3D bakery diorama.
-    const backWall = roundedBox(12, 5.8, 0.28, "#f5ead7");
-    backWall.position.set(0, 2.85, -3.65);
-    backWall.castShadow = true;
-    backWall.receiveShadow = true;
-    world.add(backWall);
-    const sideWall = roundedBox(0.28, 5.8, 7.3, "#70cfc4");
-    sideWall.position.set(-6, 2.85, 0);
-    sideWall.castShadow = true;
-    sideWall.receiveShadow = true;
-    world.add(sideWall);
+    // Rear wall leaves a real doorway opening for the glass entrance.
+    const backWallLeft = roundedBox(9.55, 5.8, 0.28, "#f5ead7");
+    backWallLeft.position.set(-1.225, 2.85, -3.65);
+    backWallLeft.castShadow = true;
+    backWallLeft.receiveShadow = true;
+    world.add(backWallLeft);
+    const backWallRight = roundedBox(0.55, 5.8, 0.28, "#f5ead7");
+    backWallRight.position.set(5.725, 2.85, -3.65);
+    backWallRight.castShadow = true;
+    backWallRight.receiveShadow = true;
+    world.add(backWallRight);
+    // Left wall split around a full-height glass entrance opening.
+    const sideWallRear = roundedBox(0.28, 5.8, 4.7, "#70cfc4");
+    sideWallRear.position.set(-6, 2.85, -1.30);
+    sideWallRear.castShadow = true;
+    sideWallRear.receiveShadow = true;
+    world.add(sideWallRear);
+    const sideWallFront = roundedBox(0.28, 5.8, 0.8, "#70cfc4");
+    sideWallFront.position.set(-6, 2.85, 3.25);
+    sideWallFront.castShadow = true;
+    sideWallFront.receiveShadow = true;
+    world.add(sideWallFront);
+    const sideDoorHeader = roundedBox(0.28, 2.85, 1.8, "#70cfc4");
+    sideDoorHeader.position.set(-6, 4.425, 1.95);
+    sideDoorHeader.castShadow = true;
+    world.add(sideDoorHeader);
 
     // Matching timber wainscoting wraps the visible inner side wall.
     // The panels sit below the clock and plaque, with a continuous base rail.
-    const sideSkirting = roundedBox(0.075, 0.18, 7.05, "#98633f", 0.035);
-    sideSkirting.position.set(-5.81, 0.12, 0);
-    sideSkirting.castShadow = true;
-    world.add(sideSkirting);
-    const sideSkirtingCap = roundedBox(0.09, 0.045, 7.1, "#c18b57", 0.018);
-    sideSkirtingCap.position.set(-5.79, 0.225, 0);
-    world.add(sideSkirtingCap);
-    for (const panelZ of [-2.55, -0.85, 0.85, 2.55]) {
+    for (const segment of [{ z: -1.3, length: 4.7 }, { z: 3.25, length: 0.8 }]) {
+      const sideSkirting = roundedBox(0.075, 0.18, segment.length, "#98633f", 0.035);
+      sideSkirting.position.set(-5.81, 0.12, segment.z);
+      sideSkirting.castShadow = true;
+      world.add(sideSkirting);
+      const sideSkirtingCap = roundedBox(0.09, 0.045, segment.length + 0.05, "#c18b57", 0.018);
+      sideSkirtingCap.position.set(-5.79, 0.225, segment.z);
+      world.add(sideSkirtingCap);
+    }
+    for (const panelZ of [-2.55, -0.85]) {
       const sidePanelFrame = roundedBox(1.42, 0.42, 0.075, "#9a6846", 0.055);
       sidePanelFrame.rotation.y = Math.PI / 2;
       sidePanelFrame.position.set(-5.81, 0.49, panelZ);
@@ -361,19 +460,21 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Low timber skirting finishes the rear wall and visually joins it to the floor.
     // It sits below the tiled backsplash and does not cover the window or work areas.
-    const rearSkirting = roundedBox(11.72, 0.18, 0.075, "#98633f");
-    rearSkirting.position.set(0, 0.12, -3.475);
-    rearSkirting.castShadow = true;
-    rearSkirting.receiveShadow = true;
-    world.add(rearSkirting);
-    const skirtingCap = roundedBox(11.76, 0.045, 0.09, "#c18b57");
-    skirtingCap.position.set(0, 0.225, -3.47);
-    skirtingCap.castShadow = true;
-    world.add(skirtingCap);
+    for (const segment of [{ width: 9.45, x: -1.275 }, { width: 0.45, x: 5.775 }]) {
+      const rearSkirting = roundedBox(segment.width, 0.18, 0.075, "#98633f");
+      rearSkirting.position.set(segment.x, 0.12, -3.475);
+      rearSkirting.castShadow = true;
+      rearSkirting.receiveShadow = true;
+      world.add(rearSkirting);
+      const skirtingCap = roundedBox(segment.width + 0.04, 0.045, 0.09, "#c18b57");
+      skirtingCap.position.set(segment.x, 0.225, -3.47);
+      skirtingCap.castShadow = true;
+      world.add(skirtingCap);
+    }
 
     // Framed lower wall panelling gives the rear structure a finished, built-in base.
     // Panels sit below the ceramic backsplash and stay clear of the window opening.
-    for (const panelX of [-4.75, -2.85, -0.95, 0.95, 2.85, 4.75]) {
+    for (const panelX of [-4.75, -2.85, -0.95, 0.95, 2.85]) {
       const panelFrame = roundedBox(1.48, 0.39, 0.075, "#9a6846", 0.055);
       panelFrame.position.set(panelX, 0.47, -3.465);
       panelFrame.castShadow = true;
@@ -387,18 +488,20 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     }
 
     // A continuous raised chair rail ties the rear wainscoting into one crafted wall assembly.
-    const rearChairRail = roundedBox(11.78, 0.105, 0.13, "#8d5b3b", 0.035);
-    rearChairRail.position.set(0, 0.79, -3.43);
-    rearChairRail.castShadow = true;
-    rearChairRail.receiveShadow = true;
-    world.add(rearChairRail);
-    const rearChairRailCap = roundedBox(11.86, 0.045, 0.15, "#e0b77f", 0.018);
-    rearChairRailCap.position.set(0, 0.865, -3.42);
-    rearChairRailCap.castShadow = true;
-    world.add(rearChairRailCap);
-    const rearChairRailShadow = roundedBox(11.72, 0.035, 0.075, "#68452f", 0.012);
-    rearChairRailShadow.position.set(0, 0.705, -3.465);
-    world.add(rearChairRailShadow);
+    for (const segment of [{ width: 9.45, x: -1.275 }, { width: 0.45, x: 5.775 }]) {
+      const rearChairRail = roundedBox(segment.width, 0.105, 0.13, "#8d5b3b", 0.035);
+      rearChairRail.position.set(segment.x, 0.79, -3.43);
+      rearChairRail.castShadow = true;
+      rearChairRail.receiveShadow = true;
+      world.add(rearChairRail);
+      const rearChairRailCap = roundedBox(segment.width + 0.08, 0.045, 0.15, "#e0b77f", 0.018);
+      rearChairRailCap.position.set(segment.x, 0.865, -3.42);
+      rearChairRailCap.castShadow = true;
+      world.add(rearChairRailCap);
+      const rearChairRailShadow = roundedBox(segment.width - 0.04, 0.035, 0.075, "#68452f", 0.012);
+      rearChairRailShadow.position.set(segment.x, 0.705, -3.465);
+      world.add(rearChairRailShadow);
+    }
 
     // The front column and lintel were removed to keep the bakery entrance fully open.
 
@@ -899,7 +1002,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // A compact flower box is fixed beneath the rear window, with brackets visibly supporting it.
     const windowPlanter = new THREE.Group();
-    windowPlanter.position.set(-3.65, 1.88, -3.02);
+    windowPlanter.position.set(-3.65, 2.28, -3.02);
     const planterBody = roundedBox(2.18, 0.3, 0.48, "#b8794b");
     planterBody.position.y = 0.12;
     windowPlanter.add(planterBody);
@@ -994,23 +1097,23 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // New mint-and-brass control fascia gives the replacement oven a distinct identity.
     const ovenDisplay = roundedBox(0.58, 0.22, 0.055, "#183b3a");
-    ovenDisplay.position.set(-3.65, 1.82, -0.91);
+    ovenDisplay.position.set(-3.65, 1.82, -1.81);
     world.add(ovenDisplay);
     const ovenDisplayGlow = roundedBox(0.38, 0.075, 0.018, "#9ce6c9");
-    ovenDisplayGlow.position.set(-3.65, 1.83, -0.875);
+    ovenDisplayGlow.position.set(-3.65, 1.83, -1.775);
     world.add(ovenDisplayGlow);
     for (const knobX of [-4.28, -3.02]) {
       const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.075, 24), new THREE.MeshStandardMaterial({ color: "#f2d69b", metalness: 0.62, roughness: 0.28 }));
       knob.rotation.x = Math.PI / 2;
-      knob.position.set(knobX, 1.78, -0.91);
+      knob.position.set(knobX, 1.78, -1.81);
       world.add(knob);
       const knobCenter = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), new THREE.MeshStandardMaterial({ color: "#805638", metalness: 0.3 }));
-      knobCenter.position.set(knobX, 1.78, -0.855);
+      knobCenter.position.set(knobX, 1.78, -1.755);
       world.add(knobCenter);
     }
     for (const footX of [-4.35, -2.95]) {
       const foot = roundedBox(0.34, 0.18, 0.34, "#76513a");
-      foot.position.set(footX, 0.06, -1.82);
+      foot.position.set(footX, 0.06, -2.72);
       world.add(foot);
     }
     // Raised side ventilation gives the oven a finished, mechanical 3D profile.
@@ -1095,6 +1198,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     const fallbackOvenParts: THREE.Object3D[] = [
       ovenBase, ovenTrim, ovenDoorHinge, ovenWindow, handle, ovenSideDetails, ovenFlame, ovenLight, rotaryRack, ...ovenFlames,
     ];
+    // Move every oven component together, keeping the door, controls and rotating rack aligned.
+    fallbackOvenParts.forEach((part) => { part.position.z -= 0.9; });
     const mintOvenUrl = import.meta.env.VITE_BAKERY_OVEN_GLB_URL;
     if (mintOvenUrl) {
       void loadMintOven(mintOvenUrl).then((runtime) => {
@@ -1102,7 +1207,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           runtime.dispose();
           return;
         }
-        runtime.group.position.set(-3.65, 0, -1.85);
+        runtime.group.position.set(-3.65, 0, -2.75);
         world.add(runtime.group);
         fallbackOvenParts.forEach((part) => { part.visible = false; });
         mintOvenRuntime = runtime;
@@ -1113,7 +1218,7 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Dough preparation island: mixing bowl, dough portions and a rolling pin.
     const prepIsland = new THREE.Group();
-    prepIsland.position.set(-1.25, 0, -1.05);
+    prepIsland.position.set(-1.25, 0, -2.55);
     const prepTop = roundedBox(1.65, 0.16, 1.0, "#f4d59d");
     prepTop.position.y = 1.02; prepIsland.add(prepTop);
     const prepBody = roundedBox(1.48, 0.9, 0.86, "#4a9c91");
@@ -1192,7 +1297,9 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Oven-side bread rack with visible warm baked loaves.
     const coolingRack = new THREE.Group();
-    coolingRack.position.set(-4.75, 0, 1.0);
+    // Move the bread rack toward the bakery doorway frame (left/wall side),
+    // advancing it slightly toward the customer-facing aisle while keeping clear of the wall, doorway and oven.
+    coolingRack.position.set(-5.33, 0, -0.27);
     const coolingRackMetal = new THREE.MeshStandardMaterial({ color: "#647d82", metalness: 0.62, roughness: 0.34 });
     const rackTrim = new THREE.MeshStandardMaterial({ color: "#d6ad68", metalness: 0.55, roughness: 0.38 });
     // Solid tubular uprights and rails replace the old wireframe placeholder.
@@ -1367,7 +1474,8 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     // Original baker mascot, built from simple 3D forms and animated while the oven works.
     const baker = new THREE.Group();
-    baker.position.set(3.45, 0, 1.45);
+    // Start beside the preparation island; the animation owns all later positions.
+    baker.position.set(-1.25, 0, -1.75);
     world.add(baker);
     const uniform = new THREE.MeshStandardMaterial({ color: "#fffaf0", roughness: 0.88 });
     const apron = new THREE.MeshStandardMaterial({ color: "#694331", roughness: 0.84 });
@@ -1662,146 +1770,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         baker.add(rollingPinProp);
       }
     );
-
-    // A friendly customer waits by the counter; subtle idle motion makes the shop feel inhabited; subtle idle motion makes the shop feel inhabited.
-    const customer = new THREE.Group();
-    customer.position.set(-4.45, 0, 1.25);
-    customer.rotation.y = -0.2;
-    replaceGroupWithCharacterAsset(
-      customer,
-      "https://cdn.mint.gg/owned-artifacts/d22de429aaa7eb80047e714af87a6d0c5a9216f7ec32571c8f1629e92c9c6865",
-      1.78,
-      () => sceneDisposed
-    );
-    world.add(customer);
-    const customerCoat = new THREE.MeshStandardMaterial({ color: "#397fce", roughness: 0.72 });
-    const customerSkin = new THREE.MeshStandardMaterial({ color: "#c98761", roughness: 0.82 });
-    const customerHair = new THREE.MeshStandardMaterial({ color: "#4b3028", roughness: 0.9 });
-    // A continuous shaped jacket silhouette gives the customer the same
-    // rounded, connected anatomy as the upgraded staff characters.
-    const customerTorsoProfile = [
-      new THREE.Vector2(0.18, 0),
-      new THREE.Vector2(0.245, 0.08),
-      new THREE.Vector2(0.295, 0.22),
-      new THREE.Vector2(0.31, 0.42),
-      new THREE.Vector2(0.285, 0.62),
-      new THREE.Vector2(0.32, 0.82),
-      new THREE.Vector2(0.365, 1.0),
-      new THREE.Vector2(0.335, 1.09),
-      new THREE.Vector2(0.22, 1.16),
-      new THREE.Vector2(0.14, 1.18),
-    ];
-    const customerTorsoGeometry = new THREE.LatheGeometry(customerTorsoProfile, 36);
-    customerTorsoGeometry.computeVertexNormals();
-    const customerBody = new THREE.Mesh(customerTorsoGeometry, customerCoat);
-    customerBody.scale.set(0.9, 1, 0.82);
-    customerBody.position.set(0, 0.47, 0);
-    customer.add(customerBody);
-    const customerCollar = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.16, 4), new THREE.MeshStandardMaterial({ color: "#e8edf5", roughness: 0.78 }));
-    customerCollar.rotation.y = Math.PI / 4; customerCollar.position.set(0, 1.22, 0.17); customer.add(customerCollar);
-    const customerPocket = roundedBox(0.15, 0.17, 0.035, "#2b68ae", 0.025);
-    customerPocket.position.set(0.13, 0.99, 0.225); customer.add(customerPocket);
-    const customerPocketFlap = roundedBox(0.17, 0.055, 0.025, "#e8edf5", 0.018);
-    customerPocketFlap.position.set(0.13, 1.07, 0.245); customer.add(customerPocketFlap);
-    const jacketSeam = roundedBox(0.018, 0.54, 0.02, "#e8edf5", 0.008);
-    jacketSeam.position.set(0, 0.94, 0.245); customer.add(jacketSeam);
-    for (const side of [-1, 1]) {
-      const lapel = roundedBox(0.13, 0.22, 0.035, "#e8edf5", 0.025);
-      lapel.position.set(side * 0.09, 1.2, 0.215);
-      lapel.rotation.z = side * -0.28;
-      customer.add(lapel);
-    }
-    for (let i = 0; i < 3; i++) {
-      const button = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), new THREE.MeshStandardMaterial({ color: "#f2d18a", metalness: 0.25, roughness: 0.45 }));
-      button.position.set(0, 1.08 - i * 0.13, 0.245); customer.add(button);
-    }
-    const customerHead = new THREE.Mesh(new THREE.SphereGeometry(0.235, 18, 14), customerSkin);
-    customerHead.position.y = 1.58;
-    customer.add(customerHead);
-    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 18), customerHair);
-    hairCap.scale.set(1.02, 0.58, 1.02);
-    hairCap.position.set(0, 1.72, -0.035);
-    customer.add(hairCap);
-    // Layered curls and a soft front fringe make the customer's hairstyle dimensional.
-    for (const [x, y, z, scale] of [
-      [-0.17, 1.76, 0.115, 0.9], [-0.06, 1.81, 0.13, 0.78],
-      [0.07, 1.82, 0.13, 0.82], [0.18, 1.76, 0.105, 0.9],
-    ] as number[][]) {
-      const curl = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 12), customerHair);
-      curl.scale.set(scale, 0.72, 0.78);
-      curl.position.set(x, y, z);
-      customer.add(curl);
-    }
-    for (const side of [-1, 1]) {
-      const sideLock = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), customerHair);
-      sideLock.scale.set(0.72, 1.45, 0.7);
-      sideLock.position.set(side * 0.19, 1.59, 0.02); customer.add(sideLock);
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), customerSkin);
-      ear.scale.set(0.62, 1, 0.55); ear.position.set(side * 0.225, 1.57, 0.015); customer.add(ear);
-    }
-    const customerScarf = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.045, 8, 20), new THREE.MeshStandardMaterial({ color: "#e9c16d", roughness: 0.7 }));
-    customerScarf.position.set(0, 1.28, 0.015); customerScarf.rotation.x = Math.PI / 2; customer.add(customerScarf);
-    const customerEyeWhite = new THREE.MeshStandardMaterial({ color: "#fffaf0", roughness: 0.45 });
-    const customerPupil = new THREE.MeshStandardMaterial({ color: "#342d35", roughness: 0.45 });
-    for (const side of [-1, 1]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), customerEyeWhite);
-      eye.position.set(side * 0.085, 1.6, 0.205); customer.add(eye);
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), customerPupil);
-      pupil.position.set(side * 0.085, 1.595, 0.25); customer.add(pupil);
-      const brow = roundedBox(0.075, 0.014, 0.018, customerHair.color, 0.006);
-      brow.position.set(side * 0.085, 1.68, 0.205); customer.add(brow);
-    }
-    const customerNose = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), customerSkin);
-    customerNose.position.set(0, 1.54, 0.235); customer.add(customerNose);
-    const customerSmile = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.01, 6, 14, Math.PI), new THREE.MeshStandardMaterial({ color: "#8b514b" }));
-    customerSmile.position.set(0, 1.49, 0.218); customerSmile.rotation.z = Math.PI; customer.add(customerSmile);
-    const customerArms: THREE.Group[] = [];
-    for (const side of [-1, 1]) {
-      const arm = new THREE.Group();
-      arm.position.set(side * 0.27, 1.12, 0);
-      const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.32, 6, 10), customerCoat);
-      sleeve.position.y = -0.16;
-      arm.add(sleeve);
-      const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), customerCoat);
-      elbow.position.set(0, -0.29, 0);
-      arm.add(elbow);
-      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.06, 16), new THREE.MeshStandardMaterial({ color: "#e8edf5", roughness: 0.7 }));
-      cuff.position.y = -0.335;
-      arm.add(cuff);
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.082, 16, 12), customerSkin);
-      hand.scale.set(0.95, 0.84, 1.1);
-      hand.position.set(0, -0.38, 0.025);
-      arm.add(hand);
-      const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), customerSkin);
-      thumb.position.set(0.052, -0.37, 0.07);
-      arm.add(thumb);
-      for (let finger = 0; finger < 3; finger++) {
-        const digit = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.045, 3, 7), customerSkin);
-        digit.position.set(-0.03 + finger * 0.03, -0.435, 0.075);
-        digit.rotation.z = (finger - 1) * 0.1;
-        arm.add(digit);
-      }
-      customer.add(arm);
-      customerArms.push(arm);
-    }
-    const customerLegs: THREE.Group[] = [];
-    for (const side of [-1, 1]) {
-      const leg = new THREE.Group();
-      leg.position.set(side * 0.12, 0.62, 0);
-      const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.32, 4, 8), dark);
-      lower.position.y = -0.16;
-      leg.add(lower);
-      const shoeMat = new THREE.MeshStandardMaterial({ color: "#46342f", roughness: 0.82 });
-      const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14), shoeMat);
-      shoe.scale.set(1.22, 0.66, 1.55); shoe.position.set(0, -0.36, 0.07); leg.add(shoe);
-      const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.035, 18), new THREE.MeshStandardMaterial({ color: "#2f2929", roughness: 0.9 }));
-      sole.scale.set(1.18, 1, 1.48); sole.position.set(0, -0.425, 0.075); leg.add(sole);
-      const toe = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), new THREE.MeshStandardMaterial({ color: "#6b5145", roughness: 0.68 }));
-      toe.scale.set(1.2, 0.48, 0.72); toe.position.set(0, -0.34, 0.15); leg.add(toe);
-      customer.add(leg);
-      customerLegs.push(leg);
-    }
-
 
     // Illustrated character builder: expressive eyes, cheeks, uniforms and articulated limbs.
     const makeStaff = (coatColor: string, apronColor: string, hairColor: string, hatColor?: string, styleVariant?: number, isGuest = false) => {
@@ -2243,286 +2211,96 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     );
     world.add(cashier.group);
 
-    const server = makeStaff("#fffaf0", "#694331", "#49352b", "#fff3d7", 1);
+    // Complete male waiter model: the uniform and serving tray are part of
+    // the same GLB mesh, so no phone, separate apron or unsupported tray can float.
+    // It is distinct from the cashier and all six approved customer models.
+    const server = { group: new THREE.Group() };
     server.group.position.set(4.35, 0, 2.2);
     server.group.rotation.y = -0.42;
-    server.group.scale.setScalar(1.16);
-    replaceGroupWithCharacterAsset(
-      server.group,
-      "https://cdn.mint.gg/owned-artifacts/fdb93b332f6616afc66be989b4969a0ca5129643d62e475f2521c4990f8aea60",
-      1.82,
-      () => sceneDisposed
-    );
     world.add(server.group);
-    const tray = new THREE.Group();
-    const trayPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.045, 24), new THREE.MeshStandardMaterial({ color: "#d9e7f1", metalness: 0.25, roughness: 0.35 }));
-    tray.add(trayPlate);
-    const trayCup = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.17, 16), new THREE.MeshStandardMaterial({ color: "#fff6df" }));
-    trayCup.position.set(0.08, 0.1, 0); tray.add(trayCup);
-    // The tray is parented to the server's supporting forearm so it follows the hand,
-    // instead of hovering independently beside the character.
-    tray.position.set(0, -0.31, 0.19);
-    server.arms[0].add(tray);
-
-    // Café seating area: two larger round tables, colorful chairs and seated guests.
-    const tables: THREE.Group[] = [];
-    const chairs: THREE.Group[] = [];
-    const seatedGuests: THREE.Group[] = [];
-    for (const [tx, tz] of [[-1.45, 3.55], [2.0, 3.75]] as number[][]) {
-      const table = new THREE.Group();
-      // Sculpted tabletop with a softly rolled edge instead of a sharp cylinder.
-      const tabletopProfile = [
-        new THREE.Vector2(0, -0.08),
-        new THREE.Vector2(0.74, -0.08),
-        new THREE.Vector2(0.80, -0.065),
-        new THREE.Vector2(0.825, -0.025),
-        new THREE.Vector2(0.825, 0.035),
-        new THREE.Vector2(0.80, 0.07),
-        new THREE.Vector2(0.75, 0.08),
-        new THREE.Vector2(0, 0.08),
-      ];
-      const tabletop = new THREE.Mesh(
-        new THREE.LatheGeometry(tabletopProfile, 48),
-        new THREE.MeshStandardMaterial({ color: "#ffcf70", roughness: 0.58 })
-      );
-      tabletop.position.y = 1.0;
-      tabletop.castShadow = true;
-      tabletop.receiveShadow = true;
-      table.add(tabletop);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.035, 10, 48), new THREE.MeshStandardMaterial({ color: "#e87957", roughness: 0.52 }));
-      rim.rotation.x = Math.PI / 2; rim.position.y = 1.055; table.add(rim);
-      // One continuous turned pedestal blends the stem into a broad, stable floor base.
-      const pedestalProfile = [
-        new THREE.Vector2(0, 0.025),
-        new THREE.Vector2(0.32, 0.025),
-        new THREE.Vector2(0.405, 0.055),
-        new THREE.Vector2(0.425, 0.105),
-        new THREE.Vector2(0.405, 0.15),
-        new THREE.Vector2(0.31, 0.19),
-        new THREE.Vector2(0.17, 0.26),
-        new THREE.Vector2(0.125, 0.34),
-        new THREE.Vector2(0.125, 0.76),
-        new THREE.Vector2(0.15, 0.83),
-        new THREE.Vector2(0.19, 0.87),
-        new THREE.Vector2(0.19, 0.91),
-        new THREE.Vector2(0, 0.91),
-      ];
-      const pedestal = new THREE.Mesh(
-        new THREE.LatheGeometry(pedestalProfile, 36),
-        new THREE.MeshStandardMaterial({ color: "#8c5c47", roughness: 0.68 })
-      );
-      pedestal.castShadow = true;
-      pedestal.receiveShadow = true;
-      table.add(pedestal);
-      const pedestalCollar = new THREE.Mesh(
-        new THREE.TorusGeometry(0.145, 0.018, 8, 28),
-        new THREE.MeshStandardMaterial({ color: "#d7b875", metalness: 0.35, roughness: 0.42 })
-      );
-      pedestalCollar.rotation.x = Math.PI / 2;
-      pedestalCollar.position.y = 0.31;
-      table.add(pedestalCollar);
-      table.position.set(tx, 0, tz);
-      // Soft round rug anchors each café table and visually separates the guest area.
-      const rug = new THREE.Group();
-      const rugBase = new THREE.Mesh(
-        new THREE.CircleGeometry(1.38, 48),
-        new THREE.MeshStandardMaterial({ color: tx < 0 ? "#d9b88e" : "#b7d8ce", roughness: 0.96 })
-      );
-      rugBase.rotation.x = -Math.PI / 2;
-      rugBase.position.y = 0.012;
-      rug.add(rugBase);
-      const rugBorder = new THREE.Mesh(
-        new THREE.TorusGeometry(1.27, 0.035, 8, 48),
-        new THREE.MeshStandardMaterial({ color: tx < 0 ? "#9a6848" : "#3d8f83", roughness: 0.82 })
-      );
-      rugBorder.rotation.x = Math.PI / 2;
-      rugBorder.position.y = 0.025;
-      rug.add(rugBorder);
-      const rugCenter = new THREE.Mesh(
-        new THREE.CircleGeometry(0.34, 32),
-        new THREE.MeshStandardMaterial({ color: tx < 0 ? "#f1d6a8" : "#e8c78e", roughness: 0.94 })
-      );
-      rugCenter.rotation.x = -Math.PI / 2;
-      rugCenter.position.y = 0.018;
-      rug.add(rugCenter);
-      rug.position.set(tx, 0, tz);
-      rug.scale.set(1.08, 1, 1.08);
-      table.scale.set(1.08, 1, 1.08);
-      world.add(rug);
-      world.add(table); tables.push(table);
-      for (const side of [-1, 1]) {
-        const chair = new THREE.Group();
-        const upholstery = side < 0 ? "#68cabb" : "#ed8b70";
-        const wood = "#80543e";
-        const seat = roundedBox(0.62, 0.13, 0.58, upholstery, 0.075);
-        seat.position.y = 0.57; chair.add(seat);
-        // A softly inflated ellipsoid gives the seat a genuinely padded,
-        // rounded silhouette rather than another flat decorative slab.
-        const seatCushion = new THREE.Mesh(
-          new THREE.SphereGeometry(0.5, 32, 22),
-          new THREE.MeshStandardMaterial({ color: side < 0 ? "#9ce3d8" : "#f5b09b", roughness: 0.86 })
-        );
-        seatCushion.scale.set(0.56, 0.11, 0.50);
-        seatCushion.position.set(0, 0.665, 0.015);
-        seatCushion.castShadow = true;
-        seatCushion.receiveShadow = true;
-        chair.add(seatCushion);
-        const back = roundedBox(0.62, 0.68, 0.12, upholstery, 0.075);
-        back.position.set(0, 0.91, -0.23); chair.add(back);
-        // The backrest insert is also sculpted as a plump cushion, with a
-        // shallow profile that remains inside the wooden/upholstered frame.
-        const backInset = new THREE.Mesh(
-          new THREE.SphereGeometry(0.5, 32, 22),
-          new THREE.MeshStandardMaterial({ color: side < 0 ? "#9ce3d8" : "#f5b09b", roughness: 0.86 })
-        );
-        backInset.scale.set(0.23, 0.235, 0.055);
-        backInset.position.set(0, 0.93, -0.145);
-        backInset.castShadow = true;
-        backInset.receiveShadow = true;
-        chair.add(backInset);
-        // Raised piping follows the upholstered backrest, giving the cushion a
-        // tailored, padded silhouette instead of a flat inset panel.
-        const backPiping = new THREE.Mesh(
-          new THREE.TorusGeometry(0.205, 0.012, 8, 40),
-          new THREE.MeshStandardMaterial({ color: side < 0 ? "#d5f4e9" : "#ffe0c5", roughness: 0.58 })
-        );
-        backPiping.scale.set(1, 1.04, 1);
-        backPiping.position.set(0, 0.93, -0.088);
-        chair.add(backPiping);
-        // A double welt seam around the seat cushion adds visible depth and finish.
-        const seatWelt = new THREE.Mesh(
-          new THREE.TorusGeometry(0.245, 0.012, 8, 40),
-          new THREE.MeshStandardMaterial({ color: side < 0 ? "#d5f4e9" : "#ffe0c5", roughness: 0.62 })
-        );
-        seatWelt.rotation.x = Math.PI / 2;
-        seatWelt.scale.set(1, 0.88, 1);
-        seatWelt.position.set(0, 0.705, 0.015);
-        chair.add(seatWelt);
-        const backButton = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), new THREE.MeshStandardMaterial({ color: "#f5d58d", metalness: 0.3, roughness: 0.5 }));
-        backButton.position.set(0, 0.94, -0.082); chair.add(backButton);
-        for (const studX of [-0.235, 0.235]) {
-          const upholsteryStud = new THREE.Mesh(
-            new THREE.SphereGeometry(0.022, 12, 10),
-            new THREE.MeshStandardMaterial({ color: "#d8b36f", metalness: 0.42, roughness: 0.42 })
-          );
-          upholsteryStud.position.set(studX, 0.94, -0.082);
-          chair.add(upholsteryStud);
+    // The waiter GLB is a single combined mesh, so its tray is not a
+    // separately detectable object. Use the tray's measured position from the
+    // model's published front/top views instead of searching for a nonexistent mesh.
+    replaceGroupWithStaticCharacterAsset(
+      server.group,
+      "https://cdn.mint.gg/owned-artifacts/d98fe8786935c023af75caa9b7f37fbc277f5ce0a0089cdfe0ade312bc72c7cb",
+      2.5,
+      () => sceneDisposed,
+      (model) => {
+        // The GLB is uniformly scaled by replaceGroupWithStaticCharacterAsset.
+        // Child positions must stay in the GLB's original local units (1.91 m tall),
+        // not the already-scaled scene units. Mint's front/top views place the tray
+        // on the character's left, at approximately 1.42 m high and toward the front.
+        const trayBread = new THREE.Group();
+        trayBread.position.set(-0.24, 0.45, 0.145);
+        model.add(trayBread);
+        const loafScale = 0.15;
+        for (const [index, color] of ["#d99a50", "#e5ad63", "#c9823e"].entries()) {
+          const bread = loaf(color);
+          bread.scale.setScalar(loafScale);
+          bread.position.set((index - 1) * 0.13, 0, 0);
+          trayBread.add(bread);
         }
-        // Upholstered armrests turn the simple dining chairs into complete,
-        // supportive café seats and visually frame the seated guests.
-        for (const sideArm of [-1, 1]) {
-          const armSupport = roundedBox(0.075, 0.25, 0.075, wood, 0.028);
-          armSupport.position.set(sideArm * 0.275, 0.735, 0.015);
-          chair.add(armSupport);
-          const armPad = roundedBox(0.105, 0.085, 0.48, upholstery, 0.04);
-          armPad.position.set(sideArm * 0.285, 0.865, 0.015);
-          chair.add(armPad);
-          const armPadTop = roundedBox(0.075, 0.018, 0.39, side < 0 ? "#9ce3d8" : "#f5b09b", 0.009);
-          armPadTop.position.set(sideArm * 0.285, 0.914, 0.015);
-          chair.add(armPadTop);
-        }
-        for (const lx of [-0.22, 0.22]) for (const lz of [-0.2, 0.2]) {
-          const leg = roundedBox(0.075, 0.56, 0.075, wood, 0.025);
-          leg.position.set(lx, 0.28, lz); chair.add(leg);
-          const footCap = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.045, 12), new THREE.MeshStandardMaterial({ color: "#d2ad77", metalness: 0.32, roughness: 0.55 }));
-          footCap.position.set(lx, 0.035, lz); chair.add(footCap);
-        }
-        const frontRail = roundedBox(0.42, 0.075, 0.065, "#986b4d", 0.025);
-        frontRail.position.set(0, 0.34, 0.18); chair.add(frontRail);
-        const backRail = roundedBox(0.42, 0.075, 0.065, "#986b4d", 0.025);
-        backRail.position.set(0, 0.34, -0.18); chair.add(backRail);
-        chair.position.set(tx + side * 1.28, 0, tz + 0.1);
-        // Turn each chair inward toward its own table; the backrest faces away from it.
-        chair.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
-        chair.scale.set(1.06, 1, 1.06);
-        world.add(chair); chairs.push(chair);
-        const guest = makeStaff(side < 0 ? "#8d82d7" : "#f08d70", "#f2c86b", side < 0 ? "#4c3441" : "#49352b", undefined, side < 0 ? 1 : 2, true);
-        // Align the seated pelvis with the cushion top; the torso base now rests on the seat
-        // instead of hovering above it or sinking through the chair.
-        // Keep the complete character rig aligned as one body. The former per-piece
-        // vertical offset separated facial, shoulder and torso details from their anatomy.
-        // This height places the torso base directly on the upholstered seat cushion.
-        guest.group.position.set(tx + side * 1.28, 0.23, tz + 0.1);
-        guest.group.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
-        guest.group.scale.setScalar(0.88);
-        // Bend both legs forward from the hips so guests read as seated, not standing through chairs.
-        // Fold the thighs forward and bend the shins down so knees and shoes sit naturally in front of the chair.
-        guest.legs.forEach((leg) => { leg.rotation.x = -0.92; });
-        guest.knees.forEach((knee) => { knee.rotation.x = 1.05; });
-        // Bring both forearms forward so each guest rests their hands naturally
-        // toward the café table instead of leaving their arms hanging at their sides.
-        guest.arms.forEach((arm, index) => {
-          arm.rotation.x = -0.72;
-          arm.rotation.z = index === 0 ? 0.1 : -0.1;
-        });
-        world.add(guest.group); seatedGuests.push(guest.group);
       }
-    }
-    // Small table details make the café area feel used and welcoming.
-    for (const [x, z] of [[-1.45, 3.55], [2.0, 3.75]] as number[][]) {
-      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.025, 24), new THREE.MeshStandardMaterial({ color: "#fff9ec" }));
-      plate.position.set(x - 0.12, 1.1, z);      world.add(plate);
-      const pastry = loaf("#d98b45"); pastry.scale.set(0.35, 0.3, 0.35); pastry.position.set(x - 0.12, 1.22, z); world.add(pastry);
-      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.16, 16), new THREE.MeshStandardMaterial({ color: "#f7f1e7" }));
-      cup.position.set(x + 0.25, 1.18, z - 0.12); world.add(cup);
-    }
-
-    // Another guest waits near the entrance; idle gestures keep the shop lively.
-    const waitingGuest = makeStaff("#83c5a4", "#e99b68", "#4b3430", undefined, 1, true);
-    waitingGuest.group.position.set(-4.55, 0, 2.7);
-    waitingGuest.group.rotation.y = 0.35;
-    waitingGuest.group.scale.setScalar(1.04);
-    // Replace the procedural placeholder with a complete stylized CC0 character model.
-    // The original rig remains visible as a fallback if the model cannot be reached.
-    replaceGroupWithCharacterAsset(
-      waitingGuest.group,
-      "https://cdn.mint.gg/owned-artifacts/1f599b54df2352202b997351e887b624b59ad53f0350a7014640c2c4baeea01d",
-      1.78,
-      () => sceneDisposed
     );
-    world.add(waitingGuest.group);
-    // A low woven welcome mat marks the entrance without narrowing the visitor path.
-    const welcomeMat = new THREE.Group();
-    welcomeMat.position.set(-4.55, 0, 3.72);
-    const matBase = roundedBox(1.32, 0.045, 1.52, "#356f68");
-    matBase.position.y = 0.025;
-    welcomeMat.add(matBase);
-    const matInset = roundedBox(1.18, 0.018, 1.38, "#d9b887");
-    matInset.position.y = 0.055;
-    welcomeMat.add(matInset);
-    for (let stripe = 0; stripe < 5; stripe++) {
-      const wovenStripe = roundedBox(0.92, 0.012, 0.055, stripe % 2 ? "#9c6848" : "#fff0d1");
-      wovenStripe.position.set(0, 0.07, -0.48 + stripe * 0.24);
-      welcomeMat.add(wovenStripe);
-    }
-    world.add(welcomeMat);
 
-    // Optional real Mixamo visitor. When no FBX URLs are configured, the existing    // procedural visitor remains untouched as a safe fallback.
-    const mixamoModelUrl = import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_MODEL_URL;
-    const mixamoWalkingUrl = import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_WALKING_URL;
-    const mixamoRunningUrl = import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_RUNNING_URL;    const configuredScale = Number(import.meta.env.VITE_BAKERY_MIXAMO_VISITOR_SCALE);
-    const mixamoScale = Number.isFinite(configuredScale) && configuredScale > 0 ? configuredScale : 0.01;
-    let mixamoVisitorReady = false;
-    const mixamoVisitor = mixamoModelUrl ? new MixamoCharacter({
-      modelUrl: mixamoModelUrl,
-      animations: {
-        ...(mixamoWalkingUrl ? { walking: mixamoWalkingUrl } : {}),
-        ...(mixamoRunningUrl ? { running: mixamoRunningUrl } : {}),
-      },
-      position: [-4.55, 0, 2.7],
-      rotationY: 0.35,
-      scale: mixamoScale,      onLoadError: (error) => console.warn("[YESMAN BAKERY] Mixamo visitor could not load; keeping procedural fallback.", error),
-      onLoadWarning: (message, error) => console.warn("[YESMAN BAKERY] Mixamo animation warning:", message, error),
-    }) : null;
-    if (mixamoVisitor) {
-      world.add(mixamoVisitor.group);
-      void mixamoVisitor.load().then(() => {
-        if (!sceneDisposed && mixamoVisitor.group.children.length > 0) {
-          mixamoVisitorReady = true;
-          waitingGuest.group.visible = false;
-        }
-      });
+    // Six individually styled standing customers: three masculine and three feminine.
+    // All are built with the same detailed character builder as the cashier/server,
+    // not reused staff GLBs. Five browse/wait; one repeatedly enters and exits.
+    // Six independent CC0 cartoon GLB customers: three masculine and three feminine.
+    // They are separate complete models, not recolors or copies of the cashier/server.
+    const queueGuests = [
+      { url: "https://cdn.mint.gg/owned-artifacts/71d740a7be459d2437069d0282e3f8637965ad3466dbc07084a6acf19dc9d05b", x: -3.35, z: 3.55, rotation: 0.06, height: 2.1716, gender: "masculine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/c19fc6c991c1c091eeff9bc6842e149bd5de66f98bf3416704a3db968c2db67b", x: -2.0, z: 3.85, rotation: -0.32, height: 2.1716, gender: "feminine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/d0cc8fdd8ce0bdfbf6e85c7dde6968111be5aae9e9f298f2e5d4015cf1b2714f", x: -0.55, z: 3.72, rotation: 0.28, height: 2.1716, gender: "masculine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/e6e340049420637ba9ba5045228f654c95afe3010f90b096b949369e260e39b5", x: 0.9, z: 3.9, rotation: -0.18, height: 2.1716, gender: "feminine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/b5bbcd5a52116663b6fc53c37137ddce69909c8a295249d815e6d8a4559e128d", x: 2.25, z: 3.62, rotation: 0.36, height: 2.1716, gender: "masculine" },
+      { url: "https://cdn.mint.gg/owned-artifacts/d22de429aaa7eb80047e714af87a6d0c5a9216f7ec32571c8f1629e92c9c6865", x: 3.25, z: 3.95, rotation: -0.08, height: 2.1716, gender: "feminine" },
+    ] as const;
+    const standingCustomers = queueGuests.map((design, i) => {
+      const group = new THREE.Group();
+      group.rotation.y = design.rotation;
+      group.position.set(design.x, 0, design.z);
+      world.add(group);
+      replaceGroupWithStaticCharacterAsset(group, design.url, design.height, () => sceneDisposed);
+      return { group };
+    });
+
+    // Full-height glass entrance door on the LEFT wall, with a brass frame and handle.
+    const entranceDoor = new THREE.Group();
+    // Hinge sits at the rear jamb; the leaf spans the complete wall opening.
+    entranceDoor.position.set(-5.82, 0, 1.05);
+    entranceDoor.rotation.y = -Math.PI / 2;
+    const doorFrameMat = new THREE.MeshStandardMaterial({ color: "#b98245", metalness: 0.52, roughness: 0.34 });
+    const doorGlassMat = new THREE.MeshPhysicalMaterial({
+      color: "#d9f2ef", transparent: true, opacity: 0.28, roughness: 0.08,
+      metalness: 0.02, transmission: 0.35, thickness: 0.025, side: THREE.DoubleSide
+    });
+    const doorPanel = new THREE.Group();
+    const glassPanel = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.72, 0.055), doorGlassMat);
+    glassPanel.position.set(0.9, 1.36, 0);
+    doorPanel.add(glassPanel);
+    for (const x of [0.035, 1.765]) {
+      const stile = roundedBox(0.075, 2.8, 0.09, "#b98245", 0.018);
+      stile.position.set(x, 1.4, 0.015); doorPanel.add(stile);
     }
+    for (const y of [0.055, 2.745]) {
+      const rail = roundedBox(1.8, 0.075, 0.09, "#b98245", 0.018);
+      rail.position.set(0.9, y, 0.015); doorPanel.add(rail);
+    }
+    const doorHandle = new THREE.Mesh(new THREE.SphereGeometry(0.065, 14, 12), doorFrameMat);
+    doorHandle.position.set(1.58, 1.3, 0.09); doorPanel.add(doorHandle);
+    entranceDoor.add(doorPanel);
+    const fixedDoorFrame = new THREE.Group();
+    for (const x of [0, 1.8]) {
+      const jamb = roundedBox(0.12, 2.94, 0.18, "#8d5b3b", 0.025);
+      jamb.position.set(x, 1.47, 0); fixedDoorFrame.add(jamb);
+    }
+    const lintel = roundedBox(1.92, 0.16, 0.2, "#8d5b3b", 0.025);
+    lintel.position.set(0.9, 2.94, 0); fixedDoorFrame.add(lintel);
+    entranceDoor.add(fixedDoorFrame);
+    world.add(entranceDoor);
+
     // Decorative pastry jars and small warm details on the counter.
     for (let i = 0; i < 3; i++) {
       const jar = new THREE.Mesh(
@@ -2565,15 +2343,23 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
     let saleUntil = -100;
     const activePointers = new Map<number, { x: number; y: number }>();
     let lastPinchDistance = 0;
+    let lastPinchCenter = { x: 0, y: 0 };
     const getPinchDistance = () => {
       const points = Array.from(activePointers.values());
       if (points.length < 2) return 0;
       return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
     };
+    const getPinchCenter = () => {
+      const points = Array.from(activePointers.values());
+      return points.length < 2 ? { x: 0, y: 0 } : {
+        x: (points[0].x + points[1].x) / 2,
+        y: (points[0].y + points[1].y) / 2,
+      };
+    };
     const onPointerDown = (event: PointerEvent) => {
       activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       try { renderer.domElement.setPointerCapture(event.pointerId); } catch { /* Pointer capture may be unavailable in embedded browsers. */ }
-      if (activePointers.size === 2) lastPinchDistance = getPinchDistance();
+      if (activePointers.size === 2) { lastPinchDistance = getPinchDistance(); lastPinchCenter = getPinchCenter(); }
     };
     const onPointerMove = (event: PointerEvent) => {
       const previous = activePointers.get(event.pointerId);
@@ -2583,29 +2369,49 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (activePointers.size >= 2) {
         const nextDistance = getPinchDistance();
-        if (lastPinchDistance > 0 && nextDistance > 0) {
-          const camera = cameraRef.current;
-          if (camera) {
+        const nextCenter = getPinchCenter();
+        const camera = cameraRef.current;
+        if (camera) {
+          if (lastPinchDistance > 0 && nextDistance > 0) {
             camera.zoom = THREE.MathUtils.clamp(camera.zoom * (nextDistance / lastPinchDistance), 0.75, 3.2);
             camera.updateProjectionMatrix();
           }
+          // Two-finger movement pans the view while the pinch distance controls zoom.
+          const centerDx = nextCenter.x - lastPinchCenter.x;
+          const centerDy = nextCenter.y - lastPinchCenter.y;
+          const forward = cameraTarget.clone().sub(camera.position).normalize();
+          const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize();
+          const up = new THREE.Vector3().crossVectors(right, forward).normalize();
+          const panScale = camera.position.distanceTo(cameraTarget) * 0.0018;
+          const pan = right.multiplyScalar(-centerDx * panScale).add(up.multiplyScalar(centerDy * panScale));
+          camera.position.add(pan);
+          cameraTarget.add(pan);
+          camera.lookAt(cameraTarget);
         }
         lastPinchDistance = nextDistance;
+        lastPinchCenter = nextCenter;
         return;
       }
-      // One-finger / mouse dragging pans the camera instead of rotating the diorama.
       const camera = cameraRef.current;
       if (camera) {
-        const direction = new THREE.Vector3();
-        camera.getWorldDirection(direction);
-        const right = new THREE.Vector3().crossVectors(direction, new THREE.Vector3(0, 1, 0)).normalize();
-        const forward = direction.clone();
-        forward.y = 0;
-        forward.normalize();
-        const scale = camera.position.distanceTo(cameraTarget) / Math.max(1, container.clientHeight) * 1.25;
-        const shift = right.multiplyScalar(-dx * scale).add(forward.multiplyScalar(dy * scale));
-        camera.position.add(shift);
-        cameraTarget.add(shift);
+        // Mouse right-button / middle-button drag pans freely in the scene.
+        if ((event.buttons & 2) === 2 || (event.buttons & 4) === 4) {
+          const forward = cameraTarget.clone().sub(camera.position).normalize();
+          const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize();
+          const up = new THREE.Vector3().crossVectors(right, forward).normalize();
+          const distance = camera.position.distanceTo(cameraTarget);
+          const panScale = distance * 0.0018;
+          const pan = right.multiplyScalar(-dx * panScale).add(up.multiplyScalar(dy * panScale));
+          camera.position.add(pan);
+          cameraTarget.add(pan);
+        } else {
+          // Single finger / left mouse rotates freely around both axes.
+          const offset = camera.position.clone().sub(cameraTarget);
+          const spherical = new THREE.Spherical().setFromVector3(offset);
+          spherical.theta -= dx * 0.006;
+          spherical.phi = THREE.MathUtils.clamp(spherical.phi - dy * 0.006, 0.035, Math.PI - 0.035);
+          camera.position.copy(cameraTarget).add(new THREE.Vector3().setFromSpherical(spherical));
+        }
         camera.lookAt(cameraTarget);
       }
     };
@@ -2613,8 +2419,10 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       activePointers.delete(event.pointerId);
       try { if (renderer.domElement.hasPointerCapture(event.pointerId)) renderer.domElement.releasePointerCapture(event.pointerId); } catch { /* Ignore unsupported pointer capture. */ }
       lastPinchDistance = activePointers.size === 2 ? getPinchDistance() : 0;
+      lastPinchCenter = activePointers.size === 2 ? getPinchCenter() : { x: 0, y: 0 };
     };
     renderer.domElement.style.touchAction = "none";
+    renderer.domElement.addEventListener("contextmenu", (event) => event.preventDefault());
     container.addEventListener("pointerdown", onPointerDown);
     container.addEventListener("pointermove", onPointerMove);
     container.addEventListener("pointerup", onPointerUp);
@@ -2643,7 +2451,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
       frame = window.requestAnimationFrame(animate);
       const deltaSeconds = clock.getDelta();
       const t = clock.elapsedTime;
-      if (!reducedMotion) mixamoVisitor?.update(deltaSeconds);
       const liveActivity = activity.current;
       if (previousBaking && !liveActivity.isBaking) ovenOpenUntil = t + 2.8;
       previousBaking = liveActivity.isBaking;
@@ -2677,14 +2484,76 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         });
         arms[0].rotation.z = Math.sin(t * (active.isBaking ? 4.5 : 1.4)) * (active.isBaking ? 0.48 : 0.12) - 0.18;
         arms[1].rotation.z = -Math.sin(t * (active.isBaking ? 4.5 : 1.4) + 1) * (active.isBaking ? 0.42 : 0.1) + 0.18;
-        baker.position.y = Math.sin(t * 2.1) * 0.025;
+        // One-minute circuit in the requested order: preparation table -> oven ->
+        // bread rack beside the entrance -> back to the preparation table.
+        const bakerCycle = t % 60;
+        // The oven occupies roughly x=-4.68..-2.62 and z=-3.53..-1.98.
+        // Stop in its open front aisle, never inside its footprint.
+        const bakerOven = { x: -3.65, z: -1.18 };
+        // The preparation island ends at z=-2.05; this stop stays in its clear front aisle.
+        const bakerWorktable = { x: -1.25, z: -1.75 };
+        // Stand to the right of the shifted rack, outside its x=-5.51..-4.59 footprint.
+        const bakerBreadRack = { x: -4.05, z: -0.42 };
+        const bakerRoute = (points: { x: number; z: number }[], start: number, end: number) => {
+          const progress = THREE.MathUtils.clamp((bakerCycle - start) / (end - start), 0, 0.999999);
+          const scaled = progress * (points.length - 1);
+          const segment = Math.floor(scaled);
+          const local = THREE.MathUtils.smoothstep(scaled - segment, 0, 1);
+          const from = points[segment];
+          const to = points[segment + 1];
+          return { x: THREE.MathUtils.lerp(from.x, to.x, local), z: THREE.MathUtils.lerp(from.z, to.z, local) };
+        };
+        const bakerFace = (from: { x: number; z: number }, to: { x: number; z: number }) =>
+          Math.atan2(to.x - from.x, to.z - from.z);
+        let bakerPoint = bakerWorktable;
+        let bakerWalking = false;
+        const bakerOvenFacing = bakerFace(bakerOven, { x: -3.65, z: -2.75 });
+        const bakerWorktableFacing = bakerFace(bakerWorktable, { x: -1.25, z: -2.55 });
+        const bakerRackFacing = bakerFace(bakerBreadRack, { x: -5.33, z: -0.27 });
+        let bakerFacing = bakerWorktableFacing;
+        if (bakerCycle < 2) {
+          // Starts at the worktable before heading to the oven.
+          bakerPoint = bakerWorktable;
+          bakerFacing = bakerWorktableFacing;
+        } else if (bakerCycle < 20) {
+          // Stay in the open aisle in front of the island and oven; do not cut
+          // diagonally through either piece of furniture.
+          bakerPoint = bakerRoute([bakerWorktable, { x: -1.25, z: -1.18 }, { x: -3.65, z: -1.18 }, bakerOven], 2, 20);
+          bakerWalking = true;
+          bakerFacing = bakerFace(bakerWorktable, bakerOven);
+        } else if (bakerCycle < 22) {
+          bakerPoint = bakerOven;
+          bakerFacing = bakerOvenFacing;
+        } else if (bakerCycle < 42) {
+          // Move across the clear aisle in front of the oven, then approach
+          // the rack from its open right-hand side without crossing its footprint.
+          bakerPoint = bakerRoute([bakerOven, { x: -4.05, z: -0.38 }, bakerBreadRack], 22, 42);
+          bakerWalking = true;
+          bakerFacing = bakerFace(bakerOven, bakerBreadRack);
+        } else if (bakerCycle < 44) {
+          bakerPoint = bakerBreadRack;
+          bakerFacing = bakerRackFacing;
+        } else {
+          // Return to the worktable so the same order repeats every minute.
+          // Return through the oven's front aisle, then approach the worktable
+          // from its clear front edge.
+          bakerPoint = bakerRoute([bakerBreadRack, { x: -4.05, z: -0.53 }, { x: -2.0, z: -1.18 }, bakerWorktable], 44, 60);
+          bakerWalking = true;
+          bakerFacing = bakerFace(bakerBreadRack, bakerWorktable);
+        }
+        baker.position.set(bakerPoint.x, bakerWalking ? Math.abs(Math.sin(t * 8)) * 0.045 : Math.sin(t * 2.1) * 0.018, bakerPoint.z);
+        baker.rotation.y = bakerFacing;
+        if (bakerWalking) {
+          legs[0].rotation.x = Math.sin(t * 8) * 0.42;
+          legs[1].rotation.x = -legs[0].rotation.x;
+          arms[0].rotation.z = Math.sin(t * 8 + Math.PI) * 0.22 - 0.18;
+          arms[1].rotation.z = -Math.sin(t * 8) * 0.22 + 0.18;
+        }
         // The prep island and rolling pin remain physically planted on the worktop.
-        // Only the baker's arms animate; tools move only during an explicit rolling action.
         dough.scale.x = 1.25 + Math.sin(t * 1.8) * 0.06;
         // Dough rests on the worktop; it no longer bobs above the surface between actions.
         legs[0].rotation.x = Math.sin(t * (active.isBaking ? 5.2 : 1.5)) * (active.isBaking ? 0.18 : 0.035);
         legs[1].rotation.x = -legs[0].rotation.x;
-        customer.position.y = Math.sin(t * 1.45 + 1.2) * 0.018;
 
 
         const serving = t < saleUntil;
@@ -2699,15 +2568,45 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
         cashier.arms[0].rotation.z = serving ? Math.sin((t - saleStartedAt) * 12) * 0.52 - 0.48 : Math.sin(t * 1.7) * 0.22 - 0.15;
         cashier.arms[1].rotation.z = serving ? -0.52 : -Math.sin(t * 1.5 + 0.7) * 0.2 + 0.12;
         cashier.group.position.y = Math.sin(t * 1.6) * 0.018;
-        customerArms[0].rotation.z = serving ? -0.42 : Math.sin(t * 1.1) * 0.07 - 0.12;
-        customerArms[1].rotation.z = serving ? 0.42 : Math.sin(t * 0.9 + 1.5) * 0.06 + 0.1;
-        customer.rotation.y = serving ? 0.16 : -0.2 + Math.sin(t * 0.65) * 0.035;
-        server.arms[0].rotation.z = serving ? -0.62 : Math.sin(t * 2.2) * 0.32 - 0.28;
-        server.arms[1].rotation.z = serving ? 0.24 : -Math.sin(t * 1.9 + 1) * 0.24 + 0.1;
-        server.group.position.x = serving ? 3.0 + Math.sin((t - saleStartedAt) * 2.2) * 0.12 : 4.35 + Math.sin(t * 0.42) * 0.22;
-        server.group.position.z = serving ? 2.85 : 2.2 + Math.sin(t * 0.65) * 0.34;
-        server.group.rotation.y = serving ? -0.1 : -0.42 + Math.sin(t * 0.5) * 0.16;
-        // Tray motion comes only from the server's arm, keeping it supported by the hand.
+        // The replacement waiter is a static GLB pose; keep the flat bread tray steady.
+        server.group.position.y = Math.sin(t * 1.6) * 0.012;
+        // The waiter starts beside (not inside) the pastry cabinet, follows the
+        // outer right aisle, then turns toward the queue through an open approach.
+        const waiterCycle = t % 28;
+        const waiterCabinet = { x: 5.95, z: -1.65 };
+        const waiterAisleEnd = { x: 5.95, z: 2.55 };
+        const waiterQueue = { x: 4.55, z: 2.9 };
+        const waiterRoute = (points: { x: number; z: number }[], start: number, end: number) => {
+          const progress = THREE.MathUtils.clamp((waiterCycle - start) / (end - start), 0, 0.999999);
+          const scaled = progress * (points.length - 1);
+          const segment = Math.floor(scaled);
+          const local = THREE.MathUtils.smoothstep(scaled - segment, 0, 1);
+          const from = points[segment];
+          const to = points[segment + 1];
+          return { x: THREE.MathUtils.lerp(from.x, to.x, local), z: THREE.MathUtils.lerp(from.z, to.z, local) };
+        };
+        let waiterPoint = waiterCabinet;
+        let waiterFacing = Math.PI;
+        if (waiterCycle < 2) {
+          waiterPoint = waiterCabinet;
+          waiterFacing = Math.PI;
+        } else if (waiterCycle < 10) {
+          waiterPoint = waiterRoute([waiterCabinet, waiterAisleEnd], 2, 10);
+          waiterFacing = 0;
+        } else if (waiterCycle < 12) {
+          waiterPoint = waiterRoute([waiterAisleEnd, waiterQueue], 10, 12);
+          waiterFacing = -0.2;
+        } else if (waiterCycle < 16) {
+          waiterPoint = waiterQueue;
+          waiterFacing = -0.2;
+        } else {
+          waiterPoint = waiterRoute([waiterQueue, waiterAisleEnd, waiterCabinet], 16, 26);
+          waiterFacing = Math.PI;
+        }
+        const waiterWalking = (waiterCycle >= 2 && waiterCycle < 12) || waiterCycle >= 16;
+        server.group.position.set(waiterPoint.x, waiterWalking ? Math.abs(Math.sin(t * 8)) * 0.035 : Math.sin(t * 1.4) * 0.015, waiterPoint.z);
+        server.group.rotation.y = waiterFacing + (waiterWalking ? Math.sin(t * 5) * 0.025 : 0);
+        // The waiter mesh includes its tray, so the whole assembly moves together.
         pendantLights.forEach((pendant, i) => {
           pendant.rotation.z = Math.sin(t * 0.7 + i * 1.4) * 0.018;
           pendant.rotation.x = Math.cos(t * 0.6 + i) * 0.012;
@@ -2722,39 +2621,105 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
           leaf.rotation.z = Math.sin(t * 0.8 + i * 0.7) * 0.035;
           leaf.rotation.x = Math.cos(t * 0.65 + i * 0.55) * 0.025;
         });
-        // Seated guests stay anchored to their chairs; no root bobbing that lifts them off the seat.
-        seatedGuests.forEach((guest, i) => {
-          guest.rotation.y = i % 2 === 0 ? Math.PI / 2 : -Math.PI / 2;
-        });
-        // A recurring customer walks into the bakery, waits, then leaves.
-        const visitorCycle = t % 22;
-        const entering = visitorCycle < 3.2;
-        const waiting = visitorCycle >= 3.2 && visitorCycle < 15.5;
-        const leaving = visitorCycle >= 15.5 && visitorCycle < 18.7;
-        const walkIn = THREE.MathUtils.clamp(visitorCycle / 3.2, 0, 1);
-        const walkOut = THREE.MathUtils.clamp((visitorCycle - 15.5) / 3.2, 0, 1);
-        const visitorWalking = entering || leaving;
-        waitingGuest.group.visible = visitorCycle < 18.7 && !mixamoVisitorReady;
-        if (mixamoVisitor && mixamoVisitorReady) {
-          mixamoVisitor.group.visible = visitorCycle < 18.7;
-          mixamoVisitor.group.position.x = entering ? -5.8 + walkIn * 1.25 : leaving ? -4.55 - walkOut * 1.25 : -4.55;
-          mixamoVisitor.group.position.y = waiting ? Math.sin(t * 1.6) * 0.018 : 0;
-          mixamoVisitor.group.rotation.y = waiting ? 0.35 + Math.sin(t * 0.7) * 0.08 : 0.35;
-          const motion = visitorWalking
-            ? ((entering && visitorCycle < 1.1) || (leaving && visitorCycle > 17.6) ? "running" : "walking")
-            : "talking";
-          mixamoVisitor.setMotion(motion);
-        }
-        waitingGuest.group.position.x = entering ? -5.8 + walkIn * 1.25 : leaving ? -4.55 - walkOut * 1.25 : -4.55;
-        waitingGuest.group.position.y = waiting ? Math.sin(t * 1.6) * 0.018 : 0;
-        waitingGuest.legs.forEach((leg, i) => { leg.rotation.x = visitorWalking ? Math.sin(t * 9 + i * Math.PI) * 0.48 : 0; });
-        waitingGuest.arms[0].rotation.z = visitorWalking ? Math.sin(t * 9) * 0.22 - 0.1 : Math.sin(t * 1.1) * 0.12 - 0.1;
-        waitingGuest.arms[1].rotation.z = visitorWalking ? -Math.sin(t * 9) * 0.22 + 0.1 : Math.sin(t * 1.3 + 1) * 0.1 + 0.1;
-        if (waiting) waitingGuest.group.rotation.y = 0.35 + Math.sin(t * 0.7) * 0.08;
-        // Café tables remain fixed so chair alignment and tabletop props never drift.
+        // One customer at a time steps two paces clear of the queue, visits the counter,
+        // then exits and re-enters through the actual glass opening before returning to line.
+        const customerTurnInterval = 20;
+        const customerTurnDuration = 18;
+        const queueLaneZ = 2.65;
+        const serviceX = 0.45;
+        // The customer stops on the public side of the showcase, with a clear gap
+        // between the character and the glass; the cashier is directly behind it.
+        const serviceZ = 2.25;
+        const doorwayInsideX = -5.0;
+        const doorwayOutsideX = -6.75;
+        let doorOpenAmount = 0;
 
-        customerLegs[0].rotation.x = Math.sin(t * 1.8) * 0.025;
-        customerLegs[1].rotation.x = -customerLegs[0].rotation.x;
+        standingCustomers.forEach((customer, i) => {
+          const home = queueGuests[i];
+          const cycleLength = customerTurnInterval * standingCustomers.length;
+          const turnTime = t - 3 - i * customerTurnInterval;
+          const turnPhase = ((turnTime % cycleLength) + cycleLength) % cycleLength;
+          const activeTurn = turnPhase < customerTurnDuration;
+          const group = customer.group;
+          let x: number = home.x;
+          let z: number = home.z;
+          let facing: number = home.rotation;
+
+          const move = (from: number, to: number, startAt: number, endAt: number) =>
+            THREE.MathUtils.lerp(from, to, THREE.MathUtils.smoothstep(turnPhase, startAt, endAt));
+          const faceToward = (fromX: number, fromZ: number, toX: number, toZ: number) =>
+            Math.atan2(toX - fromX, toZ - fromZ);
+
+          if (activeTurn) {
+            if (turnPhase < 1.4) {
+              // Step out of the queue toward the open aisle.
+              x = home.x;
+              z = move(home.z, queueLaneZ, 0, 1.4);
+              facing = Math.PI;
+            } else if (turnPhase < 4.4) {
+              // Walk along the clear aisle without passing between waiting guests.
+              x = move(home.x, serviceX, 1.4, 4.4);
+              z = queueLaneZ;
+              facing = faceToward(home.x, queueLaneZ, serviceX, queueLaneZ);
+            } else if (turnPhase < 5.8) {
+              // Approach the front of the showcase, stopping before its glass.
+              x = serviceX;
+              z = move(queueLaneZ, serviceZ, 4.4, 5.8);
+              facing = Math.PI;
+            } else if (turnPhase < 7.2) {
+              // Wait at the showcase, facing the cashier across the display.
+              x = serviceX;
+              z = serviceZ;
+              facing = Math.PI;
+            } else if (turnPhase < 8.4) {
+              // Step back into the aisle before turning toward the entrance.
+              x = serviceX;
+              z = move(serviceZ, queueLaneZ, 7.2, 8.4);
+              facing = 0;
+            } else if (turnPhase < 11.4) {
+              // Walk toward the doorway while looking in its direction.
+              x = move(serviceX, doorwayInsideX, 8.4, 11.4);
+              z = queueLaneZ;
+              facing = -Math.PI / 2;
+            } else if (turnPhase < 12.0) {
+              // Align with the actual open doorway before crossing its glass opening.
+              x = doorwayInsideX;
+              z = move(queueLaneZ, 1.95, 11.4, 12.0);
+              facing = Math.PI;
+            } else if (turnPhase < 13.5) {
+              x = move(doorwayInsideX, doorwayOutsideX, 12.0, 13.5);
+              z = 1.95;
+              facing = -Math.PI / 2;
+              doorOpenAmount = Math.max(doorOpenAmount, Math.sin(THREE.MathUtils.smoothstep(turnPhase, 12.0, 13.5) * Math.PI));
+            } else if (turnPhase < 14.0) {
+              x = doorwayOutsideX;
+              z = 1.95;
+              facing = -Math.PI / 2;
+            } else if (turnPhase < 15.5) {
+              // Re-enter through the same opening, now facing into the bakery/front.
+              x = move(doorwayOutsideX, doorwayInsideX, 14.0, 15.5);
+              z = 1.95;
+              facing = Math.PI / 2;
+              doorOpenAmount = Math.max(doorOpenAmount, Math.sin(THREE.MathUtils.smoothstep(turnPhase, 14.0, 15.5) * Math.PI));
+            } else if (turnPhase < 17.2) {
+              // Return along the clear aisle to the customer's original place.
+              x = move(doorwayInsideX, home.x, 15.5, 17.2);
+              z = queueLaneZ;
+              facing = Math.PI / 2;
+            } else {
+              x = home.x;
+              z = move(queueLaneZ, home.z, 17.2, customerTurnDuration);
+              facing = 0;
+            }
+          }
+
+          const walking = activeTurn && (turnPhase < 5.8 || (turnPhase >= 7.2 && turnPhase < 13.5) || (turnPhase >= 14.0));
+          const stepBob = walking ? Math.abs(Math.sin(t * 9 + i)) * 0.055 : Math.sin(t * 1.25 + i) * 0.012;
+          group.position.set(x, stepBob, z);
+          group.rotation.y = facing + (walking ? Math.sin(t * 5.5 + i) * 0.025 : Math.sin(t * 0.55 + i * 0.9) * 0.018);
+          group.rotation.z = walking ? Math.sin(t * 9 + i) * 0.012 : 0;
+        });
+        doorPanel.rotation.y = -doorOpenAmount * 0.92;
         steam.forEach((puff, i) => {
           const material = puff.material as THREE.MeshBasicMaterial;
           material.opacity = active.hasFreshBread ? 0.34 + (Math.sin(t * 2.5 + i) + 1) * 0.12 : 0;
@@ -2780,7 +2745,6 @@ export default function BakeryScene({ isBaking = false, hasFreshBread = false, d
 
     return () => {
       sceneDisposed = true;
-      mixamoVisitor?.dispose();
       mintOvenRuntime?.dispose();
       window.cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibilityChange);

@@ -10,6 +10,9 @@ on:
     paths:
       - "supabase/**"
       - "scripts/test-concurrent-economy.sh"
+      - "scripts/test-marketplace-reconciliation.sh"
+      - "scripts/test-rate-limit-concurrency.sh"
+      - "scripts/measure-rate-limit-latency.sh"
       - ".github/workflows/supabase-database-tests.yml"
   workflow_dispatch:
 
@@ -33,8 +36,14 @@ jobs:
         with:
           node-version: 24
 
+      - name: Install Node dependencies for shared tests
+        run: npm install
+
       - name: Run Telegram initData validation tests
-        run: node --test supabase/functions/_shared/cors.test.js supabase/functions/_shared/request-origin.test.js supabase/functions/_shared/telegram-init-data.test.js supabase/functions/_shared/player-session.test.js supabase/functions/_shared/rate-limit.test.js supabase/functions/_shared/request-body.test.js supabase/functions/player-session/handler.test.js supabase/functions/update-player-profile/handler.test.js supabase/functions/enqueue-production/handler.test.js supabase/functions/get-bakery-state/handler.test.js supabase/functions/fulfill-order/handler.test.js supabase/functions/buy-flour/handler.test.js supabase/functions/logout-player/handler.test.js
+        run: node --test supabase/functions/_shared/ton-proof-crypto.test.js supabase/functions/_shared/ton-wallet-state-init.test.js supabase/functions/_shared/cors.test.js supabase/functions/_shared/request-origin.test.js supabase/functions/_shared/telegram-init-data.test.js supabase/functions/_shared/player-session.test.js supabase/functions/_shared/rate-limit.test.js supabase/functions/_shared/request-body.test.js supabase/functions/player-session/handler.test.js supabase/functions/update-player-profile/handler.test.js supabase/functions/enqueue-production/handler.test.js supabase/functions/get-bakery-state/handler.test.js supabase/functions/fulfill-order/handler.test.js supabase/functions/buy-flour/handler.test.js supabase/functions/marketplace/handler.test.js supabase/functions/logout-player/handler.test.js
+
+      - name: Build Telegram game frontend
+        run: npm run build
 
       - name: Set up Deno for Edge Function type checks
         uses: denoland/setup-deno@v2
@@ -42,7 +51,7 @@ jobs:
           deno-version: v2.x
 
       - name: Type-check Edge Functions
-        run: deno check --node-modules-dir=auto supabase/functions/player-session/index.ts supabase/functions/update-player-profile/index.ts supabase/functions/enqueue-production/index.ts supabase/functions/get-bakery-state/index.ts supabase/functions/fulfill-order/index.ts supabase/functions/buy-flour/index.ts supabase/functions/logout-player/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/player-session/index.ts supabase/functions/update-player-profile/index.ts supabase/functions/enqueue-production/index.ts supabase/functions/get-bakery-state/index.ts supabase/functions/fulfill-order/index.ts supabase/functions/buy-flour/index.ts supabase/functions/marketplace/index.ts supabase/functions/logout-player/index.ts supabase/functions/_shared/ton-wallet-state-init.js
 
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v3
@@ -68,5 +77,14 @@ jobs:
           eval "$(supabase status -o env)"
           echo "DB_URL=$DB_URL" >> "$GITHUB_ENV"
 
+      - name: Validate reconciliation diagnostic with consistent and inconsistent synthetic fixtures
+        run: bash scripts/test-marketplace-reconciliation.sh
+
       - name: Run concurrent economy integration checks
         run: bash scripts/test-concurrent-economy.sh
+
+      - name: Run concurrent rate-limit integration checks
+        run: bash scripts/test-rate-limit-concurrency.sh
+
+      - name: Measure bounded rate-limit latency on local database
+        run: bash scripts/measure-rate-limit-latency.sh

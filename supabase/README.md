@@ -58,7 +58,7 @@ The bot token and service-role key must only exist in the Supabase project secre
 - The browser stores the session token only in module memory; it is not written to localStorage, sessionStorage, or URLs.
 - Rate limits are per verified player. IP/global controls and load testing remain follow-up work.
 - `cleanup_security_retention()` is a service-role-only, bounded cleanup operation: each call deletes at most 1,000 session rows after a 30-day expiry/revocation grace period and at most 1,000 rate-limit buckets one day after expiry. Active sessions and recent revocation records are retained.
-- The cleanup function is not scheduled automatically. Before production, configure a trusted scheduled invocation (for example, a Supabase Cron job or external scheduler) and monitor its results; do not expose it as a public Edge Function.
+- The cleanup function is not scheduled automatically. The preferred future option is a daily Supabase Cron job calling the SQL function directly, after verifying hosted-project permissions and receiving approval. See [the retention cleanup scheduling plan](../PLAN_PROGRAMACION_LIMPIEZA_RETENCION_V0_1.md). Do not expose it as a public Edge Function.
 - All seven Edge Functions now require `GAME_CORS_ORIGIN` and reject wildcard, missing, malformed, non-HTTPS, or path-bearing values at startup. Configure the exact final Mini App origin before deploying.
 - No hosted Supabase project has been connected, no remote migrations have been applied, and no Edge Function has been deployed.
 - No $PAN token integration, wallet connection, deposit, withdrawal, real payment, or real-money reward is included.

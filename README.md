@@ -32,7 +32,7 @@ Cada jugador comienza con una pequeña panadería y progresa mediante producció
 - Compras de harina, producción, pedidos y recompensas con transacciones e idempotencia.
 - Función de limpieza limitada para sesiones y ventanas de rate limit antiguas; está implementada y probada, pero todavía no tiene un programador automático configurado.
 - CI del backend aprobada: pruebas Node, comprobaciones Deno, migraciones en Supabase local, pruebas de base de datos y pruebas de economía concurrente.
-- El cliente Telegram se encuentra en el PR #2.
+- El cliente Telegram y la preparación de Mini App se revisan en el PR #56 (todavía en borrador y sin fusionar).
 - Los cambios siguen en PR de borrador y todavía no se han fusionado en `main`.
 
 ## Seguridad y límites del MVP
