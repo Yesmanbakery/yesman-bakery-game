@@ -101,3 +101,13 @@ Fuentes de protocolo consultadas:
 - TON Docs, “How to authenticate users with ton_proof”: https://docs.ton.org/applications/ton-connect/how-to/ton-proof
 - TON Connect specification: https://github.com/ton-blockchain/ton-connect/blob/main/spec/connect.md
 
+## Base de almacenamiento preparada (19 dic 2026)
+
+Se añadieron en la rama de trabajo, pendientes de CI, una migración y pruebas locales:
+
+- `supabase/migrations/20261219000100_ton_proof_challenges.sql`
+- `supabase/tests/database/ton_proof_challenges.test.sql`
+
+La tabla almacena únicamente el hash SHA-256 del payload, junto al jugador, la sesión, la red y la caducidad. RLS está activo y el acceso queda limitado al backend de servicio. La función `consume_ton_proof_challenge` elimina el desafío en una sola operación SQL, de modo que solo una solicitud concurrente puede consumirlo.
+
+Esta es únicamente la base de almacenamiento: todavía no genera desafíos, no verifica firmas TON, no registra wallets y no está aplicada a Supabase remoto. Las pruebas de base de datos deben pasar en CI antes de considerar validada esta base.
