@@ -16,7 +16,7 @@ function concatBytes(...parts) {
 
 function parseRawAddress(value) {
   if (typeof value !== "string") return null;
-  const match = /^(-?\\d+):([a-f0-9]{64})$/i.exec(value);
+  const match = /^(-?\d+):([a-f0-9]{64})$/i.exec(value);
   if (!match) return null;
   const workchain = Number(match[1]);
   if (!Number.isInteger(workchain) || workchain < -2147483648 || workchain > 2147483647) {
@@ -33,7 +33,7 @@ function parseRawAddress(value) {
 
 function parseTimestamp(value) {
   if (typeof value !== "number" && typeof value !== "string") return null;
-  if (typeof value === "string" && !/^\\d+$/.test(value)) return null;
+  if (typeof value === "string" && !/^\d+$/.test(value)) return null;
   const timestamp = Number(value);
   return Number.isSafeInteger(timestamp) && timestamp >= 0 ? timestamp : null;
 }
