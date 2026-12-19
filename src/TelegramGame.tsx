@@ -385,7 +385,7 @@ export default function TelegramGame() {
       <section className="tg-panel tg-invite-panel" aria-label="Invitar amigos y socios">
         <div className="tg-section-title"><div><span className="tg-kicker">CRECEMOS EN COMUNIDAD</span><h2>Invita a tus amigos</h2></div><span>🤝</span></div>
         <p>Comparte la versión de prueba de YESMAN BAKERY. Este enlace permite conocer el juego; todavía no registra referidos ni comisiones.</p>
-        <a className="tg-secondary tg-invite-link" href="https://project-8wr0u-git-fix-telegram-resource-fe-696347-yesman-bakery.vercel.app" target="_blank" rel="noopener noreferrer">Abrir enlace para compartir</a>
+        <a className="tg-secondary tg-invite-link" href="https://t.me/share/url?url=https%3A%2F%2Fproject-8wr0u-git-fix-telegram-resource-fe-696347-yesman-bakery.vercel.app&text=Conoce%20YESMAN%20BAKERY%2C%20nuestro%20juego%20de%20panader%C3%ADa%20en%20versi%C3%B3n%20de%20prueba." target="_blank" rel="noopener noreferrer">Abrir enlace para compartir</a>
       </section>
 
       <section id="tg-nav-shop" className="tg-panel">
