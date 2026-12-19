@@ -72,3 +72,32 @@ No conectar Supabase remoto, no activar el marketplace, no habilitar transaccion
 - Desvinculación autenticada, registro mínimo de auditoría y borrado/retención documentados.
 - La wallet no se usa como identificador civil ni como prueba de humanidad.
 
+## Especificación de prueba TON Connect (basada en protocolo oficial)
+
+La futura integración debe usar el elemento `ton_proof`, no confiar únicamente en `ton_addr`. La respuesta de la wallet incluye timestamp, dominio y longitud UTF-8 del dominio, firma y payload. El backend debe reconstruir exactamente el mensaje del protocolo y verificar la firma Ed25519 con una clave pública validada contra el estado de la wallet.
+
+Comprobaciones obligatorias antes de vincular:
+
+1. El backend genera un payload aleatorio e impredecible de al menos 32 bytes y lo almacena como desafío de un solo uso.
+2. El desafío queda asociado al jugador autenticado por Telegram, a la sesión de juego, al dominio esperado y a la red permitida; nunca se acepta un identificador de jugador o intento enviado libremente por el cliente.
+3. Validar timestamp dentro de una ventana corta (máximo recomendado: 10 minutos), dominio exacto, longitud UTF-8, payload coincidente y red esperada.
+4. Verificar que la dirección corresponde al `walletStateInit`; obtener la clave pública de una implementación de wallet reconocida y validar su correspondencia con la dirección antes de verificar la firma.
+5. Verificar criptográficamente la firma y consumir el desafío de forma atómica. Dos solicitudes simultáneas con el mismo desafío deben permitir como máximo una vinculación.
+6. No aceptar wallets o formatos de contrato desconocidos hasta añadir y probar explícitamente su soporte. No confiar en `publicKey` o `address` enviados por el cliente sin contrastarlos con el estado de la wallet.
+7. Registrar la red junto a la dirección; la firma `ton_proof` no sustituye la validación de red.
+8. Rechazar solicitudes fuera del origen esperado. No emitir sesiones autenticadas nuevas basadas en una conexión restaurada sin una prueba fresca.
+
+**Importante:** conectar una wallet y firmar `ton_proof` no envía una transacción, pero sí revela al juego la dirección pública y prueba el control de esa cuenta. La interfaz debe explicar esto y permitir cancelar. Nunca solicitar `sendTransaction`, aprobaciones de gasto ni frases de recuperación para esta función.
+
+## Decisiones pendientes antes de programar
+
+- Confirmar si inicialmente se aceptará solo TON mainnet o también testnet (para desarrollo se debe preferir testnet).
+- Definir el dominio final del juego y alojar un `tonconnect-manifest.json` estable antes de solicitar pruebas de firma.
+- Seleccionar y fijar versiones compatibles de SDK y librerías de verificación; probar la validación en servidor con wallets soportadas.
+- Definir qué ocurre si la misma dirección ya está vinculada a otra cuenta. Por defecto, no reasignar ni sancionar automáticamente: mostrar un error neutro y ofrecer revisión.
+- Acordar el proceso de desvinculación y la retención mínima de registros antes de habilitar la función.
+
+Fuentes de protocolo consultadas:
+- TON Docs, “How to authenticate users with ton_proof”: https://docs.ton.org/applications/ton-connect/how-to/ton-proof
+- TON Connect specification: https://github.com/ton-blockchain/ton-connect/blob/main/spec/connect.md
+
