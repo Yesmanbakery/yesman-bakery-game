@@ -477,3 +477,14 @@ body{background:radial-gradient(ellipse at 50% -12%,#ffbd78 0,#f36d63 38%,#4c477
 .play-tabs button.selected small{color:#432817;font-weight:900}
 .play-tabs button.selected::after{content:"";position:absolute;left:25%;right:25%;bottom:3px;height:3px;border-radius:99px;background:#fff2bd}
 .play-tabs button{position:relative}
+
+
+/* Five-button bakery navigation shared with the Telegram Mini App. */
+.play-tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:13px -4px 14px;padding:7px 5px;border:1px solid #805638;border-radius:13px;background:linear-gradient(180deg,#50301f,#3b2419);box-shadow:0 5px 14px #3a241b30}
+.play-tabs button{min-width:0;min-height:62px;gap:4px;padding:5px 2px;color:#e8d8c6;border-color:transparent;border-radius:9px;font-size:23px}
+.play-tabs button>span{font-size:24px;line-height:1.1;filter:drop-shadow(0 2px 1px #1c100b66)}
+.play-tabs button small{font-size:9px;line-height:1.15;white-space:nowrap;letter-spacing:-.15px}
+.play-tabs button.selected{background:linear-gradient(180deg,#6a4329,#51321f);border-color:#a87843;color:#ffd16d;box-shadow:inset 0 1px #ffffff20,0 2px 5px #1b100a55}
+.play-tabs button:focus-visible{outline:3px solid #f2c66c;outline-offset:2px}
+#play-home,#play-shop,#play-workshop,#play-sales,#play-missions{scroll-margin-top:18px}
+@media(max-width:360px){.play-tabs{margin-left:-2px;margin-right:-2px;gap:1px;padding-left:3px;padding-right:3px}.play-tabs button>span{font-size:21px}.play-tabs button small{font-size:8px}}
