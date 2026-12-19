@@ -33,6 +33,8 @@ export default function BrowserBakeryDemo() {
   const [game, setGame] = useState<Save>(readSave);
   const [now, setNow] = useState(Date.now());
   const [tab, setTab] = useState<"home" | "workshop" | "shop">("home");
+  const [activeNav, setActiveNav] = useState("home");
+  const [navTarget, setNavTarget] = useState<string | null>(null);
   const [selectedRecipe, setSelectedRecipe] = useState<"bread" | "cookies">("bread");
   const [notice, setNotice] = useState("¡Bienvenido! Tu primera panadería está lista.");
   const [showReset, setShowReset] = useState(false);
@@ -41,6 +43,19 @@ export default function BrowserBakeryDemo() {
     const id = window.setInterval(() => setNow(Date.now()), 100);
     return () => window.clearInterval(id);
   }, []);
+  useEffect(() => {
+    if (!navTarget) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(navTarget)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setNavTarget(null);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [tab, navTarget]);
+  function navigate(key: string, nextTab: "home" | "workshop" | "shop", target: string) {
+    setActiveNav(key);
+    setNavTarget(target);
+    setTab(nextTab);
+  }
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(game)); }
     catch { setNotice("No se pudo guardar en este dispositivo. La demo sigue funcionando."); }
@@ -171,14 +186,14 @@ export default function BrowserBakeryDemo() {
     <section className="play-xp"><div><b>Tu progreso</b><strong>{game.xp} XP</strong></div><div className="play-track"><i style={{width: xpInLevel + "%"}}/></div><small>{xpInLevel}/100 XP para el siguiente nivel</small></section>
     <section className="play-scene"><div className="play-scene-label"><span>✦ TU PRIMER LOCAL</span><span className="play-open">● ABIERTA</span></div><BakeryScene isBaking={game.readyAt !== null} hasFreshBread={game.bread > 0} deliveredOrders={game.sold} breadCount={game.bread}/><div className="play-scene-caption">HORNEADO FRESCO, TODOS LOS DÍAS</div></section>
     <div className="play-notice" role="status" aria-live="polite" aria-atomic="true">✦ {notice}</div>
-    <nav className="play-tabs"><button className={tab==="home"?"selected":""} onClick={()=>setTab("home")}>⌂<small>Panadería</small>{showCookieGuide&&cookieGuideStep==="deliver"&&<em className="play-step-hint">SIGUIENTE</em>}</button><button className={tab==="workshop"?"selected":""} onClick={()=>setTab("workshop")}>♨<small>Obrador</small>{showCookieGuide&&cookieGuideStep==="return-workshop"&&<em className="play-step-hint">SIGUIENTE</em>}</button><button className={tab==="shop"?"selected":""} onClick={()=>setTab("shop")}>▧<small>Almacén</small>{showCookieGuide&&cookieGuideStep==="go-shop"&&<em className="play-step-hint">SIGUIENTE</em>}</button></nav>
-    {tab==="home" && <section className="play-panel"><div className="play-panel-heading"><div><small>GESTIONA TU NEGOCIO</small><h2>¡Manos a la masa!</h2></div><span>GESTIÓN</span></div><div className="play-action-grid">
+    <nav className="play-tabs" aria-label="Navegación principal"><button className={activeNav==="home"?"selected":""} aria-current={activeNav==="home"?"page":undefined} onClick={()=>navigate("home","home","play-home")}><span>🏠</span><small>Panadería</small></button><button className={activeNav==="shop"?"selected":""} aria-current={activeNav==="shop"?"page":undefined} onClick={()=>navigate("shop","shop","play-shop")}><span>🛒</span><small>Tienda</small></button><button className={activeNav==="workshop"?"selected":""} aria-current={activeNav==="workshop"?"page":undefined} onClick={()=>navigate("workshop","workshop","play-workshop")}><span>🍞</span><small>Producir</small></button><button className={activeNav==="sell"?"selected":""} aria-current={activeNav==="sell"?"page":undefined} onClick={()=>navigate("sell","home","play-sales")}><span>🛍️</span><small>Vender</small></button><button className={activeNav==="earn"?"selected":""} aria-current={activeNav==="earn"?"page":undefined} onClick={()=>navigate("earn","home","play-missions")}><span>🎁</span><small>Ganar</small></button></nav>
+    {tab==="home" && <section id="play-home" className="play-panel"><div className="play-panel-heading"><div><small>GESTIONA TU NEGOCIO</small><h2>¡Manos a la masa!</h2></div><span>GESTIÓN</span></div><div id="play-sales" className="play-action-grid">
       <button onClick={() => openWorkshop("bread")} className="play-action main-action"><span>🥖</span><b>Preparar pan</b><small>2 kg harina · 8 monedas</small></button>
       <button onClick={() => openWorkshop("cookies")} className={"play-action" + guided("choose")}><span>🍪</span><b>Preparar galletas</b><small>1 kg + 1 kit · 8 monedas</small>{showCookieGuide&&cookieGuideStep==="choose"&&<small className="play-step-hint">SIGUIENTE PASO</small>}</button>
       <button onClick={() => deliverOrder("bread")} className="play-action"><span>🛍️</span><b>Entregar pan</b><small>+25 monedas</small></button>
       <button onClick={() => deliverOrder("cookies")} className={"play-action" + guided("deliver")}><span>📦</span><b>Entregar galletas</b><small>20 unidades · +25 monedas</small>{showCookieGuide&&cookieGuideStep==="deliver"&&<small className="play-step-hint">ENTREGA AQUÍ</small>}</button>
-    </div><div className="play-subheading"><b>Misiones del panadero</b><small>OBJETIVOS</small></div><div className="play-delivery-counter">Pedidos entregados en total: <b>{game.sold}</b></div>{mission.map((m,i)=><div className="play-mission" key={m.id}><span className={m.done?"mission-done":"mission-icon"}>{m.done?"✓":i===0?"🥖":i===1?"📦":"🔥"}</span><div><b>{m.label}</b><small>Progreso: {m.progress}/{m.target} · Recompensa: {m.reward} XP</small></div>{m.claimed?<strong>COBRADA</strong>:m.done?<button className="mission-claim" onClick={()=>claimMission(m.id)}>COBRAR</button>:<strong>EN CURSO</strong>}</div>)}</section>}
-    {tab==="workshop" && <section className="play-panel">
+    </div><div id="play-missions" className="play-subheading"><b>Misiones del panadero</b><small>OBJETIVOS</small></div><div className="play-delivery-counter">Pedidos entregados en total: <b>{game.sold}</b></div>{mission.map((m,i)=><div className="play-mission" key={m.id}><span className={m.done?"mission-done":"mission-icon"}>{m.done?"✓":i===0?"🥖":i===1?"📦":"🔥"}</span><div><b>{m.label}</b><small>Progreso: {m.progress}/{m.target} · Recompensa: {m.reward} XP</small></div>{m.claimed?<strong>COBRADA</strong>:m.done?<button className="mission-claim" onClick={()=>claimMission(m.id)}>COBRAR</button>:<strong>EN CURSO</strong>}</div>)}</section>}
+    {tab==="workshop" && <section id="play-workshop" className="play-panel">
       <div className="play-panel-heading"><div><small>PRODUCCIÓN ARTESANAL</small><h2>El obrador</h2></div><span>{activeRecipe==="cookies"?"RECETA 02":"RECETA 01"}</span></div>
       <div className="play-recipe-switch" aria-label="Seleccionar receta">
         <button type="button" className={activeRecipe==="bread"?"selected":""} aria-pressed={activeRecipe==="bread"} disabled={game.readyAt!==null} onClick={()=>setSelectedRecipe("bread")}>🥖 Pan de la casa</button>
@@ -193,7 +208,7 @@ export default function BrowserBakeryDemo() {
         : <button className={"play-primary" + (activeRecipe==="cookies" ? guided("start") : "")} disabled={activeRecipe==="cookies"?(game.flour<1||game.cookieKits<1||game.coins<8):(game.flour<2||game.coins<8)} onClick={()=>startBake(activeRecipe)}> {activeRecipe==="cookies"?"🍪 Iniciar producción de galletas":"🥐 Iniciar producción de pan"}{activeRecipe==="cookies"&&showCookieGuide&&cookieGuideStep==="start"&&<span className="play-step-hint">TOCA AQUÍ</span>}</button>}
       <button className="play-secondary" onClick={()=>setTab("home")}>Volver a la panadería</button>
     </section>}
-    {tab==="shop" && <section className="play-panel"><div className="play-panel-heading"><div><small>ABASTECIMIENTO</small><h2>Almacén y equipo</h2></div><span>TIENDA</span></div><div className="play-store-item"><span>🌾</span><div><b>Harina de trigo</b><small>1 kg para tus recetas</small></div><button className={showCookieGuide&&cookieGuideStep==="buy-flour" ? "play-guided-action" : ""} aria-label="Comprar 1 kg de harina por 5 monedas" disabled={game.coins<5} onClick={buyFlour}>5 <span className="store-price-coin" aria-hidden="true">🪙</span></button></div>
+    {tab==="shop" && <section id="play-shop" className="play-panel"><div className="play-panel-heading"><div><small>ABASTECIMIENTO</small><h2>Almacén y equipo</h2></div><span>TIENDA</span></div><div className="play-store-item"><span>🌾</span><div><b>Harina de trigo</b><small>1 kg para tus recetas</small></div><button className={showCookieGuide&&cookieGuideStep==="buy-flour" ? "play-guided-action" : ""} aria-label="Comprar 1 kg de harina por 5 monedas" disabled={game.coins<5} onClick={buyFlour}>5 <span className="store-price-coin" aria-hidden="true">🪙</span></button></div>
     <div className="play-store-item"><span>🍪</span><div><b>Kit de ingredientes para galletas</b><small>Azúcar, grasa, huevo, vainilla y sal · En inventario: {game.cookieKits}</small></div><button className={showCookieGuide&&cookieGuideStep==="buy-kit" ? "play-guided-action" : ""} aria-label="Comprar un kit de ingredientes por 5 monedas" disabled={game.coins<5} onClick={buyCookieKit}>5 <span className="store-price-coin" aria-hidden="true">🪙</span></button></div><div className="play-store-item"><span>🔥</span><div><b>Horno eficiente I</b><small>Reduce el tiempo de producción de prueba</small></div><button aria-label={game.ovenLevel>1?"Horno ya comprado":"Mejorar horno por 50 monedas"} disabled={game.ovenLevel>1} onClick={upgradeOven}>{game.ovenLevel>1?"COMPRADO":<>50 <span className="store-price-coin" aria-hidden="true">🪙</span></>}</button></div><div className="play-small-note">Las velocidades y precios de esta demo son valores de prueba; no representan el balance definitivo del juego.</div></section>}
     <footer className="play-footer">YESMAN BAKERY · HECHO PARA CRECER <span>✦</span><button onClick={()=>setShowReset(true)}>Reiniciar demo</button></footer>
     {showReset && <div className="play-modal-backdrop" role="presentation"><div className="play-modal" role="dialog" aria-modal="true" aria-labelledby="reset-title"><h2 id="reset-title">¿Empezar de nuevo?</h2><p>Se borrará el progreso local de esta demo en este navegador.</p><div><button onClick={()=>setShowReset(false)}>Cancelar</button><button className="confirm-reset" onClick={reset}>Reiniciar</button></div></div></div>}
