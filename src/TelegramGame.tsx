@@ -357,6 +357,11 @@ export default function TelegramGame() {
         <article className="tg-token-card"><span>💵</span><small>USDT</small><strong>—</strong><em>No conectado</em></article>
         <article className="tg-token-card"><span>🪙</span><small>GRAM</small><strong>—</strong><em>No conectado</em></article>
       </section>
+      <section className="tg-panel tg-wallet-actions" aria-label="Conexión de wallet e invitaciones">
+        <div className="tg-section-title"><div><span className="tg-kicker">ACTIVOS DIGITALES</span><h2>Tu wallet</h2></div></div>
+        <button className="tg-secondary" type="button" disabled aria-disabled="true">🔗 Conectar wallet · Próximamente</button>
+        <p className="tg-empty">La conexión se habilitará primero para TON mediante TON Connect, después de revisar permisos y seguridad. Nunca compartas tu frase de recuperación.</p>
+      </section>
 
       <section id="tg-nav-earn" className="tg-panel tg-progress-panel" aria-label="Progreso y recompensas de la panadería">
         <div className="tg-progress-heading">
@@ -375,6 +380,12 @@ export default function TelegramGame() {
           <input aria-label="Apodo" value={displayName} onChange={(event) => setDisplayName(event.target.value)} minLength={2} maxLength={32} placeholder="Escribe tu apodo" disabled={busy} />
           <button className="tg-secondary" type="submit" disabled={busy || displayName.trim().length < 2}>Guardar</button>
         </form>
+      </section>
+
+      <section className="tg-panel tg-invite-panel" aria-label="Invitar amigos y socios">
+        <div className="tg-section-title"><div><span className="tg-kicker">CRECEMOS EN COMUNIDAD</span><h2>Invita a tus amigos</h2></div><span>🤝</span></div>
+        <p>Comparte la versión de prueba de YESMAN BAKERY. Este enlace permite conocer el juego; todavía no registra referidos ni comisiones.</p>
+        <a className="tg-secondary tg-invite-link" href="https://project-8wr0u-k84aj533c-yesman-bakery.vercel.app" target="_blank" rel="noopener noreferrer">Abrir enlace para compartir</a>
       </section>
 
       <section id="tg-nav-shop" className="tg-panel">
@@ -426,6 +437,7 @@ export default function TelegramGame() {
 
       <section id="tg-nav-sell" className="tg-panel">
         <div className="tg-section-title"><div><span className="tg-kicker">VENTAS</span><h2>Pedidos de clientes</h2></div><b>{bakery.orders.length} abiertos</b></div>
+        <button className="tg-secondary" type="button" onClick={() => document.getElementById("tg-marketplace")?.scrollIntoView({ behavior: "smooth", block: "start" })}>🛍️ Abrir mercado entre jugadores</button>
         {bakery.orders.length === 0
           ? <p className="tg-empty">Cuando lleguen pedidos, aparecerán aquí.</p>
           : bakery.orders.map((order) => (
@@ -447,6 +459,7 @@ export default function TelegramGame() {
         ) && <p className="tg-empty">Termina un lote del mismo producto del pedido para poder entregarlo.</p>}
       </section>
 
+      <div id="tg-marketplace">
       <MarketplacePanel
         walletCoins={bakery.wallet.coins}
         breadUnits={bakery.inventory.breadUnits}
@@ -456,6 +469,7 @@ export default function TelegramGame() {
           setView({ status: "ready", bakery: nextBakery });
         }}
       />
+      </div>
 
       {notice && <p className="tg-notice" role="status">{notice}</p>}
       <footer className="tg-footer">PROGRESO GUARDADO EN EL SERVIDOR · SESIÓN SEGURA</footer>
