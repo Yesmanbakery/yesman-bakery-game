@@ -5,7 +5,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(37);
 
 insert into public.players (id, telegram_user_id, status)
 values
@@ -232,6 +232,82 @@ select is(
   'active'::text,
   'rejected cancellation key reuse leaves the other listing active'
 );
+
+-- Force a failure after purchase creation and wallet updates, at the ledger write.
+-- The RPC must roll the complete settlement back atomically.
+create function public.marketplace_test_force_ledger_failure()
+returns trigger
+language plpgsql
+as $
+begin
+  if new.operation_type = 'marketplace_purchase' then
+    raise exception 'forced marketplace rollback test failure'
+      using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$;
+
+create trigger marketplace_test_force_ledger_failure
+before insert on public.economy_ledger
+for each row execute function public.marketplace_test_force_ledger_failure();
+
+select lives_ok($q$
+  select * from public.marketplace_publish(
+    '91000000-0000-4000-8000-000000000001',
+    'BREAD_HOUSE', 1, 20, 'market-test-rollback-listing'
+  );
+$q$, 'rollback fixture listing is published');
+
+select throws_ok($q$
+  select * from public.marketplace_buy(
+    '91000000-0000-4000-8000-000000000002',
+    (select id from public.marketplace_listings where idempotency_key='market-test-rollback-listing'),
+    'market-test-rollback-purchase'
+  );
+$q$, 'P0001', null, 'forced ledger failure aborts the marketplace purchase');
+
+select is(
+  (select coins from public.player_wallets where player_id='91000000-0000-4000-8000-000000000002'),
+  60::bigint,
+  'rollback restores the buyer wallet balance'
+);
+
+select is(
+  (select coins from public.player_wallets where player_id='91000000-0000-4000-8000-000000000001'),
+  140::bigint,
+  'rollback restores the seller wallet balance'
+);
+
+select is(
+  (select status from public.marketplace_listings where idempotency_key='market-test-rollback-listing'),
+  'active'::text,
+  'rollback leaves the listing available'
+);
+
+select is(
+  (select count(*)::integer from public.marketplace_purchases
+   where idempotency_key='market-test-rollback-purchase'),
+  0,
+  'rollback removes the partially created purchase record'
+);
+
+select is(
+  (select quantity from public.player_inventory
+   where player_id='91000000-0000-4000-8000-000000000002' and item_code='BREAD_HOUSE'),
+  3::bigint,
+  'rollback prevents the buyer from receiving the item'
+);
+
+select is(
+  (select quantity from public.player_inventory
+   where player_id='91000000-0000-4000-8000-000000000001' and item_code='BREAD_HOUSE'),
+  3::bigint,
+  'rollback preserves the seller stock reservation'
+);
+
+drop trigger marketplace_test_force_ledger_failure on public.economy_ledger;
+drop function public.marketplace_test_force_ledger_failure();
 
 select * from finish();
 rollback;
