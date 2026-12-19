@@ -103,6 +103,7 @@ export default function BrowserBakeryDemo() {
 
   function openWorkshop(recipe: "bread" | "cookies" = "bread") {
     setSelectedRecipe(recipe);
+    setActiveNav("workshop");
     setTab("workshop");
     setNotice(recipe === "cookies"
       ? "Receta de galletas seleccionada. Revisa los ingredientes y comienza cuando estés listo."
@@ -114,7 +115,7 @@ export default function BrowserBakeryDemo() {
     const isCookies = recipe === "cookies";
     const flourNeeded = isCookies ? 1 : 2;
     const durationSeconds = isCookies ? (game.ovenLevel > 1 ? 18 : 24) : (game.ovenLevel > 1 ? 15 : 20);
-    if (game.flour < flourNeeded) { setNotice("Necesitas " + flourNeeded + " kg de harina para esta receta."); setTab("shop"); return; }
+    if (game.flour < flourNeeded) { setNotice("Necesitas " + flourNeeded + " kg de harina para esta receta."); setActiveNav("shop"); setTab("shop"); return; }
     if (isCookies && game.cookieKits < 1) { setNotice("Necesitas 1 kit de ingredientes para las galletas. Puedes comprarlo en el almacén."); setTab("shop"); return; }
     if (game.coins < 8) { setNotice("Necesitas 8 monedas para cubrir la operación."); return; }
     setGame(g => ({
@@ -125,6 +126,7 @@ export default function BrowserBakeryDemo() {
     setNotice(isCookies
       ? "Galletas en producción: -1 kg de harina (quedan " + (game.flour - 1) + " kg), -1 kit (quedan " + (game.cookieKits - 1) + "), -8 monedas de operación (saldo: " + (game.coins - 8) + "). Lote de 20 galletas: " + durationSeconds + " segundos en esta demo."
       : "Pan en producción: -2 kg de harina (quedan " + (game.flour - 2) + " kg), -8 monedas de operación (saldo: " + (game.coins - 8) + "). El lote tarda " + durationSeconds + " segundos.");
+    setActiveNav("workshop");
     setTab("workshop");
   }
   function buyFlour() {
@@ -206,7 +208,7 @@ export default function BrowserBakeryDemo() {
       {game.readyAt!==null
         ? <><div className="play-bake-row"><b>{game.readyProductCode==="COOKIES_HOME"?"Preparando tus galletas…":"Horneando tu pan…"}</b><strong>{remaining}s</strong></div><div className="play-track bake-track" role="progressbar" aria-label="Progreso de producción" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}><i style={{width:progress+"%"}}/></div><small className="play-progress-label">{Math.round(progress)}% completado</small></>
         : <button className={"play-primary" + (activeRecipe==="cookies" ? guided("start") : "")} disabled={activeRecipe==="cookies"?(game.flour<1||game.cookieKits<1||game.coins<8):(game.flour<2||game.coins<8)} onClick={()=>startBake(activeRecipe)}> {activeRecipe==="cookies"?"🍪 Iniciar producción de galletas":"🥐 Iniciar producción de pan"}{activeRecipe==="cookies"&&showCookieGuide&&cookieGuideStep==="start"&&<span className="play-step-hint">TOCA AQUÍ</span>}</button>}
-      <button className="play-secondary" onClick={()=>setTab("home")}>Volver a la panadería</button>
+      <button className="play-secondary" onClick={()=>{setActiveNav("home");setTab("home");}}>Volver a la panadería</button>
     </section>}
     {tab==="shop" && <section id="play-shop" className="play-panel"><div className="play-panel-heading"><div><small>ABASTECIMIENTO</small><h2>Almacén y equipo</h2></div><span>TIENDA</span></div><div className="play-store-item"><span>🌾</span><div><b>Harina de trigo</b><small>1 kg para tus recetas</small></div><button className={showCookieGuide&&cookieGuideStep==="buy-flour" ? "play-guided-action" : ""} aria-label="Comprar 1 kg de harina por 5 monedas" disabled={game.coins<5} onClick={buyFlour}>5 <span className="store-price-coin" aria-hidden="true">🪙</span></button></div>
     <div className="play-store-item"><span>🍪</span><div><b>Kit de ingredientes para galletas</b><small>Azúcar, grasa, huevo, vainilla y sal · En inventario: {game.cookieKits}</small></div><button className={showCookieGuide&&cookieGuideStep==="buy-kit" ? "play-guided-action" : ""} aria-label="Comprar un kit de ingredientes por 5 monedas" disabled={game.coins<5} onClick={buyCookieKit}>5 <span className="store-price-coin" aria-hidden="true">🪙</span></button></div><div className="play-store-item"><span>🔥</span><div><b>Horno eficiente I</b><small>Reduce el tiempo de producción de prueba</small></div><button aria-label={game.ovenLevel>1?"Horno ya comprado":"Mejorar horno por 50 monedas"} disabled={game.ovenLevel>1} onClick={upgradeOven}>{game.ovenLevel>1?"COMPRADO":<>50 <span className="store-price-coin" aria-hidden="true">🪙</span></>}</button></div><div className="play-small-note">Las velocidades y precios de esta demo son valores de prueba; no representan el balance definitivo del juego.</div></section>}
