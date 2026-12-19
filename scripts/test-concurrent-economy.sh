@@ -133,4 +133,136 @@ begin
 end $$;
 SQL
 
+
 echo "All three concurrent economy checks passed."
+
+# Marketplace fixtures are isolated synthetic players in the disposable CI database.
+"${PSQL[@]}" <<'SQL'
+insert into public.players (id, telegram_user_id, status) values
+  ('96000000-0000-4000-8000-000000000001', '9600000000000000001', 'active'),
+  ('97000000-0000-4000-8000-000000000001', '9700000000000000001', 'active'),
+  ('98000000-0000-4000-8000-000000000001', '9800000000000000001', 'active'),
+  ('99000000-0000-4000-8000-000000000001', '9900000000000000001', 'active');
+
+insert into public.player_wallets (player_id, coins) values
+  ('96000000-0000-4000-8000-000000000001', 100),
+  ('97000000-0000-4000-8000-000000000001', 100),
+  ('98000000-0000-4000-8000-000000000001', 100),
+  ('99000000-0000-4000-8000-000000000001', 100);
+
+insert into public.player_inventory (player_id, item_code, quantity, unit) values
+  ('96000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 10, 'units'),
+  ('99000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 10, 'units');
+SQL
+
+echo "Marketplace concurrency check 1/3: duplicate cancellation with the same key"
+"${PSQL[@]}" -At -c "select listing_id from public.marketplace_publish('96000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 2, 20, 'parallel-cancel-listing')"
+  >"$TMP_DIR/cancel-listing-id"
+cancel_listing_id="$(tr -d '[:space:]' <"$TMP_DIR/cancel-listing-id")"
+(
+  "${PSQL[@]}" -c "select pg_sleep(0.2); select * from public.marketplace_cancel('96000000-0000-4000-8000-000000000001', '$cancel_listing_id', 'parallel-cancel-same-key');"
+) >"$TMP_DIR/cancel-a.log" 2>&1 &
+cancel_a=$!
+(
+  "${PSQL[@]}" -c "select pg_sleep(0.2); select * from public.marketplace_cancel('96000000-0000-4000-8000-000000000001', '$cancel_listing_id', 'parallel-cancel-same-key');"
+) >"$TMP_DIR/cancel-b.log" 2>&1 &
+cancel_b=$!
+wait "$cancel_a"
+wait "$cancel_b"
+
+"${PSQL[@]}" <<'SQL'
+do $$
+begin
+  if (select status from public.marketplace_listings
+      where id = '00000000-0000-0000-0000-000000000000') = 'impossible' then
+    raise exception 'unreachable guard';
+  end if;
+end $$;
+SQL
+"${PSQL[@]}" <<SQL
+do \$\$
+begin
+  if (select status from public.marketplace_listings where id = '$cancel_listing_id') <> 'cancelled'
+    or (select quantity from public.player_inventory where player_id = '96000000-0000-4000-8000-000000000001' and item_code = 'BREAD_HOUSE') <> 10
+    or (select count(*) from public.economy_ledger where reference_id = '$cancel_listing_id' and idempotency_key = 'marketplace:listing:' || '$cancel_listing_id' || ':return') <> 1 then
+    raise exception 'concurrent cancellation returned inventory or wrote ledger more than once';
+  end if;
+end
+\$\$;
+SQL
+
+echo "Marketplace concurrency check 2/3: two buyers competing for one listing"
+"${PSQL[@]}" -At -c "select listing_id from public.marketplace_publish('96000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 2, 30, 'parallel-buy-listing')"
+  >"$TMP_DIR/buy-listing-id"
+buy_listing_id="$(tr -d '[:space:]' <"$TMP_DIR/buy-listing-id")"
+(
+  "${PSQL[@]}" -c "select pg_sleep(0.2); select * from public.marketplace_buy('97000000-0000-4000-8000-000000000001', '$buy_listing_id', 'parallel-buy-a');"
+) >"$TMP_DIR/buy-a.log" 2>&1 &
+buy_a=$!
+(
+  "${PSQL[@]}" -c "select pg_sleep(0.2); select * from public.marketplace_buy('98000000-0000-4000-8000-000000000001', '$buy_listing_id', 'parallel-buy-b');"
+) >"$TMP_DIR/buy-b.log" 2>&1 &
+buy_b=$!
+set +e
+wait "$buy_a"
+buy_status_a=$?
+wait "$buy_b"
+buy_status_b=$?
+set -e
+if ! { [[ "$buy_status_a" -eq 0 && "$buy_status_b" -ne 0 ]] || [[ "$buy_status_a" -ne 0 && "$buy_status_b" -eq 0 ]]; }; then
+  cat "$TMP_DIR/buy-a.log" "$TMP_DIR/buy-b.log"
+  echo "Expected exactly one buyer to complete the listing purchase." >&2
+  exit 1
+fi
+"${PSQL[@]}" <<SQL
+do \$\$
+begin
+  if (select status from public.marketplace_listings where id = '$buy_listing_id') <> 'sold'
+    or (select count(*) from public.marketplace_purchases where listing_id = '$buy_listing_id') <> 1
+    or (select coins from public.player_wallets where player_id = '96000000-0000-4000-8000-000000000001') <> 130
+    or (select sum(coins) from public.player_wallets where player_id in ('97000000-0000-4000-8000-000000000001','98000000-0000-4000-8000-000000000001')) <> 170
+    or (select count(*) from public.economy_ledger where reference_id = (select id from public.marketplace_purchases where listing_id = '$buy_listing_id') and operation_type in ('marketplace_purchase','marketplace_sale')) <> 2 then
+    raise exception 'competing buyers caused duplicate settlement or inconsistent balances';
+  end if;
+end
+\$\$;
+SQL
+
+echo "Marketplace concurrency check 3/3: two publications competing for the fifth active slot"
+"${PSQL[@]}" <<'SQL'
+select * from public.marketplace_publish('99000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 1, 10, 'parallel-cap-1');
+select * from public.marketplace_publish('99000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 1, 10, 'parallel-cap-2');
+select * from public.marketplace_publish('99000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 1, 10, 'parallel-cap-3');
+select * from public.marketplace_publish('99000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 1, 10, 'parallel-cap-4');
+SQL
+(
+  "${PSQL[@]}" -c "select pg_sleep(0.2); select * from public.marketplace_publish('99000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 1, 10, 'parallel-cap-5a');"
+) >"$TMP_DIR/cap-a.log" 2>&1 &
+cap_a=$!
+(
+  "${PSQL[@]}" -c "select pg_sleep(0.2); select * from public.marketplace_publish('99000000-0000-4000-8000-000000000001', 'BREAD_HOUSE', 1, 10, 'parallel-cap-5b');"
+) >"$TMP_DIR/cap-b.log" 2>&1 &
+cap_b=$!
+set +e
+wait "$cap_a"
+cap_status_a=$?
+wait "$cap_b"
+cap_status_b=$?
+set -e
+if ! { [[ "$cap_status_a" -eq 0 && "$cap_status_b" -ne 0 ]] || [[ "$cap_status_a" -ne 0 && "$cap_status_b" -eq 0 ]]; }; then
+  cat "$TMP_DIR/cap-a.log" "$TMP_DIR/cap-b.log"
+  echo "Expected exactly one publication to claim the fifth active slot." >&2
+  exit 1
+fi
+"${PSQL[@]}" <<'SQL'
+do $$
+begin
+  if (select count(*) from public.marketplace_listings
+      where seller_player_id = '99000000-0000-4000-8000-000000000001' and status = 'active') <> 5
+    or (select quantity from public.player_inventory where player_id = '99000000-0000-4000-8000-000000000001' and item_code = 'BREAD_HOUSE') <> 5 then
+    raise exception 'concurrent listing creation exceeded the cap or reserved inventory incorrectly';
+  end if;
+end $$;
+SQL
+
+echo "All three marketplace concurrency checks passed."
