@@ -65,6 +65,19 @@ test("rejects requests without signed Telegram data", async () => {
   assert.equal(response.status, 400);
 });
 
+test("rejects non-JSON content before reading or validating Telegram data", async () => {
+  const { handler, state } = fixture();
+  const request = new Request("https://example.test", {
+    method: "POST",
+    headers: { "content-type": "text/plain" },
+    body: "not-json",
+  });
+  const response = await handler(request);
+  assert.equal(response.status, 415);
+  assert.equal(state.validateCalls, 0);
+  assert.equal(state.profile, null);
+});
+
 test("rejects an oversized JSON body before Telegram signature validation", async () => {
   const { handler, state } = fixture();
   const response = await handler(post({ payload: "x".repeat(20_001) }));
