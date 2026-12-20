@@ -169,6 +169,17 @@ Revisión del repositorio oficial `ton-blockchain/tg-wallet-contract` en el comm
 - `tests/change-key.test.tolk` cubre rotación, actualización del getter, rotaciones repetidas y rechazo de solicitudes firmadas con la clave antigua.
 - `tests/e2e-happy-paths.test.tolk` cubre flujos de extremo a extremo con el bytecode WalletTg instalado en la configuración del emulador.
 
+### Fijación verificable de Acton 1.2.0
+
+La release oficial e inmutable `v1.2.0` publica binarios por arquitectura. Para el runner Linux x86_64 de GitHub Actions, el artefacto previsto es:
+
+- URL: https://github.com/ton-blockchain/acton/releases/download/v1.2.0/acton-x86_64-unknown-linux-gnu.tar.gz
+- SHA-256 publicado por la release: `c12c5ca622e1e41a26d7f7ebea024e4b8a716c65ee92ce7f9e220e7af0e08cd2`
+
+Para ARM64 Linux, el artefacto oficial publica SHA-256 `ae44c81b54996f74cbc80cb88c765f0e22341b9e83294c82f603309fad1983de`.
+
+La futura tarea de CI debe descargar la URL versionada, verificar el SHA-256 antes de extraer el archivo y comprobar `acton --version` = 1.2.0. No debe usar `releases/latest` ni instalar una versión flotante. La instalación por artefacto y checksum evita ejecutar un instalador remoto no fijado dentro del job.
+
 ### Adaptación mínima prevista para YESMAN BAKERY
 
 1. Mantener este código de emulación en un fixture aislado, sin importarlo en las Edge Functions del juego.
