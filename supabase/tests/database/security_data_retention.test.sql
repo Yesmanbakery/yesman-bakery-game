@@ -2,7 +2,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(16);
 
 insert into public.players (id, telegram_user_id)
 values ('62000000-0000-4000-8000-000000000001', '6200000000000000001');
@@ -22,6 +22,10 @@ select ok(
 select ok(
   has_function_privilege('service_role', 'public.cleanup_security_retention()', 'EXECUTE'),
   'service role can run security retention cleanup'
+);
+select ok(
+  has_function_privilege('postgres', 'public.cleanup_security_retention()', 'EXECUTE'),
+  'postgres can run cleanup when invoked by a trusted database scheduler'
 );
 
 insert into public.player_sessions (player_id, token_hash, expires_at, created_at, revoked_at)
