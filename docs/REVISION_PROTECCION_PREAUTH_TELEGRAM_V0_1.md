@@ -114,3 +114,32 @@ Este documento no:
 - autoriza gastos ni servicios de pago.
 
 **Criterio de salida:** no implementar un límite previo hasta identificar una fuente de control que opere antes de la Edge Function, tenga semántica compartida y reversible, y pueda probarse sin sancionar redes compartidas.
+
+## 8. Revisión de documentación oficial del proveedor — 20 de diciembre de 2026
+
+Se revisaron las guías oficiales de Supabase vigentes en esta fecha:
+
+- Arquitectura de Edge Functions: la solicitud pasa por un gateway que enruta y maneja encabezados de autorización y validación JWT antes de ejecutar el runtime. La guía menciona controles de tráfico, pero no documenta una regla de rate limit de entrada configurable por ruta para Edge Functions hosted.  
+  https://supabase.com/docs/guides/functions
+- `verify_jwt`: es un control previo a la ejecución. Cuando está activado, exige un JWT de usuario Supabase válido en `Authorization`; si falta o es inválido, el handler no se ejecuta. El endpoint del juego valida la firma HMAC de Telegram y actualmente tiene `verify_jwt=false`; activar ese control sin rediseñar la autenticación impediría el acceso legítimo. No se debe añadir un JWT Supabase ficticio ni compartir secretos en el cliente.  
+  https://supabase.com/docs/guides/functions/auth-headers
+- La guía oficial de rate limiting para Edge Functions muestra Redis/Upstash como mecanismo invocado desde la propia función. Eso puede proteger operaciones posteriores, pero no evita que el gateway invoque el handler ni que se ejecute la validación HMAC. Añadir un proveedor externo también implicaría evaluar coste, disponibilidad, credenciales y dependencia adicional.  
+  https://supabase.com/docs/guides/functions/examples/rate-limiting
+- La función de forwarding de IP descrita por Supabase corresponde explícitamente a límites de Supabase Auth, requiere una secret API key y configura el encabezado `Sb-Forwarded-For` para solicitudes de Auth. No es una prueba de que una Edge Function personalizada reciba una IP autenticada y segura para usarla como clave de bloqueo.  
+  https://supabase.com/docs/guides/auth/rate-limits/ip-forwarding
+- El límite de llamadas recursivas/nested de Edge Functions se aplica a llamadas salientes de una función hacia otras funciones; la guía excluye expresamente las solicitudes entrantes. No protege este endpoint de tráfico entrante.  
+  https://supabase.com/docs/guides/functions/recursive-functions
+
+### Conclusión del proveedor
+
+Con la documentación pública revisada no hay base suficiente para afirmar que Supabase Hosted ofrezca, en nuestro caso, un limitador de entrada por ruta configurable que opere antes del handler y comparta estado entre instancias. Tampoco se debe confundir el rate limit de Supabase Auth con el de una Edge Function personalizada.
+
+La opción de Redis/Upstash es un control dentro del handler, no una barrera previa a HMAC. No se adopta ahora: primero habría que valorar si su protección adicional compensa coste, nueva dependencia y disponibilidad. La arquitectura se mantiene sin IP como identidad ni sanción.
+
+## 9. Ajuste local ya incorporado
+
+El handler `player-session` ahora exige `Content-Type: application/json` (acepta parámetros como `charset=utf-8`) antes de leer el cuerpo. Los demás tipos reciben 415 sin ejecutar la validación de Telegram. El cliente del juego ya envía `application/json`.
+
+Se añadió una prueba que confirma que una solicitud `text/plain` se rechaza antes de validar initData y sin crear perfil. Las pruebas de cuerpo sobredimensionado e initData sobredimensionado también comprueban que la verificación de firma no se ejecuta.
+
+Este ajuste reduce entradas inesperadas y trabajo innecesario, pero no debe presentarse como protección contra un ataque distribuido ni como rate limit previo al runtime.
