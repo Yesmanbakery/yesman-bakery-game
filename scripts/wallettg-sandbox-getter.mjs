@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { resolveWalletTgPublicKey } from "../supabase/functions/_shared/ton-wallet-tg-resolver.js";
 
 const installRoot = process.env.TON_SANDBOX_INSTALL_ROOT;
 const contractRoot = process.env.WALLET_TG_CONTRACT_DIR ?? "wallet-tg-contract";
@@ -61,15 +62,36 @@ await blockchain.setShardAccount(
   }),
 );
 
-const result = await blockchain.runGetMethod(address, "get_public_key", []);
-assert.equal(result.exitCode, 0, `WalletTg getter failed with exit code ${result.exitCode}`);
+const snapshotId = "sandbox-emulated-state-1";
+const resolved = await resolveWalletTgPublicKey({
+  address: address.toRawString(),
+  expectedTrampolineCodeHash: trampolineCode.hash().toString("hex"),
+  readAccountState: async ({ address: requestedAddress }) => ({
+    address: requestedAddress,
+    status: "active",
+    codeHash: trampolineCode.hash().toString("hex"),
+    snapshotId,
+  }),
+  runGetPublicKey: async ({ address: requestedAddress, snapshotId: requestedSnapshot }) => {
+    assert.equal(requestedAddress, address.toRawString());
+    assert.equal(requestedSnapshot, snapshotId);
+    const getterResult = await blockchain.runGetMethod(address, "get_public_key", []);
+    const reader = new TupleReader(getterResult.stack);
+    return {
+      snapshotId,
+      exitCode: getterResult.exitCode,
+      publicKeyHex: reader.readBigNumber().toString(16).padStart(64, "0"),
+    };
+  },
+});
 
-const reader = new TupleReader(result.stack);
-const resolvedPublicKey = reader.readBigNumber();
-assert.equal(resolvedPublicKey, BigInt(`0x${publicKey.toString("hex")}`));
+assert.ok(resolved, "WalletTg resolver adapter rejected the synthetic active account");
+assert.deepEqual(Buffer.from(resolved.publicKey), publicKey);
+assert.equal(resolved.snapshotId, snapshotId);
 
-console.log("WalletTg Sandbox getter smoke test passed.");
+console.log("WalletTg Sandbox getter and resolver-adapter smoke test passed.");
 console.log(`Trampoline: ${trampolineCode.hash().toString("hex")}`);
 console.log(`Derived account: ${address.toRawString()}`);
 console.log("Getter: get_public_key returned the exact synthetic active-account key.");
+console.log("Adapter: accepted only the matching active account, code hash, and snapshot.");
 console.log("Scope: local emulator only; no RPC, network account, wallet connection, or on-chain transaction.");
