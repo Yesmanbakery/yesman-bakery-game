@@ -194,5 +194,6 @@ La futura tarea de CI debe descargar la URL versionada, verificar el SHA-256 ant
 
 - Este anexo es un plan de pruebas; todavía no incorpora Acton al repositorio ni declara ejecutadas pruebas de emulador.
 - No se debe añadir Acton al flujo CI principal hasta demostrar una instalación fijada y reproducible en un job aislado, con tiempo y artefactos acotados.
+- Se añadió `.github/workflows/wallettg-emulator.yml` como job aislado: obtiene el repositorio oficial en el commit fijado, instala Acton 1.2.0 mediante la acción oficial fijada por SHA y ejecuta build, formato, lint y pruebas del emulador. Esta primera ejecución aún debe pasar antes de considerar reproducible la integración; el workflow no forma parte del CI principal del juego.
 - No requiere proveedor RPC, endpoint externo, testnet, fondos, secretos, conexión de wallet ni operaciones on-chain.
 - Las pruebas unitarias Node existentes que rechazan WalletTg siguen siendo obligatorias; el emulador complementará esas pruebas, no las reemplazará.
