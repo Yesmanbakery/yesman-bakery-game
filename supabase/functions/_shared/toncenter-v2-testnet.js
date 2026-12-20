@@ -175,7 +175,7 @@ export function createTonCenterV2TestnetClient({
     if (!blockId || !sameBlock(blockId, snapshot.blockId)) {
       throw new Error("TON Center getter snapshot does not match account state");
     }
-    if (result.exit_code !== 0) {
+    if (result.exit_code !== 0 && result.exit_code !== 1) {
       throw new Error("TON Center getter execution failed");
     }
     const publicKeyHex = parseUint256Stack(result.stack);
