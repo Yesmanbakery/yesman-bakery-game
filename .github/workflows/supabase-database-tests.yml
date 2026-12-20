@@ -1,6 +1,18 @@
 name: Supabase database tests
 
 on:
+  push:
+    branches:
+      - fix/telegram-resource-feedback-visual-v2
+    paths:
+      - "supabase/**"
+      - "scripts/test-concurrent-economy.sh"
+      - "scripts/test-marketplace-reconciliation.sh"
+      - "scripts/test-rate-limit-concurrency.sh"
+      - "scripts/measure-rate-limit-latency.sh"
+      - "scripts/test-rate-limit-sustained.sh"
+      - "scripts/test-wallettg-edge-runtime.sh"
+      - ".github/workflows/supabase-database-tests.yml"
   pull_request:
     branches:
       - main
