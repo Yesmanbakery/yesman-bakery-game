@@ -91,14 +91,24 @@ export function createMarketplaceHandler({
       }
 
       if (action === "list") {
-        const { data: listings, error: listingsError } = await admin.from("marketplace_listings")
+        const listingQuery = () => admin.from("marketplace_listings")
           .select("id, seller_player_id, item_code, quantity, unit, price_coins, created_at")
           .eq("status", "active")
-          .order("created_at", { ascending: false })
-          .limit(50);
-        if (listingsError) throw new Error("marketplace_listings_read_failed");
+          .order("created_at", { ascending: false });
+        const [publicResult, ownResult] = await Promise.all([
+          listingQuery().limit(50),
+          listingQuery().eq("seller_player_id", session.playerId).limit(5),
+        ]);
+        if (publicResult.error || ownResult.error) throw new Error("marketplace_listings_read_failed");
 
-        const sellerIds = [...new Set((listings ?? []).map((item) => item.seller_player_id))];
+        // Keep the public feed bounded while always including the seller's own
+        // active listings, even when they are older than the newest 50 offers.
+        const listingsById = new Map();
+        for (const item of [...(publicResult.data ?? []), ...(ownResult.data ?? [])]) {
+          listingsById.set(item.id, item);
+        }
+        const listings = [...listingsById.values()];
+        const sellerIds = [...new Set(listings.map((item) => item.seller_player_id))];
         const sellersResult = sellerIds.length > 0
           ? await admin.from("players").select("id, display_name").in("id", sellerIds).eq("status", "active")
           : { data: [], error: null };
