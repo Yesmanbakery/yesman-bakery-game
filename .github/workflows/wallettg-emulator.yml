@@ -1,0 +1,65 @@
+name: WalletTg upstream emulator validation
+
+on:
+  pull_request:
+    branches:
+      - fix/bakery-shelf-plant-clearance-v1
+    paths:
+      - ".github/workflows/wallettg-emulator.yml"
+      - "docs/ESPECIFICACION_RESOLVER_WALLETTG_TON_PROOF_V0_1.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wallettg-emulator-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  upstream-wallet-tg:
+    name: Official WalletTg emulator tests (pinned)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out game repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Check out pinned official WalletTg source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: ton-blockchain/tg-wallet-contract
+          ref: 1a29ae5d90e03c3d585d3e42e6ecef691d727a3c
+          path: wallet-tg-contract
+          persist-credentials: false
+
+      - name: Install pinned Acton toolchain
+        id: acton
+        uses: ton-blockchain/setup-acton@2d38fd579e1bf8753a3e0cff9ad695612b98a676 # v1.0.0
+        with:
+          version: "1.2.0"
+          working-directory: wallet-tg-contract
+          save-cache: false
+
+      - name: Verify Acton version
+        run: |
+          acton --version
+          test "${{ steps.acton.outputs.acton-version }}" = "1.2.0"
+
+      - name: Build official WalletTg contracts
+        working-directory: wallet-tg-contract
+        run: acton build
+
+      - name: Check official WalletTg formatting
+        working-directory: wallet-tg-contract
+        run: acton fmt --check
+
+      - name: Lint official WalletTg contracts
+        working-directory: wallet-tg-contract
+        run: acton check --output-format github
+
+      - name: Run official WalletTg emulator tests
+        working-directory: wallet-tg-contract
+        run: acton test
