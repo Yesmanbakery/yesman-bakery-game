@@ -138,7 +138,7 @@ Deno.serve(async (request) => {
 });
 EOF
 cat > "$probe/deno.json" <<'EOF'
-{ "nodeModulesDir": "auto", "compilerOptions": { "strict": true } }
+{ "nodeModulesDir": "auto", "imports": { "@ton/ton": "npm:@ton/ton@16.3.0" }, "compilerOptions": { "strict": true } }
 EOF
 supabase functions serve wallettg-runtime-probe --no-verify-jwt > "$log" 2>&1 &
 pid=$!
