@@ -100,10 +100,14 @@ function parseUint256Stack(stack) {
  * into any Edge Function or player-facing flow.
  */
 export function createTonCenterV2TestnetClient({
+  network = "testnet",
   apiKey,
   fetchImpl = fetch,
   timeoutMs = 8_000,
 } = {}) {
+  if (network !== "testnet") {
+    throw new TypeError("This adapter supports testnet only");
+  }
   if (apiKey !== undefined && (typeof apiKey !== "string" || apiKey.length > 512)) {
     throw new TypeError("Invalid TON Center API key configuration");
   }
