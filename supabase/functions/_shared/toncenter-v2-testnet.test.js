@@ -70,6 +70,20 @@ test("rejects getter results whose shard block differs from the account snapshot
   );
 });
 
+test("accepts successful alternative exit code 1", async () => {
+  const client = createTonCenterV2TestnetClient({
+    fetchImpl: fakeFetch([
+      { last: { seqno: masterchainSeqno } },
+      { state: "active", code: codeBoc, block_id: blockId },
+      { exit_code: 1, stack: [["num", "1"]], block_id: blockId },
+    ]),
+  });
+  const account = await client.readAccountState({ address });
+  const getter = await client.runGetPublicKey({ address, snapshotId: account.snapshotId });
+  assert.equal(getter.exitCode, 0);
+  assert.equal(getter.publicKeyHex, "0".repeat(63) + "1");
+});
+
 test("accepts decimal TVM numbers and preserves leading zero bytes", async () => {
   const expected = "00" + "ab".repeat(31);
   const decimal = BigInt("0x" + expected).toString(10);
@@ -85,7 +99,7 @@ test("accepts decimal TVM numbers and preserves leading zero bytes", async () =>
   assert.equal(getter.publicKeyHex, expected);
 });
 
-test("rejects malformed getter stacks, uint256 overflow, and nonzero exit codes", async () => {
+test("rejects malformed getter stacks, uint256 overflow, and unsuccessful exit codes", async () => {
   const cases = [
     { exit_code: 0, stack: [] },
     { exit_code: 0, stack: [["cell", "not-a-number"]] },
