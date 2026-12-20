@@ -1,0 +1,157 @@
+# Especificación de resolución segura de WalletTg para TON Proof
+
+**Versión:** 0.1  
+**Estado:** diseño técnico; no implementado ni conectado.  
+**Fecha:** 20 dic 2026  
+**Alcance:** resolver la clave de firma vigente de WalletTg para una futura autenticación TON Proof de YESMAN BAKERY.
+
+## 1. Objetivo y límites
+
+Permitir que, en una etapa futura, el backend pueda verificar una prueba TON Proof firmada por una cuenta WalletTg incluso después de que su propietario haya rotado la clave de firma.
+
+Esta especificación no habilita conexión de wallets, no genera desafíos, no consulta una red real, no registra direcciones y no cambia la interfaz. No incluye transferencias, aprobaciones, operaciones PAN ni acceso a claves privadas.
+
+## 2. Hechos de protocolo que condicionan el diseño
+
+- WalletTg conserva una dirección estable al rotar la clave de firma.
+- El `StateInit` original conserva la clave ancla; después de una rotación esa clave puede no ser la clave que firma actualmente.
+- La cuenta debe estar activa y su código debe coincidir con el trampoline WalletTg reconocido.
+- Solo después de esas comprobaciones se permite ejecutar `get_public_key()`.
+- La clave retornada por el getter es la clave de firma vigente y debe usarse para verificar la prueba actual.
+- Si TON Connect incluye `publicKey`, debe coincidir con la clave obtenida del getter. Si no lo incluye, se puede continuar con la clave resuelta por el servidor.
+- Una prueba restaurada de una sesión anterior no autentica una sesión nueva: se exige una prueba fresca.
+
+## 3. Identificación estricta de WalletTg
+
+Hash de código trampoline documentado por TON:
+
+`9149ae51c1e4689710cebf7830297b16acfbadb363a920a537893e7ffeeca768`
+
+El resolver debe:
+
+1. Decodificar un único BOC `walletStateInit` válido.
+2. Parsear `StateInit` y exigir código y datos presentes.
+3. Derivar la dirección desde el `StateInit` y exigir igualdad exacta con la dirección raw declarada por TON Connect.
+4. Calcular el hash del código de `StateInit` y compararlo en tiempo constante cuando sea aplicable con el hash WalletTg aprobado.
+5. Si no coincide, no clasificar la wallet como WalletTg ni llamar a ningún getter.
+6. Si coincide, continuar con la verificación de cuenta activa en la red indicada.
+
+Un hash de `StateInit` por sí solo no prueba que la cuenta esté desplegada ni que su código actual siga siendo el esperado.
+
+## 4. Resolución del estado en cadena
+
+La consulta debe realizarse exclusivamente en el servidor mediante un cliente TON mantenido y una fuente RPC configurada por el operador. El cliente nunca elige libremente el endpoint ni aporta una respuesta de estado que el backend acepte como confiable.
+
+Orden obligatorio:
+
+1. Validar la red contra una allowlist explícita. Mainnet y testnet son contextos separados; nunca aceptar una red distinta de la asociada al desafío.
+2. Consultar el estado de la dirección en la red seleccionada.
+3. Rechazar si la cuenta no está `active`, no contiene código o la consulta falla.
+4. Parsear el código activo como una única celda BOC.
+5. Calcular su hash y exigir coincidencia exacta con el hash trampoline WalletTg aprobado.
+6. Ejecutar `get_public_key()` solo después de los pasos anteriores.
+7. Leer el resultado como entero sin signo de 256 bits; rechazar negativos, overflow, stack vacío, resultado mal formado o error del getter.
+8. Convertirlo a exactamente 32 bytes, conservando ceros iniciales.
+9. Si el objeto TON Connect contiene `publicKey`, validar formato hexadecimal de 32 bytes y exigir igualdad con la clave actual obtenida del getter.
+10. Entregar esa clave al verificador TON Proof para esta solicitud y descartarla al terminar.
+
+Cuando el proveedor soporte consultas fijadas a un bloque, estado y getter deben leerse contra el mismo bloque o snapshot para evitar inconsistencias durante una actualización. Si no puede garantizarse un snapshot coherente, la implementación debe documentar y mitigar esa limitación; no debe mezclar silenciosamente respuestas de bloques distintos.
+
+## 5. Contrato interno propuesto
+
+El futuro resolver será una función de servidor aislada, sin efectos de escritura:
+
+`resolveWalletTgSigningKey({ network, address, walletStateInit, advertisedPublicKey?, rpcClient })`
+
+Resultado válido:
+
+- `address`: dirección raw normalizada y validada.
+- `publicKey`: 32 bytes obtenidos de `get_public_key()`.
+- `walletType`: valor fijo `wallet_tg`.
+- `network`: red validada.
+- `stateBlock`: identificador del bloque/snapshot usado, si el proveedor lo expone.
+
+Cualquier error debe producir rechazo explícito y no una clave alternativa. No devolver detalles internos del RPC al cliente. El resolver no guarda la clave, no modifica la cuenta, no consume el desafío y no crea una sesión.
+
+## 6. Integración futura con TON Proof
+
+El orden de validación del endpoint futuro será:
+
+1. Autenticar la sesión opaca del jugador creada por Telegram.
+2. Cargar el desafío pendiente desde almacenamiento del servidor y comprobar jugador, sesión, red, dominio y expiración.
+3. Validar dirección y derivación desde `walletStateInit`.
+4. Clasificar wallet por código reconocido.
+5. Para wallet estándar de clave fija, usar el parser versionado existente.
+6. Para WalletTg, usar exclusivamente este resolver on-chain y la clave vigente del getter.
+7. Verificar firma, dominio exacto, longitud UTF-8, timestamp y payload con el verificador TON Proof existente.
+8. Consumir el desafío atómicamente y registrar la vinculación en una única operación transaccional.
+9. Rechazar reintentos, desafíos consumidos, solicitudes concurrentes duplicadas y pruebas de sesiones restauradas.
+
+El cliente no puede elegir jugador, sesión, dominio, clave pública de confianza, estado de cuenta, resultado de getter ni proveedor RPC.
+
+## 7. Matriz mínima de pruebas
+
+### StateInit y clasificación
+
+- StateInit WalletTg válido y dirección derivada coincidente.
+- Dirección declarada distinta de la derivada.
+- BOC mal formado, vacío, excesivo o con más de una raíz.
+- Código de StateInit desconocido o hash casi coincidente.
+- Wallet estándar no clasificada erróneamente como WalletTg.
+
+### Estado en cadena
+
+- Cuenta activa con código WalletTg exacto.
+- Cuenta `nonexist`, `uninit` o `frozen`.
+- Cuenta activa sin código.
+- Código activo distinto del trampoline.
+- BOC de código inválido o con múltiples raíces.
+- Timeout, respuesta RPC incompleta, error de proveedor y rate limit.
+- Estado y getter con snapshot coherente.
+- Getter ausente, revertido, stack vacío, entero negativo o mayor de 256 bits.
+- Clave de 31 o 33 bytes después de normalización: rechazo.
+- Clave válida con ceros iniciales: aceptación y longitud exacta de 32 bytes.
+- `publicKey` del cliente ausente: continuar usando clave confiable del getter.
+- `publicKey` del cliente mal formado o distinto: rechazo.
+
+### Rotación y prueba
+
+- Proof firmado por la clave actual: aceptación.
+- Proof firmado por la clave ancla antigua después de rotación: rechazo.
+- Rotación entre dos autenticaciones: segunda autenticación resuelve de nuevo el getter.
+- No reutilizar ni cachear una clave entre pruebas.
+- Prueba con red, dominio, payload o timestamp distintos: rechazo.
+- Desafío expirado o consumido: rechazo.
+- Dos solicitudes concurrentes con el mismo desafío: como máximo una vinculación.
+
+## 8. Observabilidad y privacidad
+
+- Registrar códigos de error internos categorizados, latencia y proveedor utilizado, sin registrar firmas completas, payloads secretos, tokens de sesión ni datos innecesarios.
+- No exponer dirección, clave pública, IP o detalles del proveedor en logs públicos.
+- Aplicar límites por jugador y límites globales al RPC; no bloquear por IP sola.
+- Ante indisponibilidad del proveedor, fallar de forma cerrada y permitir reintento con un desafío nuevo. Nunca aceptar la clave ancla como fallback.
+- No cachear la clave actual entre pruebas. Cualquier caché de estado de red deberá respetar el snapshot y la frescura exigida, y no podrá convertirse en fuente de la clave de firma.
+
+## 9. Dependencias y condiciones previas
+
+Antes de programar:
+
+- Elegir una biblioteca cliente TON compatible y fijar versión exacta.
+- Elegir proveedor RPC para testnet, revisar límites, privacidad, disponibilidad y coste; no usar un servicio de pago sin autorización.
+- Definir allowlist de redes y configuración server-side, sin incluir secretos en variables `VITE_*`.
+- Crear fixtures reproducibles de WalletTg activa, rotada, inactiva y con código incorrecto, preferiblemente en un emulador local.
+- Verificar el formato real de la respuesta del getter con pruebas independientes.
+- Revisar el contrato de la función, errores y límites de timeout antes de integrarlo en Edge Functions.
+
+## 10. Criterio de salida
+
+WalletTg no se considerará compatible hasta que todas las pruebas anteriores pasen en entorno local desechable, la clave se resuelva desde el estado activo de la cuenta, se pruebe el rechazo de firmas antiguas tras rotación y exista revisión de seguridad.
+
+Hasta entonces, WalletTg permanece rechazado por el parser existente y la interfaz continúa mostrando únicamente el placeholder opcional. No se conecta Supabase remoto, no se crea configuración real, no se despliega a producción y no se realizan operaciones on-chain.
+
+## Referencias oficiales
+
+- TON Docs — [How to authenticate users with ton_proof](https://docs.ton.org/applications/ton-connect/how-to/ton-proof)
+- TON Docs — [Integrate WalletTg](https://docs.ton.org/contracts/standard/wallets/telegram/integrate)
+- TON Docs — [WalletTg overview](https://docs.ton.org/contracts/standard/wallets/telegram/overview)
+- TON Docs — [Wallet history and code hashes](https://docs.ton.org/contracts/standard/wallets/history)
