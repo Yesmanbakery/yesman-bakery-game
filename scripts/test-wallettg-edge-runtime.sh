@@ -69,7 +69,8 @@ supabase functions serve wallettg-runtime-probe --no-verify-jwt > "$log" 2>&1 &
 pid=$!
 ready=0
 for _ in $(seq 1 45); do
-  if curl --silent --output /dev/null http://127.0.0.1:54321/functions/v1/wallettg-runtime-probe; then ready=1; break; fi
+  status=$(curl --silent --output /dev/null --write-out "%{http_code}" http://127.0.0.1:54321/functions/v1/wallettg-runtime-probe || true)
+  if [[ "$status" == "405" ]]; then ready=1; break; fi
   if ! kill -0 "$pid" 2>/dev/null; then cat "$log"; exit 1; fi
   sleep 2
 done
