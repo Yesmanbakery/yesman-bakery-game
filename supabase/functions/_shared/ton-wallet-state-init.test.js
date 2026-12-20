@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import {
   beginCell,
+  Cell,
   contractAddress,
   storeStateInit,
   WalletContractV1R1,
@@ -115,4 +116,31 @@ test("resolves an independently published TON wallet StateInit fixture", () => {
   assert.ok(result);
   assert.equal(result.address, "0:83ae019a23a8162beaa5cb0ebdc56668b2eac6c6ba51808812915b206a152dc5");
   assert.equal(Buffer.from(result.publicKey).toString("hex"), "79c446597dbf81b9987e9059de95dc557bcd9e2c431a6db1677768783d0b99f7");
+});
+
+
+test("rejects the official WalletTg trampoline StateInit instead of trusting its anchor key", () => {
+  // Official WalletTg trampoline BOC from ton-blockchain/tg-wallet-contract.
+  const trampolineBoc = "te6cckEBAQEAGgAAMP8AIJgh10mDCLnyQN+Ahfgz0O0eIO1T2WlCfjk=";
+  const [trampolineCode] = Cell.fromBoc(Buffer.from(trampolineBoc, "base64"));
+  assert.equal(
+    trampolineCode.hash().toString("hex"),
+    "9149ae51c1e4689710cebf7830297b16acfbadb363a920a537893e7ffeeca768",
+  );
+
+  // WalletTg Storage: revision:uint8, seqno:uint32, subwalletId:uint32, publicKey:uint256.
+  const data = beginCell()
+    .storeUint(0, 8)
+    .storeUint(0, 32)
+    .storeUint(0x7fff7ffd, 32)
+    .storeBuffer(PUBLIC_KEY)
+    .endCell();
+  const stateInit = { code: trampolineCode, data };
+  const input = {
+    address: contractAddress(0, stateInit).toRawString(),
+    walletStateInit: stateInitBase64(stateInit),
+    advertisedPublicKey: PUBLIC_KEY.toString("hex"),
+  };
+
+  assert.equal(resolveTonWalletStateInit(input), null);
 });
