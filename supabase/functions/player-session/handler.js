@@ -40,7 +40,7 @@ export function createPlayerSessionHandler({
     }
 
     const contentType = request.headers.get("content-type") ?? "";
-    if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) {
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
       return response(415, { error: "unsupported_media_type" }, corsHeaders);
     }
 
