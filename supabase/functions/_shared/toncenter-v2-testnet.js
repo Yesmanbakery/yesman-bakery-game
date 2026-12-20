@@ -104,6 +104,9 @@ export function createTonCenterV2TestnetClient({
   apiKey,
   fetchImpl = fetch,
   timeoutMs = 8_000,
+  minRequestIntervalMs = 1_100,
+  nowImpl = Date.now,
+  sleepImpl = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 } = {}) {
   if (network !== "testnet") {
     throw new TypeError("This adapter supports testnet only");
@@ -112,11 +115,30 @@ export function createTonCenterV2TestnetClient({
     throw new TypeError("Invalid TON Center API key configuration");
   }
   if (typeof fetchImpl !== "function" || !Number.isSafeInteger(timeoutMs)
-    || timeoutMs < 100 || timeoutMs > 30_000) {
+    || timeoutMs < 100 || timeoutMs > 30_000
+    || !Number.isSafeInteger(minRequestIntervalMs)
+    || minRequestIntervalMs < 1_000 || minRequestIntervalMs > 60_000
+    || typeof nowImpl !== "function" || typeof sleepImpl !== "function") {
     throw new TypeError("Invalid TON Center client configuration");
   }
 
+  // Serialize requests and conservatively stay below the documented free-tier
+  // limit. This queue is local to this client instance, not global across isolates.
+  let requestQueue = Promise.resolve();
+  let nextRequestAt = 0;
+
+  async function waitForRequestSlot() {
+    const slot = requestQueue.then(async () => {
+      const waitMs = Math.max(0, nextRequestAt - nowImpl());
+      if (waitMs > 0) await sleepImpl(waitMs);
+      nextRequestAt = nowImpl() + minRequestIntervalMs;
+    });
+    requestQueue = slot.catch(() => {});
+    await slot;
+  }
+
   async function request(path, body) {
+    await waitForRequestSlot();
     const headers = { "content-type": "application/json" };
     if (apiKey) headers["X-API-Key"] = apiKey;
     const response = await fetchImpl(`${TESTNET_BASE_URL}/${path}`, {
