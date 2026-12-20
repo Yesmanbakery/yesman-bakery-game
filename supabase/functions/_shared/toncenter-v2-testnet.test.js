@@ -70,25 +70,42 @@ test("rejects getter results whose shard block differs from the account snapshot
   );
 });
 
-test("rejects malformed getter stacks and uint256 overflow", async () => {
+test("accepts decimal TVM numbers and preserves leading zero bytes", async () => {
+  const expected = "00" + "ab".repeat(31);
+  const decimal = BigInt("0x" + expected).toString(10);
+  const client = createTonCenterV2TestnetClient({
+    fetchImpl: fakeFetch([
+      { last: { seqno: masterchainSeqno } },
+      { state: "active", code: codeBoc, block_id: blockId },
+      { exit_code: 0, stack: [["num", decimal]], block_id: blockId },
+    ]),
+  });
+  const account = await client.readAccountState({ address });
+  const getter = await client.runGetPublicKey({ address, snapshotId: account.snapshotId });
+  assert.equal(getter.publicKeyHex, expected);
+});
+
+test("rejects malformed getter stacks, uint256 overflow, and nonzero exit codes", async () => {
   const cases = [
-    [],
-    [["cell", "not-a-number"]],
-    [["num", "-1"]],
-    [["num", "0x" + "1".repeat(65)]],
-    [["num", "1"], ["num", "2"]],
+    { exit_code: 0, stack: [] },
+    { exit_code: 0, stack: [["cell", "not-a-number"]] },
+    { exit_code: 0, stack: [["num", "-1"]] },
+    { exit_code: 0, stack: [["num", "0x" + "1".repeat(65)]] },
+    { exit_code: 0, stack: [["num", "1"], ["num", "2"]] },
+    { exit_code: 9, stack: [["num", "1"]] },
   ];
-  for (const stack of cases) {
+  for (const result of cases) {
     const client = createTonCenterV2TestnetClient({
       fetchImpl: fakeFetch([
         { last: { seqno: masterchainSeqno } },
         { state: "active", code: codeBoc, block_id: blockId },
-        { exit_code: 0, stack, block_id: blockId },
+        { ...result, block_id: blockId },
       ]),
     });
     const account = await client.readAccountState({ address });
-    const getter = await client.runGetPublicKey({ address, snapshotId: account.snapshotId });
-    assert.equal(getter.publicKeyHex, null);
+    await assert.rejects(
+      client.runGetPublicKey({ address, snapshotId: account.snapshotId }),
+    );
   }
 });
 
