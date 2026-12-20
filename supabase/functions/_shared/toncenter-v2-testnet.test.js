@@ -27,9 +27,19 @@ function fakeFetch(responses, calls = []) {
   };
 }
 
+function createFastClient(options = {}) {
+  let clock = 0;
+  return createTonCenterV2TestnetClient({
+    minRequestIntervalMs: 1_000,
+    nowImpl: () => clock,
+    sleepImpl: async (ms) => { clock += ms; },
+    ...options,
+  });
+}
+
 test("pins account state and getter to one testnet masterchain seqno", async () => {
   const calls = [];
-  const client = createTonCenterV2TestnetClient({
+  const client = createFastClient({
     apiKey: "test-key",
     fetchImpl: fakeFetch([
       { last: { seqno: masterchainSeqno } },
@@ -56,7 +66,7 @@ test("pins account state and getter to one testnet masterchain seqno", async () 
 });
 
 test("rejects getter results whose shard block differs from the account snapshot", async () => {
-  const client = createTonCenterV2TestnetClient({
+  const client = createFastClient({
     fetchImpl: fakeFetch([
       { last: { seqno: masterchainSeqno } },
       { state: "active", code: codeBoc, block_id: blockId },
@@ -71,7 +81,7 @@ test("rejects getter results whose shard block differs from the account snapshot
 });
 
 test("accepts successful alternative exit code 1", async () => {
-  const client = createTonCenterV2TestnetClient({
+  const client = createFastClient({
     fetchImpl: fakeFetch([
       { last: { seqno: masterchainSeqno } },
       { state: "active", code: codeBoc, block_id: blockId },
@@ -87,7 +97,7 @@ test("accepts successful alternative exit code 1", async () => {
 test("accepts decimal TVM numbers and preserves leading zero bytes", async () => {
   const expected = "00" + "ab".repeat(31);
   const decimal = BigInt("0x" + expected).toString(10);
-  const client = createTonCenterV2TestnetClient({
+  const client = createFastClient({
     fetchImpl: fakeFetch([
       { last: { seqno: masterchainSeqno } },
       { state: "active", code: codeBoc, block_id: blockId },
@@ -109,7 +119,7 @@ test("rejects malformed getter stacks, uint256 overflow, and unsuccessful exit c
     { exit_code: 9, stack: [["num", "1"]] },
   ];
   for (const result of cases) {
-    const client = createTonCenterV2TestnetClient({
+    const client = createFastClient({
       fetchImpl: fakeFetch([
         { last: { seqno: masterchainSeqno } },
         { state: "active", code: codeBoc, block_id: blockId },
@@ -129,7 +139,7 @@ test("rejects non-testnet configuration and malformed API key configuration", ()
 });
 
 test("fails closed on an unsuccessful provider envelope", async () => {
-  const client = createTonCenterV2TestnetClient({
+  const client = createFastClient({
     fetchImpl: async () => ({ ok: true, json: async () => ({ ok: false, error: "rate limited" }) }),
   });
   await assert.rejects(client.readAccountState({ address }));
@@ -139,7 +149,7 @@ test("fails closed on an unsuccessful provider envelope", async () => {
 test("spaces provider requests by at least the configured interval", async () => {
   let clock = 0;
   const calls = [];
-  const client = createTonCenterV2TestnetClient({
+  const client = createFastClient({
     minRequestIntervalMs: 1_100,
     nowImpl: () => clock,
     sleepImpl: async (ms) => { clock += ms; },
@@ -169,7 +179,7 @@ test("serializes concurrent requests through one per-client rate limiter", async
     { state: "active", code: codeBoc, block_id: blockId },
     { state: "active", code: codeBoc, block_id: blockId },
   ];
-  const client = createTonCenterV2TestnetClient({
+  const client = createFastClient({
     minRequestIntervalMs: 1_100,
     nowImpl: () => clock,
     sleepImpl: async (ms) => { clock += ms; },
