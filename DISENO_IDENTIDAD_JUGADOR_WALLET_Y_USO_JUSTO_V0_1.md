@@ -126,3 +126,46 @@ La ejecución GitHub Actions **50463534498** sobre el commit `530cc746a0418325ce
 Este resultado valida migraciones y pruebas en infraestructura local desechable. **No** valida Supabase remoto, una Mini App real de Telegram, ni la verificación criptográfica TON Proof. La tabla sigue siendo solo almacenamiento/consumo atómico de desafíos; no se generan desafíos ni se verifica una firma, y no se registra ninguna wallet.
 
 Siguiente etapa técnica: diseñar y probar de forma aislada la generación segura de desafíos y el verificador criptográfico TON Proof, con pruebas de replay, firma inválida, dominio, timestamp, red y concurrencia. No conectar wallets ni activar nada remoto hasta completar esa revisión.
+
+
+## Compatibilidad de wallets TON: matriz y tratamiento de WalletTg (20 dic 2026)
+
+La revisión de la documentación oficial de TON Connect confirma que no todas las wallets pueden resolverse usando únicamente la clave inicial de `walletStateInit`.
+
+### Compatibilidad actual del parser local
+
+Se aceptan únicamente estas wallets estándar de clave fija, con comparación exacta del código, parser de datos por versión y validación de que la dirección se deriva del StateInit:
+
+- V1R1, V1R2, V1R3
+- V2R1, V2R2
+- V3R1, V3R2
+- V4R2
+- V5R1
+
+V4R1, WalletTg y cualquier código no reconocido se rechazan. El campo `publicKey` anunciado por el cliente solo puede servir como comprobación adicional; nunca es la fuente de confianza.
+
+### WalletTg: no compatible todavía
+
+WalletTg es usado por la cartera integrada de Telegram y puede rotar la clave de firma sin cambiar la dirección. Su `walletStateInit` conserva la clave ancla inicial, que puede dejar de ser la clave que firma pruebas nuevas.
+
+Para soportarlo correctamente, una futura implementación deberá, como mínimo:
+
+1. Reconocer WalletTg mediante el hash de código trampoline aprobado y compararlo tanto con el código de `walletStateInit` como con el código de la cuenta activa en cadena.
+2. Consultar el estado actual de la cuenta y rechazar cuentas inactivas, código ausente, código distinto o errores de consulta.
+3. Ejecutar `get_public_key()` solo después de confirmar que la cuenta activa es WalletTg.
+4. Validar que la clave devuelta tiene exactamente 32 bytes y usar esa clave actual para verificar `ton_proof`; no usar la clave ancla como sustituto después de una rotación.
+5. Si el cliente anuncia `publicKey`, exigir que coincida con la clave actual obtenida de la cuenta.
+6. No cachear la clave actual entre pruebas de autenticación; cada prueba debe resolverla de nuevo.
+
+No se debe implementar una consulta genérica a `get_public_key()` para cualquier wallet desconocida. Para wallets no estándar, solo se considerará soporte tras revisar y permitir explícitamente su implementación y código activo.
+
+### Decisión de alcance
+
+En esta etapa, el soporte limitado a wallets estándar de clave fija es deliberado. WalletTg permanecerá rechazado hasta que exista un resolver on-chain aislado, pruebas reproducibles para cuenta activa/inactiva, código no coincidente, getter fallido y rotación de clave, además de una revisión de seguridad.
+
+No se añade ahora proveedor RPC, endpoint de red, clave API, integración TON Connect, consulta de cadena ni wallet linking. No se conecta Supabase remoto ni se habilitan transacciones. La interfaz de verificación continúa siendo solo un placeholder.
+
+Fuentes oficiales consultadas el 20 dic 2026:
+- TON Docs, autenticación con ton_proof: https://docs.ton.org/applications/ton-connect/how-to/ton-proof
+- TON Docs, integración de WalletTg: https://docs.ton.org/contracts/standard/wallets/telegram/integrate
+- TON Docs, descripción de WalletTg: https://docs.ton.org/contracts/standard/wallets/telegram/overview
