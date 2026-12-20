@@ -90,7 +90,7 @@ export default function BrowserBakeryDemo() {
   const showCookieGuide = !game.cookieGuideCompleted;
   const cookieGuideStep = !showCookieGuide ? "done" : cookieProduction ? "baking"
     : game.cookies >= 20 ? "deliver"
-    : game.cookieKits < 1 ? (tab === "home" ? "choose" : tab === "workshop" ? "go-shop" : "buy-kit")
+    : game.cookieKits < 1 ? (tab === "home" || tab === "sell" ? "choose" : tab === "workshop" ? "go-shop" : "buy-kit")
     : game.flour < 1 ? (tab === "home" ? "choose" : tab === "workshop" ? "go-shop" : "buy-flour")
     : tab === "shop" ? "return-workshop"
     : "start";
