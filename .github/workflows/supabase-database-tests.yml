@@ -40,13 +40,24 @@ jobs:
       - name: Install Node dependencies for shared tests
         run: npm install
 
-      - name: Report dependency audit findings (non-blocking)
+      - name: Report production dependency audit (non-blocking)
+        run: |
+          npm audit --omit=dev --json > /tmp/npm-audit-production.json || true
+          node --input-type=commonjs -e '
+            const report = require("/tmp/npm-audit-production.json");
+            console.log("Production dependency audit totals:", JSON.stringify(report.metadata?.vulnerabilities ?? {}));
+            for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+              console.log(name + ": " + item.severity + "; range=" + item.range);
+            }
+          '
+
+      - name: Report full dependency audit findings (non-blocking)
         run: |
           npm audit --json > /tmp/npm-audit-report.json || true
           node --input-type=commonjs -e '
             const report = require("/tmp/npm-audit-report.json");
             const counts = report.metadata?.vulnerabilities ?? {};
-            console.log("npm audit totals:", JSON.stringify(counts));
+            console.log("Full dependency audit totals:", JSON.stringify(counts));
             for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
               console.log(name + ": " + item.severity + "; direct=" + item.isDirect + "; range=" + item.range);
               console.log("  installed nodes: " + JSON.stringify(item.nodes ?? []));
