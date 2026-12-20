@@ -122,38 +122,35 @@ export function createTonCenterV2TestnetClient({
     throw new TypeError("Invalid TON Center client configuration");
   }
 
-  // Serialize requests and conservatively stay below the documented free-tier
-  // limit. This queue is local to this client instance, not global across isolates.
+  // Serialize the full request and conservatively stay below the documented
+  // free-tier limit. This queue is local to this client instance, not global across isolates.
   let requestQueue = Promise.resolve();
-  let nextRequestAt = 0;
+  let lastRequestAt = Number.NEGATIVE_INFINITY;
 
-  async function waitForRequestSlot() {
-    const slot = requestQueue.then(async () => {
-      const waitMs = Math.max(0, nextRequestAt - nowImpl());
+  function request(path, body) {
+    const operation = requestQueue.then(async () => {
+      const waitMs = Math.max(0, lastRequestAt + minRequestIntervalMs - nowImpl());
       if (waitMs > 0) await sleepImpl(waitMs);
-      nextRequestAt = nowImpl() + minRequestIntervalMs;
-    });
-    requestQueue = slot.catch(() => {});
-    await slot;
-  }
+      lastRequestAt = nowImpl();
 
-  async function request(path, body) {
-    await waitForRequestSlot();
-    const headers = { "content-type": "application/json" };
-    if (apiKey) headers["X-API-Key"] = apiKey;
-    const response = await fetchImpl(`${TESTNET_BASE_URL}/${path}`, {
-      method: body === undefined ? "GET" : "POST",
-      headers,
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      signal: AbortSignal.timeout(timeoutMs),
-      cache: "no-store",
+      const headers = { "content-type": "application/json" };
+      if (apiKey) headers["X-API-Key"] = apiKey;
+      const response = await fetchImpl(`${TESTNET_BASE_URL}/${path}`, {
+        method: body === undefined ? "GET" : "POST",
+        headers,
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        signal: AbortSignal.timeout(timeoutMs),
+        cache: "no-store",
+      });
+      if (!response?.ok) throw new Error("TON Center HTTP request failed");
+      const payload = await response.json();
+      if (payload?.ok !== true || !payload.result) {
+        throw new Error("TON Center returned an unsuccessful response");
+      }
+      return payload.result;
     });
-    if (!response?.ok) throw new Error("TON Center HTTP request failed");
-    const payload = await response.json();
-    if (payload?.ok !== true || !payload.result) {
-      throw new Error("TON Center returned an unsuccessful response");
-    }
-    return payload.result;
+    requestQueue = operation.catch(() => {});
+    return operation;
   }
 
   async function readAccountState({ address }) {
