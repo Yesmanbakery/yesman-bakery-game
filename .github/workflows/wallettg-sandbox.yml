@@ -64,7 +64,6 @@ jobs:
         working-directory: wallet-tg-contract
         run: |
           acton build
-          acton run build-trampoline
           test -s contracts/revisions-boc/WalletTg-rev00.boc
           test -s contracts/WalletTrampoline.boc
 
