@@ -12,7 +12,6 @@ import {
   WalletContractV3R1,
   WalletContractV3R2,
   WalletContractV4 as WalletContractV4R2,
-  WalletContractV5Beta,
   WalletContractV5R1,
 } from "@ton/ton";
 
@@ -41,13 +40,6 @@ function loadWalletV4R2(slice) {
   return slice.loadBuffer(32);
 }
 
-function loadWalletV5Beta(slice) {
-  slice.loadBoolean();
-  slice.loadUint(32);
-  slice.loadUintBig(80);
-  return slice.loadBuffer(32);
-}
-
 function loadWalletV5R1(slice) {
   slice.loadBoolean();
   slice.loadUint(32);
@@ -68,7 +60,6 @@ const KNOWN_WALLETS = [
   { version: "v3r1", contract: WalletContractV3R1, loadPublicKey: loadWalletV3 },
   { version: "v3r2", contract: WalletContractV3R2, loadPublicKey: loadWalletV3 },
   { version: "v4r2", contract: WalletContractV4R2, loadPublicKey: loadWalletV4R2 },
-  { version: "v5beta", contract: WalletContractV5Beta, loadPublicKey: loadWalletV5Beta },
   { version: "v5r1", contract: WalletContractV5R1, loadPublicKey: loadWalletV5R1 },
 ].map(({ version, contract, loadPublicKey }) => ({
   version,
