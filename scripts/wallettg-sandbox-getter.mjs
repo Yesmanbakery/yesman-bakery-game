@@ -163,16 +163,20 @@ const staleRequest = beginCell()
   .storeUint(validUntil, 32)
   .storeUint(1, 32) // current seqno after successful rotation
   .endCell();
-const staleResult = await blockchain.sendMessage(
-  external({
-    to: address,
-    body: makeExternalEnvelope(staleRequest, oldKey.secretKey),
-  }),
-);
-assert.equal(staleResult.transactions.length, 1, "Expected one stale-signature transaction");
-const staleTx = staleResult.transactions[0];
-assert.equal(staleTx.description.type, "generic");
-assert.equal(staleTx.description.computePhase.exitCode, 135, "Old signing key must be rejected");
+let staleExitCode;
+try {
+  await blockchain.sendMessage(
+    external({
+      to: address,
+      body: makeExternalEnvelope(staleRequest, oldKey.secretKey),
+    }),
+  );
+  assert.fail("WalletTg unexpectedly accepted a request signed by the old key");
+} catch (error) {
+  // TON Sandbox rejects an unaccepted external message by throwing EmulationError.
+  assert.equal(error.exitCode, 135, "Old signing key must fail with InvalidSignature");
+  staleExitCode = error.exitCode;
+}
 
 // Resolve again after rotation: the adapter must use the current getter value, not the anchor key.
 const afterSnapshotId = "sandbox-emulated-state-after-rotation";
@@ -207,6 +211,6 @@ console.log(`Stable account: ${address.toRawString()}`);
 console.log("Before rotation: get_public_key returned the original signing key.");
 console.log("Rotation: an external WalletTg transaction signed by the old key and proven by the new key succeeded.");
 console.log("After rotation: get_public_key returned the new signing key.");
-console.log("Replay protection: a request signed by the old key was rejected with exit code 135.");
+console.log(`Replay protection: a request signed by the old key was rejected with exit code ${staleExitCode}.`);
 console.log("Resolver: accepted the current getter key before and after rotation.");
 console.log("Scope: local emulator only; no RPC, network account, wallet connection, or on-chain transaction.");
