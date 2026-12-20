@@ -475,7 +475,7 @@ $q$, 'cancellation rollback fixture listing is published');
 create function public.marketplace_test_force_cancel_ledger_failure()
 returns trigger
 language plpgsql
-as $
+as $$
 begin
   if new.reason = 'Cancelled marketplace listing returned to inventory' then
     raise exception 'forced marketplace cancellation rollback test failure'
@@ -483,8 +483,7 @@ begin
   end if;
   return new;
 end;
-$;
-
+$$;
 create trigger marketplace_test_force_cancel_ledger_failure
 before insert on public.economy_ledger
 for each row execute function public.marketplace_test_force_cancel_ledger_failure();
