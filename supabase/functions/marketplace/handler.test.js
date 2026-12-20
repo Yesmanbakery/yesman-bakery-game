@@ -6,13 +6,13 @@ const TOKEN = "d".repeat(64);
 const PLAYER = "trusted-player-id";
 const LISTING = "50000000-0000-4000-8000-000000000001";
 
-function fixture({ session = { playerId: PLAYER }, rpcError = null, listings = [] } = {}) {
+function fixture({ session = { playerId: PLAYER }, rpcError = null, listings = [], rateLimitAllowed = true, corsOrigin = "*" } = {}) {
   const state = { calls: [] };
   const admin = {
     async rpc(name, args) {
       state.calls.push({ name, args });
       if (name === "consume_rate_limit") {
-        return { data: [{ allowed: true, remaining: 19, reset_at: "2026-12-11T12:01:00.000Z" }], error: null };
+        return { data: [{ allowed: rateLimitAllowed, remaining: rateLimitAllowed ? 19 : 0, reset_at: "2026-12-11T12:01:00.000Z" }], error: null };
       }
       return {
         data: [{
@@ -29,10 +29,13 @@ function fixture({ session = { playerId: PLAYER }, rpcError = null, listings = [
     from(table) {
       const query = {
         select() { return query; },
-        eq() { return query; },
+        eq(column, value) { if (column === "seller_player_id") query.sellerPlayerId = value; return query; },
         order() { return query; },
         limit() {
-          if (table === "marketplace_listings") return Promise.resolve({ data: listings, error: null });
+          if (table === "marketplace_listings") {
+            const selected = query.sellerPlayerId ? listings.filter((item) => item.seller_player_id === query.sellerPlayerId) : listings.slice(0, 50);
+            return Promise.resolve({ data: selected.slice(0, query.sellerPlayerId ? 5 : 50), error: null });
+          }
           return Promise.resolve({ data: [], error: null });
         },
         in() { return query; },
@@ -49,6 +52,7 @@ function fixture({ session = { playerId: PLAYER }, rpcError = null, listings = [
   const handler = createMarketplaceHandler({
     createAdminClient: () => admin,
     resolveSession: async () => session,
+    corsOrigin,
   });
   return { handler, state };
 }
@@ -135,6 +139,48 @@ test("lists active offers without exposing seller identifiers", async () => {
   assert.equal(body.listings[0].sellerName, "Otra Panadería");
   assert.equal(body.listings[0].isMine, false);
   assert.equal("seller_player_id" in body.listings[0], false);
+});
+
+test("includes the player's own active listings outside the newest 50 public offers", async () => {
+  const publicListings = Array.from({ length: 50 }, (_, index) => ({
+    id: `60000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
+    seller_player_id: "seller-2", item_code: "BREAD_HOUSE", quantity: 1,
+    unit: "units", price_coins: 20, created_at: `2026-12-18T12:${String(index).padStart(2, "0")}:00.000Z`,
+  }));
+  const ownListing = {
+    id: LISTING, seller_player_id: PLAYER, item_code: "BREAD_HOUSE", quantity: 2,
+    unit: "units", price_coins: 25, created_at: "2026-12-01T12:00:00.000Z",
+  };
+  const { handler } = fixture({ listings: [...publicListings, ownListing] });
+  const response = await handler(new Request("https://example.test", {
+    method: "GET", headers: { authorization: `Bearer ${TOKEN}` },
+  }));
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.listings.length, 51);
+  assert.equal(body.listings.find((item) => item.id === LISTING)?.isMine, true);
+});
+
+test("rejects unconfigured browser origins before session or database work", async () => {
+  const { handler, state } = fixture({ corsOrigin: "https://game.example" });
+  const response = await handler(new Request("https://example.test", {
+    method: "GET",
+    headers: { authorization: `Bearer ${TOKEN}`, origin: "https://attacker.example" },
+  }));
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error, "origin_not_allowed");
+  assert.equal(state.calls.length, 0);
+});
+
+test("returns 429 with Retry-After when the player rate limit is exhausted", async () => {
+  const { handler, state } = fixture({ rateLimitAllowed: false });
+  const response = await handler(post({
+    action: "publish", itemCode: "BREAD_HOUSE", quantity: 1, priceCoins: 10,
+    idempotencyKey: "rate-limited",
+  }));
+  assert.equal(response.status, 429);
+  assert.ok(Number(response.headers.get("retry-after")) >= 1);
+  assert.equal(state.calls.some((call) => call.name === "marketplace_publish"), false);
 });
 
 test("maps transactional conflicts to a safe conflict response", async () => {
