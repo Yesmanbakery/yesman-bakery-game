@@ -1,7 +1,7 @@
 # Especificación de resolución segura de WalletTg para TON Proof
 
 **Versión:** 0.1  
-**Estado:** diseño técnico; no implementado ni conectado.  
+**Estado:** especificación + adaptador de lectura aislado para testnet; no conectado al juego ni a una Edge Function.  
 **Fecha:** 20 dic 2026  
 **Alcance:** resolver la clave de firma vigente de WalletTg para una futura autenticación TON Proof de YESMAN BAKERY.
 
@@ -294,3 +294,46 @@ Referencias oficiales:
 - WalletTg — https://github.com/ton-blockchain/tg-wallet-contract
 
 No se añade todavía proveedor RPC, secreto, función conectada al juego, wallet real ni operación on-chain.
+
+
+## Anexo D. Adaptador TON Center API v2 de solo lectura — 20 dic 2026
+
+Se añadió `supabase/functions/_shared/toncenter-v2-testnet.js` como adaptador aislado y no conectado. No se ejecuta ninguna llamada de red durante el build ni durante las pruebas unitarias: todas las respuestas se simulan con fixtures.
+
+### Contrato de lectura
+
+La implementación fija el host de testnet (`https://testnet.toncenter.com/api/v2`) y no permite que el cliente proporcione una URL. El flujo es:
+
+1. `GET /getMasterchainInfo`: obtener el `last.seqno` de masterchain.
+2. `POST /getAddressInformation`: consultar la dirección y pasar ese mismo `seqno`; exigir estado `active`, un único BOC de código válido y un `block_id` completo.
+3. Calcular localmente el hash del código BOC y devolverlo al resolver WalletTg.
+4. `POST /runGetMethod`: ejecutar `get_public_key` con stack vacío y el mismo masterchain `seqno`.
+5. Exigir que el `block_id` devuelto por el getter coincida íntegramente con el del estado de cuenta (workchain, shard, seqno, root hash y file hash). Cualquier discrepancia, respuesta incompleta o error falla de forma cerrada.
+
+El identificador de snapshot incluye el masterchain seqno y el bloque de shard completo. Por eso se amplió el límite interno de `snapshotId` de 128 a 512 caracteres; no se altera la validación criptográfica ni se almacena el identificador.
+
+### Límites deliberados
+
+- El cliente solo tiene base URL de testnet; no contiene ruta mainnet.
+- Solo expone lectura de cuenta y getter. No incluye métodos para enviar BOC, firmar, transferir ni modificar contratos.
+- La API key, si se configura en el futuro, se entrega al constructor desde configuración privada del servidor y se envía en el encabezado `X-API-Key`; nunca en URL ni en variables `VITE_*`.
+- El timeout está acotado y las respuestas HTTP/API incompletas se rechazan.
+- La clave de getter se acepta únicamente como un entero TVM `num` de 256 bits, sin signo y con una única entrada en stack; se normaliza a 32 bytes conservando ceros iniciales.
+- El adaptador no se importa desde ninguna función desplegable, no está conectado a `player-session`, no consume desafíos y no vincula wallets.
+- Las pruebas unitarias usan fetch simulado. No se ha contactado TON Center, ni testnet ni mainnet; no se ha creado una API key y no se ha contratado un servicio.
+
+### Pruebas añadidas
+
+- Solicitudes de estado y getter fijadas al mismo masterchain seqno.
+- Comparación estricta del bloque de shard retornado por ambas operaciones.
+- Rechazo de bloque distinto, stack mal formado, valor negativo, overflow, envelope fallido y configuración no permitida.
+- Inclusión de las pruebas en el workflow local de Supabase y en la comprobación de tipos Edge.
+
+### Referencias oficiales de API
+
+- TON Docs — [API v2 overview](https://docs.ton.org/api/v2/overview)
+- TON Docs — [Get address information](https://docs.ton.org/api/v2/rpc/get-address-information)
+- TON Docs — [Run get method](https://docs.ton.org/api/v2/run-method/run-get-method)
+- TON Docs — [Get address state](https://docs.ton.org/api/v2/rpc/get-address-state)
+
+Las páginas oficiales documentan el parámetro opcional `seqno` tanto para `getAddressInformation` como para `runGetMethod`, que permite consultar el estado en una altura masterchain concreta. El adaptador añade además la comparación del `block_id` resultante para no asumir coherencia solo porque ambas peticiones recibieron el mismo parámetro.
