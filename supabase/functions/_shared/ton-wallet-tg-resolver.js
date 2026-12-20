@@ -46,7 +46,7 @@ export async function resolveWalletTgPublicKey({
       || account.codeHash.toLowerCase() !== expectedTrampolineCodeHash.toLowerCase()
       || typeof account.snapshotId !== "string"
       || account.snapshotId.length === 0
-      || account.snapshotId.length > 128) {
+      || account.snapshotId.length > 512) {
       return null;
     }
 
