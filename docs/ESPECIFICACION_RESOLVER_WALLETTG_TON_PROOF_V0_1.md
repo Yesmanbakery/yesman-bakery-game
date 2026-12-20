@@ -318,6 +318,8 @@ El identificador de snapshot incluye el masterchain seqno y el bloque de shard c
 - Solo expone lectura de cuenta y getter. No incluye métodos para enviar BOC, firmar, transferir ni modificar contratos.
 - La API key, si se configura en el futuro, se entrega al constructor desde configuración privada del servidor y se envía en el encabezado `X-API-Key`; nunca en URL ni en variables `VITE_*`.
 - El timeout está acotado y las respuestas HTTP/API incompletas se rechazan.
+- Cada instancia del cliente serializa sus solicitudes y espera por defecto 1.100 ms entre inicios de petición (`minRequestIntervalMs`), con un mínimo configurable de 1.000 ms. Esto es conservador para el límite documentado de una petición por segundo sin API key.
+- El limitador vive en memoria dentro de una instancia del cliente. No coordina varias instancias/isolate ni otros servicios que compartan la misma IP; por tanto, no garantiza por sí solo el límite global de una Edge Function escalada. Antes de habilitar tráfico real habrá que elegir una estrategia compartida o un plan/API key con límites confirmados. No se ha creado clave ni contratado plan.
 - La clave de getter se acepta únicamente como un entero TVM `num` de 256 bits, sin signo y con una única entrada en stack; se normaliza a 32 bytes conservando ceros iniciales. Se cubren representaciones numéricas decimal y hexadecimal.
 - El adaptador acepta únicamente los códigos de terminación TVM exitosos `0` y `1`; normaliza el resultado al contrato interno de éxito y rechaza otros códigos, stack ausente o mal formado, además de discrepancias de bloque.
 - La documentación actual de API v2 confirma que `runGetMethod` devuelve `exit_code`, `stack` y `block_id`, y que `seqno` fija la altura masterchain; la documentación de `getAddressInformation` confirma el parámetro histórico `seqno`. El esquema público describe el stack legacy como pares tipo/valor, por lo que la representación numérica concreta del getter aún debe confirmarse con una respuesta real de testnet antes de integrar el proveedor.
@@ -327,6 +329,7 @@ El identificador de snapshot incluye el masterchain seqno y el bloque de shard c
 ### Pruebas añadidas
 
 - Solicitudes de estado y getter fijadas al mismo masterchain seqno.
+- Separación mínima entre peticiones y serialización de llamadas concurrentes mediante reloj/sleep simulados; validación de intervalos seguros.
 - Comparación estricta del bloque de shard retornado por ambas operaciones.
 - Rechazo de bloque distinto, stack mal formado, valor negativo, overflow, envelope fallido y configuración no permitida.
 - Inclusión de las pruebas en el workflow local de Supabase y en la comprobación de tipos Edge.
