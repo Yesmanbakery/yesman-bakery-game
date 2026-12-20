@@ -319,7 +319,7 @@ El identificador de snapshot incluye el masterchain seqno y el bloque de shard c
 - La API key, si se configura en el futuro, se entrega al constructor desde configuración privada del servidor y se envía en el encabezado `X-API-Key`; nunca en URL ni en variables `VITE_*`.
 - El timeout está acotado y las respuestas HTTP/API incompletas se rechazan.
 - La clave de getter se acepta únicamente como un entero TVM `num` de 256 bits, sin signo y con una única entrada en stack; se normaliza a 32 bytes conservando ceros iniciales. Se cubren representaciones numéricas decimal y hexadecimal.
-- El adaptador exige `exit_code === 0`; rechaza directamente resultados de getter con error, stack ausente o mal formado, además de discrepancias de bloque.
+- El adaptador acepta únicamente los códigos de terminación TVM exitosos `0` y `1`; normaliza el resultado al contrato interno de éxito y rechaza otros códigos, stack ausente o mal formado, además de discrepancias de bloque.
 - La documentación actual de API v2 confirma que `runGetMethod` devuelve `exit_code`, `stack` y `block_id`, y que `seqno` fija la altura masterchain; la documentación de `getAddressInformation` confirma el parámetro histórico `seqno`. El esquema público describe el stack legacy como pares tipo/valor, por lo que la representación numérica concreta del getter aún debe confirmarse con una respuesta real de testnet antes de integrar el proveedor.
 - El adaptador no se importa desde ninguna función desplegable, no está conectado a `player-session`, no consume desafíos y no vincula wallets.
 - Las pruebas unitarias usan fetch simulado. No se ha contactado TON Center, ni testnet ni mainnet; no se ha creado una API key y no se ha contratado un servicio.
