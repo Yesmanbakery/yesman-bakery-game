@@ -32,7 +32,7 @@ LIMIT=100
 WINDOW_SECONDS=86400
 
 echo "Sustained rate-limit probe: disposable local DB only; 6 requests per worker spaced one second apart; concurrency 1, 4, 8 and 16."
-echo "Each request commits independently so advisory transaction locks are released between calls."
+echo "Each request uses a separate psql process and transaction; workers share one synthetic scope to exercise sustained contention."
 
 for concurrency in "${CONCURRENCY_LEVELS[@]}"; do
   SCOPE_HASH="$(printf 'yesman-rate-limit-sustained-%s-%s-%s' "$$" "$RANDOM" "$concurrency" | sha256sum | awk '{print $1}')"
@@ -46,12 +46,10 @@ for concurrency in "${CONCURRENCY_LEVELS[@]}"; do
 
   for worker in $(seq 1 "$concurrency"); do
     (
-      set -o pipefail
-      {
-        for request in $(seq 1 "$REQUESTS_PER_WORKER"); do
-          printf '%s\n%s\n' "$SQL" '\sleep 1'
-        done
-      } | "${PSQL[@]}" > "$LEVEL_DIR/worker-$worker.out" 2> "$LEVEL_DIR/worker-$worker.err"
+      for request in $(seq 1 "$REQUESTS_PER_WORKER"); do
+        "${PSQL[@]}" -c "$SQL" >> "$LEVEL_DIR/worker-$worker.out" 2>> "$LEVEL_DIR/worker-$worker.err"
+        sleep 1
+      done
     ) &
     echo "$!" >> "$PIDS_FILE"
   done
