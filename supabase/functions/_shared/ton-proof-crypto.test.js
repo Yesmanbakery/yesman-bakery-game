@@ -174,3 +174,28 @@ test("rejects malformed signature encoding", async () => {
     trustedPublicKey, nowSeconds,
   }), false);
 });
+
+
+test("verifies an independently published TON Connect proof vector", async () => {
+  // Public interoperability fixture: https://github.com/nessshon/ton-connect/blob/main/examples/check_ton_proof.py
+  // Its timestamp is historical; use a clock just after signing to test cryptography, not freshness policy.
+  const input = {
+    address: "0:83ae019a23a8162beaa5cb0ebdc56668b2eac6c6ba51808812915b206a152dc5",
+    network: "-239",
+    proof: {
+      timestamp: 1754535788,
+      domain: { lengthBytes: 10, value: "github.com" },
+      signature: "d8GGkzgRbyPCiAt4a2EN+xiNK6fLHo/ptQdDT3YQcUD4cg3TUnE2Airf37y+xRkEP/aiQq38ytS4Ho4ZDHM5CQ==",
+      payload: "f85774c9762007d20000000068941ae3",
+    },
+  };
+  const trustedPublicKey = Uint8Array.from([121,196,70,89,125,191,129,185,152,126,144,89,222,149,220,85,123,205,158,44,67,26,109,177,103,119,104,120,61,11,153,247]);
+  assert.equal(await verifyTonProofSignature({
+    ...input,
+    expectedDomain: "github.com",
+    expectedNetwork: "-239",
+    expectedPayload: "f85774c9762007d20000000068941ae3",
+    trustedPublicKey,
+    nowSeconds: 1754535789,
+  }), true);
+});
