@@ -13,7 +13,6 @@ import {
   WalletContractV3R1,
   WalletContractV3R2,
   WalletContractV4 as WalletContractV4R2,
-  WalletContractV5Beta,
   WalletContractV5R1,
 } from "@ton/ton";
 import { resolveTonWalletStateInit } from "./ton-wallet-state-init.js";
@@ -28,7 +27,6 @@ const walletTypes = [
   ["v3r1", WalletContractV3R1],
   ["v3r2", WalletContractV3R2],
   ["v4r2", WalletContractV4R2],
-  ["v5beta", WalletContractV5Beta],
   ["v5r1", WalletContractV5R1],
 ];
 
