@@ -155,3 +155,33 @@ Hasta entonces, WalletTg permanece rechazado por el parser existente y la interf
 - TON Docs — [Integrate WalletTg](https://docs.ton.org/contracts/standard/wallets/telegram/integrate)
 - TON Docs — [WalletTg overview](https://docs.ton.org/contracts/standard/wallets/telegram/overview)
 - TON Docs — [Wallet history and code hashes](https://docs.ton.org/contracts/standard/wallets/history)
+
+
+## Anexo A. Base oficial para pruebas reproducibles en emulador
+
+Revisión del repositorio oficial `ton-blockchain/tg-wallet-contract` en el commit `1a29ae5d90e03c3d585d3e42e6ecef691d727a3c`:
+
+- Su archivo `Acton.toml` fija la toolchain `acton = "1.2.0"`. Esta es la versión de referencia reproducible para esta revisión; no se debe sustituir automáticamente por la versión más reciente.
+- El proyecto oficial documenta `acton build` y `acton test`.
+- `wrappers/utils.tolk` define `setWalletBytecodeInConfig()`: compila WalletTg, obtiene la configuración del emulador, instala el bytecode en el parámetro de configuración `-123` y exige que `testing.setConfig` tenga éxito.
+- Las pruebas despliegan el contrato mediante el wrapper `WalletTrampoline`, no como si el código de WalletTg estuviera directamente en la cuenta.
+- `tests/get-methods.test.tolk` comprueba que `get_public_key()` devuelve la clave almacenada.
+- `tests/change-key.test.tolk` cubre rotación, actualización del getter, rotaciones repetidas y rechazo de solicitudes firmadas con la clave antigua.
+- `tests/e2e-happy-paths.test.tolk` cubre flujos de extremo a extremo con el bytecode WalletTg instalado en la configuración del emulador.
+
+### Adaptación mínima prevista para YESMAN BAKERY
+
+1. Mantener este código de emulación en un fixture aislado, sin importarlo en las Edge Functions del juego.
+2. Fijar Acton 1.2.0 y el commit upstream exacto; registrar hashes de los artefactos y fixtures usados.
+3. Construir el bytecode WalletTg y configurar `-123` solo dentro del emulador local desechable.
+4. Desplegar una cuenta trampoline sintética y comprobar el getter antes de rotar.
+5. Rotar a una segunda clave en el emulador; comprobar que la dirección permanece estable y que el getter devuelve la nueva clave.
+6. Verificar que una prueba firmada por la clave nueva pasa y que una prueba firmada por la clave antigua falla.
+7. Repetir la lectura del getter después de una segunda rotación y probar errores de cuenta/código/getter sin permitir fallback a la clave ancla.
+
+### Límites de esta validación
+
+- Este anexo es un plan de pruebas; todavía no incorpora Acton al repositorio ni declara ejecutadas pruebas de emulador.
+- No se debe añadir Acton al flujo CI principal hasta demostrar una instalación fijada y reproducible en un job aislado, con tiempo y artefactos acotados.
+- No requiere proveedor RPC, endpoint externo, testnet, fondos, secretos, conexión de wallet ni operaciones on-chain.
+- Las pruebas unitarias Node existentes que rechazan WalletTg siguen siendo obligatorias; el emulador complementará esas pruebas, no las reemplazará.
