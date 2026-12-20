@@ -245,3 +245,52 @@ Referencia:
 La ruta de menor riesgo es probar primero la compatibilidad Deno/npm en una función de prueba aislada y, en paralelo, validar si el bytecode oficial WalletTg puede ejecutarse en TON Sandbox con la configuración trampoline requerida. Solo si ambas pruebas pasan se implementará el adaptador de WalletTg con una interfaz inyectable para lectura de estado y getter.
 
 La integración real seguirá bloqueada hasta elegir y revisar una fuente RPC server-side. No se selecciona proveedor, no se añaden secretos, no se conecta una wallet, no se consulta una red pública y no se ejecutan operaciones on-chain.
+
+## Anexo C. Resultado de la prueba local del resolver WalletTg
+
+**Estado:** prueba local aprobada en CI; no es una verificación de una cuenta de red.
+
+### Prueba ejecutada
+
+El workflow aislado `.github/workflows/wallettg-sandbox.yml`:
+
+- Descarga el repositorio oficial WalletTg en el commit fijado `1a29ae5d90e03c3d585d3e42e6ecef691d727a3c`.
+- Compila el bytecode WalletTg con Acton 1.2.0.
+- Usa el BOC oficial del trampoline del mismo commit y comprueba su hash `9149ae51c1e4689710cebf7830297b16acfbadb363a920a537893e7ffeeca768`.
+- Ejecuta el getter `get_public_key()` en `@ton/sandbox@0.45.0`, con `@ton/core@0.63.1` y `@ton/ton@16.3.0`.
+- Inserta el bytecode WalletTg en el parámetro de configuración `-123`, como exige el trampoline.
+- Crea una cuenta activa sintética y comprueba que el getter devuelve exactamente la clave pública de la fixture.
+
+Resultado observado en GitHub Actions: **Sandbox getter aprobado**. No se utilizó RPC, testnet, mainnet, wallet real, secreto, fondos ni transacción on-chain.
+
+### Adaptador desacoplado
+
+Se añadió `supabase/functions/_shared/ton-wallet-tg-resolver.js` como frontera de validación con lectores inyectados. El adaptador:
+
+- Exige dirección solicitada y dirección devuelta coincidentes.
+- Exige estado `active` y hash exacto del trampoline oficial.
+- Exige que lectura de cuenta y getter indiquen el mismo identificador de snapshot.
+- Exige getter exitoso y clave pública hexadecimal de exactamente 32 bytes.
+- Falla cerrado ante datos inválidos, discrepancias o errores del proveedor.
+- No confía en claves anunciadas por el cliente ni extrae una clave antigua del almacenamiento del trampoline.
+
+Las pruebas unitarias cubren cuenta inactiva, hash incorrecto, dirección incorrecta, snapshot discrepante, getter fallido, clave malformada y error del proveedor. Todas pasaron en el workflow local.
+
+**Límite importante:** el identificador de snapshot del smoke test es sintético. La prueba acredita la ejecución del getter a través del trampoline real y la lógica fail-closed del adaptador; no acredita que un proveedor RPC entregue estado y getter del mismo bloque. El adaptador tampoco hace consultas de red por sí solo.
+
+### Compatibilidad Deno y siguiente frontera
+
+Supabase documenta soporte de paquetes npm y APIs Node integradas en Edge Functions, y recomienda un `deno.json` independiente por función. No existe todavía una configuración Deno de WalletTg ni una Edge Function de verificación; el helper actual no se importa desde una función de producción.
+
+Antes de integrar el adaptador se deberá:
+1. Crear una función aislada con su propio `deno.json` y la versión fijada de `@ton/ton`.
+2. Comprobar la importación y ejecución dentro del Supabase Edge Runtime local, no solo en Node o Deno CLI.
+3. Implementar un lector TON server-side que obtenga estado activo, hash de código y getter desde el mismo bloque identificado.
+4. Probar la rotación de clave en Sandbox mediante una transacción WalletTg real emulada, y confirmar que el getter informa la nueva clave y rechaza la antigua.
+
+Referencias oficiales:
+- Supabase — https://supabase.com/docs/guides/functions/dependencies
+- TON Sandbox — https://github.com/ton-blockchain/sandbox
+- WalletTg — https://github.com/ton-blockchain/tg-wallet-contract
+
+No se añade todavía proveedor RPC, secreto, función conectada al juego, wallet real ni operación on-chain.
