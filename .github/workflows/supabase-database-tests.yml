@@ -99,6 +99,9 @@ jobs:
       - name: Apply migrations to local database
         run: supabase db reset
 
+      - name: Verify TON Proof helpers in local Supabase Edge Runtime
+        run: bash scripts/test-wallettg-edge-runtime.sh
+
       - name: Run database tests
         run: supabase test db
 
