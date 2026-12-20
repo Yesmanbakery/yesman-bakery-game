@@ -28,7 +28,7 @@ trap cleanup EXIT
 
 DURATION_SECONDS=6
 CONCURRENCY_LEVELS=(1 4 8 16)
-LIMIT=1000000
+LIMIT=1000
 WINDOW_SECONDS=86400
 
 echo "Sustained rate-limit probe: disposable local DB only; ${DURATION_SECONDS}s per level; concurrency 1, 4, 8 and 16."
@@ -50,7 +50,7 @@ for concurrency in "${CONCURRENCY_LEVELS[@]}"; do
       {
         deadline=$((SECONDS + DURATION_SECONDS))
         while (( SECONDS < deadline )); do
-          printf '%s\n' "$SQL"
+          printf '%s\n' "$SQL" || break
         done
       } | "${PSQL[@]}" > "$LEVEL_DIR/worker-$worker.out" 2> "$LEVEL_DIR/worker-$worker.err"
     ) &
