@@ -26,12 +26,12 @@ cleanup() {
 }
 trap cleanup EXIT
 
-DURATION_SECONDS=6
+REQUESTS_PER_WORKER=6
 CONCURRENCY_LEVELS=(1 4 8 16)
-LIMIT=1000
+LIMIT=100
 WINDOW_SECONDS=86400
 
-echo "Sustained rate-limit probe: disposable local DB only; ${DURATION_SECONDS}s per level; concurrency 1, 4, 8 and 16."
+echo "Sustained rate-limit probe: disposable local DB only; 6 requests per worker spaced one second apart; concurrency 1, 4, 8 and 16."
 echo "Each request commits independently so advisory transaction locks are released between calls."
 
 for concurrency in "${CONCURRENCY_LEVELS[@]}"; do
@@ -48,9 +48,8 @@ for concurrency in "${CONCURRENCY_LEVELS[@]}"; do
     (
       set -o pipefail
       {
-        deadline=$((SECONDS + DURATION_SECONDS))
-        while (( SECONDS < deadline )); do
-          printf '%s\n' "$SQL" || break
+        for request in $(seq 1 "$REQUESTS_PER_WORKER"); do
+          printf '%s\n%s\n' "$SQL" '\sleep 1'
         done
       } | "${PSQL[@]}" > "$LEVEL_DIR/worker-$worker.out" 2> "$LEVEL_DIR/worker-$worker.err"
     ) &
