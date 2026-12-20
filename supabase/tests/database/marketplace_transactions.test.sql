@@ -5,7 +5,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(43);
+select plan(49);
 
 insert into public.players (id, telegram_user_id, status)
 values
@@ -460,6 +460,75 @@ select is((
     ) <> 1
   ) anomalies
 ), 1, 'reconciliation section 11 detects missing buyer and seller inventory markers');
+
+
+-- Force a failure at the cancellation ledger write. Inventory restoration,
+-- listing state, idempotency key and ledger must all roll back together.
+select lives_ok($q$
+  select * from public.marketplace_publish(
+    '91000000-0000-4000-8000-000000000001',
+    'BREAD_HOUSE', 1, 20, 'market-test-cancel-rollback-listing'
+  );
+$q$, 'cancellation rollback fixture listing is published');
+
+create function public.marketplace_test_force_cancel_ledger_failure()
+returns trigger
+language plpgsql
+as $
+begin
+  if new.reason = 'Cancelled marketplace listing returned to inventory' then
+    raise exception 'forced marketplace cancellation rollback test failure'
+      using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$;
+
+create trigger marketplace_test_force_cancel_ledger_failure
+before insert on public.economy_ledger
+for each row execute function public.marketplace_test_force_cancel_ledger_failure();
+
+select throws_ok($q$
+  select * from public.marketplace_cancel(
+    '91000000-0000-4000-8000-000000000001',
+    (select id from public.marketplace_listings
+     where idempotency_key='market-test-cancel-rollback-listing'),
+    'market-test-cancel-rollback'
+  );
+$q$, 'P0001', null, 'forced cancellation ledger failure aborts the cancellation');
+
+select is(
+  (select quantity from public.player_inventory
+   where player_id='91000000-0000-4000-8000-000000000001' and item_code='BREAD_HOUSE'),
+  2::bigint,
+  'failed cancellation rolls back the inventory return'
+);
+
+select is(
+  (select status from public.marketplace_listings
+   where idempotency_key='market-test-cancel-rollback-listing'),
+  'active'::text,
+  'failed cancellation leaves the listing active'
+);
+
+select is(
+  (select cancel_idempotency_key from public.marketplace_listings
+   where idempotency_key='market-test-cancel-rollback-listing'),
+  null::text,
+  'failed cancellation does not persist its idempotency key'
+);
+
+select is(
+  (select count(*)::integer from public.economy_ledger
+   where reference_id=(select id from public.marketplace_listings
+     where idempotency_key='market-test-cancel-rollback-listing')
+     and reason='Cancelled marketplace listing returned to inventory'),
+  0,
+  'failed cancellation creates no inventory-return ledger entry'
+);
+
+drop trigger marketplace_test_force_cancel_ledger_failure on public.economy_ledger;
+drop function public.marketplace_test_force_cancel_ledger_failure();
 
 select * from finish();
 rollback;
