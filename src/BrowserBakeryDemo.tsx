@@ -32,7 +32,7 @@ function readSave(): Save {
 export default function BrowserBakeryDemo() {
   const [game, setGame] = useState<Save>(readSave);
   const [now, setNow] = useState(Date.now());
-  const [tab, setTab] = useState<"home" | "workshop" | "shop">("home");
+  const [tab, setTab] = useState<"home" | "workshop" | "shop" | "sell" | "earn">("home");
   const [activeNav, setActiveNav] = useState("home");
   const [navTarget, setNavTarget] = useState<string | null>(null);
   const [selectedRecipe, setSelectedRecipe] = useState<"bread" | "cookies">("bread");
@@ -51,7 +51,7 @@ export default function BrowserBakeryDemo() {
     });
     return () => window.cancelAnimationFrame(frame);
   }, [tab, navTarget]);
-  function navigate(key: string, nextTab: "home" | "workshop" | "shop", target: string) {
+  function navigate(key: string, nextTab: "home" | "workshop" | "shop" | "sell" | "earn", target: string) {
     setActiveNav(key);
     setNavTarget(target);
     setTab(nextTab);
@@ -178,7 +178,8 @@ export default function BrowserBakeryDemo() {
   }
   return <main className="play-shell">
     <div className="play-demo-banner"><b>VERSIÓN DE PRUEBA · DATOS FICTICIOS</b><span>Tu progreso se guarda solo en este navegador. No usa $PAN ni dinero real.</span></div>
-    <header className="play-header"><div className="play-logo">🥐</div><div className="play-brand"><small>EL COMIENZO DE UN IMPERIO</small><b>YESMAN <i>BAKERY</i></b></div><div className="play-level"><small>NIVEL</small><b>{level}</b></div></header>
+    <header id="play-home" className="play-header"><div className="play-logo">🥐</div><div className="play-brand"><small>EL COMIENZO DE UN IMPERIO</small><b>YESMAN <i>BAKERY</i></b></div><div className="play-level"><small>NIVEL</small><b>{level}</b></div></header>
+    {tab==="home" && <>
     <section className="play-wallet" aria-label="Monedas y activos digitales">
       <div><span>🪙</span><small>MONEDAS DEL JUEGO</small><b>{game.coins}</b></div>
       <div className="play-token-card"><span className="play-pan-token">PAN</span><small>TOKEN PAN</small><b>—</b><em>En preparación</em></div>
@@ -186,15 +187,24 @@ export default function BrowserBakeryDemo() {
       <div className="play-token-card"><span>🪙</span><small>GRAM</small><b>—</b><em>No conectado</em></div>
     </section>
     <section className="play-xp"><div><b>Tu progreso</b><strong>{game.xp} XP</strong></div><div className="play-track"><i style={{width: xpInLevel + "%"}}/></div><small>{xpInLevel}/100 XP para el siguiente nivel</small></section>
+    </>}
     <section className="play-scene"><div className="play-scene-label"><span>✦ TU PRIMER LOCAL</span><span className="play-open">● ABIERTA</span></div><BakeryScene isBaking={game.readyAt !== null} hasFreshBread={game.bread > 0} deliveredOrders={game.sold} breadCount={game.bread}/><div className="play-scene-caption">HORNEADO FRESCO, TODOS LOS DÍAS</div></section>
     <div className="play-notice" role="status" aria-live="polite" aria-atomic="true">✦ {notice}</div>
-    <nav className="play-tabs" aria-label="Navegación principal"><button className={activeNav==="home"?"selected":""} aria-current={activeNav==="home"?"page":undefined} onClick={()=>navigate("home","home","play-home")}><span>🏠</span><small>Panadería</small></button><button className={activeNav==="shop"?"selected":""} aria-current={activeNav==="shop"?"page":undefined} onClick={()=>navigate("shop","shop","play-shop")}><span>🛒</span><small>Tienda</small></button><button className={activeNav==="workshop"?"selected":""} aria-current={activeNav==="workshop"?"page":undefined} onClick={()=>navigate("workshop","workshop","play-workshop")}><span>🍞</span><small>Producir</small></button><button className={activeNav==="sell"?"selected":""} aria-current={activeNav==="sell"?"page":undefined} onClick={()=>navigate("sell","home","play-sales")}><span>🛍️</span><small>Vender</small></button><button className={activeNav==="earn"?"selected":""} aria-current={activeNav==="earn"?"page":undefined} onClick={()=>navigate("earn","home","play-missions")}><span>🎁</span><small>Ganar</small></button></nav>
-    {tab==="home" && <section id="play-home" className="play-panel"><div className="play-panel-heading"><div><small>GESTIONA TU NEGOCIO</small><h2>¡Manos a la masa!</h2></div><span>GESTIÓN</span></div><div id="play-sales" className="play-action-grid">
-      <button onClick={() => openWorkshop("bread")} className="play-action main-action"><span>🥖</span><b>Preparar pan</b><small>2 kg harina · 8 monedas</small></button>
-      <button onClick={() => openWorkshop("cookies")} className={"play-action" + guided("choose")}><span>🍪</span><b>Preparar galletas</b><small>1 kg + 1 kit · 8 monedas</small>{showCookieGuide&&cookieGuideStep==="choose"&&<small className="play-step-hint">SIGUIENTE PASO</small>}</button>
-      <button onClick={() => deliverOrder("bread")} className="play-action"><span>🛍️</span><b>Entregar pan</b><small>+25 monedas</small></button>
-      <button onClick={() => deliverOrder("cookies")} className={"play-action" + guided("deliver")}><span>📦</span><b>Entregar galletas</b><small>20 unidades · +25 monedas</small>{showCookieGuide&&cookieGuideStep==="deliver"&&<small className="play-step-hint">ENTREGA AQUÍ</small>}</button>
-    </div><div id="play-missions" className="play-subheading"><b>Misiones del panadero</b><small>OBJETIVOS</small></div><div className="play-delivery-counter">Pedidos entregados en total: <b>{game.sold}</b></div>{mission.map((m,i)=><div className="play-mission" key={m.id}><span className={m.done?"mission-done":"mission-icon"}>{m.done?"✓":i===0?"🥖":i===1?"📦":"🔥"}</span><div><b>{m.label}</b><small>Progreso: {m.progress}/{m.target} · Recompensa: {m.reward} XP</small></div>{m.claimed?<strong>COBRADA</strong>:m.done?<button className="mission-claim" onClick={()=>claimMission(m.id)}>COBRAR</button>:<strong>EN CURSO</strong>}</div>)}</section>}
+    <nav className="play-tabs" aria-label="Navegación principal"><button className={activeNav==="home"?"selected":""} aria-current={activeNav==="home"?"page":undefined} onClick={()=>navigate("home","home","play-home")}><span>🏠</span><small>Panadería</small></button><button className={activeNav==="shop"?"selected":""} aria-current={activeNav==="shop"?"page":undefined} onClick={()=>navigate("shop","shop","play-shop")}><span>🛒</span><small>Tienda</small></button><button className={activeNav==="workshop"?"selected":""} aria-current={activeNav==="workshop"?"page":undefined} onClick={()=>navigate("workshop","workshop","play-workshop")}><span>🍞</span><small>Producir</small></button><button className={activeNav==="sell"?"selected":""} aria-current={activeNav==="sell"?"page":undefined} onClick={()=>navigate("sell","sell","play-sales")}><span>🛍️</span><small>Vender</small></button><button className={activeNav==="earn"?"selected":""} aria-current={activeNav==="earn"?"page":undefined} onClick={()=>navigate("earn","earn","play-missions")}><span>🎁</span><small>Ganar</small></button></nav>
+    {tab==="sell" && <section id="play-sales" className="play-panel">
+      <div className="play-panel-heading"><div><small>VENTAS Y ENTREGAS</small><h2>¡Manos a la masa!</h2></div><span>GESTIÓN</span></div>
+      <div className="play-action-grid">
+        <button onClick={() => openWorkshop("bread")} className="play-action main-action"><span>🥖</span><b>Preparar pan</b><small>2 kg harina · 8 monedas</small></button>
+        <button onClick={() => openWorkshop("cookies")} className={"play-action" + guided("choose")}><span>🍪</span><b>Preparar galletas</b><small>1 kg + 1 kit · 8 monedas</small>{showCookieGuide&&cookieGuideStep==="choose"&&<small className="play-step-hint">SIGUIENTE PASO</small>}</button>
+        <button onClick={() => deliverOrder("bread")} className="play-action"><span>🛍️</span><b>Entregar pan</b><small>+25 monedas</small></button>
+        <button onClick={() => deliverOrder("cookies")} className={"play-action" + guided("deliver")}><span>📦</span><b>Entregar galletas</b><small>20 unidades · +25 monedas</small>{showCookieGuide&&cookieGuideStep==="deliver"&&<small className="play-step-hint">ENTREGA AQUÍ</small>}</button>
+      </div>
+    </section>}
+    {tab==="earn" && <section id="play-missions" className="play-panel">
+      <div className="play-panel-heading"><div><small>PROGRESO Y RECOMPENSAS</small><h2>Misiones del panadero</h2></div><span>OBJETIVOS</span></div>
+      <div className="play-delivery-counter">Pedidos entregados en total: <b>{game.sold}</b></div>
+      {mission.map((m,i)=><div className="play-mission" key={m.id}><span className={m.done?"mission-done":"mission-icon"}>{m.done?"✓":i===0?"🥖":i===1?"📦":"🔥"}</span><div><b>{m.label}</b><small>Progreso: {m.progress}/{m.target} · Recompensa: {m.reward} XP</small></div>{m.claimed?<strong>COBRADA</strong>:m.done?<button className="mission-claim" onClick={()=>claimMission(m.id)}>COBRAR</button>:<strong>EN CURSO</strong>}</div>)}
+    </section>}
     {tab==="workshop" && <section id="play-workshop" className="play-panel">
       <div className="play-panel-heading"><div><small>PRODUCCIÓN ARTESANAL</small><h2>El obrador</h2></div><span>{activeRecipe==="cookies"?"RECETA 02":"RECETA 01"}</span></div><div className="play-stock-grid" aria-label="Productos disponibles"><div><span>🥖</span><small>PAN LISTO</small><b>{game.bread}</b></div><div><span>🍪</span><small>GALLETAS</small><b>{game.cookies}</b></div></div>
       <div className="play-recipe-switch" aria-label="Seleccionar receta">
