@@ -134,3 +134,61 @@ test("fails closed on an unsuccessful provider envelope", async () => {
   });
   await assert.rejects(client.readAccountState({ address }));
 });
+
+
+test("spaces provider requests by at least the configured interval", async () => {
+  let clock = 0;
+  const calls = [];
+  const client = createTonCenterV2TestnetClient({
+    minRequestIntervalMs: 1_100,
+    nowImpl: () => clock,
+    sleepImpl: async (ms) => { clock += ms; },
+    fetchImpl: async (url, options) => {
+      calls.push({ url, at: clock, options });
+      const next = [
+        { last: { seqno: masterchainSeqno } },
+        { state: "active", code: codeBoc, block_id: blockId },
+        { exit_code: 0, stack: [["num", "1"]], block_id: blockId },
+      ][calls.length - 1];
+      return { ok: true, json: async () => ({ ok: true, result: next }) };
+    },
+  });
+
+  const account = await client.readAccountState({ address });
+  await client.runGetPublicKey({ address, snapshotId: account.snapshotId });
+
+  assert.deepEqual(calls.map((call) => call.at), [0, 1_100, 2_200]);
+});
+
+test("serializes concurrent requests through one per-client rate limiter", async () => {
+  let clock = 0;
+  const calls = [];
+  const responses = [
+    { last: { seqno: masterchainSeqno } },
+    { last: { seqno: masterchainSeqno } },
+    { state: "active", code: codeBoc, block_id: blockId },
+    { state: "active", code: codeBoc, block_id: blockId },
+  ];
+  const client = createTonCenterV2TestnetClient({
+    minRequestIntervalMs: 1_100,
+    nowImpl: () => clock,
+    sleepImpl: async (ms) => { clock += ms; },
+    fetchImpl: async (url) => {
+      calls.push({ url, at: clock });
+      return { ok: true, json: async () => ({ ok: true, result: responses.shift() }) };
+    },
+  });
+
+  await Promise.all([
+    client.readAccountState({ address }),
+    client.readAccountState({ address }),
+  ]);
+
+  assert.deepEqual(calls.map((call) => call.at), [0, 1_100, 2_200, 3_300]);
+});
+
+test("rejects unsafe request intervals and clock hooks", () => {
+  assert.throws(() => createTonCenterV2TestnetClient({ minRequestIntervalMs: 999 }));
+  assert.throws(() => createTonCenterV2TestnetClient({ minRequestIntervalMs: 60_001 }));
+  assert.throws(() => createTonCenterV2TestnetClient({ nowImpl: 1 }));
+});
