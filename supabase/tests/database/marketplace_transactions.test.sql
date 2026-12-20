@@ -22,7 +22,8 @@ values
 insert into public.player_inventory (player_id, item_code, quantity, unit)
 values
  ('91000000-0000-4000-8000-000000000001','BREAD_HOUSE',10,'units'),
- ('91000000-0000-4000-8000-000000000001','WHEAT_FLOUR',5000,'grams');
+ ('91000000-0000-4000-8000-000000000001','WHEAT_FLOUR',5000,'grams'),
+ ('91000000-0000-4000-8000-000000000003','BREAD_HOUSE',1,'units');
 
 select lives_ok($q$
   select * from public.marketplace_publish(
@@ -466,7 +467,7 @@ select is((
 -- listing state, idempotency key and ledger must all roll back together.
 select lives_ok($q$
   select * from public.marketplace_publish(
-    '91000000-0000-4000-8000-000000000001',
+    '91000000-0000-4000-8000-000000000003',
     'BREAD_HOUSE', 1, 20, 'market-test-cancel-rollback-listing'
   );
 $q$, 'cancellation rollback fixture listing is published');
@@ -490,7 +491,7 @@ for each row execute function public.marketplace_test_force_cancel_ledger_failur
 
 select throws_ok($q$
   select * from public.marketplace_cancel(
-    '91000000-0000-4000-8000-000000000001',
+    '91000000-0000-4000-8000-000000000003',
     (select id from public.marketplace_listings
      where idempotency_key='market-test-cancel-rollback-listing'),
     'market-test-cancel-rollback'
@@ -499,8 +500,8 @@ $q$, 'P0001', null, 'forced cancellation ledger failure aborts the cancellation'
 
 select is(
   (select quantity from public.player_inventory
-   where player_id='91000000-0000-4000-8000-000000000001' and item_code='BREAD_HOUSE'),
-  2::bigint,
+   where player_id='91000000-0000-4000-8000-000000000003' and item_code='BREAD_HOUSE'),
+  0::bigint,
   'failed cancellation rolls back the inventory return'
 );
 
