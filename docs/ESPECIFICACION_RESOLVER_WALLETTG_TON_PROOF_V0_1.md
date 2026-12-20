@@ -197,3 +197,51 @@ La futura tarea de CI debe descargar la URL versionada, verificar el SHA-256 ant
 - Se añadió `.github/workflows/wallettg-emulator.yml` como job aislado: obtiene el repositorio oficial en el commit fijado, instala Acton 1.2.0 mediante la acción oficial fijada por SHA y ejecuta build, formato, lint y pruebas del emulador. Esta primera ejecución aún debe pasar antes de considerar reproducible la integración; el workflow no forma parte del CI principal del juego.
 - No requiere proveedor RPC, endpoint externo, testnet, fondos, secretos, conexión de wallet ni operaciones on-chain.
 - Las pruebas unitarias Node existentes que rechazan WalletTg siguen siendo obligatorias; el emulador complementará esas pruebas, no las reemplazará.
+
+## Anexo B. Compatibilidad Deno y estrategia de pruebas locales
+
+**Estado:** investigación documental; no implica integración ni ejecución de pruebas nuevas del resolver.
+
+### Compatibilidad de dependencias en Supabase Edge Functions
+
+La documentación vigente de Supabase confirma que Edge Functions admite módulos npm y APIs integradas de Node.js. También recomienda declarar dependencias en un `deno.json` específico para cada función, evitando depender de una configuración global.
+
+Consecuencias para este proyecto:
+
+- El uso de `node:buffer` en el parser actual no es, por sí solo, un bloqueo para Deno.
+- `@ton/ton` puede evaluarse como dependencia npm fijada en una configuración Deno de la futura función que resuelva WalletTg.
+- El hecho de que `@ton/ton@16.3.0` figure hoy en `devDependencies` no demuestra que esté disponible en runtime de Edge Functions. La función futura deberá declarar explícitamente la dependencia runtime y pasar una prueba real de resolución/importación con la versión exacta del Supabase Edge Runtime usado por CI.
+- No se debe añadir la dependencia al runtime general del juego: debe quedar aislada en la función de verificación de wallet.
+
+Referencias:
+- Supabase — [Managing dependencies](https://supabase.com/docs/guides/functions/dependencies)
+- Deno — [Node and npm compatibility](https://docs.deno.com/runtime/fundamentals/node/)
+
+### Evaluación de TON Sandbox como banco de pruebas local
+
+El proyecto oficial `ton-blockchain/sandbox` publica `@ton/sandbox`, un emulador local gratuito que puede ejecutar contratos TON y sus métodos getter desde TypeScript. Su API documenta configuración personalizada, sustitución controlada del estado de una cuenta y snapshots del estado del emulador.
+
+Esto abre una vía de prueba local adicional, distinta del emulador Acton ya ejecutado:
+
+1. Mantener Acton 1.2.0 como prueba oficial del contrato WalletTg, incluida la rotación de claves.
+2. Evaluar un fixture de integración con el bytecode WalletTg generado por el repositorio upstream fijado y la configuración trampoline `-123`.
+3. Adaptar el estado local del emulador a una interfaz mínima de lectura de cuenta y ejecución de getter, sin HTTP, RPC público ni secretos.
+4. Ejecutar el resolver contra estados sintéticos activo/inactivo, código válido/incorrecto, getter válido/fallido y claves antes/después de rotación.
+5. Comprobar que la clave antigua no verifica después de rotar y que el resolver vuelve a consultar el getter para cada prueba.
+
+**Límites que no deben ocultarse:**
+
+- TON Sandbox no es un nodo TON ni un endpoint RPC. No demuestra conectividad, autenticidad de respuestas de un proveedor ni estado de una cuenta en mainnet/testnet.
+- Su documentación indica que no modela bloques ni sharding. Por tanto, no puede probar por sí solo la coherencia de un snapshot de bloque real.
+- La compatibilidad del bytecode WalletTg generado por Acton, la configuración `-123` y el wrapper trampoline con `@ton/sandbox` sigue pendiente de una prueba de concepto. No se declara conseguida.
+- No se debe sustituir la validación upstream de Acton por Sandbox; son pruebas complementarias.
+
+Referencia:
+- TON — [Testing smart contracts with Blueprint / TON Sandbox](https://docs.ton.org/contracts/blueprint/testing/overview)
+- TON Sandbox — [Repositorio y API](https://github.com/ton-blockchain/sandbox)
+
+### Decisión provisional
+
+La ruta de menor riesgo es probar primero la compatibilidad Deno/npm en una función de prueba aislada y, en paralelo, validar si el bytecode oficial WalletTg puede ejecutarse en TON Sandbox con la configuración trampoline requerida. Solo si ambas pruebas pasan se implementará el adaptador de WalletTg con una interfaz inyectable para lectura de estado y getter.
+
+La integración real seguirá bloqueada hasta elegir y revisar una fuente RPC server-side. No se selecciona proveedor, no se añaden secretos, no se conecta una wallet, no se consulta una red pública y no se ejecutan operaciones on-chain.
