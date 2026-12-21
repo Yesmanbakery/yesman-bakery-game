@@ -24,7 +24,7 @@ El proyecto existe y está saludable. No debe confundirse con el entorno local d
 
 - El Preview anterior de la rama de trabajo continúa en estado READY.
 - El proyecto mantiene protección SSO; no se ha desactivado globalmente.
-- Solo está asociado el dominio de proyecto `project-8wr0u.vercel.app`; no hay dominio personalizado estable seleccionado para Telegram.
+- El dominio de proyecto `project-8wr0u.vercel.app` existe, pero el proyecto conserva protección SSO. No se ha seleccionado un dominio personalizado estable y accesible para Telegram. El enlace temporal de bypass compartido anteriormente no debe usarse como URL permanente de Mini App ni publicarse en BotFather: contiene un token de acceso y tiene vigencia limitada.
 - En la rama de trabajo no están configuradas `VITE_SUPABASE_URL` ni `VITE_SUPABASE_ANON_KEY`.
 - Las variables visuales `VITE_BAKERY_OVEN_GLB_URL` observadas pertenecen a otras ramas de Preview.
 - No se leyeron ni descifraron valores secretos.
@@ -42,7 +42,7 @@ La función `public.rls_auto_enable()` existe en el proyecto de pruebas:
 
 - Es `SECURITY DEFINER`, propiedad de `postgres`, con `search_path=pg_catalog`.
 - El event trigger `ensure_rls` está habilitado para `ddl_command_end` y los tags `CREATE TABLE`, `CREATE TABLE AS` y `SELECT INTO`.
-- Su ACL actual permite `EXECUTE` a `PUBLIC`, `anon`, `authenticated` y `service_role`.
+- Su ACL actual permite `EXECUTE` a `PUBLIC`, `anon`, `authenticated` y `service_role`; la consulta de privilegios confirma que los tres roles nombrados pueden ejecutar la función.
 - Su implementación habilita RLS para tablas nuevas en `public` y captura/loguea excepciones dentro del helper.
 
 La migración que restringe los permisos de ejecución está en el PR #58. **No se ha aplicado al proyecto remoto.**
