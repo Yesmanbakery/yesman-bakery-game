@@ -127,6 +127,7 @@ export default function TelegramGame() {
       ["produce", "tg-nav-produce"],
       ["sell", "tg-nav-sell"],
       ["earn", "tg-nav-earn"],
+      ["marketplace", "tg-marketplace"],
     ] as const;
     const elements = targets.flatMap(([key, id]) => {
       const element = document.getElementById(id);
@@ -334,6 +335,7 @@ export default function TelegramGame() {
         <button type="button" className={activeNav === "produce" ? "active" : ""} aria-current={activeNav === "produce" ? "page" : undefined} onClick={() => goToSection("produce", "tg-nav-produce")}><span aria-hidden="true">🍞</span><small>Producir</small></button>
         <button type="button" className={activeNav === "sell" ? "active" : ""} aria-current={activeNav === "sell" ? "page" : undefined} onClick={() => goToSection("sell", "tg-nav-sell")}><span aria-hidden="true">🛍️</span><small>Vender</small></button>
         <button type="button" className={activeNav === "earn" ? "active" : ""} aria-current={activeNav === "earn" ? "page" : undefined} onClick={() => goToSection("earn", "tg-nav-earn")}><span aria-hidden="true">🎁</span><small>Ganar</small></button>
+        <button type="button" className={activeNav === "marketplace" ? "active" : ""} aria-current={activeNav === "marketplace" ? "page" : undefined} onClick={() => goToSection("marketplace", "tg-marketplace")}><span aria-hidden="true">🤝</span><small>Mercado</small></button>
       </nav>
       <section id="tg-nav-bakery" className="tg-scene-panel" aria-label="Vista tridimensional de tu panadería">
         <div className="tg-scene-heading"><span className="tg-kicker">ASÍ VA TU NEGOCIO</span><strong>Panadería 3D</strong></div>
