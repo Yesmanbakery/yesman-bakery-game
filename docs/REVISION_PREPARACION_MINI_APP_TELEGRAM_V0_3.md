@@ -1,4 +1,4 @@
-# Revisión de preparación para Telegram Mini App — V0.4
+# Revisión de preparación para Telegram Mini App — V0.3 (actualización)
 
 **Fecha:** 21 de diciembre de 2026  
 **Rama revisada:** `fix/telegram-resource-feedback-visual-v2`  
