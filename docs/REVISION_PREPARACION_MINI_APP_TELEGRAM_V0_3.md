@@ -1,8 +1,8 @@
-# Revisión de preparación para Telegram Mini App — V0.3
+# Revisión de preparación para Telegram Mini App — V0.4
 
 **Fecha:** 21 de diciembre de 2026  
 **Rama revisada:** `fix/telegram-resource-feedback-visual-v2`  
-**Alcance:** actualización de estado basada en consultas de solo lectura a GitHub, Vercel y el proyecto Supabase dedicado. No se aplicaron migraciones ni se cambiaron configuraciones remotas.
+**Alcance:** consultas de solo lectura a GitHub, Vercel y Supabase, más documentación. No se aplicaron migraciones ni se cambiaron configuraciones remotas.
 
 ## 1. Estado de los entornos
 
@@ -22,12 +22,13 @@ El proyecto existe y está saludable. No debe confundirse con el entorno local d
 
 ### Vercel
 
-- El Preview de la rama principal de trabajo se encuentra en estado READY.
+- El Preview anterior de la rama de trabajo continúa en estado READY.
 - El proyecto mantiene protección SSO; no se ha desactivado globalmente.
-- No hay un dominio HTTPS personalizado y estable seleccionado para la Mini App.
+- Solo está asociado el dominio de proyecto `project-8wr0u.vercel.app`; no hay dominio personalizado estable seleccionado para Telegram.
 - En la rama de trabajo no están configuradas `VITE_SUPABASE_URL` ni `VITE_SUPABASE_ANON_KEY`.
-- La consulta de variables sin descifrar encontró dos variables `VITE_BAKERY_OVEN_GLB_URL`, limitadas a ramas de previews visuales diferentes; no habilitan la conexión de esta rama al backend.
+- Las variables visuales `VITE_BAKERY_OVEN_GLB_URL` observadas pertenecen a otras ramas de Preview.
 - No se leyeron ni descifraron valores secretos.
+- Los commits recientes de documentación no modifican el código del Preview READY; ese Preview sigue asociado al commit `d9a5e789`.
 
 ### Telegram
 
@@ -35,43 +36,52 @@ El proyecto existe y está saludable. No debe confundirse con el entorno local d
 - No hay URL final de Mini App registrada.
 - La experiencia familiar conectada todavía no está habilitada.
 
-## 2. Hallazgo de seguridad de Supabase
+## 2. Revisión de seguridad de Supabase
 
-La función `public.rls_auto_enable()` existe en el proyecto de pruebas. La inspección de solo lectura confirmó:
+La función `public.rls_auto_enable()` existe en el proyecto de pruebas:
 
 - Es `SECURITY DEFINER`, propiedad de `postgres`, con `search_path=pg_catalog`.
 - El event trigger `ensure_rls` está habilitado para `ddl_command_end` y los tags `CREATE TABLE`, `CREATE TABLE AS` y `SELECT INTO`.
-- Su ACL permite actualmente `EXECUTE` a `PUBLIC`, `anon`, `authenticated` y `service_role`.
+- Su ACL actual permite `EXECUTE` a `PUBLIC`, `anon`, `authenticated` y `service_role`.
+- Su implementación habilita RLS para tablas nuevas en `public` y captura/loguea excepciones dentro del helper.
 
-El linter de Supabase advierte que los roles `anon` y `authenticated` pueden invocarla directamente. La migración que restringe esos permisos está en el PR #58, pero **no se ha aplicado al proyecto remoto**.
+La migración que restringe los permisos de ejecución está en el PR #58. **No se ha aplicado al proyecto remoto.**
 
-La nueva prueba de CI prepara un helper sintético con permisos iniciales equivalentes, ejecuta el archivo real de la migración y verifica los permisos resultantes y la continuidad del event trigger. Incluso si pasa, seguirá siendo una prueba de la migración contra una fixture local; no sustituye una verificación posterior y aprobada en el proyecto hospedado.
+### Prueba CI
 
-## 3. Recuperación y restauración
+GitHub Actions run [50773678387](https://github.com/Yesmanbakery/yesman-bakery-game/actions/runs/50773678387) terminó correctamente:
 
-Antes de usar el backend con jugadores, debe existir un procedimiento aprobado que cubra:
+- Pruebas de validación de Telegram.
+- Type-check de Edge Functions.
+- Inicio de Supabase local y aplicación de migraciones.
+- Suite completa de pruebas de base de datos.
+- Prueba específica que ejecuta el archivo real de la migración contra un helper sintético con permisos iniciales amplios.
+- Comprobación de que `anon` y `authenticated` pierden EXECUTE, `service_role` lo conserva y el event trigger sigue habilitando RLS.
+- Pruebas de concurrencia de economía.
 
-1. Exportar esquema, datos y roles cuando haya datos que deban conservarse.
-2. Respaldar por separado los objetos de Storage; un backup de PostgreSQL no contiene los archivos binarios de Storage.
-3. Documentar por separado los ajustes de Auth, claves/API, Edge Functions, secretos, webhooks y configuración de Realtime.
-4. Restaurar en un proyecto nuevo y aislado, nunca sobre el proyecto original.
-5. Verificar tablas, conteos, permisos RLS, funciones, sesiones y pruebas de juego antes de considerar válida la restauración.
+**Límite:** la prueba usa una fixture local controlada; no demuestra por sí sola que la migración sea correcta contra la implementación hospedada ni cambia/verifica ACL remotas después de aplicar. El PR #58 sigue abierto como borrador.
 
-El proyecto actual sigue vacío de migraciones y datos de jugadores, por lo que hoy puede reconstruirse desde las migraciones revisadas. No ejecutar `supabase db reset` contra un proyecto hospedado: ese comando es solo para la base local desechable.
+## 3. Recuperación y configuración
+
+- Existe el plan documental `docs/PLAN_RECUPERACION_SUPABASE_STAGING_V0_1.md`.
+- Existe la matriz `docs/MATRIZ_CONFIGURACION_MINI_APP_STAGING_V0_1.md`, con las variables frontend y Edge Functions, clasificación de secretos y secuencia segura.
+- El procedimiento todavía no se ha ensayado restaurando una copia en un proyecto nuevo.
+- Antes de progreso real de jugadores, hay que respaldar por separado PostgreSQL, Storage y configuración externa; no asumir que un backup SQL contiene objetos Storage.
+- Nunca ejecutar `supabase db reset` contra un proyecto hospedado: es para la base local desechable.
 
 ## 4. Bloqueos para la primera prueba real en Telegram
 
-- Cerrar la revisión de permisos de `rls_auto_enable()` y obtener CI exitoso para la nueva prueba de migración.
-- Revisar y aprobar el procedimiento de recuperación.
-- Elegir un dominio HTTPS estable y el control de acceso para el entorno familiar.
-- Configurar las variables públicas del frontend en Vercel usando el panel seguro.
-- Configurar `TELEGRAM_BOT_TOKEN`, `GAME_CORS_ORIGIN` y `SUPABASE_SERVICE_ROLE_KEY` únicamente como secretos del proyecto Supabase.
-- Aplicar migraciones al proyecto dedicado solo después de revisar el destino y obtener aprobación expresa.
-- Desplegar Edge Functions y probar inicio de sesión, persistencia, producción, pedidos y cierre de sesión.
-- Configurar BotFather solo cuando el origen HTTPS y el backend estén listos.
+1. Completar la revisión de la migración de permisos y su efecto sobre el helper hospedado.
+2. Revisar y aprobar el plan de recuperación; ensayar la restauración en un proyecto separado antes de datos valiosos.
+3. Elegir el origen HTTPS estable del Preview y el control de acceso familiar.
+4. Configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` solo en Preview, desde el panel seguro de Vercel.
+5. Configurar `TELEGRAM_BOT_TOKEN`, `GAME_CORS_ORIGIN` y `SUPABASE_SERVICE_ROLE_KEY` desde los secretos del proyecto Supabase.
+6. Aplicar migraciones al proyecto dedicado solo después de revisión final y aprobación expresa.
+7. Desplegar Edge Functions y probar sesión, persistencia, inventario, producción, pedidos, marketplace y cierre de sesión.
+8. Configurar BotFather cuando el origen HTTPS y el backend estén listos.
 
-## 5. Límites de esta revisión
+## 5. Límites y decisión
 
 No se aplicaron migraciones remotas, no se desplegaron Edge Functions, no se configuraron secretos, no se cambió SSO, no se conectó una wallet, no se ejecutaron operaciones PAN/on-chain, no se fusionó ningún PR y no se desplegó producción.
 
-**Decisión:** continuar la preparación técnica. No invitar todavía a la familia a una Mini App conectada.
+**Decisión:** continuar la preparación. El CI local está verde, pero la Mini App conectada todavía no está lista para invitar a la familia.
