@@ -8,6 +8,7 @@ on:
       - "supabase/**"
       - "scripts/test-concurrent-economy.sh"
       - "scripts/test-marketplace-reconciliation.sh"
+      - "scripts/test-marketplace-buy-cancel-race.sh"
       - "scripts/test-rate-limit-concurrency.sh"
       - "scripts/measure-rate-limit-latency.sh"
       - "scripts/test-rate-limit-sustained.sh"
@@ -23,6 +24,7 @@ on:
       - "supabase/**"
       - "scripts/test-concurrent-economy.sh"
       - "scripts/test-marketplace-reconciliation.sh"
+      - "scripts/test-marketplace-buy-cancel-race.sh"
       - "scripts/test-rate-limit-concurrency.sh"
       - "scripts/measure-rate-limit-latency.sh"
       - "scripts/test-rate-limit-sustained.sh"
@@ -133,6 +135,9 @@ jobs:
 
       - name: Run concurrent economy integration checks
         run: bash scripts/test-concurrent-economy.sh
+
+      - name: Run marketplace purchase-vs-cancellation race check
+        run: bash scripts/test-marketplace-buy-cancel-race.sh
 
       - name: Run concurrent rate-limit integration checks
         run: bash scripts/test-rate-limit-concurrency.sh
