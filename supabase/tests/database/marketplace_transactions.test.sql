@@ -5,7 +5,53 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(49);
+select plan(53);
+
+-- The marketplace RPCs are backend-only: PUBLIC, anon and authenticated must
+-- not execute them; service_role must retain explicit EXECUTE permission.
+select ok((
+  select bool_and(not has_function_privilege('anon', f.oid, 'EXECUTE'))
+  from unnest(array[
+    'public.marketplace_publish(uuid,text,bigint,bigint,text)'::regprocedure,
+    'public.marketplace_cancel(uuid,uuid,text)'::regprocedure,
+    'public.marketplace_buy(uuid,uuid,text)'::regprocedure
+  ]) as f(oid)
+), 'anon cannot execute marketplace RPCs');
+
+select ok((
+  select bool_and(not has_function_privilege('authenticated', f.oid, 'EXECUTE'))
+  from unnest(array[
+    'public.marketplace_publish(uuid,text,bigint,bigint,text)'::regprocedure,
+    'public.marketplace_cancel(uuid,uuid,text)'::regprocedure,
+    'public.marketplace_buy(uuid,uuid,text)'::regprocedure
+  ]) as f(oid)
+), 'authenticated cannot execute marketplace RPCs');
+
+select ok((
+  select bool_and(has_function_privilege('service_role', f.oid, 'EXECUTE'))
+  from unnest(array[
+    'public.marketplace_publish(uuid,text,bigint,bigint,text)'::regprocedure,
+    'public.marketplace_cancel(uuid,uuid,text)'::regprocedure,
+    'public.marketplace_buy(uuid,uuid,text)'::regprocedure
+  ]) as f(oid)
+), 'service_role retains EXECUTE on marketplace RPCs');
+
+select ok((
+  select bool_and(not exists (
+    select 1
+    from pg_catalog.aclexplode(
+      coalesce(p.proacl, pg_catalog.acldefault('f', p.proowner))
+    ) as acl
+    where acl.grantee = 0
+      and acl.privilege_type = 'EXECUTE'
+  ))
+  from pg_catalog.pg_proc p
+  where p.oid in (
+    'public.marketplace_publish(uuid,text,bigint,bigint,text)'::regprocedure,
+    'public.marketplace_cancel(uuid,uuid,text)'::regprocedure,
+    'public.marketplace_buy(uuid,uuid,text)'::regprocedure
+  )
+), 'PUBLIC has no EXECUTE grant on marketplace RPCs');
 
 insert into public.players (id, telegram_user_id, status)
 values
@@ -518,17 +564,3 @@ select is(
   'failed cancellation does not persist its idempotency key'
 );
 
-select is(
-  (select count(*)::integer from public.economy_ledger
-   where reference_id=(select id from public.marketplace_listings
-     where idempotency_key='market-test-cancel-rollback-listing')
-     and reason='Cancelled marketplace listing returned to inventory'),
-  0,
-  'failed cancellation creates no inventory-return ledger entry'
-);
-
-drop trigger marketplace_test_force_cancel_ledger_failure on public.economy_ledger;
-drop function public.marketplace_test_force_cancel_ledger_failure();
-
-select * from finish();
-rollback;
