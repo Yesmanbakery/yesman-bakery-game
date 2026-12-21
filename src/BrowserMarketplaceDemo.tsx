@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 type Currency = "COIN" | "USDT" | "GRAM" | "PAN";
+type TokenCurrency = Exclude<Currency, "COIN">;
 type Listing = { id: string; title: string; seller: string; quantity: number; price: number; currency: Currency; mine: boolean };
 
 const labels: Record<Currency, string> = { COIN: "Monedas", USDT: "USDT", GRAM: "GRAM", PAN: "PAN" };
@@ -20,7 +21,7 @@ type Props = {
 
 export default function BrowserMarketplaceDemo({ coins, breadUnits, onCoinsChange, onBreadChange }: Props) {
   const [currency, setCurrency] = useState<Currency | "ALL">("ALL");
-  const [balances, setBalances] = useState({ USDT: 25, GRAM: 100, PAN: 250 });
+  const [balances, setBalances] = useState<Record<TokenCurrency, number>>({ USDT: 25, GRAM: 100, PAN: 250 });
   const [listings, setListings] = useState<Listing[]>(initialListings);
   const [price, setPrice] = useState("10");
   const [notice, setNotice] = useState("Mercado de prueba: todos los saldos y pagos son ficticios.");
@@ -33,7 +34,7 @@ export default function BrowserMarketplaceDemo({ coins, breadUnits, onCoinsChang
     if (balance(listing.currency) < listing.price) { setNotice("Saldo ficticio insuficiente para esta compra."); return; }
     setBusyId(listing.id);
     if (listing.currency === "COIN") onCoinsChange(coins - listing.price);
-    else setBalances(current => ({ ...current, [listing.currency]: current[listing.currency] - listing.price }));
+    else setBalances(current => ({ ...current, [listing.currency as TokenCurrency]: current[listing.currency as TokenCurrency] - listing.price }));
     setListings(current => current.filter(item => item.id !== listing.id));
     setNotice("Compra simulada confirmada: -" + listing.price + " " + labels[listing.currency] + " (saldo actualizado: " + (balance(listing.currency) - listing.price) + "). Pago ficticio acreditado al vendedor.");
     setBusyId(null);
