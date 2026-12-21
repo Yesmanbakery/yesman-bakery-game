@@ -27,7 +27,7 @@ Las funciones inspeccionadas son: `player-session`, `update-player-profile`, `en
 
 ## Reglas de seguridad
 
-- Nunca compartir `TELEGRAM_BOT_TOKEN` ni `SUPABASE_SERVICE_ROLE_KEY) por chat, Git, frontend o variables `VITE_*`.
+- Nunca compartir `TELEGRAM_BOT_TOKEN` ni `SUPABASE_SERVICE_ROLE_KEY` por chat, Git, frontend o variables `VITE_*`.
 - La clave anon/publishable es pública por diseño, pero debe limitarse al proyecto y ambiente correctos; nunca sustituirla por service-role.
 - Configurar variables en los paneles seguros de Vercel/Supabase, no mediante commits.
 - No usar valores de producción en Preview ni de Preview en producción.
