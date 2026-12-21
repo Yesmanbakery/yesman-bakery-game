@@ -20,6 +20,8 @@ function fixture({ session = { playerId: "trusted-player-id" }, rpcError = null 
           order_id: ORDER,
           ledger_id: "ledger-1",
           balance_after: 137,
+          product_code: "BREAD_HOUSE",
+          quantity_after: 1,
           bread_after: 1,
         }],
         error: rpcError,
@@ -73,6 +75,8 @@ test("uses only the player identity resolved from the session", async () => {
   const body = await response.json();
   assert.equal(body.order.status, "fulfilled");
   assert.equal(body.wallet.coins, 137);
+  assert.equal(body.inventory.productCode, "BREAD_HOUSE");
+  assert.equal(body.inventory.quantity, 1);
   assert.equal(body.inventory.breadUnits, 1);
 });
 

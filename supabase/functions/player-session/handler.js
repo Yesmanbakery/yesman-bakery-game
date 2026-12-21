@@ -39,6 +39,11 @@ export function createPlayerSessionHandler({
       return response(405, { error: "method_not_allowed" }, corsHeaders);
     }
 
+    const contentType = request.headers.get("content-type") ?? "";
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
+      return response(415, { error: "unsupported_media_type" }, corsHeaders);
+    }
+
     const parsedBody = await readJsonBody(request, 20_000);
     if (!parsedBody.ok) {
       return response(parsedBody.status, { error: parsedBody.error }, corsHeaders);

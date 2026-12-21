@@ -2,7 +2,7 @@ PLAN MAESTRO — YESMAN BAKERY 🥖
 
 1. Visión del proyecto
 
-Crear un juego de simulación y administración de panaderías para Telegram Mini Apps. Cada jugador comienza con una pequeña panadería y puede convertirla progresivamente en una empresa panadera.
+Crear un juego digital de simulación y administración con temática ficticia de panadería para Telegram Mini Apps, como experiencia principal de un ecosistema comunitario digital. El juego no depende de panaderías, productos, ventas ni operaciones físicas reales.
 
 El juego debe ser atractivo, entretenido, visualmente cuidado y suficientemente profundo para mantener el interés de los jugadores.
 
@@ -100,7 +100,7 @@ Las herramientas y tecnologías definitivas se elegirán antes de programar.
 6. Base de datos y guardado permanente.
 7. Integración con Telegram.
 8. Pruebas y lanzamiento.
-9. Evaluación e integración futura de $PAN.
+9. Construcción de comunidad y evaluación futura de PAN.
 
 9. Reglas del proyecto
 

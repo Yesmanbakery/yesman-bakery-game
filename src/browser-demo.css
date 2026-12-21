@@ -40,9 +40,9 @@ button{font:inherit;cursor:pointer}
 .play-scene-caption{position:absolute;z-index:2;bottom:11px;left:14px;font-size:8px;letter-spacing:1.35px;font-weight:800;color:#fff4df;text-shadow:0 2px 5px #57351e,0 1px 2px #57351e}
 .play-notice{position:relative;display:flex;gap:8px;align-items:center;margin:14px 0 13px;padding:12px 14px;border:1px solid #e5d2b5;border-left:4px solid #bd854e;border-radius:13px;background:linear-gradient(105deg,#fff6e5,#f8ecda);color:#785b40;font-size:10px;line-height:1.5;box-shadow:0 5px 14px #694b240d;animation:notice-enter .25s ease-out}
 .play-notice:first-letter{color:#b47a42}
-.play-tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0 12px;padding:6px;border:1px solid #e8dac6;border-radius:16px;background:#eadcc8;box-shadow:inset 0 2px 4px #76553513}
-.play-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border:1px solid transparent;border-radius:11px;padding:7px 5px;background:transparent;color:#917c65;font-size:21px;transition:transform .18s,background .18s,color .18s,box-shadow .18s}
-.play-tabs button small{font-size:8px;font-weight:800;letter-spacing:.3px}
+.play-tabs{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:13px 0 12px;padding:6px 5px;border:1px solid #e8dac6;border-radius:16px;background:linear-gradient(180deg,#50301f,#3b2419);box-shadow:0 5px 14px #3a241b30}
+.play-tabs button{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;border:1px solid transparent;border-radius:10px;padding:5px 1px;background:transparent;color:#e8d8c6;font-size:22px;transition:transform .18s,background .18s,color .18s,box-shadow .18s}
+.play-tabs button small{font-size:9px;line-height:1.15;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
 .play-tabs button.selected{background:linear-gradient(145deg,#81583b,#5e3e2b);border-color:#80583a;color:#fff8ed;box-shadow:0 5px 12px #51331f35,inset 0 1px 0 #ffffff25}
 .play-panel{position:relative;padding:17px;border:1px solid #eadcc8;border-radius:20px;background:linear-gradient(145deg,#fffefa 0%,#f8f0e5 100%);box-shadow:0 10px 24px #694b2413,inset 0 1px 0 #fff}
 .play-panel-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:14px}
@@ -440,3 +440,134 @@ body{background:radial-gradient(ellipse at 50% -12%,#ffbd78 0,#f36d63 38%,#4c477
  .play-scene{height:280px}
  .play-panel{padding:13px}
 }
+
+
+/* Cookie recipe playtest: four readable resources and clear recipe selection. */
+.play-wallet{grid-template-columns:repeat(4,minmax(0,1fr))}
+.play-recipe-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.play-recipe-switch button{min-width:0;min-height:44px;padding:10px 8px;border:1px solid #e5d4bf;border-radius:11px;background:#fff8ed;color:#795638;font-size:11px;font-weight:800;line-height:1.3}
+.play-recipe-switch button.selected{background:linear-gradient(145deg,#ffe7a0,#efbd58);border-color:#9b682d;color:#3b2518;box-shadow:inset 0 1px 0 #fff8d9,0 3px 7px #160d0920}
+.play-recipe-switch button:disabled{opacity:.55}
+.play-recipe-cost{display:grid;gap:5px;margin:12px 0;padding:12px 13px;border:1px solid #ead9c2;border-radius:12px;background:#fffaf1;color:#62452e}
+.play-recipe-cost b{font-size:12px}
+.play-recipe-cost span{font-size:11px;line-height:1.45}
+.play-recipe-cost small{font-size:10px;line-height:1.45;color:#8b735b}
+@media(max-width:600px){
+  .play-wallet{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:350px){
+  .play-recipe-switch button{font-size:10px;padding:9px 5px}
+}
+
+
+/* Cookie playtest guidance: animate progress continuously and point to the next action. */
+.bake-track{overflow:hidden}
+.bake-track i{display:block;height:100%;min-width:0;transition:width .12s linear;will-change:width}
+.play-guided-action{position:relative!important;z-index:2;outline:3px solid #f4cb61!important;outline-offset:2px;filter:brightness(1.12);box-shadow:0 0 0 5px #f4cb6138,0 8px 20px #e7b84a55!important;animation:yesman-guide-pulse 1.25s ease-in-out infinite}
+.play-step-hint{display:inline-flex!important;align-items:center;justify-content:center;align-self:center;margin:5px auto 0;padding:4px 8px;border:1px solid #fff0b4;border-radius:999px;background:#ffe17b;color:#432817!important;font-size:9px!important;font-style:normal;font-weight:900;letter-spacing:.35px;line-height:1.2;text-shadow:none}
+.play-tabs .play-step-hint{position:absolute;top:-9px;right:3px;margin:0;white-space:nowrap}
+.play-primary .play-step-hint{margin-left:8px;background:#fff0b4}
+.play-progress-label{display:block;margin-top:7px;text-align:right;color:#f6dcae;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+@keyframes yesman-guide-pulse{0%,100%{transform:translateY(0);box-shadow:0 0 0 4px #f4cb6125,0 7px 16px #e7b84a35}50%{transform:translateY(-2px);box-shadow:0 0 0 7px #f4cb6145,0 10px 22px #e7b84a65}}
+@media(prefers-reduced-motion:reduce){.play-guided-action{animation:none}.bake-track i{transition:none}}
+
+
+/* La navegación mantiene la sección activa visible después del tutorial. */
+.play-tabs button.selected{background:linear-gradient(180deg,#f8d66f 0%,#eab94d 100%);color:#432817;box-shadow:inset 0 0 0 2px #fff0b4,0 0 0 2px #e8b94e66,0 4px 12px #3a241b35}
+.play-tabs button.selected small{color:#432817;font-weight:900}
+.play-tabs button.selected::after{content:"";position:absolute;left:25%;right:25%;bottom:3px;height:3px;border-radius:99px;background:#fff2bd}
+.play-tabs button{position:relative}
+
+
+/* Five-button bakery navigation shared with the Telegram Mini App. */
+.play-tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:13px -4px 14px;padding:7px 5px;border:1px solid #805638;border-radius:13px;background:linear-gradient(180deg,#50301f,#3b2419);box-shadow:0 5px 14px #3a241b30}
+.play-tabs button{min-width:0;min-height:62px;gap:4px;padding:5px 2px;color:#e8d8c6;border-color:transparent;border-radius:9px;font-size:23px}
+.play-tabs button>span{font-size:24px;line-height:1.1;filter:drop-shadow(0 2px 1px #1c100b66)}
+.play-tabs button small{font-size:9px;line-height:1.15;white-space:nowrap;letter-spacing:-.15px}
+.play-tabs button.selected{background:linear-gradient(180deg,#6a4329,#51321f);border-color:#a87843;color:#ffd16d;box-shadow:inset 0 1px #ffffff20,0 2px 5px #1b100a55}
+.play-tabs button:focus-visible{outline:3px solid #f2c66c;outline-offset:2px}
+#play-home,#play-shop,#play-workshop,#play-sales,#play-missions{scroll-margin-top:18px}
+@media(max-width:360px){.play-tabs{margin-left:-2px;margin-right:-2px;gap:1px;padding-left:3px;padding-right:3px}.play-tabs button>span{font-size:21px}.play-tabs button small{font-size:8px}}
+
+
+/* Keep the five main actions anchored to the bottom edge on every screen. */
+.play-shell{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.play-tabs{
+  position:fixed;top:auto;bottom:0;left:50%;transform:translateX(-50%);
+  width:min(100vw,680px);margin:0;z-index:100;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  border-radius:16px 16px 0 0;
+  border:1px solid #e9dac5;border-bottom:0;
+  box-shadow:0 -5px 18px #65432220;
+}
+
+
+/* Clickable stock cards and clearly separated, non-connected token balances. */
+.play-wallet>button{position:relative;display:grid;grid-template-columns:28px 1fr;align-items:center;column-gap:6px;min-width:0;padding:12px 10px;border:1px solid #eee0cb;border-radius:16px;background:linear-gradient(145deg,#fffefa,#f9f0e4);box-shadow:0 7px 17px #694b2410,inset 0 1px 0 #fff;color:#543b29;text-align:left;font:inherit;cursor:pointer}
+.play-wallet>button:after{content:"";position:absolute;top:0;left:13px;right:13px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#d7b27d,transparent)}
+.play-wallet>button>span{grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:10px;background:#f5e7d0;font-size:19px}
+.play-wallet>button>small{font-size:7px;letter-spacing:.9px;color:#9c8064;font-weight:800;white-space:nowrap}
+.play-wallet>button>b{font-size:14px;font-weight:800;color:#543b29;white-space:nowrap}
+.play-wallet>button:focus-visible{outline:3px solid #d6a34c;outline-offset:2px}
+.play-token-balances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 13px}
+.play-token-balances>div{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 8px;border:1px solid #e6d6bf;border-radius:13px;background:linear-gradient(145deg,#fffefa,#f7eddf);color:#543b29}
+.play-token-balances>div>span{font-size:18px}
+.play-token-balances small{font-size:7px;letter-spacing:.5px;font-weight:900;color:#947858}
+.play-token-balances b{font-size:14px}
+.play-token-balances em{font-size:7px;line-height:1.2;color:#947858;font-style:normal}
+.play-pan-token{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(145deg,#f5d47a,#bd842e);color:#54351d;font-size:8px;font-weight:1000;border:2px solid #fff0c2}
+.play-tabs button.selected,.play-tabs button.selected small{color:#fff8ed}
+.play-tabs button.selected small{font-weight:900;text-shadow:0 1px 2px #241308}
+@media(max-width:380px){.play-token-balances{gap:5px}.play-token-balances>div{padding:8px 5px}.play-token-balances em{font-size:6px}}
+
+.play-wallet{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+
+/* Dashboard token tiles keep the established brown/gold bakery palette. */
+.play-wallet{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.play-wallet>div,.play-wallet>.play-token-card{
+  background:linear-gradient(145deg,#65432e,#4b3021);border:1px solid #9a7048;
+  box-shadow:inset 0 1px #ffffff18,0 5px 12px #321d1325;color:#fff0d8;
+}
+.play-wallet>div:after{background:linear-gradient(90deg,transparent,#d7ae70,transparent)}
+.play-wallet>div>span{background:#815b39;color:#ffe6b4}
+.play-wallet small{color:#e7c89e}
+.play-wallet b{color:#fff5e5}
+.play-wallet em{grid-column:2;font-size:8px;line-height:1.2;color:#d7b58c;font-style:normal}
+.play-wallet .play-pan-token{background:linear-gradient(145deg,#f5d47a,#bd842e);color:#54351d}
+.play-stock-summary,.play-stock-grid>div{
+  display:flex;align-items:center;gap:10px;padding:11px 12px;margin:10px 0;
+  border:1px solid #9a7048;border-radius:13px;
+  background:linear-gradient(145deg,#65432e,#4b3021);color:#fff0d8
+}
+.play-stock-summary>span,.play-stock-grid>div>span{font-size:22px}
+.play-stock-summary>div{display:grid;gap:3px}
+.play-stock-summary small,.play-stock-grid small{font-size:8px;letter-spacing:.8px;color:#e7c89e;font-weight:800}
+.play-stock-summary b,.play-stock-grid b{font-size:15px;color:#fff5e5}
+.play-stock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.play-stock-grid>div{display:grid;grid-template-columns:28px 1fr;gap:3px 7px;margin:0;padding:10px}
+.play-stock-grid>div>span{grid-row:span 2}
+
+/* Marketplace preview controls: clearly separated mock balances and listings. */
+.play-market-balances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.play-market-balances>div{display:grid;gap:4px;padding:11px;border:1px solid #eadbc7;border-radius:12px;background:linear-gradient(145deg,#fffefa,#f6ead9)}
+.play-market-balances small{font-size:8px;letter-spacing:.8px;font-weight:800;color:#9a7959}
+.play-market-balances b{font-size:15px;color:#553b28}
+.play-market-publish{display:grid;gap:8px;padding:12px;border:1px solid #eadbc7;border-radius:13px;background:#fff9ef}
+.play-market-publish>b{font-size:11px;color:#5d422d}
+.play-market-publish>small{font-size:9px;color:#927b65}
+.play-market-publish label{display:grid;gap:5px;font-size:9px;font-weight:800;color:#8a6a4b}
+.play-market-publish input{width:100%;min-height:40px;border:1px solid #e5d4bf;border-radius:9px;padding:9px;background:#fff;color:#503b2b;font:inherit;font-size:13px}
+.play-market-publish .play-secondary{margin:0}
+.play-market-filters{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0}
+.play-market-filters button{border:1px solid #e5d4bf;border-radius:9px;padding:8px 10px;background:#fff8ed;color:#795638;font-size:9px;font-weight:800}
+.play-market-filters button.selected{background:linear-gradient(145deg,#81583b,#5e3e2b);border-color:#80583a;color:#fff8ed}
+.play-market-listing{display:flex;align-items:center;gap:9px;padding:11px 0;border-top:1px solid #f0e7da}
+.play-market-listing>span{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#f5e7d0;font-size:21px}
+.play-market-listing>div{display:grid;gap:3px;flex:1;min-width:0}
+.play-market-listing b{font-size:10px;color:#503a29}
+.play-market-listing small{font-size:8px;color:#987e64}
+.play-market-listing strong{font-size:10px;color:#805328}
+.play-market-listing .play-secondary{width:auto;margin:0;padding:9px 11px}
+.play-market-demo .play-notice{margin-bottom:10px}
+@media(max-width:380px){.play-tabs button small{font-size:8px}.play-tabs button{min-height:58px}.play-market-listing{gap:6px}.play-market-listing>span{flex-basis:32px;height:32px}.play-market-listing .play-secondary{padding:8px}}

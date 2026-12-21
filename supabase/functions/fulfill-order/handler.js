@@ -96,7 +96,11 @@ export function createFulfillOrderHandler({
       return reply(200, {
         order: { id: result.order_id, status: "fulfilled" },
         wallet: { coins: result.balance_after },
-        inventory: { breadUnits: result.bread_after },
+        inventory: {
+          productCode: result.product_code,
+          quantity: result.quantity_after,
+          breadUnits: result.bread_after,
+        },
       }, corsHeaders);
     } catch {
       return reply(500, { error: "order_fulfillment_unavailable" }, corsHeaders);

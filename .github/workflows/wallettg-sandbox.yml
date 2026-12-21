@@ -1,0 +1,79 @@
+name: WalletTg local Sandbox getter validation
+
+on:
+  pull_request:
+    branches:
+      - fix/bakery-shelf-plant-clearance-v1
+    paths:
+      - ".github/workflows/wallettg-sandbox.yml"
+      - "scripts/wallettg-sandbox-getter.mjs"
+      - "supabase/functions/_shared/ton-wallet-tg-resolver.js"
+      - "supabase/functions/_shared/ton-wallet-tg-resolver.test.js"
+      - "docs/ESPECIFICACION_RESOLVER_WALLETTG_TON_PROOF_V0_1.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wallettg-sandbox-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  local-wallet-getter:
+    name: Execute official WalletTg trampoline and getter locally
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out game repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install isolated TON Sandbox dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ton-sandbox" --no-save --package-lock=false \
+            @ton/sandbox@0.45.0 \
+            @ton/core@0.63.1 \
+            @ton/crypto@3.3.0 \
+            @ton/ton@16.3.0
+
+      - name: Check out pinned official WalletTg source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: ton-blockchain/tg-wallet-contract
+          ref: 1a29ae5d90e03c3d585d3e42e6ecef691d727a3c
+          path: wallet-tg-contract
+          persist-credentials: false
+
+      - name: Install pinned Acton toolchain
+        id: acton
+        uses: ton-blockchain/setup-acton@2d38fd579e1bf8753a3e0cff9ad695612b98a676 # v1.0.0
+        with:
+          version: "1.2.0"
+          working-directory: wallet-tg-contract
+          save-cache: false
+
+      - name: Verify Acton version
+        run: |
+          acton --version
+          test "${{ steps.acton.outputs.acton-version }}" = "1.2.0"
+
+      - name: Build official WalletTg bytecode
+        working-directory: wallet-tg-contract
+        run: |
+          acton build
+          test -s contracts/revisions-boc/WalletTg-rev00.boc
+          test -s contracts/WalletTrampoline.boc
+
+      - name: Test WalletTg resolver fail-closed conditions
+        run: node --test supabase/functions/_shared/ton-wallet-tg-resolver.test.js
+
+      - name: Execute WalletTg getter through official trampoline
+        env:
+          TON_SANDBOX_INSTALL_ROOT: ${{ runner.temp }}/ton-sandbox
+          WALLET_TG_CONTRACT_DIR: wallet-tg-contract
+        run: node scripts/wallettg-sandbox-getter.mjs

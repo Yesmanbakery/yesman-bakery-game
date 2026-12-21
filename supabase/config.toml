@@ -8,8 +8,8 @@ extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
 [db]
-port = 54322
-shadow_port = 54320
+port = 54332
+shadow_port = 54330
 health_timeout = "2m"
 
 [db.migrations]
@@ -54,4 +54,8 @@ verify_jwt = false
 
 [functions.logout-player]
 # The handler revokes the current opaque session token using its stored hash.
+verify_jwt = false
+
+[functions.marketplace]
+# Marketplace requests authenticate with the opaque player session in the handler.
 verify_jwt = false

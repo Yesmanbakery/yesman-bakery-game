@@ -6,20 +6,33 @@ const TOKEN = "a".repeat(64);
 const PLAYER = "trusted-player-id";
 
 function makeQuery(data, state, table) {
+  const filters = [];
   const query = {
     select(columns) { state.reads.push({ table, columns }); return query; },
-    eq(column, value) { state.filters.push({ table, column, value }); return query; },
-    in(column, value) { state.filters.push({ table, column, value }); return query; },
-    order() { return query; },
+    eq(column, value) { filters.push({ column, value, operator: "eq" }); state.filters.push({ table, column, value }); return query; },
+    in(column, value) { filters.push({ column, value, operator: "in" }); state.filters.push({ table, column, value }); return query; },
+    order(column, options) { state.orders.push({ table, column, ascending: options?.ascending }); return query; },
     limit() { return query; },
     maybeSingle: async () => ({ data, error: null }),
-    then(resolve, reject) { return Promise.resolve({ data, error: null }).then(resolve, reject); },
+    then(resolve, reject) {
+      // Only the new fulfilled-job lookup needs realistic row filtering here.
+      // Other fixture rows intentionally omit ownership columns because the
+      // existing tests verify that the handler applies those filters.
+      const filtersCustomerOrders = table === "customer_orders";
+      const rows = filtersCustomerOrders && Array.isArray(data)
+        ? data.filter((row) => filters.every((filter) => {
+          if (filter.operator === "in") return filter.value.includes(row[filter.column]);
+          return row[filter.column] === filter.value;
+        }))
+        : data;
+      return Promise.resolve({ data: rows, error: null }).then(resolve, reject);
+    },
   };
   return query;
 }
 
 function fixture({ session = { playerId: PLAYER }, refreshError = null, progression = { level: 2, total_xp: 120 } } = {}) {
-  const state = { rpcCalls: [], reads: [], filters: [] };
+  const state = { rpcCalls: [], reads: [], filters: [], orders: [] };
   const data = {
     players: { telegram_username: "panadero", display_name: "Mi Panadería" },
     player_wallets: { coins: 112 },
@@ -27,17 +40,36 @@ function fixture({ session = { playerId: PLAYER }, refreshError = null, progress
       { item_code: "WHEAT_FLOUR", quantity: 10000, unit: "grams" },
       { item_code: "BREAD_HOUSE", quantity: 2, unit: "units" },
     ],
-    production_jobs: [{
-      id: "job-1", recipe_code: "BREAD_HOUSE", recipe_version: 1,
-      status: "processing", queue_position: 1,
-      started_at: "2026-12-11T10:00:00.000Z",
-      ready_at: "2026-12-11T10:05:00.000Z", completed_at: null,
-    }],
-    customer_orders: [{
-      id: "order-1", product_code: "BREAD_HOUSE", quantity: 1,
-      reward_coins: 25, status: "open", created_at: "2026-12-11T09:00:00.000Z",
-    }],
+    production_jobs: [
+      {
+        id: "job-1", recipe_code: "BREAD_HOUSE", recipe_version: 1,
+        status: "processing", queue_position: 1,
+        started_at: "2026-12-11T10:00:00.000Z",
+        ready_at: "2026-12-11T10:05:00.000Z", completed_at: null,
+      },
+      {
+        id: "job-used", recipe_code: "BREAD_HOUSE", recipe_version: 1,
+        status: "completed", queue_position: 2,
+        started_at: "2026-12-11T09:00:00.000Z",
+        ready_at: "2026-12-11T09:05:00.000Z", completed_at: "2026-12-11T09:05:00.000Z",
+      },
+    ],
+    customer_orders: [
+      {
+        id: "order-1", player_id: PLAYER, product_code: "BREAD_HOUSE", quantity: 1,
+        reward_coins: 25, status: "open", fulfilled_job_id: null,
+        created_at: "2026-12-11T09:00:00.000Z",
+      },
+      {
+        id: "order-old", player_id: PLAYER, product_code: "BREAD_HOUSE", quantity: 1,
+        reward_coins: 25, status: "fulfilled", fulfilled_job_id: "job-used",
+        created_at: "2026-12-10T09:00:00.000Z",
+      },
+    ],
     player_progress: progression,
+    recipe_versions: [
+      { recipe_code: "BREAD_HOUSE", version: 1, output_item_code: "BREAD_HOUSE" },
+    ],
   };
   const admin = {
     async rpc(name, args) {
@@ -79,7 +111,10 @@ test("refreshes server-side production before reading player state", async () =>
   assert.equal(response.status, 200);
   assert.equal(state.rpcCalls[0].name, "refresh_bakery_state");
   assert.deepEqual(state.rpcCalls[0].args, { p_player_id: PLAYER });
-  assert.equal(state.reads.length, 6);
+  assert.deepEqual(state.orders.find((entry) => entry.table === "production_jobs"), {
+    table: "production_jobs", column: "created_at", ascending: false,
+  });
+  assert.equal(state.reads.length, 8);
 });
 
 test("returns wallet, inventory, production, orders and progression", async () => {
@@ -89,7 +124,11 @@ test("returns wallet, inventory, production, orders and progression", async () =
   assert.equal(body.wallet.coins, 112);
   assert.equal(body.inventory.flourGrams, 10000);
   assert.equal(body.inventory.breadUnits, 2);
+  assert.equal(body.production.jobs.length, 1);
   assert.equal(body.production.jobs[0].status, "processing");
+  assert.equal(body.production.jobs[0].outputItemCode, "BREAD_HOUSE");
+  assert.ok(!body.production.jobs.some((job) => job.id === "job-used"));
+  assert.equal(body.orders.length, 1);
   assert.equal(body.orders[0].rewardCoins, 25);
   assert.deepEqual(body.progress, { level: 2, totalXp: 120, xpIntoLevel: 20, xpForNextLevel: 100 });
   assert.ok(body.serverTime);
@@ -111,7 +150,7 @@ test("uses only the player id resolved from the session", async () => {
   assert.equal(response.status, 200);
   const ownershipFilters = state.filters.filter((filter) => filter.column === "player_id"
     || filter.column === "id");
-  assert.ok(ownershipFilters.length >= 6);
+  assert.ok(ownershipFilters.length >= 7);
   assert.ok(ownershipFilters.every((filter) => filter.value === PLAYER));
   assert.equal(state.rpcCalls[0].args.p_player_id, PLAYER);
 });

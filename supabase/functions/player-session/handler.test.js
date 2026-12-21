@@ -4,7 +4,7 @@ import { createPlayerSessionHandler } from "./handler.js";
 import { hashPlayerSessionToken } from "../_shared/player-session.js";
 
 function fixture({ status = "active", coins = 120, rpcError = null, sessionRpcError = null } = {}) {
-  const state = { profile: null, session: null, rpcCalls: 0, rpcNames: [], reads: 0 };
+  const state = { profile: null, session: null, rpcCalls: 0, rpcNames: [], reads: 0, validateCalls: 0 };
   const admin = {
     from(table) {
       if (table === "players") return {
@@ -41,6 +41,7 @@ function fixture({ status = "active", coins = 120, rpcError = null, sessionRpcEr
   };
   const handler = createPlayerSessionHandler({
     validateInitData: async (value) => {
+      state.validateCalls += 1;
       if (value !== "valid") throw new Error("invalid");
       return { telegramUserId: "123456789", username: "panadero_1" };
     },
@@ -62,6 +63,35 @@ test("rejects requests without signed Telegram data", async () => {
   const { handler } = fixture();
   const response = await handler(post({}));
   assert.equal(response.status, 400);
+});
+
+test("rejects non-JSON content before reading or validating Telegram data", async () => {
+  const { handler, state } = fixture();
+  const request = new Request("https://example.test", {
+    method: "POST",
+    headers: { "content-type": "text/plain" },
+    body: "not-json",
+  });
+  const response = await handler(request);
+  assert.equal(response.status, 415);
+  assert.equal(state.validateCalls, 0);
+  assert.equal(state.profile, null);
+});
+
+test("rejects an oversized JSON body before Telegram signature validation", async () => {
+  const { handler, state } = fixture();
+  const response = await handler(post({ payload: "x".repeat(20_001) }));
+  assert.equal(response.status, 413);
+  assert.equal(state.validateCalls, 0);
+  assert.equal(state.profile, null);
+});
+
+test("rejects oversized initData before Telegram signature validation", async () => {
+  const { handler, state } = fixture();
+  const response = await handler(post({ initData: "x".repeat(16_385) }));
+  assert.equal(response.status, 413);
+  assert.equal(state.validateCalls, 0);
+  assert.equal(state.profile, null);
 });
 
 test("rejects forged Telegram data before touching player storage", async () => {

@@ -13,6 +13,7 @@ import {
 import "./telegram-game.css";
 import LoadingScreen from "./LoadingScreen";
 import BakeryScene from "./BakeryScene";
+import MarketplacePanel from "./MarketplacePanel";
 
 type ViewState =
   | { status: "loading" }
@@ -80,12 +81,20 @@ function productionStatusLabel(status: unknown): string {
   return "Estado pendiente";
 }
 
+function productLabel(productCode: unknown): string {
+  const code = String(productCode ?? "").toUpperCase();
+  if (code === "BREAD_HOUSE") return "pan";
+  if (code === "COOKIES_HOME") return "galletas";
+  return code.replace(/_/g, " ").toLowerCase() || "producto";
+}
+
 export default function TelegramGame() {
   const [view, setView] = useState<ViewState>({ status: "loading" });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [clockNow, setClockNow] = useState(() => Date.now());
+  const [activeNav, setActiveNav] = useState("bakery");
   const [deliveredOrders, setDeliveredOrders] = useState(0);
   const previousBakeryRef = useRef<BakeryState | null>(null);
 
@@ -110,6 +119,39 @@ export default function TelegramGame() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    if (view.status !== "ready") return;
+    const targets = [
+      ["bakery", "tg-nav-bakery"],
+      ["shop", "tg-nav-shop"],
+      ["produce", "tg-nav-produce"],
+      ["sell", "tg-nav-sell"],
+      ["earn", "tg-nav-earn"],
+      ["marketplace", "tg-marketplace"],
+    ] as const;
+    const elements = targets.flatMap(([key, id]) => {
+      const element = document.getElementById(id);
+      return element instanceof HTMLElement ? [{ key, element }] : [];
+    });
+    if (typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) {
+        const match = elements.find((item) => item.element === visible.target);
+        if (match) setActiveNav(match.key);
+      }
+    }, { rootMargin: "-18% 0px -62% 0px", threshold: [0, 0.15, 0.35, 0.6] });
+    elements.forEach(({ element }) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [view.status]);
+
+  function goToSection(key: string, id: string) {
+    setActiveNav(key);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   // Refresh server-authoritative production and order state while the game is open.
   useEffect(() => {
     if (view.status !== "ready" || busy) return;
@@ -123,11 +165,26 @@ export default function TelegramGame() {
             ? bakery.production.jobs.filter((job) => job.status === "completed" && !previous.production.jobs.some((oldJob) => oldJob.id === job.id && oldJob.status === "completed"))
             : [];
           if (newlyCompleted.length > 0 && previous) {
-            const breadDelta = bakery.inventory.breadUnits - previous.inventory.breadUnits;
             const xpDelta = bakery.progress.totalXp - previous.progress.totalXp;
             const parts = [`${newlyCompleted.length} lote${newlyCompleted.length === 1 ? "" : "s"} terminado${newlyCompleted.length === 1 ? "" : "s"}`];
-            if (breadDelta !== 0) parts.push(`${breadDelta > 0 ? "+" : ""}${breadDelta} pan (inventario: ${bakery.inventory.breadUnits})`);
+            const completedProductCodes = [...new Set(newlyCompleted.map((job) =>
+              String(job.outputItemCode ?? job.recipeCode ?? "BREAD_HOUSE"),
+            ))];
+            for (const productCode of completedProductCodes) {
+              const quantity = bakery.inventory.items[productCode]?.quantity
+                ?? (productCode === "BREAD_HOUSE" ? bakery.inventory.breadUnits : 0);
+              const previousQuantity = previous.inventory.items[productCode]?.quantity
+                ?? (productCode === "BREAD_HOUSE" ? previous.inventory.breadUnits : 0);
+              const delta = quantity - previousQuantity;
+              if (delta !== 0) {
+                parts.push(`${delta > 0 ? "+" : ""}${delta} ${productLabel(productCode)} (inventario: ${quantity})`);
+              }
+            }
             if (xpDelta !== 0) parts.push(`${xpDelta > 0 ? "+" : ""}${xpDelta} XP (total: ${bakery.progress.totalXp} XP)`);
+            const activeBefore = previous.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
+            const activeAfter = bakery.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
+            if (activeAfter !== activeBefore) parts.push(`Lotes activos: ${activeAfter.toLocaleString("es-CO")}`);
+            if (bakery.orders.length !== previous.orders.length) parts.push(`Pedidos abiertos: ${bakery.orders.length.toLocaleString("es-CO")}`);
             if (bakery.progress.level > previous.progress.level) parts.push(`¡Subiste al nivel ${bakery.progress.level}!`);
             setNotice(`¡Producción terminada! ${parts.join("; ")}.`);
           }
@@ -189,13 +246,29 @@ export default function TelegramGame() {
       if (previous) {
         const coinDelta = bakery.wallet.coins - previous.wallet.coins;
         const flourDelta = (bakery.inventory.flourGrams - previous.inventory.flourGrams) / 1000;
-        const breadDelta = bakery.inventory.breadUnits - previous.inventory.breadUnits;
         const xpDelta = bakery.progress.totalXp - previous.progress.totalXp;
         const signed = (value: number) => `${value > 0 ? "+" : ""}${value.toLocaleString("es-CO", { maximumFractionDigits: 2 })}`;
         if (coinDelta !== 0) changes.push(`${signed(coinDelta)} monedas (saldo: ${bakery.wallet.coins.toLocaleString("es-CO")})`);
         if (flourDelta !== 0) changes.push(`${signed(flourDelta)} kg de harina (total: ${(bakery.inventory.flourGrams / 1000).toLocaleString("es-CO", { maximumFractionDigits: 2 })} kg)`);
-        if (breadDelta !== 0) changes.push(`${signed(breadDelta)} pan (inventario: ${bakery.inventory.breadUnits})`);
+        const itemCodes = new Set([
+          ...Object.keys(previous.inventory.items),
+          ...Object.keys(bakery.inventory.items),
+        ]);
+        for (const itemCode of itemCodes) {
+          const currentItem = bakery.inventory.items[itemCode];
+          const previousItem = previous.inventory.items[itemCode];
+          if ((currentItem?.unit ?? previousItem?.unit) !== "units") continue;
+          const quantity = currentItem?.quantity ?? 0;
+          const delta = quantity - (previousItem?.quantity ?? 0);
+          if (delta !== 0) {
+            changes.push(`${signed(delta)} ${productLabel(itemCode)} (inventario: ${quantity})`);
+          }
+        }
         if (xpDelta !== 0) changes.push(`${signed(xpDelta)} XP (total: ${bakery.progress.totalXp.toLocaleString("es-CO")} XP)`);
+        const activeBefore = previous.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
+        const activeAfter = bakery.production.jobs.filter((job) => job.status === "queued" || job.status === "processing").length;
+        if (activeAfter !== activeBefore) changes.push(`Lotes activos: ${activeAfter.toLocaleString("es-CO")}`);
+        if (bakery.orders.length !== previous.orders.length) changes.push(`Pedidos abiertos: ${bakery.orders.length.toLocaleString("es-CO")}`);
         if (bakery.progress.level > previous.progress.level) changes.push(`¡Subiste al nivel ${bakery.progress.level}!`);
       }
       setNotice(changes.length > 0 ? `${successMessage} ${changes.join("; ")}.` : successMessage);
@@ -256,7 +329,15 @@ export default function TelegramGame() {
         <div className="tg-brand">🥐 YESMAN <i>BAKERY</i></div>
         <button className="tg-logout" onClick={signOut} disabled={busy}>Salir</button>
       </header>
-      <section className="tg-scene-panel" aria-label="Vista tridimensional de tu panadería">
+      <nav className="tg-main-nav" aria-label="Navegación principal">
+        <button type="button" className={activeNav === "bakery" ? "active" : ""} aria-current={activeNav === "bakery" ? "page" : undefined} onClick={() => goToSection("bakery", "tg-nav-bakery")}><span aria-hidden="true">🏠</span><small>Panadería</small></button>
+        <button type="button" className={activeNav === "shop" ? "active" : ""} aria-current={activeNav === "shop" ? "page" : undefined} onClick={() => goToSection("shop", "tg-nav-shop")}><span aria-hidden="true">🛒</span><small>Tienda</small></button>
+        <button type="button" className={activeNav === "produce" ? "active" : ""} aria-current={activeNav === "produce" ? "page" : undefined} onClick={() => goToSection("produce", "tg-nav-produce")}><span aria-hidden="true">🍞</span><small>Producir</small></button>
+        <button type="button" className={activeNav === "sell" ? "active" : ""} aria-current={activeNav === "sell" ? "page" : undefined} onClick={() => goToSection("sell", "tg-nav-sell")}><span aria-hidden="true">🛍️</span><small>Vender</small></button>
+        <button type="button" className={activeNav === "earn" ? "active" : ""} aria-current={activeNav === "earn" ? "page" : undefined} onClick={() => goToSection("earn", "tg-nav-earn")}><span aria-hidden="true">🎁</span><small>Ganar</small></button>
+        <button type="button" className={activeNav === "marketplace" ? "active" : ""} aria-current={activeNav === "marketplace" ? "page" : undefined} onClick={() => goToSection("marketplace", "tg-marketplace")}><span aria-hidden="true">🤝</span><small>Mercado</small></button>
+      </nav>
+      <section id="tg-nav-bakery" className="tg-scene-panel" aria-label="Vista tridimensional de tu panadería">
         <div className="tg-scene-heading"><span className="tg-kicker">ASÍ VA TU NEGOCIO</span><strong>Panadería 3D</strong></div>
         <div className="tg-scene-stage">
           <BakeryScene
@@ -272,13 +353,19 @@ export default function TelegramGame() {
         <h1>¡Bienvenido{bakery.player.displayName ? ", " + bakery.player.displayName : ""}!</h1>
         <p>Tu panadería está lista para seguir creciendo.</p>
       </section>
-      <section className="tg-resources" aria-label="Recursos de la panadería">
-        <article><span className="tg-coin-icon" aria-hidden="true">🪙</span><small>MONEDAS</small><strong>{bakery.wallet.coins.toLocaleString("es-CO")}</strong></article>
-        <article><span>🌾</span><small>HARINA</small><strong>{flourKg} kg</strong></article>
-        <article><span>🥖</span><small>PAN LISTO</small><strong>{bakery.inventory.breadUnits}</strong></article>
+      <section className="tg-resources" aria-label="Monedas y activos digitales">
+        <article><span className="tg-coin-icon" aria-hidden="true">🪙</span><small>MONEDAS DEL JUEGO</small><strong>{bakery.wallet.coins.toLocaleString("es-CO")}</strong></article>
+        <article className="tg-token-card"><span className="tg-pan-token-mark">PAN</span><small>TOKEN PAN</small><strong>—</strong><em>En preparación</em></article>
+        <article className="tg-token-card"><span>💵</span><small>USDT</small><strong>—</strong><em>No conectado</em></article>
+        <article className="tg-token-card"><span>🪙</span><small>GRAM</small><strong>—</strong><em>No conectado</em></article>
+      </section>
+      <section className="tg-panel tg-wallet-actions" aria-label="Conexión de wallet e invitaciones">
+        <div className="tg-section-title"><div><span className="tg-kicker">ACTIVOS DIGITALES</span><h2>Tu wallet</h2></div></div>
+        <button className="tg-secondary" type="button" disabled aria-disabled="true">🔐 Verificar wallet (opcional) · Próximamente</button>
+        <p className="tg-empty">Telegram ya identifica tu sesión de juego. Una wallet TON podrá vincularse opcionalmente para demostrar que controlas esa dirección; no demuestra por sí sola que seas una persona única. No requiere pagos ni transferencias. Nunca compartas tu frase de recuperación.</p>
       </section>
 
-      <section className="tg-panel tg-progress-panel" aria-label="Progreso de la panadería">
+      <section id="tg-nav-earn" className="tg-panel tg-progress-panel" aria-label="Progreso y recompensas de la panadería">
         <div className="tg-progress-heading">
           <div><span className="tg-kicker">TU PROGRESO</span><h2>Nivel {bakery.progress.level}</h2></div>
           <strong>{bakery.progress.totalXp.toLocaleString("es-CO")} XP</strong>
@@ -297,8 +384,15 @@ export default function TelegramGame() {
         </form>
       </section>
 
-      <section className="tg-panel">
+      <section className="tg-panel tg-invite-panel" aria-label="Invitar amigos y socios">
+        <div className="tg-section-title"><div><span className="tg-kicker">CRECEMOS EN COMUNIDAD</span><h2>Invita a tus amigos</h2></div><span>🤝</span></div>
+        <p>Comparte la versión de prueba de YESMAN BAKERY. Este enlace permite conocer el juego; todavía no registra referidos ni comisiones.</p>
+        <a className="tg-secondary tg-invite-link" href="https://t.me/share/url?url=https%3A%2F%2Fproject-8wr0u-git-fix-telegram-resource-fe-696347-yesman-bakery.vercel.app&text=Conoce%20YESMAN%20BAKERY%2C%20nuestro%20juego%20de%20panader%C3%ADa%20en%20versi%C3%B3n%20de%20prueba." target="_blank" rel="noopener noreferrer">Abrir enlace para compartir</a>
+      </section>
+
+      <section id="tg-nav-shop" className="tg-panel">
         <div className="tg-section-title"><div><span className="tg-kicker">ABASTECIMIENTO</span><h2>Comprar harina</h2></div><b>5 monedas / kg</b></div>
+        <div className="tg-stock-summary"><span>🌾</span><div><small>HARINA DISPONIBLE</small><strong>{flourKg} kg</strong></div></div>
         <p>La harina se descuenta de tus monedas y se acredita en tu inventario al confirmar el servidor.</p>
         <div className="tg-action-buttons">
           <button className="tg-secondary" aria-label="Comprar 1 kg de harina por 5 monedas" disabled={busy || bakery.wallet.coins < 5} onClick={() => void refreshAfter(() => buyFlour(1), "Compraste 1 kg de harina.")}>+1 kg · 5 <span className="tg-coin-icon" aria-hidden="true">🪙</span></button>
@@ -306,8 +400,9 @@ export default function TelegramGame() {
         </div>
       </section>
 
-      <section className="tg-panel">
+      <section id="tg-nav-produce" className="tg-panel">
         <div className="tg-section-title"><div><span className="tg-kicker">EL OBRADOR</span><h2>Tu producción</h2></div><b>{activeJobs} en cola</b></div>
+        <div className="tg-stock-grid" aria-label="Productos disponibles"><article><span>🥖</span><small>PAN LISTO</small><strong>{bakery.inventory.breadUnits}</strong></article><article><span>🍪</span><small>GALLETAS</small><strong>{bakery.inventory.items["COOKIES_HOME"]?.quantity ?? 0}</strong></article></div>
         <p>Un lote de pan consume 2 kg de harina y 8 monedas. La preparación tarda 5 minutos de tiempo real.</p>
         <button className="tg-primary" disabled={busy || bakery.inventory.flourGrams < 2000 || bakery.wallet.coins < 8 || activeJobs >= 6} onClick={() => void refreshAfter(() => enqueueProduction(), "Lote añadido a producción.")}>🥐 Preparar un lote</button>
         {bakery.production.jobs.length === 0
@@ -326,7 +421,7 @@ export default function TelegramGame() {
                 <div className="tg-list-row">
                   <span>🥐</span>
                   <div className="tg-job-copy">
-                    <strong>{String(job.recipeCode ?? "Lote de pan")}</strong>
+                    <strong>Lote de {productLabel(job.outputItemCode ?? job.recipeCode ?? "BREAD_HOUSE")}</strong>
                     <small>{productionStatusLabel(status)}{status === "queued" && job.queuePosition ? ` · Puesto ${String(job.queuePosition)}` : ""}</small>
                   </div>
                   {status === "processing" && hasTiming && <b className="tg-countdown">{formatRemaining(remaining)}</b>}
@@ -342,18 +437,41 @@ export default function TelegramGame() {
           })}
       </section>
 
-      <section className="tg-panel">
+      <section id="tg-nav-sell" className="tg-panel">
         <div className="tg-section-title"><div><span className="tg-kicker">VENTAS</span><h2>Pedidos de clientes</h2></div><b>{bakery.orders.length} abiertos</b></div>
+        <button className="tg-secondary" type="button" onClick={() => document.getElementById("tg-marketplace")?.scrollIntoView({ behavior: "smooth", block: "start" })}>🛍️ Abrir mercado entre jugadores</button>
         {bakery.orders.length === 0
           ? <p className="tg-empty">Cuando lleguen pedidos, aparecerán aquí.</p>
           : bakery.orders.map((order) => (
             <div className="tg-order" key={order.id}>
               <div className="tg-list-row"><span>🛍️</span><div><strong>{order.productCode} × {order.quantity}</strong><small>Recompensa: {order.rewardCoins} monedas</small></div></div>
-              {completedJobs.length > 0 && <div className="tg-order-actions">{completedJobs.map((job) => <button className="tg-secondary" key={String(job.id)} disabled={busy || bakery.inventory.breadUnits < order.quantity} onClick={() => void refreshAfter(async () => { await fulfillCustomerOrder(order.id, String(job.id)); setDeliveredOrders((count) => count + 1); }, "Pedido entregado. Recibiste tus monedas.")}>Entregar con lote terminado</button>)}</div>}
+              {completedJobs.filter((job) =>
+                String(job.outputItemCode ?? job.recipeCode ?? "BREAD_HOUSE") === order.productCode,
+              ).length > 0 && <div className="tg-order-actions">{completedJobs
+                .filter((job) => String(job.outputItemCode ?? job.recipeCode ?? "BREAD_HOUSE") === order.productCode)
+                .map((job) => {
+                  const availableQuantity = bakery.inventory.items[order.productCode]?.quantity
+                    ?? (order.productCode === "BREAD_HOUSE" ? bakery.inventory.breadUnits : 0);
+                  return <button className="tg-secondary" key={String(job.id)} disabled={busy || availableQuantity < order.quantity} onClick={() => void refreshAfter(async () => { await fulfillCustomerOrder(order.id, String(job.id)); setDeliveredOrders((count) => count + 1); }, "Pedido entregado. Recibiste tus monedas.")}>Entregar {productLabel(order.productCode)} con lote terminado</button>;
+                })}</div>}
             </div>
           ))}
-        {completedJobs.length === 0 && bakery.orders.length > 0 && <p className="tg-empty">Termina un lote de pan para poder entregar pedidos.</p>}
+        {bakery.orders.length > 0 && completedJobs.every((job) =>
+          !bakery.orders.some((order) => String(job.outputItemCode ?? job.recipeCode ?? "BREAD_HOUSE") === order.productCode),
+        ) && <p className="tg-empty">Termina un lote del mismo producto del pedido para poder entregarlo.</p>}
       </section>
+
+      <div id="tg-marketplace">
+      <MarketplacePanel
+        walletCoins={bakery.wallet.coins}
+        breadUnits={bakery.inventory.breadUnits}
+        onBakeryRefresh={(nextBakery) => {
+          previousBakeryRef.current = nextBakery;
+          setDisplayName(nextBakery.player.displayName ?? "");
+          setView({ status: "ready", bakery: nextBakery });
+        }}
+      />
+      </div>
 
       {notice && <p className="tg-notice" role="status">{notice}</p>}
       <footer className="tg-footer">PROGRESO GUARDADO EN EL SERVIDOR · SESIÓN SEGURA</footer>

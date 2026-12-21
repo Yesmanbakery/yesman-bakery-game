@@ -19,6 +19,7 @@
   "devDependencies": {
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
-    "@types/three": "^0.170.0"
+    "@types/three": "^0.170.0",
+    "@ton/ton": "16.3.0"
   }
 }
