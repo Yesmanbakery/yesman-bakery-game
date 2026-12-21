@@ -564,3 +564,18 @@ select is(
   'failed cancellation does not persist its idempotency key'
 );
 
+
+select is(
+  (select count(*)::integer from public.economy_ledger
+   where reference_id=(select id from public.marketplace_listings
+     where idempotency_key='market-test-cancel-rollback-listing')
+     and reason='Cancelled marketplace listing returned to inventory'),
+  0,
+  'failed cancellation creates no inventory-return ledger entry'
+);
+
+drop trigger marketplace_test_force_cancel_ledger_failure on public.economy_ledger;
+drop function public.marketplace_test_force_cancel_ledger_failure();
+
+select * from finish();
+rollback;
