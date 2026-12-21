@@ -22,6 +22,7 @@ type Props = {
 export default function BrowserMarketplaceDemo({ coins, breadUnits, onCoinsChange, onBreadChange }: Props) {
   const [currency, setCurrency] = useState<Currency | "ALL">("ALL");
   const [balances, setBalances] = useState<Record<TokenCurrency, number>>({ USDT: 25, GRAM: 100, PAN: 250 });
+  const [sellerCredits, setSellerCredits] = useState<Record<Currency, number>>({ COIN: 0, USDT: 0, GRAM: 0, PAN: 0 });
   const [listings, setListings] = useState<Listing[]>(initialListings);
   const [price, setPrice] = useState("10");
   const [notice, setNotice] = useState("Mercado de prueba: todos los saldos y pagos son ficticios.");
@@ -35,8 +36,10 @@ export default function BrowserMarketplaceDemo({ coins, breadUnits, onCoinsChang
     setBusyId(listing.id);
     if (listing.currency === "COIN") onCoinsChange(coins - listing.price);
     else setBalances(current => ({ ...current, [listing.currency as TokenCurrency]: current[listing.currency as TokenCurrency] - listing.price }));
+    setSellerCredits(current => ({ ...current, [listing.currency]: current[listing.currency] + listing.price }));
+    onBreadChange(breadUnits + listing.quantity);
     setListings(current => current.filter(item => item.id !== listing.id));
-    setNotice("Compra simulada confirmada: -" + listing.price + " " + labels[listing.currency] + " (saldo actualizado: " + (balance(listing.currency) - listing.price) + "). Pago ficticio acreditado al vendedor.");
+    setNotice("Compra simulada: -" + listing.price + " " + labels[listing.currency] + " (tu saldo: " + (balance(listing.currency) - listing.price) + "); +" + listing.quantity + " panes (inventario: " + (breadUnits + listing.quantity) + "). Vendedor acreditado: +" + (sellerCredits[listing.currency] + listing.price) + " " + labels[listing.currency] + ".");
     setBusyId(null);
   }
   function publish() {
@@ -63,6 +66,7 @@ export default function BrowserMarketplaceDemo({ coins, breadUnits, onCoinsChang
       <div><small>GRAM · FICTICIO</small><b>{balances.GRAM}</b></div>
       <div><small>PAN · FICTICIO</small><b>{balances.PAN}</b></div>
     </div>
+    <div className="play-small-note">Créditos ficticios acumulados por vendedores: {(["COIN", "USDT", "GRAM", "PAN"] as const).map(asset => labels[asset] + " " + sellerCredits[asset]).join(" · ")}.</div>
     <div className="play-market-publish">
       <b>Publicar 1 pan de tu inventario</b>
       <small>Disponible: {breadUnits} panes · La publicación reserva el producto.</small>
