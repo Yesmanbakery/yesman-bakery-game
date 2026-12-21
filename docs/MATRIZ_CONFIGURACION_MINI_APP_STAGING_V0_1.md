@@ -25,6 +25,10 @@ Variables personalizadas que el código lee en todas las funciones del juego:
 
 Las funciones inspeccionadas son: `player-session`, `update-player-profile`, `enqueue-production`, `get-bakery-state`, `fulfill-order`, `buy-flour`, `logout-player` y `marketplace`. Todas leen `GAME_CORS_ORIGIN` y `SUPABASE_SERVICE_ROLE_KEY`; `player-session` también lee `TELEGRAM_BOT_TOKEN`.
 
+## Dominio y acceso del Preview
+
+El dominio de proyecto `project-8wr0u.vercel.app` existe, pero actualmente está protegido por SSO. No se debe registrar en BotFather como URL pública mientras Telegram WebView no pueda acceder mediante un método de acceso seguro y estable. El enlace temporal de bypass compartido para revisión humana contiene un token de acceso, tiene vigencia limitada y **no debe convertirse en URL permanente ni publicarse en BotFather**. Elegir y validar el origen HTTPS final antes de configurar `GAME_CORS_ORIGIN`.
+
 ## Reglas de seguridad
 
 - Nunca compartir `TELEGRAM_BOT_TOKEN` ni `SUPABASE_SERVICE_ROLE_KEY` por chat, Git, frontend o variables `VITE_*`.
