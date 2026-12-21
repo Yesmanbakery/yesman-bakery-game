@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import BakeryScene from "./BakeryScene";
+import BrowserMarketplaceDemo from "./BrowserMarketplaceDemo";
 import "./browser-demo.css";
 
 type Save = {
@@ -32,7 +33,7 @@ function readSave(): Save {
 export default function BrowserBakeryDemo() {
   const [game, setGame] = useState<Save>(readSave);
   const [now, setNow] = useState(Date.now());
-  const [tab, setTab] = useState<"home" | "workshop" | "shop" | "sell" | "earn">("home");
+  const [tab, setTab] = useState<"home" | "workshop" | "shop" | "sell" | "earn" | "marketplace">("home");
   const [activeNav, setActiveNav] = useState("home");
   const [navTarget, setNavTarget] = useState<string | null>(null);
   const [selectedRecipe, setSelectedRecipe] = useState<"bread" | "cookies">("bread");
@@ -51,7 +52,7 @@ export default function BrowserBakeryDemo() {
     });
     return () => window.cancelAnimationFrame(frame);
   }, [tab, navTarget]);
-  function navigate(key: string, nextTab: "home" | "workshop" | "shop" | "sell" | "earn", target: string) {
+  function navigate(key: string, nextTab: "home" | "workshop" | "shop" | "sell" | "earn" | "marketplace", target: string) {
     setActiveNav(key);
     setNavTarget(target);
     setTab(nextTab);
@@ -190,7 +191,7 @@ export default function BrowserBakeryDemo() {
     </>}
     <section className="play-scene"><div className="play-scene-label"><span>✦ TU PRIMER LOCAL</span><span className="play-open">● ABIERTA</span></div><BakeryScene isBaking={game.readyAt !== null} hasFreshBread={game.bread > 0} deliveredOrders={game.sold} breadCount={game.bread}/><div className="play-scene-caption">HORNEADO FRESCO, TODOS LOS DÍAS</div></section>
     <div className="play-notice" role="status" aria-live="polite" aria-atomic="true">✦ {notice}</div>
-    <nav className="play-tabs" aria-label="Navegación principal"><button className={activeNav==="home"?"selected":""} aria-current={activeNav==="home"?"page":undefined} onClick={()=>navigate("home","home","play-home")}><span>🏠</span><small>Panadería</small></button><button className={activeNav==="shop"?"selected":""} aria-current={activeNav==="shop"?"page":undefined} onClick={()=>navigate("shop","shop","play-shop")}><span>🛒</span><small>Tienda</small></button><button className={activeNav==="workshop"?"selected":""} aria-current={activeNav==="workshop"?"page":undefined} onClick={()=>navigate("workshop","workshop","play-workshop")}><span>🍞</span><small>Producir</small></button><button className={activeNav==="sell"?"selected":""} aria-current={activeNav==="sell"?"page":undefined} onClick={()=>navigate("sell","sell","play-home")}><span>🛍️</span><small>Vender</small></button><button className={activeNav==="earn"?"selected":""} aria-current={activeNav==="earn"?"page":undefined} onClick={()=>navigate("earn","earn","play-home")}><span>🎁</span><small>Ganar</small></button></nav>
+    <nav className="play-tabs" aria-label="Navegación principal"><button className={activeNav==="home"?"selected":""} aria-current={activeNav==="home"?"page":undefined} onClick={()=>navigate("home","home","play-home")}><span>🏠</span><small>Panadería</small></button><button className={activeNav==="shop"?"selected":""} aria-current={activeNav==="shop"?"page":undefined} onClick={()=>navigate("shop","shop","play-shop")}><span>🛒</span><small>Tienda</small></button><button className={activeNav==="workshop"?"selected":""} aria-current={activeNav==="workshop"?"page":undefined} onClick={()=>navigate("workshop","workshop","play-workshop")}><span>🍞</span><small>Producir</small></button><button className={activeNav==="sell"?"selected":""} aria-current={activeNav==="sell"?"page":undefined} onClick={()=>navigate("sell","sell","play-home")}><span>🛍️</span><small>Vender</small></button><button className={activeNav==="earn"?"selected":""} aria-current={activeNav==="earn"?"page":undefined} onClick={()=>navigate("earn","earn","play-home")}><span>🎁</span><small>Ganar</small></button><button className={activeNav==="marketplace"?"selected":""} aria-current={activeNav==="marketplace"?"page":undefined} onClick={()=>navigate("marketplace","marketplace","play-marketplace")}><span>🤝</span><small>Mercado</small></button></nav>
     {tab==="sell" && <section id="play-sales" className="play-panel">
       <div className="play-panel-heading"><div><small>VENTAS Y ENTREGAS</small><h2>¡Manos a la masa!</h2></div><span>GESTIÓN</span></div>
       <div className="play-action-grid">
@@ -222,6 +223,7 @@ export default function BrowserBakeryDemo() {
     </section>}
     {tab==="shop" && <section id="play-shop" className="play-panel"><div className="play-panel-heading"><div><small>ABASTECIMIENTO</small><h2>Almacén y equipo</h2></div><span>TIENDA</span></div><div className="play-stock-summary"><span>🌾</span><div><small>HARINA DISPONIBLE</small><b>{game.flour} kg</b></div></div><div className="play-store-item"><span>🌾</span><div><b>Harina de trigo</b><small>1 kg para tus recetas</small></div><button className={showCookieGuide&&cookieGuideStep==="buy-flour" ? "play-guided-action" : ""} aria-label="Comprar 1 kg de harina por 5 monedas" disabled={game.coins<5} onClick={buyFlour}>5 <span className="store-price-coin" aria-hidden="true">🪙</span></button></div>
     <div className="play-store-item"><span>🍪</span><div><b>Kit de ingredientes para galletas</b><small>Azúcar, grasa, huevo, vainilla y sal · En inventario: {game.cookieKits}</small></div><button className={showCookieGuide&&cookieGuideStep==="buy-kit" ? "play-guided-action" : ""} aria-label="Comprar un kit de ingredientes por 5 monedas" disabled={game.coins<5} onClick={buyCookieKit}>5 <span className="store-price-coin" aria-hidden="true">🪙</span></button></div><div className="play-store-item"><span>🔥</span><div><b>Horno eficiente I</b><small>Reduce el tiempo de producción de prueba</small></div><button aria-label={game.ovenLevel>1?"Horno ya comprado":"Mejorar horno por 50 monedas"} disabled={game.ovenLevel>1} onClick={upgradeOven}>{game.ovenLevel>1?"COMPRADO":<>50 <span className="store-price-coin" aria-hidden="true">🪙</span></>}</button></div><div className="play-small-note">Las velocidades y precios de esta demo son valores de prueba; no representan el balance definitivo del juego.</div></section>}
+    {tab==="marketplace" && <BrowserMarketplaceDemo coins={game.coins} breadUnits={game.bread} onCoinsChange={next => setGame(current => ({ ...current, coins: next }))} onBreadChange={next => setGame(current => ({ ...current, bread: next }))} />}
     <footer className="play-footer">YESMAN BAKERY · HECHO PARA CRECER <span>✦</span><button onClick={()=>setShowReset(true)}>Reiniciar demo</button></footer>
     {showReset && <div className="play-modal-backdrop" role="presentation"><div className="play-modal" role="dialog" aria-modal="true" aria-labelledby="reset-title"><h2 id="reset-title">¿Empezar de nuevo?</h2><p>Se borrará el progreso local de esta demo en este navegador.</p><div><button onClick={()=>setShowReset(false)}>Cancelar</button><button className="confirm-reset" onClick={reset}>Reiniciar</button></div></div></div>}
   </main>;
