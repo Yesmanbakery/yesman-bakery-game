@@ -2,15 +2,18 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
 
-const source = await readFile(new URL("../src/game/recipe-catalog.ts", import.meta.url), "utf8");
-const compiled = ts.transpileModule(source, {
+const compile = (source) => ts.transpileModule(source, {
   compilerOptions: {
     target: ts.ScriptTarget.ES2022,
     module: ts.ModuleKind.ESNext,
   },
 }).outputText;
-const moduleUrl = `data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`;
-const { PLANNED_RECIPES } = await import(moduleUrl);
+const recipeSource = await readFile(new URL("../src/game/recipe-catalog.ts", import.meta.url), "utf8");
+const ingredientSource = await readFile(new URL("../src/game/ingredient-catalog.ts", import.meta.url), "utf8");
+const recipeModuleUrl = `data:text/javascript;base64,${Buffer.from(compile(recipeSource)).toString("base64")}`;
+const ingredientModuleUrl = `data:text/javascript;base64,${Buffer.from(compile(ingredientSource)).toString("base64")}`;
+const { PLANNED_RECIPES } = await import(recipeModuleUrl);
+const { INGREDIENT_CATALOG, normalizeRecipeInventoryInputs } = await import(ingredientModuleUrl);
 
 const expectedCodes = [
   "ROLLY",
@@ -62,6 +65,25 @@ for (const recipe of PLANNED_RECIPES) {
     assert.ok(["packaging", "reusable-equipment"].includes(item.kind));
   }
 }
+
+for (const recipe of PLANNED_RECIPES) {
+  for (const item of recipe.ingredients) {
+    assert.ok(item.itemCode in INGREDIENT_CATALOG, `${recipe.code}/${item.itemCode}: ingredient must exist in the canonical inventory dictionary`);
+  }
+  const normalized = normalizeRecipeInventoryInputs(recipe);
+  for (const input of normalized.inputs) {
+    assert.ok(Number.isSafeInteger(input.quantity) && input.quantity > 0, `${recipe.code}/${input.itemCode}: normalized inventory quantity must be a positive integer`);
+    assert.ok(["grams", "units"].includes(input.unit), `${recipe.code}/${input.itemCode}: normalized inventory unit must match the database contract`);
+  }
+}
+
+assert.notEqual(INGREDIENT_CATALOG.SUGAR, INGREDIENT_CATALOG.SUGAR_TRAIL, "dough sugar and topping sugar must remain separate inventory codes");
+assert.equal(INGREDIENT_CATALOG.EGG.inventoryUnit, "units", "eggs are counted in units");
+assert.equal(INGREDIENT_CATALOG.WATER.inventoryUnit, "unverified", "water unit must remain blocked until confirmed");
+assert.ok(normalizeRecipeInventoryInputs(sourceByCode.get("MINI")).blockers.length === 0, "Mini's fully quantified ingredient list can be normalized for inventory mapping");
+assert.ok(normalizeRecipeInventoryInputs(sourceByCode.get("ROLLY")).blockers.length >= 2, "Rolly's al-gusto ingredients must block inventory normalization");
+assert.ok(normalizeRecipeInventoryInputs(sourceByCode.get("PAN_CORTADO")).blockers.some((reason) => reason.includes("Mantequilla")), "Pan cortado's pending butter unit must block normalization");
+assert.ok(normalizeRecipeInventoryInputs(sourceByCode.get("GALLETA_PUNTO_ROJO")).blockers.some((reason) => reason.includes("Agua")), "Galleta punto rojo's water unit must block normalization");
 
 const codes = new Set(PLANNED_RECIPES.map(({ code }) => code));
 assert.ok(!codes.has("BREAD_HOUSE"), "existing house bread must not be redefined");
