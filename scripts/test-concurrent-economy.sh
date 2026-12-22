@@ -25,9 +25,9 @@ insert into public.player_inventory (player_id, item_code, quantity, unit) value
 
 insert into public.recipe_versions (
   recipe_code, version, output_item_code, flour_grams,
-  operating_cost_coins, duration_seconds
+  operating_cost_coins, duration_seconds, enabled
 ) values (
-  'CONCURRENT_BREAD', 1, 'CONCURRENT_BREAD', 2000, 8, 300
+  'CONCURRENT_BREAD', 1, 'CONCURRENT_BREAD', 2000, 8, 300, true
 );
 
 insert into public.production_jobs (
