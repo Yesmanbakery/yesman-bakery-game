@@ -44,7 +44,28 @@ Fuentes:
 - Agronegocios, margarina en Risaralda: https://www.agronegocios.co/precios/margarina/andina/risaralda
 - DANE, SIPSA, boletín semanal 28 nov–4 dic 2026: https://www.dane.gov.co/files/operaciones/SIPSA/bol-SIPSASemanal-28nov04dic-2026.pdf
 
-Los valores anteriores son referencias de mercado y no precios garantizados de compra. No mezclar precio mayorista con precio minorista. Antes de activar el catálogo se debe completar una matriz con leche, cuajada, queso, almidón de yuca, almidón de maíz, panela, levadura, canela, chocolate, cacao, sal, empaques y energía. Si no hay dato verificable de Pereira, marcarlo como pendiente o usar una cotización documentada, nunca inventarlo.
+Los valores anteriores son referencias de mercado y no precios garantizados de compra. La tabla mezcla referencias de mercado mayorista y cotizaciones de Agronegocios; no deben confundirse con precios minoristas ni con una cotización negociada para la panadería.
+
+### Referencias minoristas observadas en Pereira (consulta: 22 dic 2026)
+
+| Insumo | Producto observado | Precio observado | Mercado / unidad |
+|---|---|---:|---|
+| Leche entera | Colanta UHT, caja 1.000 ml | $6.100/L | Comercio minorista local, Pereira |
+| Panela | Panela Matecaña, paquete 1.000 g | $6.200/kg | Comercio minorista local, Pereira |
+| Queso costeño | Colacteos Costeño, paquete 500 g | $36.200/kg | Comercio minorista local, Pereira |
+| Cuajada | Queso Cuajada La Pureza, paquete 250 g | $27.000/kg | Comercio minorista local, Pereira |
+
+Fuentes de consulta:
+- [El Viejo París — leche Colanta entera UHT 1.000 ml](https://elviejoparisvirtual.com/es/categoria/supermercadoviejoparis-leches-liquidas?page=2)
+- [El Viejo París — panela Matecaña 1.000 g](https://elviejoparisvirtual.com/es/productos/panela-matecana-atado)
+- [El Viejo París — lácteos y quesos, queso costeño Colacteos](https://elviejoparisvirtual.com/es/categoria/supermercadoviejoparis-lacteos-huevos-y-refrigerados?page=5)
+- [El Viejo París — cuajada La Pureza 250 g](https://elviejoparisvirtual.com/es/categoria/supermercadoviejoparis-lacteos-huevos-y-refrigerados?page=8)
+
+El comercio informa su sede en Calle 72 #23B-53, Barrio Cuba, Pereira. Estos son precios publicados de venta minorista observados en la consulta, sujetos a cambios y disponibilidad; no son cotizaciones mayoristas ni precios de proveedor de panadería.
+
+### Insumos todavía pendientes
+
+Aún faltan referencias locales verificables y comparables para almidón de yuca, almidón de maíz, levadura, canela, chocolate apto para horneo, cacao, sal, grasa específica de laminado, empaques y energía. También falta confirmar si la panadería compra leche, quesos y panela a estos precios o mediante otro proveedor. No se asignará coste final ni margen a las recetas hasta documentar esas diferencias y las unidades de conversión necesarias.
 
 ## Modelo de coste requerido por receta
 
