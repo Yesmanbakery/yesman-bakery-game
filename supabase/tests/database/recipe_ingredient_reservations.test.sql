@@ -81,9 +81,9 @@ $test$, '23514', null, 'reservation unit must be supported');
 -- A recipe with two non-flour ingredients proves that all inputs are reserved.
 insert into public.recipe_versions (
   recipe_code, version, output_item_code, output_quantity,
-  flour_grams, operating_cost_coins, duration_seconds
+  flour_grams, operating_cost_coins, duration_seconds, enabled
 )
-values ('TEST_MULTI_INPUT', 1, 'TEST_COOKIE', 12, 0, 8, 60);
+values ('TEST_MULTI_INPUT', 1, 'TEST_COOKIE', 12, 0, 8, 60, true);
 
 insert into public.recipe_ingredients (
   recipe_code, recipe_version, item_code, quantity, unit
