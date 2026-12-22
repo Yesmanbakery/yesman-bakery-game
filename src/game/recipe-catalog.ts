@@ -69,7 +69,7 @@ const g = (
 });
 
 const kg = (
-  itemCode: string,
+  itemCode: IngredientCode,
   name: string,
   sourceAmount: string,
   quantity: number,
@@ -78,7 +78,7 @@ const kg = (
 });
 
 const units = (
-  itemCode: string,
+  itemCode: IngredientCode,
   name: string,
   sourceAmount: string,
   quantity: number,
@@ -87,7 +87,7 @@ const units = (
 });
 
 const qualitative = (
-  itemCode: string,
+  itemCode: IngredientCode,
   name: string,
   sourceAmount: string,
 ): PlannedRecipeIngredient => ({
@@ -95,7 +95,7 @@ const qualitative = (
 });
 
 const unverified = (
-  itemCode: string,
+  itemCode: IngredientCode,
   name: string,
   sourceAmount: string,
   note: string,
