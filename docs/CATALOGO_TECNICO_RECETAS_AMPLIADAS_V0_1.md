@@ -1,123 +1,312 @@
-# YESMAN BAKERY — catálogo técnico de recetas ampliadas v0.1
+# YESMAN BAKERY — catálogo técnico fiel al recetario original v0.2
 
-**Estado:** diseño técnico provisional. No activo en juego ni en economía.  
-**Rama:** `feat/recipe-catalog-expansion-v1`  
-**Base:** `42a03ef8e2af8bf67fdafe22ec04995008ff2abc` (Preview de navegador preservado).  
-**Regla de seguridad:** este documento no cambia UI, datos de jugadores, recetas activas, pedidos, monedas, XP ni despliegues.
+**Estado:** transcripción técnica provisional; ninguna de estas recetas está habilitada en el juego.  
+**Fuente principal:** recetario original de 14 fórmulas y hojas de transcripción/observaciones de YESMAN BAKERY.  
+**Ubicación de la panadería:** Oreganal, Barrancas, La Guajira, Colombia.  
+**Regla de seguridad:** no se modifican recetas activas, partidas, UI, monedas, XP, pedidos ni despliegues. El enlace de pruebas del navegador permanece en su versión anterior.
 
-## Objetivo
+## Corrección del catálogo preliminar
 
-Preparar ocho recetas adicionales, además de Pan de la casa y Galletas caseras. Las cantidades son fórmulas iniciales de lote para simulación y validación; antes de habilitarlas se contrastarán con fichas técnicas de panadería, mermas, rendimiento real y disponibilidad de ingredientes.
+Las ocho recetas propuestas en la primera versión (pan aliñado, pandebono, almojábana, pandeyuca, mogolla, rollo de canela, croissant y brownie) no provenían del recetario original ni habían sido confirmadas por la panadería. Se retiran del catálogo principal para evitar sustituir las fórmulas reales.
 
-## Catálogo propuesto
+El catálogo de trabajo ahora corresponde a los 14 productos documentados por YESMAN BAKERY. Los nombres y cantidades originales se conservan; los datos ambiguos quedan marcados y no se normalizan por suposición.
 
-Todas las cantidades están expresadas en gramos por lote, salvo el resultado, expresado en unidades.
+## Catálogo original
 
-| Código propuesto | Producto | Ingredientes por lote | Rendimiento inicial |
-|---|---|---|---:|
-| PAN_ALINADO | Pan aliñado | harina 1.000; queso 250; leche 250; huevo 100; azúcar 40; margarina 80; levadura 20; sal 15; agua 250 | 20 |
-| PANDEBONO | Pandebono | almidón de yuca 500; almidón de maíz 100; queso costeño 300; cuajada 200; huevo 100; azúcar 20; leche 100 | 20 |
-| ALMOJABANA | Almojábana | harina de maíz 400; cuajada 400; queso 200; huevo 100; azúcar 30; leche 100 | 20 |
-| PANDEYUCA | Pandeyuca | almidón de yuca 500; queso 350; huevo 100; leche 100; sal 8 | 20 |
-| MOGOLLA | Mogolla | harina 1.000; panela 180; margarina 100; huevo 100; levadura 20; sal 15; agua 450; especias 5 | 20 |
-| ROLLO_CANELA | Rollo de canela | harina 1.000; leche 450; azúcar para masa 160; huevo 100; margarina 120; levadura 20; sal 15; canela 25; azúcar para relleno 120 | 16 |
-| CROISSANT | Croissant | harina 1.000; agua 500; leche 100; margarina/grasas de laminado 500; azúcar 80; levadura 25; sal 20 | 16 |
-| BROWNIE | Brownie | chocolate 350; margarina 200; azúcar 300; huevo 200; harina 150; cacao 50; sal 4 | 16 |
+Las cantidades se muestran tal como aparecen transcritas. Cuando la hoja no indica unidad, se conserva la cifra original y se marca para confirmación.
 
-**Notas de formulación:** en el rollo de canela, los 280 g de azúcar se dividen en 160 g para la masa y 120 g para el relleno; el catálogo tipado conserva ambas cantidades por separado. Son lotes de prototipo, no recetas industriales certificadas. El queso se debe separar por tipo (costeño, cuajada u otro) porque no tienen el mismo precio ni humedad. En pandebono y pandeyuca, la formulación exacta de almidones y queso requiere validación local. En croissant se debe modelar laminado, reposos y merma; no tratarlo como pan rápido. En brownie se debe validar gramaje de porción y pérdida por horneado.
+| N.º | Producto | Lote indicado en el índice / ficha | Rendimiento transcrito en notas |
+|---:|---|---|---:|
+| 1 | Rolly | Media arroba | 40 paquetes |
+| 2 | Pan cortado | Media arroba | 56 paquetes |
+| 3 | Pan de queso | Media arroba | 60 paquetes |
+| 4 | Galleta amarilla | Media arroba | 15 paquetes; hoja con notas «ELIMINAR» y «Buscar solución» |
+| 5 | Arepa de lengua (hoja: «Lengua») | No indicado | 72 paquetes |
+| 6 | Panocha grande | 3 kilos | 29 paquetes |
+| 7 | Pan de coco (hoja individual parece decir «Pan caña») | 5 kilos | 35 paquetes |
+| 8 | Panochita | Media arroba en el índice; la hoja dice «Medio» | 38 paquetes |
+| 9 | Galleta punto rojo | Media arroba | 24 paquetes |
+| 10 | Galleta de leche | Media arroba | 24 paquetes |
+| 11 | Galleta de queso | 1 arroba | 50 paquetes |
+| 12 | Roscón de 500 | Media arroba | 20 cajas |
+| 13 | Gusano | 3 kilos | No legible / no confirmado |
+| 14 | Mini | 3 kilos | 21 paquetes |
 
-## Referencias de precios para costeo (COP)
+Los rendimientos se transcribieron de las notas de producción y todavía no se han medido en una prueba controlada. No son una garantía de producción ni deben usarse para fijar costes o recompensas hasta verificarlos.
 
-Fuentes recientes disponibles para Pereira/Risaralda:
+### 1. Rolly — media arroba
 
-| Insumo | Referencia | Precio observado | Fecha / mercado |
-|---|---|---:|---|
-| Harina de trigo | Precio por kg | $4.086/kg | 21 nov 2026, Pereira / Mercasa |
-| Azúcar refinada | Precio por kg | $3.563/kg | referencia Pereira, consulta de nov 2026 |
-| Huevo blanco AA | Precio por unidad | $500/unidad | referencia Pereira, consulta de nov 2026 |
-| Margarina | Precio por kg | $22.568/kg | 7 nov 2026, Risaralda |
-| Queso costeño | Precio por kg | $14.250/kg | referencia Pereira, consulta de nov 2026 |
-| Yuca | Precio por kg | $2.170/kg | referencia Risaralda, consulta de nov 2026 |
+- Harina: 6.500 g
+- Azúcar: 1.500 g
+- Bocadillo: 500 g
+- Grasa: 500 g
+- Levadura: 40 g
+- Anti-mojo / anti-moho: 10 g
+- Esencia: al gusto
+- Sal: al gusto
+- Empaque: 1 paquete de bolsas
 
-Fuentes:
-- Agronegocios, harina de trigo en Pereira: https://www.agronegocios.co/precios/harina-de-trigo/andina/risaralda/pereira
-- Agronegocios, margarina en Risaralda: https://www.agronegocios.co/precios/margarina/andina/risaralda
-- DANE, SIPSA, boletín semanal 28 nov–4 dic 2026: https://www.dane.gov.co/files/operaciones/SIPSA/bol-SIPSASemanal-28nov04dic-2026.pdf
+### 2. Pan cortado — media arroba
 
-Los valores anteriores son referencias de mercado y no precios garantizados de compra. La tabla mezcla referencias de mercado mayorista y cotizaciones de Agronegocios; no deben confundirse con precios minoristas ni con una cotización negociada para la panadería.
+- Harina: «8.400» (unidad pendiente de confirmar)
+- Mantequilla: «500» (unidad pendiente de confirmar)
+- Azúcar: 1.500
+- Levadura: 100 g
+- Sal: 60 g
+- Esencia: 30 g
+- Propinato: 10 g
+- Queso: 2 kl
+- Azúcar/arrastre: 4 kl
 
-### Referencias minoristas observadas en Pereira (consulta: 22 dic 2026)
+### 3. Pan de queso — media arroba
 
-| Insumo | Producto observado | Precio observado | Mercado / unidad |
-|---|---|---:|---|
-| Leche entera | Colanta UHT, caja 1.000 ml | $6.100/L | Comercio minorista local, Pereira |
-| Panela | Panela Matecaña, paquete 1.000 g | $6.200/kg | Comercio minorista local, Pereira |
-| Queso costeño | Colacteos Costeño, paquete 500 g | $36.200/kg | Comercio minorista local, Pereira |
-| Cuajada | Queso Cuajada La Pureza, paquete 250 g | $27.000/kg | Comercio minorista local, Pereira |
+- Harina: 9 kl
+- Azúcar: 1.500
+- Grasa: 500 g
+- Levadura: 60 g
+- Anti-mojo / anti-moho: 10 g
+- Esencia: al gusto
+- Bolsa: «2000» (unidad y significado pendientes de confirmar)
+- Sal: 60 g
+- Azúcar/arrastre: 1.400
+- Queso: 1 kl
 
-Fuentes de consulta:
-- [El Viejo París — leche Colanta entera UHT 1.000 ml](https://elviejoparisvirtual.com/es/categoria/supermercadoviejoparis-leches-liquidas?page=2)
-- [El Viejo París — panela Matecaña 1.000 g](https://elviejoparisvirtual.com/es/productos/panela-matecana-atado)
-- [El Viejo París — lácteos y quesos, queso costeño Colacteos](https://elviejoparisvirtual.com/es/categoria/supermercadoviejoparis-lacteos-huevos-y-refrigerados?page=5)
-- [El Viejo París — cuajada La Pureza 250 g](https://elviejoparisvirtual.com/es/categoria/supermercadoviejoparis-lacteos-huevos-y-refrigerados?page=8)
+### 4. Galleta amarilla — media arroba
 
-El comercio informa su sede en Calle 72 #23B-53, Barrio Cuba, Pereira. Estos son precios publicados de venta minorista observados en la consulta, sujetos a cambios y disponibilidad; no son cotizaciones mayoristas ni precios de proveedor de panadería.
+- Harina: 6.500
+- Azúcar: 1.500
+- Mantequilla: 500 g
+- Sal: 60 g
+- Levadura: 60 g
+- Esencia: 20 g
+- Propinato: 10 g
+- Queso: 500 g
+- Azúcar/arrastre: 500 g
+- Color amarillo: 10 g
+- Empaque: 1 paquete de bolsas
 
-### Insumos todavía pendientes
+**Bloqueo:** la hoja original contiene las notas «ELIMINAR» y «Buscar solución». No habilitar hasta aclarar qué decisión tomó la panadería.
 
-Aún faltan referencias locales verificables y comparables para almidón de yuca, almidón de maíz, levadura, canela, chocolate apto para horneo, cacao, sal, grasa específica de laminado, empaques y energía. También falta confirmar si la panadería compra leche, quesos y panela a estos precios o mediante otro proveedor. No se asignará coste final ni margen a las recetas hasta documentar esas diferencias y las unidades de conversión necesarias.
+### 5. Arepa de lengua — lote no indicado
 
-## Modelo de coste requerido por receta
+La hoja individual la titula «Lengua»; el índice la registra como «Arepa de lengua».
 
-Para cada lote se calculará:
+- Harina: «1.40 kl» (anotación ambigua; no convertir automáticamente a 14 kg)
+- Mantequilla: 1 kl
+- Azúcar: 2.500
+- Azúcar/arrastre: 1.500
+- Sal: «1.20 gr» (anotación ambigua)
+- Levadura: 100
+- Esencia: 30
 
-1. Coste de ingredientes = suma de gramos/unidades × precio unitario documentado.
-2. Merma de preparación y horneado = porcentaje medido o justificado por producto.
-3. Energía y operación = consumo de horno/tiempo, agua y costes de operación.
-4. Mano de obra y cargas = tiempo estándar × coste laboral aplicable, con supuestos documentados.
-5. Empaque y comercialización = coste por unidad/lote según presentación.
-6. Coste total por lote y coste unitario = coste total / unidades vendibles.
-7. Margen y recompensa interna = simulación aparte, sin convertir COP a monedas arbitrariamente.
+### 6. Panocha grande — 3 kilos
 
-Cada referencia de precio debe conservar fuente, fecha, ciudad/mercado, unidad, tipo de mercado y vigencia. La economía activa actual no se modifica durante este trabajo.
+- Harina: 4.500
+- Azúcar: 800 g
+- Mantequilla: «2.50» (unidad pendiente de confirmar)
+- Queso: 500
+- Azúcar/arrastre: 500
+- Levadura: 30 g
+- Propinato: 5 g
+- Esencia: 20 g
+- Sal: 30 g
+- Empaque: 1 paquete de bolsas
 
-## Requisitos de implementación
+### 7. Pan de coco — 5 kilos
 
-- Conservar `BREAD_HOUSE` y su receta, rendimiento, costes y contratos existentes.
-- Conservar las galletas actuales; no sustituir su tutorial ni su estado guardado.
-- Añadir códigos nuevos sin reutilizar ni renombrar códigos existentes.
-- Ingredientes con unidades normalizadas y validación de stock.
-- Reserva de todos los insumos del lote en una sola transacción; si falta uno, no descontar ninguno ni monedas.
-- Registrar cada reserva/devolución en ledger con idempotencia.
-- Al terminar, acreditar el producto correcto y la cantidad exacta.
-- Pedidos solo podrán solicitar productos habilitados; no generar pedidos de recetas inactivas.
-- Entrega debe comprobar producto, cantidad, lote completado y recompensa, todo atómico.
-- Mantener cola, historial, reintentos y contratos de API existentes.
-- Versionar recetas; nunca alterar una versión usada por lotes históricos.
-- UI de receta bloqueada/activa debe derivarse de configuración, no de listas duplicadas.
-- No modificar visuales 3D aprobados.
+La hoja individual parece decir «Pan caña», pero el índice y el recetario de 14 productos lo llaman «Pan de coco». Se conserva el nombre del índice y se registra la discrepancia.
+
+- Harina: 4.500
+- Azúcar: 600
+- Mantequilla: 250
+- Bocadillo: 1 kl
+- Propinato: 5 g
+- Levadura: 30 g
+- Sal: 30 g
+- Azúcar/arrastre: 1 kl
+- Color rojo: 30 g
+- Esencia: 30 g
+- Empaque: 1 paquete de bolsas
+
+### 8. Panochita — media arroba según el índice
+
+La ficha individual indica «Medio» como lote.
+
+- Harina: 6.500 g
+- Azúcar: 1.500
+- Bocadillo: 500 g
+- Grasa: 500 g
+- Levadura: 40 g
+- Anti-mojo / anti-moho: 10 g
+- Esencia: al gusto
+- Sal: al gusto
+- Empaque: 1 paquete de bolsas
+
+### 9. Galleta punto rojo — media arroba
+
+- Harina: 6.200
+- Azúcar: 3 kl
+- Azúcar/arrastre: 500 g
+- Bocadillo: 300 g
+- Mantequilla: 1 kl
+- Sal: 40 g
+- Huevos: 2 unidades
+- Polvo/hornear: 180 g
+- Color: 10 g
+- Agua: «1800 c» (unidad original no clara)
+- Esencia: 10 g
+- Empaque: 1 paquete de bolsas
+
+### 10. Galleta de leche — media arroba
+
+- Harina: 6.200
+- Azúcar: 3 kl
+- Mantequilla: 1 kl
+- Sal: 40 g
+- Polvo/hornear: 180 g
+- Agua: «2800» (primer dígito corregido; unidad pendiente de confirmar)
+- Esencia: 10 g
+- Huevos: 2 unidades
+- Empaque: 1 paquete de bolsas
+
+**Nota importante:** aunque el producto se llama «Galleta de leche», la fórmula transcrita no incluye leche. No agregarla sin confirmación.
+
+### 11. Galleta de queso — 1 arroba
+
+- Harina: 12.800
+- Azúcar: 6 kl
+- Queso: 2 kl
+- Azúcar/arrastre: 2 kl
+- Mantequilla: 2 k
+- Sal: 80 g
+- Polvo/hornear: 320 g
+- Esencia: 30 g
+- Huevos: 4 unidades
+- Agua: «4.400» (unidad pendiente de confirmar)
+- Empaque: 1 paquete de bolsas
+
+### 12. Roscón de 500 — media arroba
+
+- Harina: 6.500
+- Azúcar: 1.400
+- Mantequilla: 500 g
+- Sal: 50 g
+- Levadura: 60 g
+- Propinato: 20 g
+- Bocadillo: 600
+- Azúcar/arrastre: 500 g
+- Esencia: 20
+- Bandeja: «10» en la hoja original (equipo reutilizable; otra transcripción posterior anotó 20 unidades)
+
+**Pendientes:** significado de «500» en el nombre y cantidad exacta de bandejas. No tratar la bandeja como ingrediente ni empaque.
+
+### 13. Gusano — 3 kilos
+
+- Harina: 4.200
+- Azúcar: 700 g
+- Mantequilla: 300 g
+- Sal: 30 g
+- Levadura: 30 g
+- Propinato: 10 g
+- Esencia: 5 g
+- Color: 10 g
+- Bocadillo: 400 g
+- Queso: 500 g
+- Bandeja: 18 (equipo reutilizable)
+- Azúcar/arrastre: 400 g
+
+No se encontró un rendimiento comercial suficientemente legible para registrarlo.
+
+### 14. Mini — 3 kilos
+
+- Harina: 4.200
+- Azúcar: 800
+- Sal: 30
+- Mantequilla: 300
+- Levadura: 30
+- Propinato: 10
+- Empaque: 1 paquete de bolsas
+
+## Equivalencias y reglas confirmadas por la panadería
+
+- Harina: harina de trigo tradicional de panadería.
+- Azúcar: azúcar blanca común.
+- Azúcar/arrastre: se registra por separado del azúcar de la masa; se coloca en la bandeja y se espolvorea sobre ciertos productos después de formarlos y antes de hornear.
+- Grasa y mantequilla: son el mismo producto en uso en la panadería (grasa vegetal para panadería); se conserva el nombre escrito en cada fórmula.
+- Propinato y anti-moho/anti-mojo: mismo producto en uso; se conserva el nombre de cada ficha. No se ha confirmado si químicamente es propionato de sodio o de calcio.
+- Huevos: huevos normales de gallina.
+- Sal: sal común de cocina.
+- Levadura: levadura seca granulada.
+- Color: colorante alimentario en polvo; se mencionan rojo y amarillo.
+- Polvo de hornear: polvo de hornear convencional.
+- Esencia: líquida; no se fija sabor si la fórmula no lo indica.
+- Bocadillo: bocadillo de guayaba en bloque.
+- Queso: queso costeño.
+- Bolsas: transparentes, de varios tamaños, cerradas manualmente. «1 paquete» no identifica una medida única.
+- Bandejas/latas: equipo reutilizable de horno; no son ingredientes ni empaques.
+
+## Procedimientos y rendimiento
+
+Las hojas originales dejan en blanco el apartado de preparación. Por eso el catálogo no inventa mezclado, amasado, formado, fermentación, horneado, temperaturas ni tiempos. Esos pasos se añadirán únicamente cuando la panadería los confirme o se documenten en una prueba de producción.
+
+La panadería prepara diariamente los productos documentados. La jornada comienza a las 6:00 a. m. y termina al completar la producción diaria; no hay hora fija de salida. Los rendimientos del catálogo son datos transcritos de notas y deben cotejarse con conteos reales por lote.
+
+## Costeo y ubicación
+
+La panadería está ubicada en Oreganal, Barrancas, La Guajira. Las referencias de precios de Pereira/Risaralda usadas en el primer borrador no representan el mercado de abastecimiento de esta panadería y quedan excluidas del costeo.
+
+No se fijará un coste final ni un margen hasta reunir cotizaciones verificables de Barrancas y/o mercados de abastecimiento realmente utilizados por la panadería, con fecha, proveedor/mercado, presentación, unidad y tipo de precio. Deben separarse precios minoristas, mayoristas y de proveedor.
+
+El costeo posterior incluirá:
+1. Ingredientes y unidades verificadas.
+2. Merma medida por producto.
+3. Empaques y consumibles.
+4. Energía, agua y operación del horno.
+5. Mano de obra y cargas.
+6. Coste total por lote y por unidad vendible.
+7. Precio real de venta y margen observado.
+
+No convertir COP a monedas del juego arbitrariamente ni activar recompensas económicas con datos incompletos.
+
+## Requisitos para integración al juego
+
+- Mantener las 14 fórmulas originales como catálogo fuente, con sus cantidades y notas.
+- Las fórmulas con unidad dudosa permanecen bloqueadas hasta confirmación.
+- No introducir ingredientes por deducción del nombre del producto (por ejemplo, no agregar leche a Galleta de leche).
+- Mantener azúcar/arrastre separado.
+- Mantener bandejas reutilizables fuera del inventario de ingredientes y de empaques.
+- Mapear los ingredientes a inventario genérico solo después de verificar códigos, unidades y equivalencias.
+- Reservar todos los insumos de un lote en una transacción atómica; si falta uno, no descontar ninguno ni monedas.
+- Registrar reservas/devoluciones en ledger con idempotencia.
+- Acreditar el producto y cantidad correctos al terminar.
+- No generar pedidos de recetas no habilitadas.
+- Versionar recetas; no alterar una versión usada por lotes históricos.
+- Conservar Pan de la casa, Galletas caseras, guardados y contratos de API existentes.
+- No modificar la base visual 3D aprobada.
 
 ## Pruebas obligatorias antes de activar
 
-1. Compatibilidad exacta de Pan de la casa y de partidas existentes.
-2. Producción exitosa de cada receta nueva y crédito de inventario correcto.
-3. Falta de cada ingrediente: rollback total de insumos, monedas, lote y ledger.
-4. Dos solicitudes concurrentes que compiten por el mismo ingrediente.
+1. Compatibilidad exacta de Pan de la casa y partidas guardadas.
+2. Producción de cada receta nueva y crédito correcto de inventario.
+3. Falta de cada ingrediente: rollback total de ingredientes, monedas, lote y ledger.
+4. Solicitudes concurrentes que compiten por el mismo ingrediente.
 5. Reintento idempotente de producción y entrega.
-6. Cancelación/devolución si el flujo la admite.
+6. Cancelación/devolución, si el flujo la admite.
 7. Pedido de producto equivocado o cantidad insuficiente rechazado.
-8. Recompensa no duplicada y ledger conciliado.
-9. Cola y orden de lotes preservados.
+8. Recompensas sin duplicados y ledger conciliado.
+9. Cola e historial preservados.
 10. Persistencia tras recarga y compatibilidad con saves antiguos.
-11. Costeo reproducible y sin márgenes artificiales.
-12. Build, pruebas unitarias, pruebas de base de datos y revisión de regresión.
+11. Costeo reproducible con referencias locales.
+12. Build, pruebas unitarias, pruebas de base de datos y regresión.
 
-## Etapas de entrega
+## Etapas
 
-- Etapa A: completar precios faltantes y fichas técnicas de lote.
-- Etapa B: incorporar catálogo tipado sin conectarlo todavía a la producción activa.
-- Etapa C: ampliar backend y pedidos con pruebas sintéticas/locales.
-- Etapa D: conectar UI y progresión de forma gradual, sin tocar la experiencia visual aprobada.
-- Etapa E: revisión integral y Preview aislado para pruebas del usuario.
+- A. Cotejar las anotaciones dudosas con las hojas originales y confirmar rendimiento/procedimiento con la panadería.
+- B. Completar precios de abastecimiento de Barrancas/La Guajira.
+- C. Mapear ingredientes y unidades a inventario del juego.
+- D. Implementar producción, pedidos y entrega para las 14 recetas con transacciones y pruebas.
+- E. Conectar la UI sin alterar el diseño visual aprobado.
+- F. Publicar una Preview aislada para revisión del usuario.
+- G. Retomar la prueba real en Telegram Mini App cuando catálogo, juego y entorno de staging estén listos.
 
-**No activar, fusionar ni desplegar** hasta que las pruebas de las etapas correspondientes pasen y el usuario pueda revisar el resultado. El enlace Preview actual no se reemplaza por esta rama.
+**No activar, fusionar ni desplegar** hasta completar las validaciones y revisión. El Preview actual del navegador no se reemplaza por esta rama.
