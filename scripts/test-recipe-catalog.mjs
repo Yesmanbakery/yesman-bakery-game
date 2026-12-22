@@ -73,7 +73,13 @@ const sourceByCode = new Map(PLANNED_RECIPES.map((recipe) => [recipe.code, recip
 assert.equal(sourceByCode.get("GALLETA_DE_LECHE").ingredients.some(({ itemCode }) => itemCode === "MILK"), false, "do not invent milk where the source formula does not list it");
 assert.equal(sourceByCode.get("GALLETA_AMARILLA").sourceStatus, "review-required", "preserve the source's eliminate/find-solution note");
 assert.equal(sourceByCode.get("GUSANO").referenceYield, undefined, "do not invent an unrecorded commercial yield");
-assert.ok(sourceByCode.get("PAN_CORTADO").ingredients.some(({ sourceAmount, unit }) => sourceAmount === "8.400" && unit === "unverified"), "preserve unresolved Pan cortado flour notation");
+assert.ok(sourceByCode.get("PAN_CORTADO").ingredients.some(({ sourceAmount, unit, quantity }) => sourceAmount === "8 kg" && unit === "kg" && quantity === 8), "preserve the consolidated 8 kg Pan cortado flour transcription");
+assert.ok(sourceByCode.get("PAN_CORTADO").ingredients.some(({ itemCode, unit }) => itemCode === "BAKERY_FAT" && unit === "unverified"), "keep Pan cortado butter unit flagged for visual verification");
+assert.ok(sourceByCode.get("AREPA_DE_LENGUA").ingredients.some(({ itemCode, quantity, unit }) => itemCode === "WHEAT_FLOUR" && quantity === 14 && unit === "kg"), "preserve 14 kg Arepa de lengua flour transcription");
+assert.ok(sourceByCode.get("AREPA_DE_LENGUA").ingredients.some(({ itemCode, quantity, unit }) => itemCode === "SALT" && quantity === 120 && unit === "g"), "preserve 120 g Arepa de lengua salt transcription");
+assert.ok(sourceByCode.get("PANOCHA_GRANDE").ingredients.some(({ itemCode, quantity, unit }) => itemCode === "BAKERY_FAT" && quantity === 250 && unit === "g"), "preserve 250 g Panocha grande butter transcription");
+assert.ok(sourceByCode.get("GALLETA_DE_LECHE").ingredients.some(({ itemCode, sourceAmount, unit }) => itemCode === "WATER" && sourceAmount.startsWith("1.800") && unit === "unverified"), "preserve unresolved 1,800 water amount for Galleta de leche");
+assert.ok(sourceByCode.get("ROSCON_500").operationalItems.some(({ sourceAmount }) => sourceAmount === "20 unidades"), "preserve 20 reusable trays from consolidated notes");
 assert.ok(sourceByCode.get("ROSCON_500").notes.some((note) => note.includes("500")), "preserve unresolved Roscón de 500 name");
 
 console.log("Recipe catalog validation passed: all 14 source recipes, source amounts preserved, ambiguous units blocked, and every recipe disabled.");
