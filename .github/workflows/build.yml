@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main, integration/staging-candidate-v1, integration/validation-target-v1, fix/bakery-shelf-plant-clearance-v1]
+    branches: [main, integration/staging-candidate-v1, integration/validation-target-v1, fix/bakery-shelf-plant-clearance-v1, fix/telegram-resource-feedback-visual-v2]
 
 permissions:
   contents: read
@@ -21,6 +21,8 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Validate planned recipe catalog
+        run: node scripts/test-recipe-catalog.mjs
       - name: Build production bundle
         run: npm run build
       - name: Upload downloadable browser playtest bundle
