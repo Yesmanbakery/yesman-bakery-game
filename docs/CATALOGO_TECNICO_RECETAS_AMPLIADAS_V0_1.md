@@ -255,6 +255,19 @@ La panadería prepara diariamente los productos documentados. La jornada comienz
 
 La panadería está ubicada en Oreganal, Barrancas, La Guajira. Las referencias de precios de Pereira/Risaralda usadas en el primer borrador no representan el mercado de abastecimiento de esta panadería y quedan excluidas del costeo.
 
+Como referencia regional inicial, el boletín SIPSA del DANE para la semana del 28 de noviembre al 4 de diciembre de 2026 publica estos precios mayoristas, expresados en COP/kg:
+
+| Insumo comparable | Barranquilla, Barranquillita | Barranquilla, Granabastos | Valledupar, Mercado Nuevo |
+|---|---:|---:|---:|
+| Harina de trigo | $2.256 | $2.183 | $2.778 |
+| Azúcar refinada | $3.968 | $3.960 | $3.347 |
+| Margarina | $20.648 | $21.302 | No reportado en esa tabla |
+| Queso costeño | $25.333 | $25.400 | $23.000 |
+
+Fuente: [DANE — Boletín semanal SIPSA n.º 738, 28 nov–4 dic 2026](https://www.dane.gov.co/files/operaciones/SIPSA/bol-SIPSASemanal-28nov04dic-2026.pdf), cuadros de precios mayoristas de productos procesados y queso costeño. Son mercados de referencia regional, no cotizaciones de Barrancas ni precios de compra de YESMAN BAKERY. No incluyen transporte, presentación, volumen mínimo ni descuentos por proveedor.
+
+En Barrancas aparecen distribuidores y supermercados que pueden servir para contrastar cotizaciones; en Fonseca también hay comercios de insumos para panadería. Su presencia en directorios no confirma que sean proveedores actuales de la panadería ni que tengan disponibles todos los insumos.
+
 No se fijará un coste final ni un margen hasta reunir cotizaciones verificables de Barrancas y/o mercados de abastecimiento realmente utilizados por la panadería, con fecha, proveedor/mercado, presentación, unidad y tipo de precio. Deben separarse precios minoristas, mayoristas y de proveedor.
 
 El costeo posterior incluirá:
