@@ -20,11 +20,11 @@ Todas las cantidades están expresadas en gramos por lote, salvo el resultado, e
 | ALMOJABANA | Almojábana | harina de maíz 400; cuajada 400; queso 200; huevo 100; azúcar 30; leche 100 | 20 |
 | PANDEYUCA | Pandeyuca | almidón de yuca 500; queso 350; huevo 100; leche 100; sal 8 | 20 |
 | MOGOLLA | Mogolla | harina 1.000; panela 180; margarina 100; huevo 100; levadura 20; sal 15; agua 450; especias 5 | 20 |
-| ROLLO_CANELA | Rollo de canela | harina 1.000; leche 450; azúcar 160; huevo 100; margarina 120; levadura 20; sal 15; canela 25; azúcar relleno 120 | 16 |
+| ROLLO_CANELA | Rollo de canela | harina 1.000; leche 450; azúcar para masa 160; huevo 100; margarina 120; levadura 20; sal 15; canela 25; azúcar para relleno 120 | 16 |
 | CROISSANT | Croissant | harina 1.000; agua 500; leche 100; margarina/grasas de laminado 500; azúcar 80; levadura 25; sal 20 | 16 |
 | BROWNIE | Brownie | chocolate 350; margarina 200; azúcar 300; huevo 200; harina 150; cacao 50; sal 4 | 16 |
 
-**Notas de formulación:** son lotes de prototipo, no recetas industriales certificadas. El queso se debe separar por tipo (costeño, cuajada u otro) porque no tienen el mismo precio ni humedad. En pandebono y pandeyuca, la formulación exacta de almidones y queso requiere validación local. En croissant se debe modelar laminado, reposos y merma; no tratarlo como pan rápido. En brownie se debe validar gramaje de porción y pérdida por horneado.
+**Notas de formulación:** en el rollo de canela, los 280 g de azúcar se dividen en 160 g para la masa y 120 g para el relleno; el catálogo tipado conserva ambas cantidades por separado. Son lotes de prototipo, no recetas industriales certificadas. El queso se debe separar por tipo (costeño, cuajada u otro) porque no tienen el mismo precio ni humedad. En pandebono y pandeyuca, la formulación exacta de almidones y queso requiere validación local. En croissant se debe modelar laminado, reposos y merma; no tratarlo como pan rápido. En brownie se debe validar gramaje de porción y pérdida por horneado.
 
 ## Referencias de precios para costeo (COP)
 
