@@ -14,6 +14,7 @@ const recipeModuleUrl = `data:text/javascript;base64,${Buffer.from(compile(recip
 const ingredientModuleUrl = `data:text/javascript;base64,${Buffer.from(compile(ingredientSource)).toString("base64")}`;
 const { PLANNED_RECIPES } = await import(recipeModuleUrl);
 const { INGREDIENT_CATALOG, normalizeRecipeInventoryInputs } = await import(ingredientModuleUrl);
+const sourceByCode = new Map(PLANNED_RECIPES.map((recipe) => [recipe.code, recipe]));
 
 const expectedCodes = [
   "ROLLY",
@@ -91,7 +92,6 @@ assert.ok(!codes.has("COOKIES_HOME"), "existing home cookies must not be redefin
 assert.ok(!codes.has("PANDEBONO"), "unconfirmed assistant-proposed recipes must not replace the user's source catalog");
 assert.ok(!codes.has("CROISSANT"), "unconfirmed assistant-proposed recipes must not replace the user's source catalog");
 
-const sourceByCode = new Map(PLANNED_RECIPES.map((recipe) => [recipe.code, recipe]));
 assert.equal(sourceByCode.get("GALLETA_DE_LECHE").ingredients.some(({ itemCode }) => itemCode === "MILK"), false, "do not invent milk where the source formula does not list it");
 assert.equal(sourceByCode.get("GALLETA_AMARILLA").sourceStatus, "review-required", "preserve the source's eliminate/find-solution note");
 assert.equal(sourceByCode.get("GUSANO").referenceYield, undefined, "do not invent an unrecorded commercial yield");
