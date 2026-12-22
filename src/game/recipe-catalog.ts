@@ -359,7 +359,7 @@ export const PLANNED_RECIPES: readonly PlannedRecipe[] = [
     sourcePage: 11,
     batchLabel: "1 arroba",
     ingredients: [
-      kg("WHEAT_FLOUR", "Harina", "12.800", 12.8),
+      g("WHEAT_FLOUR", "Harina", "12.800", 12800),
       kg("SUGAR", "Azúcar", "6 kl", 6),
       kg("CHEESE", "Queso", "2 kl", 2),
       kg("SUGAR_TRAIL", "Azúcar/arrastre", "2 kl", 2),
