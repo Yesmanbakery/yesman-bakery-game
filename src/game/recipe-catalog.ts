@@ -195,8 +195,8 @@ export const PLANNED_RECIPES: readonly PlannedRecipe[] = [
     sourcePage: 4,
     batchLabel: "Media arroba",
     ingredients: [
-      g("WHEAT_FLOUR", "Harina", "6.500", 6500),
-      g("SUGAR", "Azúcar", "1.500", 1500),
+      g("WHEAT_FLOUR", "Harina", "6.500 g", 6500),
+      g("SUGAR", "Azúcar", "1.500 g", 1500),
       g("BAKERY_FAT", "Mantequilla", "500 gr", 500),
       g("SALT", "Sal", "60 gr", 60),
       g("YEAST", "Levadura", "60 gr", 60),
@@ -290,7 +290,7 @@ export const PLANNED_RECIPES: readonly PlannedRecipe[] = [
     batchLabel: "Media arroba (índice; hoja individual: «Medio»)",
     ingredients: [
       g("WHEAT_FLOUR", "Harina", "6.500 gr", 6500),
-      g("SUGAR", "Azúcar", "1.500", 1500),
+      g("SUGAR", "Azúcar", "1.500 g", 1500),
       g("GUAVA_PASTE", "Bocadillo", "500 gr", 500),
       g("BAKERY_FAT", "Grasa", "500 gr", 500),
       g("YEAST", "Levadura", "40 gr", 40),
@@ -429,7 +429,7 @@ export const PLANNED_RECIPES: readonly PlannedRecipe[] = [
     sourcePage: 14,
     batchLabel: "3 kilos",
     ingredients: [
-      g("WHEAT_FLOUR", "Harina", "4.200", 4200),
+      g("WHEAT_FLOUR", "Harina", "4.200 g", 4200),
       g("SUGAR", "Azúcar", "800 g", 800),
       g("SALT", "Sal", "30 g", 30),
       g("BAKERY_FAT", "Mantequilla", "300 g", 300),
