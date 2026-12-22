@@ -4,8 +4,8 @@ create extension if not exists pgtap with schema extensions;
 select plan(11);
 insert into public.players (id, telegram_user_id)
 values ('91000000-0000-4000-8000-000000000001', '9100000000000000001');
-insert into public.recipe_versions (recipe_code, version, output_item_code, output_quantity, flour_grams, operating_cost_coins, duration_seconds)
-values ('BREAD_XP_TEST', 1, 'BREAD_HOUSE', 1, 2000, 8, 300);
+insert into public.recipe_versions (recipe_code, version, output_item_code, output_quantity, flour_grams, operating_cost_coins, duration_seconds, enabled)
+values ('BREAD_XP_TEST', 1, 'BREAD_HOUSE', 1, 2000, 8, 300, true);
 insert into public.production_jobs (
  id, player_id, recipe_code, recipe_version, status, queue_position,
  started_at, ready_at, completed_at, reserved_flour_grams,
