@@ -16,7 +16,7 @@ La reserva genérica de insumos ya existe en `reserve_recipe_inputs_internal`; l
 
 ## 2. Bloqueos encontrados
 
-1. **No existe bandera de habilitación.** `enqueue_production` decide disponibilidad por fechas. Una versión con `active_from/active_until` nulos queda disponible inmediatamente.
+1. **Habilitación explícita:** el esquema original no tenía bandera. Esta rama añade `recipe_versions.enabled` con `false` por defecto, conserva `BREAD_HOUSE` habilitada y agrega un trigger que rechaza nuevos lotes de versiones deshabilitadas. La prueba de migración está en CI local; no se ha aplicado a Supabase remoto.
 2. **Los pedidos siguen siendo solo de Pan de la casa.** La inicialización y reposición insertan `BREAD_HOUSE` de forma fija.
 3. **No hay recompensa validada por producto.** No copiar el valor por defecto de pedidos a las 14 recetas.
 4. **No hay duración real documentada** para los nuevos lotes, aunque el esquema exige `duration_seconds > 0`.
@@ -28,11 +28,11 @@ La reserva genérica de insumos ya existe en `reserve_recipe_inputs_internal`; l
 ## 3. Diseño recomendado
 
 ### 3.1 Habilitación explícita
-- Añadir `enabled boolean not null default false` a `recipe_versions`.
-- Marcar explícitamente la versión existente de `BREAD_HOUSE` como habilitada para preservar el juego actual.
-- Exigir `enabled = true` en `enqueue_production`, además de validar las fechas.
-- Mantener las 14 recetas nuevas deshabilitadas por defecto.
-- No usar fechas futuras como sustituto de la bandera: podrían activar recetas automáticamente al llegar la fecha.
+- **Implementado en esta rama:** migración `20261222000100_recipe_version_enablement.sql` añade `enabled boolean not null default false`, marca `BREAD_HOUSE` v1 como habilitada y agrega un trigger `BEFORE INSERT` sobre `production_jobs` que bloquea cualquier versión deshabilitada.
+- La protección se aplica aunque la solicitud llegue por otro camino distinto al RPC de producción.
+- Los trabajos ya creados pueden terminar aunque una versión se deshabilite; el trigger solo bloquea lotes nuevos.
+- Las 14 recetas del catálogo fuente siguen sin insertarse en `recipe_versions` y no pueden producir.
+- No usar fechas futuras como sustituto de la bandera.
 
 ### 3.2 Unidades e ingredientes
 - Normalizar kg a gramos multiplicando por 1.000 y conservar el dato original en el catálogo.
@@ -64,8 +64,9 @@ La cantidad de salida representa paquetes/cajas vendibles, no piezas individuale
 
 ## 5. Pruebas obligatorias
 1. Migración desde base vacía y desde esquema actual.
-2. `BREAD_HOUSE` continúa habilitada y pasan sus pruebas actuales.
-3. Las 14 recetas nuevas quedan deshabilitadas por defecto.
+2. **Añadido en esta rama:** `recipe_version_enablement.test.sql` verifica la bandera, el estado de `BREAD_HOUSE`, el rechazo de un lote deshabilitado y la ausencia de cambios en job, ledger e inventario.
+3. `BREAD_HOUSE` continúa habilitada y pasan sus pruebas actuales.
+4. Las 14 recetas nuevas quedan deshabilitadas por defecto.
 4. Una receta deshabilitada no genera lote ni modifica monedas, inventario, cola o ledger.
 5. Una receta habilitada reserva todos los insumos exactamente una vez.
 6. Harina legacy y reserva genérica coinciden; no hay doble descuento.
