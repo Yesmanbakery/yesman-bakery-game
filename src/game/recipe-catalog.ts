@@ -142,7 +142,8 @@ export const PLANNED_RECIPES: readonly PlannedRecipe[] = [
     ingredients: [
       ingredient("WHEAT_FLOUR", "Harina de trigo", 1000),
       ingredient("MILK", "Leche", 450),
-      ingredient("SUGAR", "Azúcar", 280),
+      ingredient("SUGAR", "Azúcar para la masa", 160),
+      ingredient("SUGAR", "Azúcar para el relleno", 120),
       ingredient("EGG", "Huevo", 100),
       ingredient("MARGARINE", "Margarina", 120),
       ingredient("YEAST", "Levadura", 20),
