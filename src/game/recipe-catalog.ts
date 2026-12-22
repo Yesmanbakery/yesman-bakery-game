@@ -9,6 +9,8 @@
  * Existing BREAD_HOUSE and COOKIES_HOME implementations are not redefined.
  */
 
+import type { IngredientCode } from "./ingredient-catalog";
+
 export type RecipeAmountUnit =
   | "g"
   | "kg"
@@ -18,7 +20,7 @@ export type RecipeAmountUnit =
   | "unverified";
 
 export type PlannedRecipeIngredient = {
-  itemCode: string;
+  itemCode: IngredientCode;
   /** Ingredient name as written/transcribed in the source formula. */
   name: string;
   /** Exact source amount string; retained even when its unit is unclear. */
@@ -58,7 +60,7 @@ export type PlannedRecipe = {
 };
 
 const g = (
-  itemCode: string,
+  itemCode: IngredientCode,
   name: string,
   sourceAmount: string,
   quantity: number,
