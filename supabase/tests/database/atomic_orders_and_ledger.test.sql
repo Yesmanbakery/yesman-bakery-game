@@ -25,11 +25,11 @@ values
 
 insert into public.recipe_versions (
   recipe_code, version, output_item_code, flour_grams,
-  operating_cost_coins, duration_seconds
+  operating_cost_coins, duration_seconds, enabled
 )
 values
-  ('TEST_BREAD', 1, 'TEST_BREAD', 2000, 8, 300),
-  ('TEST_COOKIE', 1, 'TEST_COOKIE', 1000, 5, 300);
+  ('TEST_BREAD', 1, 'TEST_BREAD', 2000, 8, 300, true),
+  ('TEST_COOKIE', 1, 'TEST_COOKIE', 1000, 5, 300, true);
 
 insert into public.production_jobs (
   id, player_id, recipe_code, recipe_version, status,

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - fix/telegram-resource-feedback-visual-v2
+      - feat/recipe-catalog-expansion-v1
     paths:
       - "supabase/**"
       - "scripts/test-concurrent-economy.sh"
@@ -20,6 +21,7 @@ on:
       - integration/staging-candidate-v1
       - integration/validation-target-v1
       - fix/bakery-shelf-plant-clearance-v1
+      - fix/telegram-resource-feedback-visual-v2
     paths:
       - "supabase/**"
       - "scripts/test-concurrent-economy.sh"

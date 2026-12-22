@@ -15,9 +15,9 @@ values ('82000000-0000-4000-8000-000000000001', 100);
 
 insert into public.recipe_versions (
   recipe_code, version, output_item_code, output_quantity,
-  flour_grams, operating_cost_coins, duration_seconds
+  flour_grams, operating_cost_coins, duration_seconds, enabled
 )
-values ('TEST_COOKIE_FLOW', 1, 'TEST_COOKIE_FLOW', 12, 0, 8, 3600);
+values ('TEST_COOKIE_FLOW', 1, 'TEST_COOKIE_FLOW', 12, 0, 8, 3600, true);
 
 insert into public.recipe_ingredients (
   recipe_code, recipe_version, item_code, quantity, unit
