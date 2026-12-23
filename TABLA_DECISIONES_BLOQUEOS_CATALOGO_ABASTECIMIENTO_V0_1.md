@@ -118,3 +118,26 @@ Se revisaron en la rama `fix/telegram-resource-feedback-visual-v2` las migracion
 **Conclusión limitada:** en las migraciones inspeccionadas, el inventario inicial explícito es harina de trigo y los catálogos activos identificados corresponden al producto histórico `BREAD_HOUSE`. Los códigos propuestos para los otros ingredientes siguen pendientes de reconciliación exhaustiva con seeds, handlers y catálogo completo; no se declaran inexistentes todavía.
 
 No se modificó código ni base de datos. No se ejecutaron pruebas ni migraciones; no se consultó Supabase remoto.
+
+
+## 9. Reconciliación completa del árbol del commit estable y propuesta de paquetes
+
+Se creó `MATRIZ_RECONCILIACION_SKU_Y_PROPUESTA_PAQUETES_ABASTECIMIENTO_V0_1.md`, basada en lectura estática del árbol completo del commit estable (190 entradas), migraciones, handlers, cliente Telegram, demo local y pruebas.
+
+Hallazgos adicionales:
+
+- La rama estable no contiene un archivo de seeds/catálogo de ingredientes que registre las nueve recetas ficticias. En migraciones, el único SKU de inventario inicial confirmado es `WHEAT_FLOUR`; el único registro de receta de producción es `BREAD_HOUSE` versión 1.
+- La arquitectura de reservas multiingrediente ya fue probada con fixtures SQL (`COOKIE_BUTTER`, `COOKIE_SUGAR`, `TEST_COOKIE_FLOW`, `TEST_MULTI_INPUT`). Son datos sintéticos de test, no SKU/recetas de jugadores.
+- `COOKIES_HOME` aparece en la demo local BrowserBakeryDemo y como contador/etiqueta en Telegram, pero el cliente Telegram actual envía siempre `BREAD_HOUSE` versión 1 al endpoint de producción. No hay una receta backend activa `COOKIES_HOME` en las migraciones inspeccionadas.
+- La compra existente solo abastece `WHEAT_FLOUR`; no hay endpoint genérico para paquetes de otros ingredientes. El marketplace actual solo permite publicar `BREAD_HOUSE`.
+- Se propusieron tamaños de paquetes de prueba sin precio: azúcar 500 g, margarina 500 g, huevos 6 unidades, polvo 50 g, sal 100 g, leche 1.000 ml, harina de maíz 1 kg, almidón de yuca 1 kg, queso 500 g, levadura 50 g, vainilla 50 ml, mermelada 250 g, fécula 500 g, galleta triturada 250 g y 12 juegos vaso+tapa. Son hipótesis de simulación, no decisiones aprobadas ni empaques comerciales.
+- Se compararán compra por insumo y kits por receta; se recomienda usar compra por insumo como referencia de economía y kit opcional como onboarding, sin implementarlos todavía.
+
+| ID | Área / decisión | Estado | Qué falta / criterio de cierre |
+|---|---|---|---|
+| D-17 | Compra genérica de ingredientes | Bloqueado | Hoy solo existe compra específica de harina. Diseñar catálogo de paquetes versionado, precio definido en servidor, acreditación multi-SKU atómica, límites, ledger, idempotencia, concurrencia y rollback. Cerrar con tests locales antes de implementar. |
+| D-18 | Separación demo / backend / fixtures de cookies | Definido como límite | `COOKIES_HOME` de demo y los códigos de tests no son catálogo activo. No promoverlos a backend ni a marketplace sin ficha aprobada, SKU reales, receta, compra y contrato Telegram explícitos. |
+
+El detalle de cada candidato, su unidad, estado, recetas que lo usan y tamaño de paquete para simulación está en la matriz nueva. Las cantidades sugeridas no fijan precios y pueden cambiar tras aprobar fichas.
+
+No se modificó código, rama preview, UI, partida, base de datos, economía activa, pedidos, marketplace, PR #59, Supabase remoto, PAN, CI ni despliegue. No se ejecutaron pruebas ni migraciones.
