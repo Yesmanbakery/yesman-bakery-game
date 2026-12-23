@@ -612,3 +612,16 @@ Se creó `REVISION_FICHAS_PAN_AGRIDULCE_Y_CALENTANO_V0_2.md` (commit `2b0803b6a6
 - No se modificó código, rama preview, UI, partida, economía activa, pedidos, marketplace, Supabase remoto, PAN, PR #59 ni despliegue. No se ejecutaron pruebas.
 
 **Siguiente revisión documental:** Churros y Pan de queso.
+
+
+## Actualización documental — 23 de diciembre de 2026: churros y pan de queso
+
+Se añadió `REVISION_FICHAS_CHURROS_Y_PAN_DE_QUESO_V0_2.md` a la rama documental.
+
+- Churros: ficha ficticia de 20 unidades, 8 minutos; costo total simulado 16,548 🪙, precio de comparación 24 🪙 y neto aritmético 7,452 🪙. El aceite queda como costo imputado por lote, sin inventario medido, hasta definir consumo y evitar doble conteo.
+- Pan de queso: ficha ficticia de 16 unidades, 8 minutos; costo total simulado 19,563 🪙, precio de comparación 27 🪙 y neto aritmético aproximado 7,44 🪙. Se identifican almidón de yuca y queso rallado como insumos que deben tener SKUs canónicos.
+- Los dos productos muestran netos por minuto casi iguales en esta simulación (aprox. 0,93 🪙/min), pero no quedan aprobados: faltan abastecimiento, pruebas de pedidos mixtos, estación y validación de unidades.
+- Se conserva el límite global de seis pedidos, la cola y las reglas actuales como supuestos de diseño; no se aumenta la demanda ni se modifica el juego.
+- Sigue pendiente incorporar `ml` de forma aditiva y probarlo en entorno local aislado. No se ejecutó migración ni prueba remota.
+
+**Siguiente trabajo:** revisión documental de brazo de reina, torta sencilla y vasitos de crema. No tocar código activo, preview, partida, economía activa, marketplace, PR #59, Supabase remoto, PAN ni despliegue.
