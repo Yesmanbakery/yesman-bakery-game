@@ -487,3 +487,16 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - La propuesta no aprueba ningún precio, receta, recompensa o límite nuevo y no modifica el juego activo.
 
 **Siguiente tarea recomendada:** hacer una última revisión cruzada de los documentos de costeo, simulación y propuesta; corregir contradicciones de terminología o supuestos y dejar un único estado claro de qué está listo para decidir y qué sigue bloqueado. Después presentar al usuario una sola decisión concreta si realmente hace falta. No implementar todavía.
+
+
+## Cierre de revisión cruzada del balance — 23 de diciembre de 2026
+
+- Se contrastaron catálogo, costos, sensibilidad de esencia, simulaciones de pedidos mixtos, asignación, actividad, modelos de recompensa y propuesta ganar-ganar.
+- Se confirmó que la aritmética de ingredientes publicada no presenta errores materiales; las cifras siguen siendo hipótesis y no validan precios ni recetas.
+- Se aclaró que +7 por lote es solo un escenario, que seis espacios simultáneos no equivalen a seis pedidos diarios y que un presupuesto por bloque de seis no es un límite temporal de emisión.
+- Se corrigió la premisa de la simulación de perfiles: la ventana de 30 días empieza después de completar los seis pedidos iniciales `BREAD_HOUSE` en la sesión de incorporación; las reposiciones son hipotéticas y posteriores.
+- Se registraron como bloqueos: datos pendientes de mantecada, fichas/rendimientos ficticios, esencia, aceite, operación, empaque/merma, unidades de salida y precisión decimal monetaria.
+- Nuevo documento: `REVISION_CRUZADA_BALANCE_GANAR_GANAR_V0_1.md`.
+- No se modificó código, rama preview, pedidos activos, reloj, economía, partida, PAN, Supabase remoto ni despliegue.
+
+**Resultado de esta fase:** diseño económico ordenado y documentado, pero no cerrado para implementación. El siguiente trabajo es una calibración por escenarios de esencia y operación, manteniendo todos los parámetros como variables y sin inventar precios reales.
