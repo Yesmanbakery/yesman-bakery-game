@@ -908,3 +908,18 @@ Se creó `REVISION_RIESGOS_Y_METRICAS_BALANCE_HARINA_KITS_V0_1.md` (commit `4c56
 - No se fijaron precios, recompensas, grants, límites ni presupuestos. No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa; no se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue. No se tocó PAN ni PR #59.
 
 **Siguiente paso seguro:** preparar un plan de línea base observacional: qué archivos/eventos del sistema actual permiten medir cada métrica, qué datos faltan y qué puede comprobarse solo mediante lectura estática, sin instrumentar ni cambiar el juego.
+
+
+## Actualización — plan de línea base observacional harina + kits — 23 de diciembre de 2026
+
+Se creó `PLAN_LINEA_BASE_ECONOMIA_HARINA_KITS_V0_1.md` y se registró D-37 en la tabla de decisiones.
+
+- La lectura estática del commit de referencia `42a03ef8e2af8bf67fdafe22ec04995008ff2abc` confirma fuentes transaccionales para billetera/ledger, inventario, producción, pedidos, XP y marketplace.
+- Estas fuentes permiten medir buena parte de la economía histórica, sujeto a confirmar el esquema desplegado y la calidad de los registros mediante una consulta autorizada.
+- El inventario gratuito de harina debe separarse de las compras; costo imputado no equivale a gasto real de billetera.
+- El marketplace es P2P: no debe contabilizarse como ingreso externo ni como sumidero neto.
+- Los kits y el catálogo de diez productos ficticios todavía no están implementados en el código revisado; por tanto, no hay datos reales de compra/consumo de kits.
+- Las aperturas sin acción, el tiempo real en primer plano y la duración efectiva de sesión no se pueden deducir de la expiración del token ni de los refrescos automáticos.
+- El siguiente paso seguro es diseñar fixtures y fórmulas de conciliación local con datos sintéticos. Las consultas a Supabase remoto siguen bloqueadas hasta recibir autorización específica y deberán ser agregadas y de solo lectura.
+
+No se modificó código, UI, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron SQL, pruebas ni migraciones. No hubo despliegue ni merge, no se modificó la rama preview, PAN ni PR #59.
