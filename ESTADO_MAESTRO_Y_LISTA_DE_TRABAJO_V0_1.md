@@ -1019,3 +1019,15 @@ Se creó `PROTOCOLO_ACCESO_PRIVADO_Y_RECOLECCION_FEEDBACK_BETA_FAMILIAR_V0_1.md`
 - Se mantiene la recomendación de 3–5 familiares y un mínimo de 30 días desde el primer recorrido funcional, ampliable 15–30 días si la muestra o el uso no son suficientes.
 - No se ha verificado ni implementado el mecanismo de allowlist en el backend. No se invita a familiares todavía.
 - No se modificó código, UI, backend, base de datos, rama preview, configuración del bot, token ni partida. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue.
+
+
+## Actualización — auditoría estática de autenticación y sesiones Telegram — 23 de diciembre de 2026
+
+Se creó `AUDITORIA_ESTATICA_AUTENTICACION_Y_SESIONES_TELEGRAM_BETA_PRIVADA_V0_1.md` y se registró D-46 en la tabla de decisiones.
+
+- Confirmado: el cliente usa initData de Telegram; el servidor valida firma HMAC, campos y antigüedad máxima predeterminada de 300 segundos.
+- Confirmado: sesión opaca aleatoria, hash SHA-256 almacenado, expiración solicitada de 24 horas, revocación y token en memoria del cliente (no localStorage/sessionStorage/URL).
+- Confirmado: el handler limita solicitudes de inicio a 5 por jugador cada 10 minutos y revisa el estado active del jugador.
+- Riesgo pendiente: el handler hace upsert del jugador y no muestra una comprobación explícita de allowlist antes de inicializar recursos/crear sesión. El acceso de una cuenta nueva depende también del default/triggers de players.status, aún no verificados. Por tanto, la privacidad de la beta NO está demostrada.
+- Próxima verificación: localizar migración de players.status y revisar todas las rutas de autenticación; después diseñar pruebas negativas y una allowlist server-side. No invitar familiares todavía.
+- La auditoría fue estática. No se consultó Supabase remoto, no se ejecutaron pruebas ni SQL/migraciones, y no se modificó código, UI, backend, bot, token, partida, preview o rama estable.
