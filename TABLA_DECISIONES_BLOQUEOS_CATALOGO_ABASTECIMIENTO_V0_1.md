@@ -390,3 +390,6 @@ No se modificó código, UI, partida, backend, base de datos ni economía activa
 - Antes de invitar: versión aislada READY, acceso limitado a invitados, pruebas end-to-end, aviso claro de beta, canal de incidencias y opción de retirar acceso.
 
 **Criterio de cierre:** recorrido real desde cuentas invitadas, rechazo comprobado de cuenta no invitada, métricas agregadas mínimas y revisión final de feedback. No configurar el bot ni publicar/deplegar cambios sin autorización concreta.
+
+
+| D-45 | Acceso privado y feedback familiar | Definido documentalmente, no implementado | Protocolo V0.1 propone allowlist validada en servidor, denegación por defecto, revocación de sesiones, datos mínimos y revisión semanal durante al menos 30 días. | Verificar mecanismo real en backend, implementar solo en rama aislada tras plan aprobado y probar cuentas autorizadas/no autorizadas; definir retención y aviso de privacidad. | Pruebas positivas/negativas, revocación y separación de datos verificadas antes de invitar familiares. | Asistente prepara revisión técnica; usuario decide participantes y autoriza acciones sensibles. |
