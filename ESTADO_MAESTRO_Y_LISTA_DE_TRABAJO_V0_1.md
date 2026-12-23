@@ -699,3 +699,19 @@ Se amplió `TABLA_DECISIONES_BLOQUEOS_CATALOGO_ABASTECIMIENTO_V0_1.md` con evide
 - No se modificó código ni base de datos; no se ejecutaron pruebas, migraciones ni consultas a Supabase remoto.
 
 **Siguiente paso seguro:** completar la reconciliación de los SKU mediante búsqueda de seeds, catálogos y handlers relevantes en la rama estable, manteniendo la revisión solo de lectura. Después preparar el primer borrador de paquetes de abastecimiento, todavía sin fijar precios definitivos.
+
+
+## Actualización — reconciliación de SKU y propuesta preliminar de abastecimiento — 23 de diciembre de 2026
+
+Se creó `MATRIZ_RECONCILIACION_SKU_Y_PROPUESTA_PAQUETES_ABASTECIMIENTO_V0_1.md` (commit `7fa4eb1e0b88c72bd9b4ff8be8b99d60314c04ba`) y se amplió `TABLA_DECISIONES_BLOQUEOS_CATALOGO_ABASTECIMIENTO_V0_1.md` (commit de actualización `4eaf4c36e4b1af2edb6102cdc88eea14213db54f`).
+
+- La lectura estática cubrió el árbol completo de 190 entradas del commit estable `42a03ef8e2af8bf67fdafe22ec04995008ff2abc`, además de migraciones, handlers, cliente Telegram, demo y tests relevantes.
+- SKU operativo confirmado: `WHEAT_FLOUR`. Receta/producto backend confirmado: `BREAD_HOUSE` versión 1. Marketplace solo permite `BREAD_HOUSE`.
+- Los códigos `COOKIE_BUTTER`, `COOKIE_SUGAR`, `TEST_COOKIE_FLOW` y `TEST_MULTI_INPUT` son fixtures SQL sintéticos; no deben convertirse en catálogo de jugadores.
+- `COOKIES_HOME` aparece en demo local y como visualización en Telegram, pero el cliente Telegram actual envía `BREAD_HOUSE` versión 1 al endpoint de producción. No hay receta backend activa de galletas en las migraciones inspeccionadas.
+- La compra actual solo abastece harina; no existe endpoint genérico de paquetes para los demás ingredientes.
+- Se documentaron tamaños de paquete candidatos para simulación sin precios ni aprobación, y se comparó compra por insumo frente a kit de receta. Recomendación documental: compra por insumo como referencia de economía; kit opcional solo como onboarding, sin implementarlo todavía.
+- La tabla maestra de decisiones pasó a 18 puntos, añadiendo compra genérica de ingredientes y separación entre demo, backend y fixtures.
+- No se modificó código, rama preview, UI, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue.
+
+**Siguiente fase segura:** convertir las cantidades candidatas de paquetes en escenarios de consumo y sobrantes por perfil de jugador, todavía sin asignar precios. Después podrá prepararse una propuesta de precios internos comparables, una vez que las fichas y los SKU se aprueben.
