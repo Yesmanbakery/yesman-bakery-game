@@ -980,3 +980,16 @@ Se creó `AUDITORIA_ESTATICA_LIMITES_Y_PROTECCION_OPERATIVA_V0_1.md` y se regist
 **Conclusión:** la protección por jugador ya existe en las superficies inspeccionadas; la protección operativa global sigue pendiente de diseño y medición. No se modificó código, UI, base de datos, rama preview, partida ni economía activa; no se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
 
 **Siguiente trabajo seguro:** preparar una matriz de cobertura por endpoint y criterios para alertas/circuit breaker, sin instrumentar ni cambiar el juego.
+
+
+## Actualización — mapa de preparación de la Mini App de Telegram — 23 de diciembre de 2026
+
+Se creó `MAPA_ESTADO_Y_PUERTAS_MINI_APP_TELEGRAM_V0_1.md` y se registró D-42 en la tabla de decisiones.
+
+**Respuesta de estado:** YESMAN BAKERY ya tiene una base de Mini App Telegram en el repositorio y un preview web de referencia previamente confirmado READY. No se empieza desde cero. Sin embargo, la nueva economía de diez productos ficticios con harina + kits no está implementada y el backend inspeccionado sigue en el flujo histórico `BREAD_HOUSE`.
+
+Pendientes sustanciales: cerrar balance y reglas de pedidos; implementar catálogo/kits/compra/consumo/producción; ejecutar pruebas locales y regresión; diseñar protección global; verificar configuración del bot y recorrido end-to-end dentro de Telegram. No se certifica que el bot esté publicado ni que la nueva versión esté lista para beta.
+
+No se modificó código, UI, partida, backend, base de datos, rama preview ni configuración del bot. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+**Siguiente trabajo seguro:** convertir las puertas del mapa en una lista técnica verificable por componente, manteniendo bloqueadas las acciones de implementación y publicación hasta que se autoricen y prueben.
