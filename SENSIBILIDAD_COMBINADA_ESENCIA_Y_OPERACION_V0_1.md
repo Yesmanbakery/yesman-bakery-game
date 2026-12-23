@@ -111,3 +111,16 @@ No se debe redondear cada ingrediente por separado hacia arriba, porque acumular
 La siguiente decisión de diseño útil será definir cómo tratar la esencia en el modelo interno: un único insumo ficticio común para todas las recetas o categorías separadas cuando haya una diferencia de juego demostrable. Antes de pedir esa decisión, se debe presentar el efecto sobre inventario, costos y simplicidad, sin convertirlo en una cuestión culinaria de la receta real.
 
 **Límite:** sensibilidad matemática de supuestos ficticios. No modifica código, interfaz, visuales, partida, economía activa, pedidos, PAN, Supabase remoto ni despliegue. No aprueba precios, costos, recetas ni recompensas.
+
+
+## 9. Propuesta sobre la categoría de esencia (pendiente)
+
+**Recomendación documental:** no fusionar todavía la esencia de la mantecada con la vainilla de las recetas ficticias.
+
+- En el catálogo, las recetas ficticias nombran vainilla o esencia de vainilla.
+- La fórmula real de mantecada dice únicamente «esencia»; no se debe completar ese dato suponiendo que es vainilla.
+- Para preservar la fidelidad de la receta y evitar una equivalencia no confirmada, mantener dos conceptos de costeo: **vainilla** para las recetas ficticias y **esencia de mantecada (tipo por confirmar)** para la receta real.
+- El escenario de 5/10/15 🪙 por 10 ml aplicado a mantecada en esta sensibilidad es solo una prueba matemática de incertidumbre; no demuestra que su esencia sea el mismo insumo ni que tenga el mismo precio que la vainilla.
+- No crear todavía un SKU consumible exacto para la esencia de mantecada: su tipo y cantidad aproximada deben aclararse antes de reservar inventario.
+
+Esta separación añade un parámetro documental, pero evita mezclar una receta real con supuestos de recetas ficticias. Si más adelante se confirma que ambas usan el mismo insumo, se podrán unificar de forma versionada.
