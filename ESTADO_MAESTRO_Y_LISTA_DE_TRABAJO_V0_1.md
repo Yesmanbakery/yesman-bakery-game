@@ -348,25 +348,84 @@ Este orden evita construir funciones sobre decisiones todavía abiertas.
 - [ ] Presentar decisión de lanzamiento por separado.
 - [ ] Merge y producción solo con aprobación explícita.
 
-## 8. Qué queda terminado en esta sesión
+## 8. Trabajo de inventario completado y verificación
 
-**Tarea actual: inventario general y estado del proyecto.**
-
-Completado en esta sesión:
+Completado:
 - árbol Git completo de la rama documental inspeccionado, sin truncamiento;
 - conteo de archivos y documentos registrado;
 - README y plan maestro consultados;
 - áreas funcionales clasificadas por estado;
-- PR abiertos y los PR #56, #58 y #59 revisados;
-- CI del commit de preview `42a03ef...` consultada: cuatro ejecuciones completadas con `success`;
-- bloqueos y orden de trabajo documentados.
+- inventario actualizado con los 45 PR abiertos y su relación de ramas;
+- CI del commit de preview `42a03ef...`: cuatro ejecuciones completadas con `success`;
+- CI del PR #58: ejecución de base de datos completada con `success`;
+- CI del PR #59: build y pruebas de base de datos completadas con `success`, pero el PR sigue bloqueado por mezclar fórmulas del proyecto comercial ajeno a este juego.
 
-**No se ha hecho en esta sesión:** cambios de código, merge, cierre de PR, despliegue, migración, conexión a Supabase remoto, creación de canales comunitarios, eventos, premios, wallets ni operaciones PAN.
+No se hizo merge, cierre de PR, despliegue, migración remota, conexión a Supabase remoto, cambio de código activo, creación de canales comunitarios, eventos, premios, wallets ni operaciones PAN.
 
-## 9. Próxima tarea — todavía no iniciada
+## 9. Siguiente tarea obligatoria
 
-Una vez aprobado y cerrado este inventario, la siguiente tarea documental será **diseñar el programa de eventos y temporadas**. No se debe comenzar hasta cerrar esta tarea de inventario y, antes de implementar cualquier evento, cerrar las reglas, responsables y capacidad de moderación.
+La Etapa 1 (inventario y gobierno de ramas) queda **documentalmente clasificada**, pero no autoriza limpieza ni integración automática. La siguiente tarea es cerrar el diseño del juego: catálogo correcto (mantecada real + recetas ficticias aprobadas), unidades, presentaciones, abastecimiento, costos, simulaciones económicas y reglas de asignación de pedidos. No comenzar eventos/temporadas todavía; corresponden a una etapa posterior.
 
-**Criterio de cierre del inventario:** este documento queda verificado como referencia de trabajo; la clasificación de los 45 PR es un subpendiente separado y no bloquea el diseño del contenido del juego, pero sí bloquea cualquier limpieza o integración de ramas.
+**Conclusión:** existen fundamentos técnicos, demo, preview y diseño documentado. El juego completo todavía no está terminado. Las brechas principales son cerrar el diseño de productos/economía, completar el contrato técnico multiingrediente/multiproducto, implementar y probar el ciclo ampliado, progresión, comunidad, medición, QA y staging.
 
-**Conclusión:** hay fundamentos técnicos, una demo, un preview y una cantidad importante de diseño documentado. El juego completo todavía no está terminado. Las brechas más importantes son cerrar las decisiones del catálogo/economía, probar el ciclo real en Telegram, completar progresión y contenido, preparar comunidad y temporadas, y terminar QA/staging antes de lanzar.
+## 10. Clasificación detallada de los 45 PR abiertos — corte 23 dic 2026
+
+La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `open` y `draft=true`. La tabla clasifica su función y el tratamiento recomendado. La clasificación no equivale a aprobar cambios ni a demostrar que todos los commits estén presentes en el preview.
+
+| PR | Tema | Rama base → rama propuesta | Clasificación y tratamiento |
+|---:|---|---|---|
+| #1 | Esquema económico y backend inicial | `main` → `backend/schema-foundation` | Fundación backend. CI de build y base de datos pasó en su SHA. Mantener como base histórica pendiente de revisión e integración controlada; no mergear a `main`. |
+| #2 | Cliente Telegram Mini App | `main` → `frontend/telegram-shell` | Fundación frontend. Build CI pasó en su SHA. Dependiente del backend y configuración de staging; mantener aislado. |
+| #3 | Checklist de preparación Telegram | `main` → `docs/deployment-readiness` | Documentación QA/staging. Base de los documentos de preparación; conservar como referencia, no integrar sin revisión documental. |
+| #8 | Progreso y cuenta regresiva de producción | `frontend/telegram-shell` → `frontend/production-progress-v2` | Feature dependiente de #2. No tratar como lista para integración; revisar si su funcionalidad está superada por la implementación actual. |
+| #9 | Diseño de progresión y mejoras | `docs/deployment-readiness` → `design/progression-system` | Diseño de progresión. Provisional; consolidar con los documentos económicos actuales antes de implementar. |
+| #10 | XP del jugador en servidor | `backend/schema-foundation` → `backend/progression-xp-v1` | Backend de progresión. Dependiente de #1; existe XP en el backend actual según auditoría, pero esta rama antigua no debe integrarse sin comparación de commits. |
+| #11 | Visualización de nivel y XP | `frontend/telegram-shell` → `frontend/progression-display-v1` | Frontend dependiente de #2 y #10. Comparar con la rama actual; no integrar en paralelo. |
+| #12 | Balance de primera mejora de horno | `design/progression-system` → `design/upgrade-balance-v1` | Simulación de diseño. Valores hipotéticos, no aprobados; conservar como referencia y recalcular con el modelo económico vigente. |
+| #13 | Ritmo de progresión XP | `design/progression-system` → `design/xp-pace-analysis` | Simulación de diseño. Supuestos provisionales; recalcular después de cerrar pedidos y actividad. |
+| #14 | Arquitectura segura de mejoras | `design/progression-system` → `design/upgrade-technical-spec-v1` | Especificación técnica documental. Útil como referencia; actualizar después de aprobar reglas y costos. |
+| #15 | Manual QA del juego | `main` → `qa/full-gameplay-test-plan-v1` | QA documental. Conservar y reconciliar con el plan de pruebas maestro actual. |
+| #16 | Guía de staging seguro | `main` → `qa/staging-environment-runbook-v1` | QA/staging documental. Conservar; no ejecutar configuración ni conectar servicios remotos sin aprobación específica. |
+| #25 | Demo interactiva de navegador | `integration/validation-target-v1` → `integration/playable-bakery-v1` | Prototipo de navegador local. Rama histórica distinta del juego autenticado Telegram; no confundir ni usar como estado real del backend. |
+| #26 | Informe de prueba manual de demo | `integration/playable-bakery-v1` → `docs/manual-playtest-findings-v1` | Documentación histórica de la demo. Conservar como evidencia contextual, no como aceptación del juego Telegram. |
+| #27 | Navegación y feedback de demo | `integration/playable-bakery-v1` → `fix/ux-navigation-feedback-v1` | UX de demo antigua. No integrar en la rama Telegram ni modificar la estética aprobada. |
+| #28 | Contadores y feedback de demo | `integration/playable-bakery-v1` → `fix/progress-and-feedback-v1` | UX de demo antigua. Comparar solo si una necesidad actual lo requiere; no integrar en paralelo. |
+| #29 | Renovación visual fase 1 | `fix/progress-and-feedback-v1` → `design/visual-renewal-phase-1` | Inicio de cadena visual 3D antigua. Referencia histórica; no reabrir ni sustituir la estética aprobada. |
+| #30 | Escena 3D de panadería | `design/visual-renewal-phase-1` → `design/true-3d-bakery-scene-v1` | Cadena visual histórica. No integrar por separado. |
+| #31 | Horno rotatorio, fuego y mascota | `design/true-3d-bakery-scene-v1` → `design/animated-rotary-oven-v1` | Cadena visual histórica. No integrar por separado. |
+| #32 | Mundo 3D ampliado | `design/animated-rotary-oven-v1` → `design/immersive-bakery-world-v2` | Cadena visual histórica. No integrar por separado. |
+| #33 | Colores y atmósfera | `design/immersive-bakery-world-v2` → `design/vibrant-living-bakery-v3` | Cadena visual histórica. No integrar por separado. |
+| #34 | Café ilustrado con personal | `design/vibrant-living-bakery-v3` → `design/illustrated-bakery-world-v4` | Cadena visual histórica. No integrar por separado. |
+| #35 | Ciclos de trabajo y horno | `design/illustrated-bakery-world-v4` → `gameplay/animated-bakery-actions-v5` | Animación de demo/escena. No confundir con producción autoritativa del backend. |
+| #36 | Atención al cliente y entrega animada | `gameplay/animated-bakery-actions-v5` → `gameplay/animated-customer-service-v6` | Animación de demo/escena. No integrar como lógica de pedidos. |
+| #37 | Visitantes y stock visible | `gameplay/animated-customer-service-v6` → `gameplay/live-bakery-stock-v7` | Simulación visual. No equivale a inventario real persistente. |
+| #38 | Contador de pedidos sobre caja | `gameplay/live-bakery-stock-v7` → `gameplay/live-order-counter-v8` | Fin de cadena de demo/escena. Mantener como antecedente; no asumir que es contador backend. |
+| #39 | Pipeline de personajes Mixamo | `gameplay/live-order-counter-v8` → `docs/mixamo-character-integration-v1` | Documentación de assets. Conservar solo si se decide retomar personajes externos. |
+| #40 | Cargador FBX Mixamo | `gameplay/live-order-counter-v8` → `integration/mixamo-fbx-loader-v1` | Integración técnica opcional. Requiere assets FBX reales y pruebas; no está aprobada para la escena vigente. |
+| #41 | Pausar render 3D en segundo plano | `integration/mixamo-fbx-loader-v1` → `performance/pause-3d-when-hidden-v1` | Optimización de escena. Validación real en Android pendiente; candidata solo si se retoma esa cadena visual. |
+| #42 | Resiliencia ante clips Mixamo fallidos | `performance/pause-3d-when-hidden-v1` → `fix/mixamo-optional-animation-resilience-v1` | Corrección de cargador. Requiere assets reales y pruebas; mantener aislada. |
+| #43 | Animaciones Mixamo de visitantes | `fix/mixamo-optional-animation-resilience-v1` → `integration/mixamo-visitor-actor-v1` | Integración visual dependiente de FBX reales. No aprobar hasta disponer de assets y validar rendimiento móvil. |
+| #44 | Horno GLB opcional | `integration/mixamo-visitor-actor-v1` → `integration/mint-oven-glb-v1` | Asset externo pendiente de URL/archivo real. El PR indica que el GLB no está alojado; no es funcionalmente aceptable todavía. |
+| #45 | Zoom móvil de escena | `integration/mint-oven-glb-v1` → `fix/mobile-bakery-zoom-v1` | Control visual de cámara. Parte de la cadena visual antigua; no integrar aislado. |
+| #46 | Visibilidad, encuadre y color | `fix/mobile-bakery-zoom-v1` → `fix/bakery-scene-framing-color-v1` | Corrección visual de cadena antigua; no reabrir contra la estética aprobada. |
+| #47 | Dirección visual acogedora | `fix/bakery-scene-framing-color-v1` → `visual/cozy-bakery-coffeegarden-v1` | Cadena visual antigua; referencia, no tarea activa. |
+| #48 | Asientos de cafetería | `visual/cozy-bakery-coffeegarden-v1` → `visual/cozy-bakery-seating-polish-v1` | Cadena visual antigua; referencia, no tarea activa. |
+| #49 | Contraste de textos | `visual/cozy-bakery-seating-polish-v1` → `visual/bakery-contrast-fix-v1` | Cadena visual antigua; no aplicar sin solicitud explícita. |
+| #50 | Pizarra de menú | `visual/bakery-contrast-fix-v1` → `visual/bakery-menu-board-v1` | Cadena visual antigua; referencia, no tarea activa. |
+| #51 | Movimiento libre de cámara | `visual/bakery-menu-board-v1` → `fix/bakery-camera-pan-v1` | Cadena visual antigua; no integrar aislado. |
+| #52 | Rediseño menú y horno | `fix/bakery-camera-pan-v1` → `visual/bakery-menu-oven-redesign-v1` | Cadena visual antigua; no sustituir visual aprobado. |
+| #53 | Contraste de monedas | `visual/bakery-menu-oven-redesign-v1` → `fix/store-coin-contrast-and-ui-audit-v1` | Antecedente visual/UX de la cadena que llega a #54. No cherry-pick aislado. |
+| #54 | Separación estantería y plantas | `fix/store-coin-contrast-and-ui-audit-v1` → `fix/bakery-shelf-plant-clearance-v1` | Antecedente inmediato de la rama preview. La rama actual #56 toma esta rama como base; no integrar #54 por separado ni modificar la escena aprobada. |
+| #56 | Feedback de producción y pedidos | `fix/bakery-shelf-plant-clearance-v1` → `fix/telegram-resource-feedback-visual-v2` | Rama de preview vigente. Su SHA `42a03ef...` tiene cuatro workflows CI completados con `success` y el preview previamente verificado `READY`. Mantener como referencia estable; PR sigue draft y no mergear. |
+| #58 | Restringir permisos del helper RLS | `fix/bakery-shelf-plant-clearance-v1` → `test/restrict-rls-auto-enable-ci` | QA/seguridad candidata para revisión controlada. CI de base de datos pasó; no demuestra ACL remota ni autoriza migración hosted. Mantener aislada hasta revisar diferencias y rollback. |
+| #59 | Catálogo ampliado de recetas | `fix/telegram-resource-feedback-visual-v2` → `feat/recipe-catalog-expansion-v1` | **Bloqueado: no integrar.** Contiene 14 fórmulas del recetario comercial ajeno a este juego. Sus checks de build y base de datos pasaron, pero el éxito técnico no corrige la mezcla de proyectos. Mantener fuera del juego y no reutilizar su catálogo. |
+
+### Resumen de tratamiento
+- **Rama vigente:** #56. No mergear; conservar el preview actual.
+- **Seguridad pendiente de revisión aislada:** #58. CI local aprobada, pero no aplicar migración remota.
+- **Bloqueado por contaminación de proyecto:** #59. No integrar ni reutilizar sus fórmulas.
+- **Fundaciones backend/frontend y documentación de staging:** #1–#3, #8–#16. Requieren reconciliación con el código actual antes de cualquier integración.
+- **Prototipo de navegador y su cadena visual/gameplay:** #25–#54. Mayoritariamente históricos o dependientes; no mezclar con la Mini App Telegram ni reabrir visuales aprobados.
+- **Assets/personajes externos:** #39–#44. Opcionales y pendientes de archivos reales, pruebas de rendimiento y decisión visual.
+
+**Límite de esta clasificación:** se contrastaron estado, títulos, descripciones, ramas base/head y CI de los commits clave. No se realizó diff exhaustivo archivo por archivo de los 45 PR, ni comparación completa de ancestros para certificar que cada cambio esté contenido en el preview. Por eso ninguna fila autoriza merge, cierre, cherry-pick o eliminación de ramas.
