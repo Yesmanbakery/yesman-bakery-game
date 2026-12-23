@@ -336,6 +336,7 @@ Se creó `FIXTURES_SINTETICOS_CONCILIACION_ECONOMIA_V0_1.md` en la rama document
 | ID | Área / decisión | Estado | Qué queda definido / criterio |
 |---|---|---|---|
 | D-38 | Casos sintéticos de conciliación harina + kits | Especificación documental completada; ejecución local pendiente | Se definen seis fixtures para grants e inventario gratuito, compra/consumo de harina y kit, recompensa ilustrativa, marketplace P2P, reserva/devolución, idempotencia y separación de XP. Los importes del nuevo modelo son datos ficticios de prueba, no precios ni recompensas aprobados. No se declara que el código pase los casos: aún no se ejecutaron. |
+| D-39 | Pruebas locales de conciliación económica | Propuesta documental completada; ejecución no autorizada/pendiente | Se compararon F-01 a F-06 con handlers, RPC, restricciones y migraciones del commit de referencia. F-01, F-03, F-04, F-05 y F-06 pueden adaptarse a datos sintéticos sobre el contrato histórico; F-02 completo queda bloqueado porque no existe compra/consumo de kits en el backend actual. Las pruebas de handlers mockean RPC y no validan SQL. | Autorizar por separado una ejecución solo en PostgreSQL/Supabase local desechable, después de comprobar que no existe conexión remota. No reutilizar BREAD_HOUSE para representar kits ni modificar producción histórica. |
 
 Los criterios exigen conciliar saldos y cantidades por separado, cancelar los movimientos P2P en el agregado, no contar reservas como gasto monetario, evitar doble conteo y excluir XP del ledger de monedas.
 
