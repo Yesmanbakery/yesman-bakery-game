@@ -449,3 +449,16 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - Ningún precio, costo operativo, margen, receta ficticia o rendimiento queda aprobado. No se modificaron código, preview, partida, economía activa, PAN, Supabase remoto ni despliegue.
 
 **Siguiente tarea:** comparar documentalmente tres modelos de recompensa (neto fijo por pedido, ajuste por tiempo/tamaño comercial y presupuesto global por periodo) bajo una demanda total constante; medir resultados para jugadores casuales, frecuentes e inactivos antes de proponer reglas.
+
+
+## Actualización de avance — comparación de modelos de recompensa — 23 de diciembre de 2026
+
+- Se revisaron las simulaciones existentes de pedidos mixtos, actividad/inactividad, asignación de pedidos, especialización y reposición del tablero.
+- Se compararon tres modelos de recompensa: neto fijo por pedido; neto proporcional al tiempo; presupuesto neto fijo para un bloque de seis pedidos distribuido por tiempo.
+- En tres mezclas de seis pedidos, el neto fijo genera aproximadamente 44,50 🪙 en cada mezcla; el modelo proporcional al tiempo genera entre 35,00 y 50,83 🪙; el presupuesto por bloque conserva 44,50 🪙, pero el pago por pedido depende de la composición de la cesta.
+- Se detectó que el presupuesto por bloque no controla por sí solo la emisión a lo largo del tiempo; para un límite diario habría que cambiar y aprobar expresamente la regla actual. Se mantiene la distinción entre seis espacios simultáneos y un supuesto límite diario.
+- Se documentó que ninguno de los tres modelos puede aprobarse todavía: los tiempos/rendimientos ficticios y costos operativos siguen sin validación, y no debe penalizarse al jugador ocasional por periodos sin actividad.
+- Nuevo documento: `SIMULACION_COMPARATIVA_MODELOS_RECOMPENSA_GANAR_GANAR_V0_1.md`.
+- No se modificaron código, asignación activa, reloj de pedidos, partida, economía activa, PAN, Supabase remoto ni despliegue.
+
+**Siguiente tarea:** preparar una simulación de perfiles casual, frecuente e intensivo que respete la reposición global real de cuatro horas, seis espacios simultáneos, producción secuencial y días sin actividad. El objetivo es medir la recompensa neta acumulada y la emisión sin inventar un límite diario.
