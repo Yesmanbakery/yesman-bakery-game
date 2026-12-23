@@ -581,3 +581,23 @@ Se creó `REVISION_FICHAS_PAN_CASA_Y_GALLETAS_V0_2.md` (commit inicial `8b7f583f
 - No se tocó código, rama preview, economía activa, partida, pedidos, Supabase remoto, PAN, PR #59 ni despliegue. No se ejecutaron pruebas.
 
 **Siguiente paso documental:** revisar Pan agridulce y Pan calentano con el mismo criterio. No se requiere acción técnica del usuario ahora.
+
+## Actualización — propuesta integral de diez recetas y economía ganar-ganar (23 dic 2026)
+
+Se creó `PROPUESTA_INTEGRAL_INTEGRACION_DIEZ_RECETAS_GANAR_GANAR_V0_1.md` (commit `65627962bc1828914868615c33e8233972c6df8f`; contenido verificado tras guardarse, 22.489 caracteres).
+
+El documento consolida las diez recetas, sus salidas y decisiones recomendadas; estaciones de producción; unidades grams/ml/units; abastecimiento en paquetes; reservas multiingrediente atómicas; cola; pedidos; rotación; inventario por porciones; marketplace; progresión; métricas y puertas de prueba.
+
+Principales criterios:
+- No cambiar el `BREAD_HOUSE` histórico ni aumentar los seis pedidos abiertos o alterar el reloj de cuatro horas para añadir variedad.
+- Mantener las galletas en ficha detallada de 500 g, sin sumar el kit histórico.
+- Proponer salidas por porción para brazo de reina y torta; 12 vasitos con 12 juegos de empaque.
+- Mantener churros con aceite imputado por lote hasta medir consumo, sin doble conteo.
+- Mantener mantecada bloqueada por «leche/agua» y esencia aproximada.
+- No aplicar +7 monedas netas por lote como regla universal; balancear por costo, rendimiento, unidad, tiempo, dificultad y telemetría.
+- No ampliar marketplace hasta cerrar SKU y contrato de inventario.
+- Incluir investigación pública de Unity, Game Developer, artículo académico y Lostgarden como metodología, no como validación numérica del juego.
+
+**Estado:** propuesta integral documental, no aprobada ni implementada. No se tocó código, rama preview, partida, economía activa, Supabase remoto, PAN, PR #59, CI ni despliegue. No se ejecutaron pruebas.
+
+**Siguiente trabajo:** continuar revisando las fichas restantes en orden: Pan agridulce y Pan calentano; luego Churros y Pan de queso; después Brazo de reina, Torta sencilla y Vasitos de crema. Consolidar unidades y economía después de resolver fichas. No se requiere acción técnica del usuario ahora.
