@@ -77,3 +77,17 @@ En un entorno aislado y con datos de prueba:
 - **No realizado:** cambios de código, SQL, migraciones, pruebas, llamadas a Supabase remoto, configuración de Telegram/BotFather, cambios de token, UI, partida, preview o despliegue.
 
 **Decisión operativa:** no invitar familiares todavía. El siguiente paso es presentar y aprobar un plan técnico concreto de allowlist y revocación; después se podrá valorar su implementación aislada y pruebas, sin tocar producción.
+
+
+## 7. Verificación adicional de revocación y permisos
+
+Se inspeccionaron también las migraciones de sesiones, retención y el resolver compartido:
+
+- `player_sessions` almacena hashes de tokens, tiene RLS habilitado y revoca acceso a los roles `public`, `anon` y `authenticated`; concede operaciones a `service_role`.
+- `resolvePlayerSession` exige hash coincidente, sesión no revocada, no expirada y jugador con estado `active`. No consulta una invitación ni una allowlist.
+- `logout-player` revoca únicamente la sesión cuyo token se presenta; no revoca todas las sesiones de un jugador.
+- La migración de retención elimina sesiones expiradas o revocadas con un periodo de gracia de 30 días; no constituye un mecanismo de revocación inmediata.
+
+**Implicación para el diseño:** comprobar la invitación solo durante el inicio de sesión no es suficiente. La autorización de beta debe comprobarse también al resolver cada sesión protegida, o la revocación debe invalidar todas las sesiones del jugador de forma atómica y verificable. La recomendación más segura es combinar ambos controles: el resolver comprueba invitación activa y la operación de revocación invalida las sesiones existentes.
+
+No se inspeccionaron datos remotos ni se ejecutaron consultas o pruebas.
