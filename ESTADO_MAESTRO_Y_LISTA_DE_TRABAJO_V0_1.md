@@ -1007,3 +1007,15 @@ Se creó `CHECKLIST_TECNICO_BETA_PRIVADA_BAKERY_DULCE_LINAJE_MR_V0_1.md` y se re
 - La Mini App base existe, pero la nueva economía harina + kits, el control de acceso privado, la configuración final del bot y la validación end-to-end siguen pendientes.
 
 No se modificó código, UI, backend, base de datos, rama preview, partida, configuración del bot ni token. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue. No se autorizó lanzamiento público.
+
+
+## Actualización — protocolo de acceso privado y feedback familiar — 23 de diciembre de 2026
+
+Se creó `PROTOCOLO_ACCESO_PRIVADO_Y_RECOLECCION_FEEDBACK_BETA_FAMILIAR_V0_1.md` y se registró D-45 en la tabla de decisiones.
+
+- Se definió como criterio de privacidad una lista de cuentas permitidas comprobada en el servidor; un enlace privado por sí solo no protege la Mini App.
+- Se propusieron validación de identidad Telegram en servidor, denegación por defecto, revocación de sesiones y pruebas con cuentas autorizadas y no autorizadas.
+- Se definió un protocolo de datos mínimos, participación voluntaria, feedback semanal y clasificación de incidencias.
+- Se mantiene la recomendación de 3–5 familiares y un mínimo de 30 días desde el primer recorrido funcional, ampliable 15–30 días si la muestra o el uso no son suficientes.
+- No se ha verificado ni implementado el mecanismo de allowlist en el backend. No se invita a familiares todavía.
+- No se modificó código, UI, backend, base de datos, rama preview, configuración del bot, token ni partida. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue.
