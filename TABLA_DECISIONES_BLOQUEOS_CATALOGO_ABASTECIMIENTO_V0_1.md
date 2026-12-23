@@ -260,3 +260,16 @@ No se modificó código, UI, rama preview, partida, base de datos ni economía a
 ### Seguimiento de correcciones documentales — 23 de diciembre de 2026
 
 La revisión cruzada registra que X-01 a X-04 fueron corregidos en el catálogo maestro y la matriz SKU. X-05 a X-12 permanecen abiertos/bloqueados. Los cambios se limitaron a retirar una referencia de kit duplicable, corregir dos mapas de ingredientes y normalizar dos nombres visibles; no se alteraron cantidades ni recetas.
+
+
+## 18. Kits completos de ingredientes para los diez productos
+
+Se creó `MATRIZ_MAESTRA_TRAZABILIDAD_RECETA_SKU_UNIDAD_PAQUETE_SALIDA_V0_1.md` (commit `363fab05cf11ceb2fca0a822a40a9b18f32e34e2`). Se registra la decisión de diseño de contemplar un kit completo por cada uno de los diez productos, con cantidades equivalentes a un lote de la receta.
+
+| ID | Área / decisión | Estado | Qué queda definido / qué falta | Criterio de cierre |
+|---|---|---|---|---|
+| D-33 | Kit completo por receta para los diez productos | Preferencia de diseño registrada; composición transaccional y precios pendientes | Cada kit agrupa todos los ingredientes de la ficha y acredita sus SKU/unidades individuales. Incluye la harina que la receta realmente use. No se agrega harina a Vasitos de crema; Pan de queso usa almidón de yuca; Pan calentano usa harina de maíz precocida y harina de trigo. La compra individual permanece como alternativa. | Aprobar fichas, identidades SKU, unidades (incluido ml), cantidades exactas y componentes bloqueados; definir precios/versiones y validar compra atómica e idempotente antes de implementar. |
+
+La mantecada queda contemplada como kit, pero no puede cerrarse transaccionalmente hasta resolver «leche/agua» y la esencia aproximada. Churros conserva pendiente el aceite imputado; Vasitos de crema mantiene pendientes la identidad de esencia, la galleta triturada y el empaque. No se fijaron precios, descuentos ni tamaños comerciales. Los kits no están implementados.
+
+No se modificó código, rama preview, UI, partida, economía activa, backend ni Supabase remoto. No se ejecutaron pruebas ni migraciones; no hubo merge ni despliegue.
