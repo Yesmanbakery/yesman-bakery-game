@@ -952,3 +952,17 @@ Se creó `PROPUESTA_PRUEBAS_LOCALES_CONCILIACION_ECONOMIA_V0_1.md` y se registr�
 - No se ejecutaron pruebas, SQL ni migraciones; no se instalaron dependencias ni se modificó código, UI, backend, base de datos, rama preview o partida. No se consultó Supabase remoto, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
 
 **Siguiente paso seguro:** revisar la propuesta y, si se aprueba, autorizar expresamente una ejecución solo local con datos sintéticos y entorno desechable. La cobertura del kit queda bloqueada hasta que exista un contrato futuro independiente.
+
+
+## Actualización — runbook y puerta de ejecución local — 23 de diciembre de 2026
+
+Se creó `RUNBOOK_PREPARACION_Y_PUERTA_EJECUCION_LOCAL_ECONOMIA_V0_1.md` y se registró D-40 en la tabla de decisiones.
+
+- Se verificaron en el commit de referencia el `package.json`, `supabase/config.toml` y las migraciones de billetera/ledger, inventario inicial, compra de harina, producción, reservas genéricas, marketplace, entrega y XP.
+- El proyecto no declara script `test`; las pruebas actuales usan `node:test` y mocks RPC. La ejecución prevista de handlers es `node --test`, pero no se ejecutó.
+- La configuración local declara API 54321, PostgreSQL 54332 y Studio 54323; el seed está deshabilitado.
+- Se documentaron comprobaciones previas de Node/npm/Supabase CLI/Docker, revisión exacta de Git, aislamiento de red y base desechable, así como el orden previsto de pruebas.
+- El conector GitHub no permite inspeccionar el equipo local ni ejecutar comandos en un clon. No se afirma que las herramientas estén instaladas ni que exista una instancia local.
+- No se clonó el repositorio, no se instalaron dependencias, no se inició Docker/Supabase, no se reinició base alguna, no se ejecutaron pruebas, SQL ni migraciones. No se consultó Supabase remoto ni se modificó código, UI, rama preview o partida. No hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+**Estado:** documentación y runbook preparados; ejecución bloqueada hasta disponer de entorno local accesible, comprobar que es desechable y demostrar que no apunta a servicios remotos. No se requiere acción del usuario en este momento.
