@@ -165,3 +165,16 @@ El modelo actual sirve como base para estudiar, no para aprobar precios. La arit
 La mejor decisión por ahora es no apresurar la expansión: conservar las reglas técnicas que ya están claras, mantener la rotación equilibrada como candidata, medir emisión y actividad, y cerrar primero los datos que bloquean recetas y costos.
 
 **Límite:** propuesta documental. No modifica código, UI, visuales aprobados, partida, economía activa, pedidos, reloj, marketplace, PAN, Supabase remoto ni despliegue. No aprueba ninguna receta, precio, costo, recompensa ni límite nuevo.
+
+
+## 9. Salvaguarda de emisión: hallazgo del escenario máximo
+
+La auditoría de fuentes/sumideros confirma que el ciclo activo BREAD_HOUSE deja +7 monedas netas recurrentes por entrega, después de comprar 2 kg de harina y pagar operación. El marketplace redistribuye monedas, pero no las elimina.
+
+El escenario máximo teórico del reloj de cuatro horas, si se completa un pedido y se libera espacio en cada ciclo, equivale a seis reposiciones diarias:
+- BREAD_HOUSE activo: hasta 180 entregas/30 días y +1.260 🪙 netas por jugador en el escenario extremo;
+- catálogo candidato: hasta 180 entregas/30 días y +1.334,90 🪙 usando el promedio preliminar de 7,4161 🪙, todavía no aprobado.
+
+Estas cifras no son observaciones ni proyecciones de actividad real. Sirven para demostrar que el reloj actual no es por sí solo un control suficiente de emisión.
+
+**Recomendación añadida:** antes de habilitar recetas nuevas, estudiar una política explícita de emisión y usos voluntarios de monedas con valor para el jugador. No introducir comisiones artificiales, límites diarios ni pérdida de recompensas no reclamadas sin una simulación y aprobación específicas. El saldo interno debe seguir separado de PAN y dinero real.
