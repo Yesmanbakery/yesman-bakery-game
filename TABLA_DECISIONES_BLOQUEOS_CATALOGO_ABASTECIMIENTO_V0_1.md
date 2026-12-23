@@ -226,3 +226,17 @@ Se creó `MATRIZ_PREPARACION_COSTEO_PAQUETES_Y_BLOQUEOS_V0_1.md` (commit `08a5c5
 | D-27 | Regla de precio individual y kit | Bloqueado por catálogo | Definir fórmula/redondeo por paquete y precio equivalente de kit. Cualquier descuento se debe tratar como escenario explícito y separado. |
 
 Criterio: no ejecutar la comparación económica con presupuesto idéntico hasta que los SKU incluidos tengan identidad, unidad, presentación y precio definidos. Mantener 120 monedas y 12 kg de harina como línea base, sin añadir grants.
+
+
+## 16. Priorización de dependencias y puertas de aprobación
+
+Se creó `HOJA_RUTA_PRIORIZADA_CIERRE_DISENO_ANTES_IMPLEMENTACION_V0_1.md`. Ordena el trabajo en nueve bloques, desde preservar el contrato actual hasta una eventual implementación aislada.
+
+| ID | Área / decisión | Estado | Qué está definido / qué falta | Criterio de cierre |
+|---|---|---|---|---|
+| D-28 | Orden de cierre del diseño | Ruta documental definida; ejecución pendiente | P0 preservar referencia; P1 fichas; P2 SKU/unidades; P3 paquetes/kits; P4 costeo; P5 pedidos; P6 balance; P7 contrato técnico; P8 implementación aislada. | Cada bloque debe cumplir sus entregables y dependencias antes de abrir el siguiente; no saltar a implementación por tener documentos preliminares. |
+| D-29 | Puertas de aprobación | Regla de gobierno definida | Las preferencias generales no aprueban fichas, unidades, precios, composición de kits, grants, pedidos ni recompensas. Las acciones técnicas sensibles mantienen autorización separada. | Registrar aprobación explícita de cada decisión de producto y autorización concreta para cualquier cambio de código, servicio remoto, merge o despliegue. |
+
+La ruta mantiene como dirección confirmada compra individual + harina existente + kits opcionales. Los 120 monedas y 12 kg de harina siguen como línea base separada. Los precios y recompensas permanecen bloqueados hasta cerrar fichas, SKU, unidades y paquetes.
+
+No se modificó código, UI, rama preview, partida, base de datos ni economía activa; no se consultó Supabase remoto ni se ejecutaron pruebas o migraciones. No hubo merge ni despliegue.
