@@ -860,3 +860,20 @@ Se creó `MATRIZ_MAESTRA_TRAZABILIDAD_RECETA_SKU_UNIDAD_PAQUETE_SALIDA_V0_1.md` 
 - No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
 
 **Siguiente paso documental:** completar la trazabilidad de los SKU y unidades candidatos contra el inventario/catálogo histórico sin activar nada; después preparar una propuesta de estructura de precios para los kits, manteniendo los bloqueos visibles.
+
+
+## Actualización — simplificación del diseño de abastecimiento — 23 de diciembre de 2026
+
+Se creó `MODELO_SIMPLIFICADO_HARINA_Y_KITS_DIEZ_PRODUCTOS_V0_2.md` (commit `07f201552b60066ef0b81c1d4ec0020006edf6ac`) y se registró D-34 en la tabla de decisiones.
+
+**Nueva regla:** solo se compran harina y kits. Cada lote consume un kit de su producto y la cantidad de harina indicada. No se compran ni almacenan ingredientes individuales. Los complementos que aparecen en cada kit son descripciones temáticas, no SKU ni cantidades que el backend deba rastrear.
+
+Los diez productos y kits ficticios se describen en el modelo V0.2. Mantecada deja de usar la fórmula real en el juego: se sustituye por una versión ficticia con 1.000 g de harina abstracta, `KIT_MANTECADA_V2`, 24 porciones y 10 minutos. No se conserva la fórmula real ni el rendimiento real de 92 porciones en la especificación vigente del juego. El nombre Mantecada puede permanecer como producto de juego, pero su fórmula es ficticia.
+
+Los avisos de `CATALOGO_MAESTRO_RECETAS_JUEGO_V0_1.md` y `MATRIZ_MAESTRA_TRAZABILIDAD_RECETA_SKU_UNIDAD_PAQUETE_SALIDA_V0_1.md` fueron sustituidos para remitir al modelo V0.2. Los documentos de costeo y simulación V0.1 que dependen de ingredientes individuales o de la fórmula real de Mantecada quedan como archivo histórico, no como instrucciones de implementación. No se borran ni modifican las fórmulas reales de panadería ajenas al juego.
+
+La auditoría previa confirmó que la receta histórica backend `BREAD_HOUSE` sigue existiendo por separado. No se modificó ni reutilizó. Los kits V0.2 aún no existen en el backend y el flujo activo de producción no se ha cambiado.
+
+No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+**Siguiente trabajo seguro:** simular precios y balance usando solo harina + kit, sin reutilizar los costos V0.1 de ingredientes ni los costos de la antigua Mantecada real. Antes de implementación habrá que aprobar precios y realizar revisión técnica aislada.
