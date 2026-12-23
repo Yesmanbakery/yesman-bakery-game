@@ -195,3 +195,21 @@ Se creó `PROPUESTA_OPCIONES_DOTACION_INICIAL_Y_ELEGIBILIDAD_PEDIDOS_V0_1.md`. L
 | D-21 | Elegibilidad y asignación de pedidos | Diseño en preparación; no aprobado ni implementado | Separar receta desbloqueada, abastecible y producible con stock actual. Solo asignar recetas aprobadas con SKU/unidades, compra y producción funcionales. Mantener reglas históricas de seis pedidos, reloj global 4h y una reposición materializada por consulta. | Simulación de stock cero/parcial/suficiente, desbloqueos, falta de SKU, compra, kits y concurrencia; política transparente, versionada y aprobada antes de código. |
 
 La preferencia de abastecimiento no cambia el estado técnico: la compra genérica de ingredientes y los kits todavía no están implementados. La compra de harina existente debe conservar su contrato histórico.
+
+
+## 14. Compra individual y kits opcionales — simulación por especialización
+
+Se creó `SIMULACION_COMPRA_INDIVIDUAL_VS_KITS_POR_ESPECIALIZACION_V0_1.md` (commit `861744cd03316e3c56cab5bfaa46391d4ba89964`). La comparación cubre Pan de la casa, Galletas caseras y Vasitos de crema, sin activar recetas ni fijar precios.
+
+| ID | Área / decisión | Estado | Qué está definido / qué falta | Criterio de cierre |
+|---|---|---|---|---|
+| D-22 | Kit completo frente a kit de reposición | Propuesta comparativa; no aprobada | Se comparan kit exacto por lote y kit que acredita solo el déficit de inventario. El segundo reduce duplicación y respeta sobrantes, pero exige cálculo y compra transaccional bajo concurrencia. | Pruebas demuestran que el inventario final coincide con los ingredientes faltantes, sin duplicación, doble débito ni carrera con producción/compra. |
+| D-23 | Precio relativo de kits | Bloqueado por datos | No hay precios aprobados para los nuevos SKU. No se puede afirmar si un kit cabe en 120 monedas ni si conviene frente a paquetes individuales. | Catálogo/SKU, unidades, tamaños y precios individuales aprobados; precio de kit transparente y comparado contra equivalente individual. |
+| D-24 | Comparación de presupuesto idéntico | Preparación parcial | Se conserva como referencia la billetera actual de 120 monedas y los 12 kg de harina, pero sin precios no es posible calcular gasto, saldo ni lotes comprables. | Simulación reproducible con el mismo presupuesto, mismos grants y mismos patrones de actividad para compra individual, kit completo y kit de reposición. |
+
+Conclusiones limitadas:
+- La compra individual sigue siendo el sistema base y siempre disponible.
+- Los kits son opcionales y deben acreditar los mismos SKU/unidades que una compra equivalente.
+- El kit de reposición es una alternativa de diseño para inventario parcial; no está aprobado ni implementado.
+- El kit no desbloquea recetas, no mejora prioridad de pedidos ni aumenta recompensas.
+- No se asignaron precios, no se calculó rentabilidad y no se modificó código o economía activa.
