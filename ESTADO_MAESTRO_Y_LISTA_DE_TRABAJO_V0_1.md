@@ -771,3 +771,18 @@ Se creó `PROPUESTA_OPCIONES_DOTACION_INICIAL_Y_ELEGIBILIDAD_PEDIDOS_V0_1.md` y 
 - Las alternativas de dotación y los modelos de asignación siguen pendientes de simulación y aprobación. No se cambió código, UI, partida, preview, base de datos, economía activa ni Supabase remoto. No se ejecutaron pruebas o migraciones, no hubo merge ni despliegue, y no se tocó PAN ni PR #59.
 
 **Siguiente paso seguro:** simular el acceso por especialización con compra individual frente a kits opcionales, manteniendo idéntico el presupuesto inicial y comparando sobrantes, compras necesarias y capacidad de recibir pedidos. No implementar hasta cerrar fichas, SKU, unidades y precios.
+
+
+## Actualización — compra individual frente a kits por especialización — 23 de diciembre de 2026
+
+Se creó `SIMULACION_COMPRA_INDIVIDUAL_VS_KITS_POR_ESPECIALIZACION_V0_1.md` (commit `861744cd03316e3c56cab5bfaa46391d4ba89964`) y se añadieron D-22 a D-24 a la tabla maestra.
+
+- Se comparan tres modelos: compra individual, kit completo por receta y kit de reposición que acredita solo lo que falta en inventario.
+- Se evaluaron tres especializaciones sintéticas: Pan de la casa, Galletas caseras y Vasitos de crema. Se conserva el grant actual de 120 monedas y 12 kg de harina como línea base, sin añadir grants.
+- La compra individual sigue como sistema principal; los kits permanecen opcionales y deben acreditar los mismos SKU/unidades, sin ocultar ni duplicar inventario.
+- El kit de reposición puede evitar volver a comprar ingredientes que el jugador ya tiene, pero requiere una operación transaccional protegida frente a compras/producción concurrentes.
+- Sin precios aprobados de los nuevos SKU no es posible comparar gasto, saldo ni determinar qué cabe en 120 monedas. No se inventaron precios ni se estimó rentabilidad.
+- La compra de harina existente, los pedidos históricos y el contrato de `BREAD_HOUSE` permanecen fuera de cambios.
+- No se modificó código, UI, rama preview, partida, base de datos ni economía activa; no se consultó Supabase remoto ni se ejecutaron pruebas/migraciones. No hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+**Siguiente trabajo documental:** preparar un inventario de decisiones mínimas de precio y unidades necesarias para poder ejecutar una comparación económica con presupuesto idéntico. No pedir ni fijar precios todavía; primero separar los SKU listos para costear de los bloqueados por identidad, unidad o presentación.
