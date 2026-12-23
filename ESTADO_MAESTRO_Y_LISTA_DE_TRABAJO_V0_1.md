@@ -743,3 +743,16 @@ Se creó `SIMULACION_SOBRANTES_PERSISTENTES_PERFILES_ACTIVIDAD_V0_1.md` (commit 
 - No se modificó código, rama preview, UI, partida, base de datos ni economía activa; no se consultó Supabase remoto ni se ejecutaron pruebas o migraciones.
 
 **Siguiente fase:** comparar mezclas de especialización frente a mezcla neutral, porque los jugadores podrían no producir las nueve recetas por igual. Mantener todos los resultados como escenarios sintéticos y no aprobar precios ni recompensas.
+
+
+## Actualización — especialización frente a variedad — 23 de diciembre de 2026
+
+Se creó `SIMULACION_MEZCLAS_ESPECIALIZACION_VS_VARIEDAD_V0_1.md` (commit `f87977defbc66cc0483a0d5d85f7650664b85570`) y se incorporó a la tabla de decisiones.
+
+- Compara Pan de casa, Galletas y Vasitos de crema como especializaciones frente a la mezcla neutral de nueve recetas, durante nueve semanas y con los mismos perfiles de actividad.
+- El grant inicial de 12 kg de harina cubre 9 lotes de Pan de casa o 24 lotes de Galletas (con 12 kg exactos); no sirve para la especialización en Vasitos, que no consume harina en la ficha.
+- Pan de casa regular (27 lotes) requiere 15 kg de harina adicionales; Galletas regular (27 lotes) requiere 1,5 kg de demanda adicional y compra 2 paquetes de 1 kg, quedando 500 g.
+- Se documenta el riesgo de imponer cestas obligatorias y la necesidad de conservar sobrantes; kits opcionales no deben ocultar el inventario compartido.
+- No se han fijado precios ni recompensas; no se han utilizado datos de jugadores ni se ha modificado código, preview, partida, base de datos o economía activa.
+
+**Siguiente fase documental:** convertir estos hallazgos en opciones de abastecimiento inicial y elegibilidad de pedidos por receta, sin escoger todavía una política ni alterar el backend.
