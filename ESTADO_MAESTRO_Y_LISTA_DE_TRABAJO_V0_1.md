@@ -555,3 +555,17 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - El catálogo candidato, aún no aprobado, daría 1.334,90 🪙 en el mismo escenario usando el promedio matemático preliminar de 7,4161 🪙.
 - Ambas cifras son máximos teóricos condicionados a liberar un espacio y completar un pedido en cada ciclo de cuatro horas; no son datos reales ni límites configurados.
 - Se actualizó `PROPUESTA_BALANCE_PRELIMINAR_GANAR_GANAR_V0_1.md` para exigir una política de emisión antes de activar recetas nuevas, sin penalizar automáticamente la inactividad.
+
+
+## Próximo punto de control — revisión de fichas antes de cualquier implementación
+
+La fase de costeo y emisión queda documentada como análisis preliminar, no como balance aprobado.
+
+Orden recomendado para el siguiente trabajo:
+1. Preparar una revisión breve de las fichas ficticias que tienen conflictos con prototipos históricos: Pan de la casa y Galletas caseras.
+2. Después revisar las fichas restantes por unidades, rendimientos, consumibles y presentación.
+3. Mantener mantecada bloqueada hasta resolver sin inferencias la variante leche/agua y el dato de esencia aproximada.
+4. Solo después de la aprobación explícita de fichas, cerrar el abastecimiento y el balance por lote.
+5. No tocar la rama del preview, código activo, economía, partida, Supabase remoto, PAN ni despliegue.
+
+**No se requiere ninguna acción técnica del usuario ahora.** La siguiente intervención del usuario solo será necesaria cuando haya una ficha concreta y resumida que deba aprobar o corregir.
