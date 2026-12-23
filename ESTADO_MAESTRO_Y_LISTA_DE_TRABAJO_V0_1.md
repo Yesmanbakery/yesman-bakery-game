@@ -535,3 +535,15 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - Ningún costo fue aprobado ni aplicado; no hubo cambios de código, economía activa, inventario o despliegue.
 
 **Siguiente paso:** preparar la propuesta de parámetros que el usuario podrá revisar en una sola decisión: mantenerlos como hipótesis, reducir el alcance a productos con datos suficientes o pedir confirmación de los pocos datos bloqueantes. No solicitar datos todavía si la comparación puede completarse documentalmente.
+
+
+## Actualización de avance — escenario máximo de emisión — 23 de diciembre de 2026
+
+- Se amplió la simulación más allá de los perfiles de 1, 2 y 3 visitas diarias.
+- Bajo el supuesto extremo de una reposición cada cuatro horas, espacio libre y pedido completado en cada ciclo, el máximo teórico es 6 reposiciones/día y 180 en 30 días.
+- Con el promedio preliminar de 7,4161 🪙 netas y 8,9 minutos por lote, eso representa 1.334,90 🪙 netas y 1.602 minutos de producción por jugador en 30 días.
+- Es un estrés matemático, no una regla configurada ni una predicción. El resultado muestra que el reloj de cuatro horas no basta para controlar la emisión agregada.
+- Nuevo documento: `SIMULACION_ESCENARIO_MAXIMO_EMISION_V0_1.md`.
+- Se añadió la referencia a la simulación de perfiles. No se cambió el backend, el reloj, los pedidos ni las recompensas.
+
+**Conclusión de balance:** antes de habilitar más recetas se necesita medir emisión real y definir una salvaguarda que no castigue al jugador casual. El presupuesto de seis pedidos no controla por sí mismo la emisión a lo largo de múltiples bloques.
