@@ -625,3 +625,17 @@ Se añadió `REVISION_FICHAS_CHURROS_Y_PAN_DE_QUESO_V0_2.md` a la rama documenta
 - Sigue pendiente incorporar `ml` de forma aditiva y probarlo en entorno local aislado. No se ejecutó migración ni prueba remota.
 
 **Siguiente trabajo:** revisión documental de brazo de reina, torta sencilla y vasitos de crema. No tocar código activo, preview, partida, economía activa, marketplace, PR #59, Supabase remoto, PAN ni despliegue.
+
+
+## Actualización documental — 23 de diciembre de 2026: brazo de reina, torta y vasitos
+
+Se añadió `REVISION_FICHAS_BRAZO_TORTA_Y_VASITOS_V0_2.md`.
+
+- Brazo de reina: 1 rollo / 12 porciones, 12 minutos; costo simulado 25,170 🪙, precio comparador 33 🪙, neto aritmético 7,83 🪙 y neto aproximado 0,6525 🪙 por minuto.
+- Torta sencilla: 1 torta / 12 porciones, 15 minutos; costo simulado 38,100 🪙, precio comparador 46 🪙, neto aritmético 7,90 🪙 y neto aproximado 0,5267 🪙 por minuto.
+- Vasitos de crema: 12 vasitos, 10 minutos; costo simulado 30,660 🪙 incluyendo 12 juegos de vaso+tapa, precio comparador 38 🪙, neto aritmético 7,34 🪙 y neto aproximado 0,7340 🪙 por minuto.
+- Se recomienda como diseño que brazo y torta generen 12 porciones inventariables por lote terminado, sin convertir cada porción en un trabajo separado. Sigue pendiente aprobación.
+- Vasitos requiere descontar 12 juegos de empaque por lote. La galleta triturada necesita definir si se compra lista o se fabrica como producto intermedio. La esencia tiene un peso alto en el costo bajo el precio ficticio actual.
+- No se aprobaron precios, costos, fichas ni recompensas. No se tocó código, preview, partida, economía activa, marketplace, PR #59, Supabase remoto, PAN ni despliegue.
+
+**Siguiente paso:** consolidar las nueve recetas ficticias en una matriz comparativa, mostrar bloqueos comunes y preparar decisiones concretas de producto antes de una especificación técnica. La mantecada permanece bloqueada mientras sigan sin resolverse leche/agua, esencia aproximada y presentación del lote.
