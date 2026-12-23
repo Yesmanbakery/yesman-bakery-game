@@ -438,3 +438,14 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - No se modificó código, rama del preview, partida, economía activa, CI, despliegue ni Supabase remoto.
 
 **Siguiente sub-tarea:** revisar y cerrar el modelo de costos ficticios (especialmente esencia y costos operativos) sin confundirlo con precios reales en COP. Después se simularán pedidos mixtos y perfiles de actividad antes de congelar las reglas.
+
+## Actualización de avance — auditoría del costeo ganar-ganar — 23 de diciembre de 2026
+
+- Se revisaron el catálogo maestro, el costeo consolidado V0.2, el costeo interno preliminar, el análisis por unidad y la sensibilidad de esencia.
+- La comprobación independiente no encontró errores aritméticos materiales en las multiplicaciones y sumas publicadas; se identificaron diferencias menores de presentación por redondeo.
+- Se documentó que el margen fijo aproximado de +7 monedas por lote no equivale a una recompensa equilibrada: los lotes tienen rendimientos de 12 a 92 unidades y tiempos de 5 a 15 minutos. El neto por minuto provisional varía de aproximadamente 0,53 a 1,42 monedas.
+- Se registraron riesgos pendientes: precio ficticio de esencia dominante, costos operativos no medidos, posible doble conteo del aceite si no se separa de operación, empaque, merma, rendimiento y tratamiento de porciones de mantecada.
+- Se creó `AUDITORIA_COSTEO_Y_CRITERIO_GANAR_GANAR_V0_1.md` con los principios de recuperación de costos, recompensa razonable y control de emisión global.
+- Ningún precio, costo operativo, margen, receta ficticia o rendimiento queda aprobado. No se modificaron código, preview, partida, economía activa, PAN, Supabase remoto ni despliegue.
+
+**Siguiente tarea:** comparar documentalmente tres modelos de recompensa (neto fijo por pedido, ajuste por tiempo/tamaño comercial y presupuesto global por periodo) bajo una demanda total constante; medir resultados para jugadores casuales, frecuentes e inactivos antes de proponer reglas.
