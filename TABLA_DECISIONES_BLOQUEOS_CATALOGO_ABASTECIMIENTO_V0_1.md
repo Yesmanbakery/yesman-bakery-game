@@ -213,3 +213,16 @@ Conclusiones limitadas:
 - El kit de reposición es una alternativa de diseño para inventario parcial; no está aprobado ni implementado.
 - El kit no desbloquea recetas, no mejora prioridad de pedidos ni aumenta recompensas.
 - No se asignaron precios, no se calculó rentabilidad y no se modificó código o economía activa.
+
+
+## 15. Preparación de costeo de paquetes y kits
+
+Se creó `MATRIZ_PREPARACION_COSTEO_PAQUETES_Y_BLOQUEOS_V0_1.md` (commit `08a5c542241f505bc1df8011a85a337672681a06`). La matriz separa los datos confirmados de los candidatos que solo pueden modelarse con hipótesis.
+
+| ID | Área / decisión | Estado | Qué falta / criterio de cierre |
+|---|---|---|---|
+| D-25 | Preparación de precios y paquetes | Auditoría documental; no aprobada | Confirmar SKU, unidad, presentación y precio interno de cada paquete. Solo harina conserva contrato de compra operativo confirmado. |
+| D-26 | Insumos bloqueados por unidad o identidad | Bloqueado | Resolver ml para leche/agua/vainilla; política de agua; ruta de galleta triturada; identidad de esencia de vasitos; azúcar pulverizada; tratamiento de aceite y presentación vaso+tapa. No costear como compras operativas antes de cerrar estos puntos. |
+| D-27 | Regla de precio individual y kit | Bloqueado por catálogo | Definir fórmula/redondeo por paquete y precio equivalente de kit. Cualquier descuento se debe tratar como escenario explícito y separado. |
+
+Criterio: no ejecutar la comparación económica con presupuesto idéntico hasta que los SKU incluidos tengan identidad, unidad, presentación y precio definidos. Mantener 120 monedas y 12 kg de harina como línea base, sin añadir grants.
