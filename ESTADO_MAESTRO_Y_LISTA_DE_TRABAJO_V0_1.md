@@ -569,3 +569,15 @@ Orden recomendado para el siguiente trabajo:
 5. No tocar la rama del preview, código activo, economía, partida, Supabase remoto, PAN ni despliegue.
 
 **No se requiere ninguna acción técnica del usuario ahora.** La siguiente intervención del usuario solo será necesaria cuando haya una ficha concreta y resumida que deba aprobar o corregir.
+
+## Actualización — revisión documental de Pan de la casa y Galletas (23 dic 2026)
+
+Se creó `REVISION_FICHAS_PAN_CASA_Y_GALLETAS_V0_2.md` (commit inicial `8b7f583fe56bb940f4f894839d76832fd1b47792`; contenido verificado después de guardarse).
+
+- **Pan de la casa:** ficha candidata 1.000 g de harina, ingredientes desglosados, 20 panes y 5 min de juego. Se mantiene separado del `BREAD_HOUSE` histórico (2.000 g, una unidad, 300 s y operación 8). Se detectó una contradicción textual en el catálogo: la lista detalla ingredientes, pero otra línea menciona «kit de masa básico». La revisión recomienda retirar esa referencia al kit y usar únicamente las seis líneas desglosadas. Código provisional recomendado en el nuevo documento: `BREAD_HOUSE_GAME_V1`; SKU `HOUSE_BREAD_PIECE`.
+- **Galletas:** ficha candidata 500 g de harina, ingredientes desglosados, 20 galletas y 6 min. El prototipo histórico de 1 kg + kit queda solo como antecedente; no se suma el kit. Código provisional `COOKIES_HOME_V1`; SKU `HOME_COOKIE`.
+- Costos simulados de referencia: Pan 15,905 monedas por lote; Galletas 19,881. Los precios de prueba y netos no están aprobados. El costo de vainilla depende de un supuesto ficticio.
+- Ambas fichas requieren unidades `ml`, aún no admitidas por el esquema existente auditado, por lo que no están listas para activarse. También falta aprobación expresa de cantidades, rendimientos, tiempos y balance.
+- No se tocó código, rama preview, economía activa, partida, pedidos, Supabase remoto, PAN, PR #59 ni despliegue. No se ejecutaron pruebas.
+
+**Siguiente paso documental:** revisar Pan agridulce y Pan calentano con el mismo criterio. No se requiere acción técnica del usuario ahora.
