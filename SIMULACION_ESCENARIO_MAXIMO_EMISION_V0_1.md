@@ -77,3 +77,23 @@ Estas son alternativas para estudiar, no decisiones tomadas. Un presupuesto por 
 Este escenario no modifica el reloj, el tablero, la producción, las recompensas, los precios, la partida ni el backend. No establece un límite diario nuevo y no afirma que los jugadores reales vayan a completar seis pedidos al día. No aprueba recetas, costos ni emisiones.
 
 **Conclusión:** el reloj actual reduce la acumulación durante la inactividad, pero no es por sí mismo una política suficiente de sostenibilidad monetaria. El balance ganar-ganar necesita medir la emisión total y decidir cómo se financia o limita antes de habilitar una expansión de pedidos.
+
+
+## 3.1 Comparación separada con el ciclo activo BREAD_HOUSE
+
+El juego activo usa BREAD_HOUSE, no las nueve recetas candidatas. Bajo el mismo máximo teórico de 180 entregas en 30 días:
+
+| Movimiento recurrente por lote | Monedas |
+|---|---:|
+| Recompensa de entrega | +25 |
+| Compra de 2 kg de harina | −10 |
+| Costo operativo | −8 |
+| **Neto recurrente** | **+7** |
+
+Si se completaran 180 pedidos y toda la harina se comprara al precio interno vigente:
+- neto por jugador en 30 días: **1.260 🪙**;
+- producción secuencial: 180 × 5 min = **900 min (15 h)**.
+
+Esta comparación excluye los seis pedidos iniciales subsidiados por 12 kg de harina de onboarding y el grant de 120 monedas. Si quedara harina gratuita sin consumir al comenzar el periodo, el saldo de caja aparente sería mayor, pero no sería margen recurrente.
+
+**Diferencia esencial:** 1.260 🪙 es un estrés teórico del ciclo activo BREAD_HOUSE; 1.334,90 🪙 es un escenario hipotético del futuro catálogo basado en un promedio no aprobado. No deben sumarse ni mezclarse.
