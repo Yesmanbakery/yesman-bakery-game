@@ -240,3 +240,18 @@ Se creó `HOJA_RUTA_PRIORIZADA_CIERRE_DISENO_ANTES_IMPLEMENTACION_V0_1.md`. Orde
 La ruta mantiene como dirección confirmada compra individual + harina existente + kits opcionales. Los 120 monedas y 12 kg de harina siguen como línea base separada. Los precios y recompensas permanecen bloqueados hasta cerrar fichas, SKU, unidades y paquetes.
 
 No se modificó código, UI, rama preview, partida, base de datos ni economía activa; no se consultó Supabase remoto ni se ejecutaron pruebas o migraciones. No hubo merge ni despliegue.
+
+
+## 17. Revisión cruzada de contradicciones entre fichas, SKU y pedidos
+
+Se creó `REVISION_CRUZADA_CONTRADICCIONES_FICHAS_SKU_PEDIDOS_V0_1.md` (commit `394ed79c7ebc4f292b9f970215092d9431b1c73b`). Se registran doce hallazgos X-01 a X-12.
+
+| ID | Área / decisión | Estado | Criterio de cierre |
+|---|---|---|---|
+| D-30 | Reconciliación cruzada de catálogo | Hallazgos documentados; correcciones pendientes | Corregir kit duplicable de Pan de la casa, mapa de harina/azúcar, nombres visibles y código candidato sin tocar BREAD_HOUSE histórico. Verificar todo contra fichas fuente. |
+| D-31 | Unidad de salida y trazabilidad de mantecada | Bloqueado por datos/decisión | Mantener mantecada visible como décimo producto, sin inventar variante leche/agua ni exactitud de esencia; aprobar unidad de salida de brazo y torta antes de pedidos. |
+| D-32 | Consumibles, empaque y elegibilidad | Bloqueado por contrato | Resolver aceite de churros sin doble conteo, identidad de esencia de vasitos, modelo de vaso+tapa y cursor de rotación sobre recetas elegibles/versionadas. |
+
+La revisión también identifica riesgo de formato numérico ambiguo y necesidad de una única matriz receta → SKU → unidad → paquete → consumo → salida. No se han corregido aún las fichas maestras ni se han aprobado recetas, unidades, precios, recompensas o pedidos.
+
+No se modificó código, UI, rama preview, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue.
