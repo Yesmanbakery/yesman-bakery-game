@@ -2,9 +2,25 @@
 
 **Versión:** 0.1  
 **Fecha:** 22 de diciembre de 2026  
-**Estado:** borrador de diseño; ninguna receta nueva está aprobada ni implementada.  
+**Estado:** borrador de diseño; los nueve productos ficticios están confirmados por el usuario como candidatos del juego, pero sus fichas, costos y reglas aún no están aprobados ni implementados.  
 **Alcance:** juego web YESMAN BAKERY / Telegram Mini App del repositorio `yesman-bakery-game`.
 
+## Confirmación de alcance — 23 de diciembre de 2026
+
+El usuario confirmó que se conservan los nueve productos ficticios propuestos como **candidatos del catálogo**. Esto confirma la lista de productos, no valida todavía las cantidades, rendimientos, precios, costos, tiempos, presentaciones ni reglas de pedido. Ninguno queda habilitado para el juego activo por esta confirmación.
+
+Lista candidata:
+1. Pan de la casa.
+2. Galletas caseras.
+3. Pan agridulce.
+4. Pan calentano.
+5. Churros.
+6. Pan de queso.
+7. Brazo de reina.
+8. Torta sencilla.
+9. Vasitos de crema.
+
+La mantecada permanece como la única receta real del proyecto.
 ## 1. Regla de separación de proyectos
 
 Este documento pertenece únicamente al juego. **La mantecada es la única receta real aportada para este proyecto.** Las otras nueve fórmulas son propuestas ficticias creadas para diseñar el juego; no son recetas del usuario, de una panadería real ni del software comercial de panadería. No importar fórmulas de otros proyectos o archivos de recetas.
@@ -248,3 +264,19 @@ Los costos reales en COP, si se investigan, deben quedar en una tabla de referen
 7. Solo después de aprobación explícita, considerar implementación; no alterar economía activa, partida, visuales aprobados, integración PAN ni Supabase remoto durante esta fase.
 
 **Estado final de este documento:** propuesta de catálogo para revisión. No cambia el juego, la economía activa, la partida ni el despliegue.
+
+## 8. Propuestas de resolución para cerrar el diseño (no aprobadas)
+
+Para avanzar sin convertir supuestos en hechos, se registran estas recomendaciones como propuestas pendientes:
+
+| Tema | Propuesta de diseño | Por qué | Estado |
+|---|---|---|---|
+| Pan de la casa | Mantener intacto el BREAD_HOUSE histórico y asignar al producto ficticio un código nuevo, sin reutilizar su receta ni SKU. | Evita alterar partidas y contratos existentes. | Pendiente de aprobación |
+| Galletas | Usar como única candidata la ficha detallada del catálogo (500 g de harina y complementos desglosados); retirar el kit antiguo de cualquier nuevo cálculo. | Evita doble conteo y dos recetas distintas bajo el mismo nombre. | Pendiente de aprobación |
+| Churros | Mantener el aceite fuera del inventario de ingredientes hasta conocer una cantidad medible por lote; modelarlo provisionalmente como costo operativo explícito, sin duplicarlo. | La ficha actual no define volumen consumido ni recuperación/reutilización. | Pendiente de aprobación |
+| Brazo de reina | Fabricar un lote y registrar 12 porciones vendibles como salida del lote. | El rendimiento de la ficha ya está expresado en 12 porciones y simplifica pedidos e inventario. | Pendiente de aprobación |
+| Torta sencilla | Fabricar un lote y registrar 12 porciones vendibles como salida del lote. | Mantiene coherencia con brazo de reina y permite pedidos por porción sin inventar tamaños. | Pendiente de aprobación |
+| Mantecada | Mantenerla bloqueada para producción digital hasta definir cómo se elige leche o agua y cómo se registra la esencia aproximada. No inventar gramos por porción ni proceso culinario. | Los datos aportados no permiten una reserva exacta y reproducible todavía. | Bloqueada por dato pendiente |
+| Vasitos de crema | Descontar un vaso y una tapa por cada vasito producido, con SKU de empaque separado. | Evita que el empaque sea gratuito o se descuente como un único lote indivisible. | Pendiente de aprobación |
+
+Estas propuestas no cambian la economía activa ni autorizan implementación. El siguiente trabajo documental es recalcular costos y escenarios solo después de mantener separados los datos confirmados, los supuestos de juego y los datos que siguen faltando.
