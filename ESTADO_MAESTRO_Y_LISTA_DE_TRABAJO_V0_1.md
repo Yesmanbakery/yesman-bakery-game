@@ -846,3 +846,17 @@ Se corrigieron cuatro contradicciones documentales inequívocas y se registró e
 X-05 a X-12 continúan pendientes o bloqueados. No se eligió un código definitivo para Pan de la casa; no se resolvieron unidades de salida, mantecada, aceite, esencia, empaque, formato numérico ni política de rotación. No se cambiaron cantidades, rendimientos, precios ni recompensas.
 
 No se modificó código, UI, rama preview, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+
+## Actualización — kits completos para los diez productos — 23 de diciembre de 2026
+
+Se creó `MATRIZ_MAESTRA_TRAZABILIDAD_RECETA_SKU_UNIDAD_PAQUETE_SALIDA_V0_1.md` (commit `363fab05cf11ceb2fca0a822a40a9b18f32e34e2`) y se añadió D-33 a `TABLA_DECISIONES_BLOQUEOS_CATALOGO_ABASTECIMIENTO_V0_1.md`.
+
+- Se registra un kit completo por cada uno de los diez productos, equivalente a las cantidades de ingredientes de un lote de su ficha.
+- La harina se incluye cuando la receta la utiliza. No se agrega harina artificialmente a Vasitos de crema; Pan de queso utiliza almidón de yuca; Pan calentano utiliza harina de maíz precocida y harina de trigo.
+- Los kits acreditarán los ingredientes a sus SKU/unidades individuales; no serán ingredientes abstractos ni productos terminados. La compra individual se conserva como alternativa.
+- No se fijaron precios, descuentos ni tamaños comerciales, y los kits no están implementados.
+- Mantecada sigue bloqueada para kit transaccional exacto por «leche/agua» y esencia aproximada; Churros por el tratamiento del aceite; Vasitos de crema por esencia, galleta triturada y presentación de empaque. También quedan pendientes las identidades SKU, soporte ml y aprobación de fichas/salidas.
+- No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+**Siguiente paso documental:** completar la trazabilidad de los SKU y unidades candidatos contra el inventario/catálogo histórico sin activar nada; después preparar una propuesta de estructura de precios para los kits, manteniendo los bloqueos visibles.
