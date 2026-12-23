@@ -59,3 +59,15 @@ La revisión detecta contradicciones de documentación y vacíos de trazabilidad
 Los hallazgos X-01 a X-12 son una lista de correcciones documentales y decisiones pendientes, no cambios aplicados. No se modificó código, UI, rama preview, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue. No se tocó PAN ni PR #59.
 
 **Siguiente paso seguro:** aplicar solo las correcciones inequívocas de documentación (X-01 a X-05), manteniendo explícitos los bloqueos que requieren decisión; después volver a verificar las matrices afectadas.
+
+
+## 2.1 Registro de correcciones documentales inequívocas — 23 de diciembre de 2026
+
+Se aplicaron y verificaron estas correcciones, sin cambiar recetas, cantidades, rendimientos ni decisiones económicas:
+
+- **X-01 corregido:** se retiró de la ficha maestra la frase «harina 1 kg + kit de masa básico». La receta enumera únicamente sus seis ingredientes; los kits quedan definidos como modalidad de compra opcional, no como insumo adicional.
+- **X-02 corregido:** se retiró Pan de queso del mapa de uso de harina de trigo. Su ficha consume almidón de yuca, no harina de trigo.
+- **X-03 corregido:** se añadieron Pan de la casa y Pan calentano al mapa candidato de uso de azúcar blanca, según las cantidades ya escritas en sus fichas.
+- **X-04 corregido:** el catálogo maestro ahora muestra los nombres «Torta sencilla» y «Vasitos de crema» de forma consistente en la tabla y encabezados.
+
+**X-05 permanece abierto:** no se eligió todavía entre los códigos candidatos de Pan de la casa; la propuesta BREAD_HOUSE_GAME_V1 es una recomendación documental, no una aprobación. Los demás hallazgos X-06 a X-12 siguen pendientes o bloqueados según sus criterios.
