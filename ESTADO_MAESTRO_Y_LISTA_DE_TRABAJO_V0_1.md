@@ -816,3 +816,19 @@ Se creó `HOJA_RUTA_PRIORIZADA_CIERRE_DISENO_ANTES_IMPLEMENTACION_V0_1.md` (comm
 **Siguiente paso seguro:** revisión cruzada de contradicciones entre fichas, SKU, paquetes y pedidos, documentando bloqueos concretos antes de proponer decisiones.
 
 No se modificó código, UI, rama preview, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+
+## Actualización — revisión cruzada de contradicciones — 23 de diciembre de 2026
+
+Se creó `REVISION_CRUZADA_CONTRADICCIONES_FICHAS_SKU_PEDIDOS_V0_1.md` (commit `394ed79c7ebc4f292b9f970215092d9431b1c73b`) y se añadieron D-30 a D-32 a la tabla de decisiones (commit `20f4623f5eb2a97b06c6a0c6b67effe140a7c865`).
+
+- Se registraron 12 hallazgos de consistencia entre catálogo, fichas, SKU, paquetes, presentaciones y asignación de pedidos.
+- Hallazgos importantes: referencia residual a «kit de masa básico» que podría duplicar ingredientes de Pan de la casa; Pan de queso aparece erróneamente como posible consumidor de harina de trigo; el mapa de azúcar omite Pan de la casa y Pan calentano; nombres de Torta sencilla/Vasitos de crema no están normalizados en el catálogo maestro; existen dos códigos candidatos para Pan de la casa.
+- Se señaló que la mantecada debe seguir visible como décimo producto, pero bloqueada para producción digital mientras «leche/agua» y esencia aproximada no tengan representación exacta acordada.
+- Se registraron decisiones pendientes de unidad de salida de brazo/torta, tratamiento del aceite de churros, identidad de esencia de vasitos, modelo de empaque vaso+tapa y rotación de pedidos basada en el conjunto elegible versionado.
+- Se detectó ambigüedad de formato numérico entre documentos y necesidad de una matriz única receta → SKU → unidad → paquete → consumo → salida.
+- No se aplicaron aún correcciones a las fichas maestras para evitar convertir recomendaciones en decisiones aprobadas.
+
+**Siguiente paso seguro:** aplicar únicamente las correcciones documentales inequívocas de nombres/mapas/kit residual y volver a verificar los documentos afectados. Las decisiones que requieren aprobación siguen abiertas.
+
+No se modificó código, UI, rama preview, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
