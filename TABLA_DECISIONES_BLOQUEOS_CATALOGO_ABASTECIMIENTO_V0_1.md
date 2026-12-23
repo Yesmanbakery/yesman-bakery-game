@@ -100,3 +100,21 @@ Los detalles técnicos de migración aditiva, compatibilidad, idempotencia, roll
 - No se activa ninguna de las nueve recetas ni se aprueban precios o recompensas.
 - No se incorpora PAN, wallet, depósitos o retiros.
 - La simulación posterior será sintética y reproducible; no representa actividad real hasta que existan datos de jugadores medidos.
+
+
+## 8. Reconciliación estática inicial con el código actual (solo lectura)
+
+Se revisaron en la rama `fix/telegram-resource-feedback-visual-v2` las migraciones de esquema inicial, inventario inicial, producción, reservas genéricas y marketplace. Este alcance permite confirmar lo siguiente, pero no equivale a una búsqueda exhaustiva de todos los módulos del repositorio:
+
+| Elemento | Evidencia confirmada | Implicación |
+|---|---|---|
+| Inventario inicial | La migración de dotación inicial inserta explícitamente `WHEAT_FLOUR` con 12.000 grams. | Harina de trigo es el único SKU de inventario inicial confirmado en los archivos revisados. No concluir que los demás SKU no existan en otras rutas. |
+| Receta de producción activa en las migraciones revisadas | La migración de producción registra `BREAD_HOUSE` versión 1, salida `BREAD_HOUSE` × 1, 2.000 g de harina, operación 8 y duración 300 s. | Mantener intacto el contrato histórico. |
+| Unidades de inventario y recetas | `player_inventory`, `recipe_ingredients` y `production_job_inputs` restringen unidad a `grams` o `units`; las cantidades de ingredientes/reservas son enteras. | `ml` requiere ampliar restricciones de forma aditiva y probar compatibilidad. |
+| Reserva genérica | La reserva compara SKU y unidad entre receta e inventario, bloquea inventario y registra inputs; conserva compatibilidad con `WHEAT_FLOUR`. | La base de reserva multiingrediente ya existe como fundamento; no demuestra que las nuevas recetas o SKU estén cargados. |
+| Marketplace | La migración de catálogo comercial registra explícitamente `BREAD_HOUSE` como artículo intercambiable; la unidad permitida allí también es grams/units. | No asumir que nuevos productos ya son comerciables. Marketplace futuro requiere alta aprobada y pruebas separadas. |
+| Producción y entrega | La producción acredita salida en `units`; el contrato de entrega conserva compatibilidad especial con `BREAD_HOUSE` histórico. | Las salidas por porción de brazo/torta deben tener SKU y cantidad de salida explícitos, sin cambiar el pedido histórico. |
+
+**Conclusión limitada:** en las migraciones inspeccionadas, el inventario inicial explícito es harina de trigo y los catálogos activos identificados corresponden al producto histórico `BREAD_HOUSE`. Los códigos propuestos para los otros ingredientes siguen pendientes de reconciliación exhaustiva con seeds, handlers y catálogo completo; no se declaran inexistentes todavía.
+
+No se modificó código ni base de datos. No se ejecutaron pruebas ni migraciones; no se consultó Supabase remoto.
