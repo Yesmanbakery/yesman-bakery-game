@@ -63,7 +63,7 @@ FROM actions
 GROUP BY 1
 ORDER BY 1;
 
--- Expected shape (illustrative): 2026-12-20 | 2 unique players | 6 actions.
+-- Expected shape (illustrative): 2026-12-20 | 2 unique players | 7 actions.
 -- The fulfilled order is counted once from customer_orders, not again from sale_revenue.
 -- A production job counts as an accepted production action, even if it completes later.
 
