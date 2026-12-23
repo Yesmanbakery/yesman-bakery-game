@@ -39,8 +39,8 @@ Las monedas indicadas son unidades ficticias del juego (🪙), no pesos colombia
 | 6 | Pan de queso | Ficticia | 16 unidades | 8 min |
 | 7 | Mantecada | **Única receta real** | 92 porciones | 10 min |
 | 8 | Brazo de reina | Ficticia | 1 rollo / 12 porciones | 12 min |
-| 9 | Tortas | Ficticia: torta sencilla | 1 torta / 12 porciones | 15 min |
-| 10 | Postres | Ficticia: vasitos de crema | 12 vasitos | 10 min |
+| 9 | Torta sencilla | Ficticia | 1 torta / 12 porciones | 15 min |
+| 10 | Vasitos de crema | Ficticia | 12 vasitos | 10 min |
 
 Los tiempos son tiempos de juego, no tiempos reales de preparación/horneado. Los nombres y rendimientos de los productos ficticios son propuestas iniciales.
 
@@ -62,7 +62,7 @@ Las cantidades de las recetas ficticias se han elegido para obtener lotes jugabl
 | Sal | 18 g |
 
 **Proceso de juego:** mezclar secos; incorporar agua y margarina; amasar; dejar reposar; dividir en 20 porciones; formar; fermentar; hornear y enfriar.  
-**Insumo interno:** harina 1 kg + kit de masa básico.  
+**Insumos de receta:** únicamente las seis líneas individuales de la tabla; no se añade un kit de masa a la receta. Los kits, si se ofrecen, serán una modalidad opcional de compra que acredita esos mismos ingredientes al inventario.  
 **Nota:** sustituye la idea económica anterior de 2 kg de harina por lote solo después de recalcular toda la simulación. No cambiar el balance activo por este documento.
 
 ### 2. Galletas caseras — receta ficticia
@@ -183,7 +183,7 @@ Las cantidades de las recetas ficticias se han elegido para obtener lotes jugabl
 
 **Proceso de juego:** batir huevos y azúcar; incorporar harina y polvo; extender en bandeja; hornear una lámina; enrollar con relleno de mermelada; enfriar y porcionar en 12.
 
-### 9. Tortas — receta ficticia: torta sencilla
+### 9. Torta sencilla — receta ficticia
 
 **Lote:** 1 torta, 12 porciones.
 
@@ -199,7 +199,7 @@ Las cantidades de las recetas ficticias se han elegido para obtener lotes jugabl
 
 **Proceso de juego:** cremar margarina y azúcar; incorporar huevos; añadir secos alternando con leche; verter en molde; hornear; enfriar y dividir en 12 porciones. La decoración no está incluida en esta primera ficha.
 
-### 10. Postres — receta ficticia: vasitos de crema
+### 10. Vasitos de crema — receta ficticia
 
 **Lote:** 12 vasitos.
 
