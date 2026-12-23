@@ -547,3 +547,11 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - Se añadió la referencia a la simulación de perfiles. No se cambió el backend, el reloj, los pedidos ni las recompensas.
 
 **Conclusión de balance:** antes de habilitar más recetas se necesita medir emisión real y definir una salvaguarda que no castigue al jugador casual. El presupuesto de seis pedidos no controla por sí mismo la emisión a lo largo de múltiples bloques.
+
+
+## Aclaración de emisión — ciclo activo frente al catálogo candidato — 23 de diciembre de 2026
+
+- Se añadió al escenario de estrés la comparación separada con el BREAD_HOUSE activo: +7 🪙 netas recurrentes por pedido, hasta 1.260 🪙 por jugador en 30 días en el supuesto extremo de 180 entregas.
+- El catálogo candidato, aún no aprobado, daría 1.334,90 🪙 en el mismo escenario usando el promedio matemático preliminar de 7,4161 🪙.
+- Ambas cifras son máximos teóricos condicionados a liberar un espacio y completar un pedido en cada ciclo de cuatro horas; no son datos reales ni límites configurados.
+- Se actualizó `PROPUESTA_BALANCE_PRELIMINAR_GANAR_GANAR_V0_1.md` para exigir una política de emisión antes de activar recetas nuevas, sin penalizar automáticamente la inactividad.
