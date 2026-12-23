@@ -923,3 +923,18 @@ Se creó `PLAN_LINEA_BASE_ECONOMIA_HARINA_KITS_V0_1.md` y se registró D-37 en l
 - El siguiente paso seguro es diseñar fixtures y fórmulas de conciliación local con datos sintéticos. Las consultas a Supabase remoto siguen bloqueadas hasta recibir autorización específica y deberán ser agregadas y de solo lectura.
 
 No se modificó código, UI, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron SQL, pruebas ni migraciones. No hubo despliegue ni merge, no se modificó la rama preview, PAN ni PR #59.
+
+
+## Actualización — fixtures sintéticos de conciliación económica — 23 de diciembre de 2026
+
+Se creó `FIXTURES_SINTETICOS_CONCILIACION_ECONOMIA_V0_1.md` y se registró D-38.
+
+- Se definieron seis casos de prueba ficticios: grant e inventario inicial gratuito; compra de harina y kit, consumo y recompensa ilustrativa; marketplace P2P sin comisión; reserva y cancelación de publicación; reintento idempotente; separación entre XP y monedas.
+- Se establecieron fórmulas de conciliación de saldo y de inventario, y criterios de aceptación para evitar doble conteo.
+- Los precios y recompensas del fixture son exclusivamente valores de prueba. No se aprobaron ni trasladaron a la economía del juego.
+- Los fixtures son especificación documental. No se ejecutaron contra código, tests ni base de datos; no se declara que la implementación los supere.
+- El flujo histórico `BREAD_HOUSE` sigue separado del nuevo modelo harina + kits.
+
+**Siguiente paso seguro:** revisión estática de funciones y restricciones para preparar una propuesta de pruebas locales, sin cambiar código ni consultar servicios remotos.
+
+No se modificó código, UI, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron SQL, pruebas ni migraciones. No hubo merge ni despliegue; no se modificó la rama preview, PAN ni PR #59.
