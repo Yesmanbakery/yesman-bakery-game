@@ -523,3 +523,15 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - Documento actualizado: `SENSIBILIDAD_COMBINADA_ESENCIA_Y_OPERACION_V0_1.md`.
 
 **Siguiente paso:** cerrar la calibración documental de operación (qué incluye y qué excluye por producto), manteniendo aceite y empaque en una sola partida cada uno. No hace falta pedir al usuario que configure nada; la esencia de mantecada seguirá bloqueada hasta que haya dato suficiente.
+
+
+## Actualización de avance — auditoría de operación y consumibles — 23 de diciembre de 2026
+
+- Se comparó el costo operativo por minuto de las diez fichas; la relación provisional varía entre 0,80 y 1,60 monedas/minuto, sin desglose que explique las diferencias.
+- Se propuso una frontera clara: ingredientes por cantidad física; aceite como consumible específico; vaso+tapa como empaque por unidad; operación sin duplicar consumibles; mano de obra del jugador fuera de un costo oculto; salarios futuros como partida separada.
+- Para churros, la operación debe excluir expresamente los 4 🪙 de aceite imputado. Para vasitos, la operación debe excluir los 12 juegos de empaque.
+- La operación de mantecada queda como escenario de juego sin desglosar, porque no se debe inventar un proceso real.
+- Nuevo documento: `AUDITORIA_COSTO_OPERATIVO_Y_CONSUMIBLES_V0_1.md`.
+- Ningún costo fue aprobado ni aplicado; no hubo cambios de código, economía activa, inventario o despliegue.
+
+**Siguiente paso:** preparar la propuesta de parámetros que el usuario podrá revisar en una sola decisión: mantenerlos como hipótesis, reducir el alcance a productos con datos suficientes o pedir confirmación de los pocos datos bloqueantes. No solicitar datos todavía si la comparación puede completarse documentalmente.
