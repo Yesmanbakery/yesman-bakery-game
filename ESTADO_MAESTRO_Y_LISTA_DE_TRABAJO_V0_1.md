@@ -639,3 +639,19 @@ Se añadió `REVISION_FICHAS_BRAZO_TORTA_Y_VASITOS_V0_2.md`.
 - No se aprobaron precios, costos, fichas ni recompensas. No se tocó código, preview, partida, economía activa, marketplace, PR #59, Supabase remoto, PAN ni despliegue.
 
 **Siguiente paso:** consolidar las nueve recetas ficticias en una matriz comparativa, mostrar bloqueos comunes y preparar decisiones concretas de producto antes de una especificación técnica. La mantecada permanece bloqueada mientras sigan sin resolverse leche/agua, esencia aproximada y presentación del lote.
+
+
+
+## Actualización — matriz comparativa de las nueve recetas ficticias — 23 de diciembre de 2026
+
+Se creó y verificó `MATRIZ_COMPARATIVA_NUEVE_RECETAS_FICTICIAS_V0_1.md`.
+
+- Consolida para las nueve recetas ficticias el rendimiento, tiempo, costo de ingredientes/consumibles, operación, costo total, precio comparador, neto por lote, neto por unidad y neto por minuto.
+- La mantecada permanece excluida de la matriz y bloqueada como única receta real del proyecto.
+- Se confirmó que el neto por lote de aproximadamente 7–8 monedas es un efecto de la fórmula comparadora `techo(costo + 7)`, no evidencia de equilibrio.
+- El neto/minuto preliminar varía desde 0,5267 (torta sencilla) hasta 1,4190 (pan de la casa); por tanto, asignar pedidos libremente por rentabilidad podría incentivar especialización. Estas cifras siguen siendo hipótesis, no predicciones.
+- La matriz identifica bloqueos de unidades `ml`, abastecimiento/SKUs, aceite de churros, empaques, galleta triturada, estaciones, presentaciones y precisión decimal.
+- Recomendación documental: resolver primero bloqueos de estructura y consumibles; después simular pedidos mixtos y recompensas variables. No pedir todavía al usuario que elija precios o recompensas.
+- No se modificó código, rama preview, UI, partida, economía activa, pedidos, marketplace, Supabase remoto, PAN, PR #59, CI ni despliegue. No se ejecutaron pruebas ni migraciones.
+
+**Siguiente fase segura:** preparar una especificación documental de los bloqueos comunes de unidades/abastecimiento y de la medición necesaria para una simulación de pedidos mixtos. Mantener todas las nueve recetas como candidatas no aprobadas y no activas.
