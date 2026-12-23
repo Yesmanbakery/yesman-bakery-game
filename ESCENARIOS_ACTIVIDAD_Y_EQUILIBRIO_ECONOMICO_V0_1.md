@@ -46,7 +46,7 @@ Para un total de N pedidos entregados durante el periodo:
 
 `Neto = 102 + 7 × (N − 6)`
 
-Esta fórmula presupone que se entregan los seis pedidos iniciales y que las reposiciones usan harina comprada. No incluye otros gastos o recompensas.
+Esta fórmula presupone que se entregan los seis pedidos iniciales y que las reposiciones usan harina comprada. No incluye otros gastos o recompensas. El backend también concede 120 monedas iniciales de billetera por jugador; esa dotación no está incluida en los resultados de la tabla de escenarios, que reflejan únicamente el neto de los ciclos de pedidos.
 
 ## 4. Escenarios de frecuencia de conexión
 
