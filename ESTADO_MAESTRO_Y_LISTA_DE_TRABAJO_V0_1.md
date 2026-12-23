@@ -601,3 +601,14 @@ Principales criterios:
 **Estado:** propuesta integral documental, no aprobada ni implementada. No se tocó código, rama preview, partida, economía activa, Supabase remoto, PAN, PR #59, CI ni despliegue. No se ejecutaron pruebas.
 
 **Siguiente trabajo:** continuar revisando las fichas restantes en orden: Pan agridulce y Pan calentano; luego Churros y Pan de queso; después Brazo de reina, Torta sencilla y Vasitos de crema. Consolidar unidades y economía después de resolver fichas. No se requiere acción técnica del usuario ahora.
+
+## Actualización — revisión de Pan agridulce y Pan calentano (23 dic 2026)
+
+Se creó `REVISION_FICHAS_PAN_AGRIDULCE_Y_CALENTANO_V0_2.md` (commit `2b0803b6a6a3b7eff0060a9fbcd58ca0c12bc668`).
+
+- Pan agridulce: 1.000 g harina, 500 ml agua, 140 g azúcar, 80 g margarina, 12 g levadura, 15 g sal, 1 huevo; 20 unidades; 7 min. Costo interno simulado 17,578; neto de prueba 7,422.
+- Pan calentano: 700 g harina de maíz precocida, 300 g harina trigo, 350 g queso, 450 ml leche, 80 g margarina, 2 huevos, 30 g azúcar, 12 g polvo, 8 g sal; 16 unidades; 8 min. Costo interno simulado 22,434; neto de prueba 7,566.
+- Ambas fichas tienen ingredientes y rendimientos declarados; requieren aprobación, unidad ml, catálogo de insumos y validación de tiempos/costos. Los netos por lote parecidos no significan equilibrio por unidad o minuto.
+- No se modificó código, rama preview, UI, partida, economía activa, pedidos, marketplace, Supabase remoto, PAN, PR #59 ni despliegue. No se ejecutaron pruebas.
+
+**Siguiente revisión documental:** Churros y Pan de queso.
