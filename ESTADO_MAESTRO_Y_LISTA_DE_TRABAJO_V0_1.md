@@ -729,3 +729,17 @@ Se creó `SIMULACION_COBERTURA_PAQUETES_UNO_LOTE_CADA_RECETA_V0_1.md` (commit `4
 - No se modificó código, rama preview, UI, partida, base de datos ni economía activa. No se consultó Supabase remoto ni se ejecutaron pruebas o migraciones.
 
 **Siguiente paso:** preparar una simulación sintética de sobrantes persistentes para perfiles de actividad con supuestos explícitos, manteniendo los resultados como hipótesis hasta aprobar las fichas y las reglas de inventario.
+
+
+## Actualización — perfiles sintéticos y sobrantes persistentes — 23 de diciembre de 2026
+
+Se creó `SIMULACION_SOBRANTES_PERSISTENTES_PERFILES_ACTIVIDAD_V0_1.md` (commit `4a9bbcd954fda55641d84ce8fb8b7fc22a1bd3d4`) y se incorporó el resultado a la tabla de decisiones.
+
+- Horizonte: nueve semanas. Mezcla neutral: un lote de cada una de las nueve recetas por ciclo de nueve lotes.
+- Perfiles hipotéticos: ocasional 1 lote/semana (9 lotes); regular 3/semana (27); frecuente 9/semana (81).
+- Sobrantes persisten y solo se considera el grant existente de 12 kg de harina. La harina inicial cubre ocasional y regular; el frecuente necesita 23,82 kg adicionales.
+- Con paquetes de 1 kg, el frecuente compra 24 kg y termina con 180 g de harina. Con paquetes de 5 kg, compra 25 kg y termina con 1,18 kg.
+- No se modela caducidad, precios, recompensas, pedidos, colas ni tiempo real. Los perfiles son hipótesis comparativas, no telemetría ni pronóstico.
+- No se modificó código, rama preview, UI, partida, base de datos ni economía activa; no se consultó Supabase remoto ni se ejecutaron pruebas o migraciones.
+
+**Siguiente fase:** comparar mezclas de especialización frente a mezcla neutral, porque los jugadores podrían no producir las nueve recetas por igual. Mantener todos los resultados como escenarios sintéticos y no aprobar precios ni recompensas.
