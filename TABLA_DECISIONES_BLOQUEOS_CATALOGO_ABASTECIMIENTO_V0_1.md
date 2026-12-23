@@ -288,3 +288,16 @@ Se definieron diez kits temáticos y cantidades iniciales de harina. Mantecada s
 Los documentos V0.1 con ingredientes desglosados, costeo de insumos individuales y fórmula real de Mantecada pasan a ser históricos/de referencia; no se usarán como especificación vigente para el juego. No se borran archivos de recetas reales de la panadería.
 
 No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+
+## 20. Simulación económica harina + kits — 23 de diciembre de 2026
+
+Se creó `SIMULACION_BALANCE_HARINA_KITS_V0_1.md` (commit `5eecf6a27c0e13ceb0daf0ff7eeb3e00a4d5e3ff`). La simulación usa exclusivamente harina y un kit por lote, sin reutilizar los costos anteriores de ingredientes ni la fórmula real de Mantecada.
+
+| ID | Área / decisión | Estado | Qué queda definido / criterio |
+|---|---|---|---|
+| D-35 | Balance preliminar harina + kits | Escenario hipotético documentado; no aprobado ni implementado | Se comparan recuperación exacta de costos, excedente por minuto y fondo limitado de recompensas. Los precios de kits y el excedente de prueba son valores inventados para sensibilidad; 5 monedas/kg de harina se usa solo como referencia del precio histórico, no como aprobación para el nuevo catálogo. No fijar precios, recompensas, presupuesto ni límites sin nueva decisión. |
+
+Conclusión de la simulación: la recuperación exacta de costos evita excedente monetario, pero no remunera el tiempo; pagar un excedente por lote crea emisión neta y requiere control explícito; un fondo limitado es el candidato más prudente para estudiar recompensas adicionales, pero no se puede parametrizar sin presupuesto real y métricas. No hay aprobación de precios ni recompensas.
+
+No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
