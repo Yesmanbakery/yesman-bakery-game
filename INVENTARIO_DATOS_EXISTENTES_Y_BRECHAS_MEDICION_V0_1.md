@@ -139,3 +139,43 @@ Esta revisión no:
 ## 7. Conclusión
 
 El juego ya conserva registros suficientes para analizar buena parte de su economía y de sus operaciones productivas sin crear analítica nueva. La principal carencia está en medir con precisión aperturas, sesiones, actividad sin transacción y retención. Conviene aprovechar primero los registros transaccionales existentes, completar la revisión del esquema de sesiones y solo después decidir si hace falta instrumentación adicional.
+
+
+## 8. Revisión complementaria de sesiones y analítica
+
+Se recuperó y leyó la migración `20261211000400_player_sessions.sql` y se contrastó con las funciones de sesión y el cliente de Telegram.
+
+### Datos de sesión confirmados
+
+La tabla `player_sessions` contiene:
+- `id` y `player_id`;
+- `token_hash` (no el token secreto en texto);
+- `created_at`;
+- `expires_at`;
+- `last_used_at` (columna definida en el esquema);
+- `revoked_at`.
+
+La función de inicio crea una sesión con expiración a 24 horas. La resolución de sesión comprueba el hash, que no esté revocada, que no haya vencido y que el jugador siga activo.
+
+**Precisión importante:** aunque existe la columna `last_used_at`, en los archivos de resolución revisados no se actualiza. No debe utilizarse como señal de actividad hasta confirmar e implementar explícitamente su actualización, si se decide que sea necesaria.
+
+El cierre de sesión marca `revoked_at`. La sesión no registra por sí sola duración real, tiempo en primer plano, aperturas repetidas ni acciones dentro del juego.
+
+### Control de frecuencia
+
+Las funciones de inicio de sesión y consulta del estado usan un servicio de límite de frecuencia (`consume_rate_limit`). El helper genera un hash del ámbito y llama a una función SQL para consumir una ventana. Esto es un control operativo/antiabuso; no es una bitácora de actividad ni un sustituto de DAU/WAU/MAU.
+
+No se recuperó en esta revisión la migración que define el almacenamiento y la función SQL del rate limiter. Por tanto, no se afirma qué histórico conserva ese mecanismo.
+
+### Señales de actividad observadas
+
+- El cliente crea una sesión al iniciar y consulta el estado del juego.
+- Mientras la pantalla está lista y abierta, consulta el estado cada 30 segundos.
+- Las acciones económicas y de juego relevantes dejan registros en sus tablas transaccionales.
+- No se encontró en los archivos revisados una escritura explícita de eventos de analítica para apertura, foco/visibilidad, navegación entre secciones o permanencia.
+- El contador local de segundos mostrado en la interfaz es estado de presentación del cliente; no es un registro persistente de tiempo jugado.
+
+### Conclusión ajustada
+
+La brecha no es «no hay sesiones». Sí existe una tabla de sesiones con marcas de creación, expiración y revocación. La brecha real es que esas marcas no describen actividad continua ni acciones, y `last_used_at` no aparece actualizado en el flujo revisado. Las métricas económicas y operativas deben derivarse primero de ledger, pedidos, producción y marketplace; las métricas de aperturas, actividad sin transacción y retención necesitan una definición y una fuente de eventos adecuada.
+
