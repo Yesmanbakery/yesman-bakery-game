@@ -273,3 +273,18 @@ Se creó `MATRIZ_MAESTRA_TRAZABILIDAD_RECETA_SKU_UNIDAD_PAQUETE_SALIDA_V0_1.md` 
 La mantecada queda contemplada como kit, pero no puede cerrarse transaccionalmente hasta resolver «leche/agua» y la esencia aproximada. Churros conserva pendiente el aceite imputado; Vasitos de crema mantiene pendientes la identidad de esencia, la galleta triturada y el empaque. No se fijaron precios, descuentos ni tamaños comerciales. Los kits no están implementados.
 
 No se modificó código, rama preview, UI, partida, economía activa, backend ni Supabase remoto. No se ejecutaron pruebas ni migraciones; no hubo merge ni despliegue.
+
+
+## 19. Simplificación a harina + kits y retirada de la fórmula real de mantecada — 23 de diciembre de 2026
+
+Se creó `MODELO_SIMPLIFICADO_HARINA_Y_KITS_DIEZ_PRODUCTOS_V0_2.md` (commit `07f201552b60066ef0b81c1d4ec0020006edf6ac`). Se sustituyeron los contenidos vigentes de los avisos del catálogo y la matriz V0.1 para dirigir al nuevo modelo.
+
+| ID | Área / decisión | Estado | Qué queda definido / criterio |
+|---|---|---|---|
+| D-34 | Abastecimiento simplificado y Mantecada ficticia | Dirección de diseño explícita; pendiente de implementación y balance | Solo se compran harina y kits. Cada lote consume un kit y una cantidad de harina. Los complementos del kit son temáticos, no SKU ni inventario. Las diez recetas de juego son ficticias; la fórmula real y el rendimiento real de Mantecada quedan fuera del juego. |
+
+Se definieron diez kits temáticos y cantidades iniciales de harina. Mantecada se reemplaza en el juego por una versión ficticia de 1.000 g de harina + `KIT_MANTECADA_V2`, 24 porciones y 10 minutos. Estos son parámetros de juego inventados, no una receta real. Harina es un recurso abstracto universal para simplificar, incluso en productos que no llevarían harina en una fórmula culinaria real.
+
+Los documentos V0.1 con ingredientes desglosados, costeo de insumos individuales y fórmula real de Mantecada pasan a ser históricos/de referencia; no se usarán como especificación vigente para el juego. No se borran archivos de recetas reales de la panadería.
+
+No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
