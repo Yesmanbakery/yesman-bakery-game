@@ -786,3 +786,17 @@ Se creó `SIMULACION_COMPRA_INDIVIDUAL_VS_KITS_POR_ESPECIALIZACION_V0_1.md` (com
 - No se modificó código, UI, rama preview, partida, base de datos ni economía activa; no se consultó Supabase remoto ni se ejecutaron pruebas/migraciones. No hubo merge ni despliegue; no se tocó PAN ni PR #59.
 
 **Siguiente trabajo documental:** preparar un inventario de decisiones mínimas de precio y unidades necesarias para poder ejecutar una comparación económica con presupuesto idéntico. No pedir ni fijar precios todavía; primero separar los SKU listos para costear de los bloqueados por identidad, unidad o presentación.
+
+
+## Actualización — preparación de costeo de paquetes y kits — 23 de diciembre de 2026
+
+Se creó `MATRIZ_PREPARACION_COSTEO_PAQUETES_Y_BLOQUEOS_V0_1.md` (commit `08a5c542241f505bc1df8011a85a337672681a06`) y se añadieron D-25 a D-27 a la tabla maestra.
+
+- Se separó la harina, cuyo contrato de compra actual sí está confirmado, de los demás insumos candidatos que aún no tienen compra operativa.
+- Se clasificaron ingredientes que pueden modelarse con hipótesis y bloqueos que impiden costeo fiable: soporte de ml; política de agua; galleta triturada; identidad de esencia de vasitos; azúcar pulverizada; aceite y presentación de vaso+tapa.
+- Se definió la información mínima para comparar compras y kits: identidad de SKU, unidad canónica, presentación y precio interno por paquete, con redondeo documentado.
+- No se inventaron precios ni se calculó gasto o rentabilidad. Sin precios aprobados no se puede afirmar qué cabe en la billetera de 120 monedas.
+- Se conserva la línea base de 120 monedas y 12 kg de harina, sin ampliar dotación ni cambiar la compra existente.
+- No se modificó código, UI, rama preview, partida, base de datos, economía activa ni Supabase remoto. No se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue y no se tocó PAN ni PR #59.
+
+**Siguiente trabajo seguro:** preparar una hoja de ruta de cierre por dependencias, separando decisiones de producto que requieren aprobación de las verificaciones técnicas que pueden prepararse después. Mantener precios y recompensas bloqueados hasta que las fichas y unidades estén aprobadas.
