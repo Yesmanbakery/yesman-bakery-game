@@ -938,3 +938,17 @@ Se creó `FIXTURES_SINTETICOS_CONCILIACION_ECONOMIA_V0_1.md` y se registró D-38
 **Siguiente paso seguro:** revisión estática de funciones y restricciones para preparar una propuesta de pruebas locales, sin cambiar código ni consultar servicios remotos.
 
 No se modificó código, UI, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron SQL, pruebas ni migraciones. No hubo merge ni despliegue; no se modificó la rama preview, PAN ni PR #59.
+
+
+## Actualización — propuesta de pruebas locales de conciliación económica — 23 de diciembre de 2026
+
+Se creó `PROPUESTA_PRUEBAS_LOCALES_CONCILIACION_ECONOMIA_V0_1.md` y se registró D-39 en la tabla de decisiones.
+
+- Se revisaron estáticamente handlers, pruebas unitarias, RPC y restricciones de billetera/ledger, inventario, producción, pedidos, marketplace y XP en el commit de referencia `42a03ef8e2af8bf67fdafe22ec04995008ff2abc`.
+- F-01 (grant e inventario inicial gratuito), F-03 (transferencia P2P), F-04 (reserva/devolución), F-05 (entrega idempotente) y F-06 (XP separada de monedas) pueden adaptarse a datos sintéticos y al contrato histórico.
+- F-02 completo no es ejecutable con el backend actual: existe compra de harina, pero no compra ni consumo transaccional de kits. No se debe simular el kit ni reutilizar `BREAD_HOUSE` para ese modelo.
+- Las pruebas `node:test` existentes de handlers usan mocks RPC; validan el contrato HTTP y los argumentos, pero no demuestran atomicidad ni restricciones SQL. El `package.json` revisado no declara script `test`.
+- La propuesta separa pruebas de handlers, pruebas SQL en base local desechable y conciliación independiente. La ejecución queda pendiente de autorización concreta y de verificar un destino inequívocamente local.
+- No se ejecutaron pruebas, SQL ni migraciones; no se instalaron dependencias ni se modificó código, UI, backend, base de datos, rama preview o partida. No se consultó Supabase remoto, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+**Siguiente paso seguro:** revisar la propuesta y, si se aprueba, autorizar expresamente una ejecución solo local con datos sintéticos y entorno desechable. La cobertura del kit queda bloqueada hasta que exista un contrato futuro independiente.
