@@ -367,3 +367,26 @@ No se modificó código, UI, partida, backend, base de datos ni economía activa
 - Configuración final del bot, URL Web App, dominio y recorrido end-to-end dentro de Telegram no están verificados.
 
 **Criterio de cierre:** diseño/balance aprobado; implementación aislada; pruebas locales y regresión satisfactorias; protecciones verificadas; preview READY; configuración del bot y beta privada probadas desde Telegram móvil. No lanzar al público antes de superar estas puertas.
+
+
+## D-43 — identidad Bakery Dulce Linaje M&R y metadatos del token
+
+**Estado:** nombre solicitado por el usuario; cambio en producto/código aún no implementado. El símbolo visual previsto del token continúa siendo el pan.
+
+- El nombre visible objetivo pasa a ser **Bakery Dulce Linaje M&R**.
+- Antes de cambiarlo se debe inventariar cada superficie visible (Mini App, título, textos, metadatos, bot y documentación) y conservar identificadores técnicos internos cuando sea necesario para compatibilidad.
+- La descripción del token se revisará primero de forma documental. La plataforma, el contrato y la mutabilidad de metadatos todavía no están confirmados; no asumir que la descripción o el símbolo/ticker se puedan editar.
+- No conectar wallets, firmar transacciones ni modificar token/servicios externos sin explicación y autorización específica.
+
+**Criterio de cierre:** inventario de superficies, propuesta de descripción aprobada y capacidad de edición confirmada por documentación oficial de la plataforma.
+
+## D-44 — beta privada familiar
+
+**Estado:** objetivo y duración inicial recomendada definidos; aplicación y control de acceso todavía no verificados.
+
+- La intención es probar con algunos familiares, no abrir al público.
+- Propuesta inicial: 3–5 familiares voluntarios y al menos 30 días contados desde el primer recorrido completo dentro de Telegram. Revisar al día 30; extender 15–30 días si la muestra es escasa, hay cambios relevantes o faltan ciclos de uso.
+- La muestra sirve para encontrar fricciones y errores, no para afirmar validez estadística, equilibrio general ni sostenibilidad económica.
+- Antes de invitar: versión aislada READY, acceso limitado a invitados, pruebas end-to-end, aviso claro de beta, canal de incidencias y opción de retirar acceso.
+
+**Criterio de cierre:** recorrido real desde cuentas invitadas, rechazo comprobado de cuenta no invitada, métricas agregadas mínimas y revisión final de feedback. No configurar el bot ni publicar/deplegar cambios sin autorización concreta.
