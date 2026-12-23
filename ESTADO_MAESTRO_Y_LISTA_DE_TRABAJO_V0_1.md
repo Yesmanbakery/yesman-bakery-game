@@ -966,3 +966,17 @@ Se creó `RUNBOOK_PREPARACION_Y_PUERTA_EJECUCION_LOCAL_ECONOMIA_V0_1.md` y se re
 - No se clonó el repositorio, no se instalaron dependencias, no se inició Docker/Supabase, no se reinició base alguna, no se ejecutaron pruebas, SQL ni migraciones. No se consultó Supabase remoto ni se modificó código, UI, rama preview o partida. No hubo merge ni despliegue; no se tocó PAN ni PR #59.
 
 **Estado:** documentación y runbook preparados; ejecución bloqueada hasta disponer de entorno local accesible, comprobar que es desechable y demostrar que no apunta a servicios remotos. No se requiere acción del usuario en este momento.
+
+
+## Actualización — auditoría estática de límites y protección operativa — 23 de diciembre de 2026
+
+Se creó `AUDITORIA_ESTATICA_LIMITES_Y_PROTECCION_OPERATIVA_V0_1.md` y se registró D-41 en la tabla de decisiones.
+
+- Confirmados límites por jugador/acción para sesión, consulta de estado, producción, entrega, compra de harina y operaciones del marketplace; también existe un máximo de cinco sesiones activas por jugador.
+- Los contadores usan hash SHA-256 del alcance lógico jugador/acción y actualización SQL atómica. No se usa IP para identificar jugadores.
+- No se confirmó protección agregada global, presupuesto de capacidad/coste ni circuit breaker. La función de limpieza está definida, pero no se verificó un disparador programado.
+- Los límites son constantes del código, no umbrales validados mediante telemetría o pruebas de carga.
+
+**Conclusión:** la protección por jugador ya existe en las superficies inspeccionadas; la protección operativa global sigue pendiente de diseño y medición. No se modificó código, UI, base de datos, rama preview, partida ni economía activa; no se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+**Siguiente trabajo seguro:** preparar una matriz de cobertura por endpoint y criterios para alertas/circuit breaker, sin instrumentar ni cambiar el juego.
