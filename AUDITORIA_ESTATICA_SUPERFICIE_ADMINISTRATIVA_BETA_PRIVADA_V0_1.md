@@ -104,3 +104,17 @@ Si no existe una identidad administrativa ya aprobada, no inventar usuarios, con
 ## 8. Límites de esta auditoría
 
 Solo lectura de archivos de la rama estable. No se consultó Supabase remoto ni se inspeccionaron secretos, usuarios, permisos de proyecto o configuración externa. No se ejecutaron pruebas. No se modificó código, SQL, migraciones, UI, bot, token, partida ni preview. No se creó ni activó ninguna invitación.
+
+
+## 9. Revisión adicional de entrypoints, secretos y CORS
+
+Se inspeccionaron los entrypoints `index.ts` de las ocho funciones Edge enumeradas en la sección 2, sin leer ni exponer valores de secretos.
+
+- Las funciones obtienen `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` desde el entorno del servidor y construyen el cliente de Supabase allí. `player-session` también obtiene `TELEGRAM_BOT_TOKEN` desde el entorno y comprueba que las variables requeridas existan antes de iniciar el handler.
+- Las funciones usan `GAME_CORS_ORIGIN` como origen exacto configurado. El helper rechaza comodín y exige HTTPS (o localhost en desarrollo).
+- El helper de origen permite solicitudes sin cabecera `Origin` para clientes no navegador. La propia documentación del helper aclara que CORS es un control separado, aplicado por navegadores.
+- Por tanto, CORS reduce llamadas desde otros orígenes de navegador, pero no autentica a un operador ni impide por sí solo llamadas directas no navegador. No puede servir como protección administrativa.
+- No se encontró en estos entrypoints una identidad de operador, rol administrativo, validación de credencial administrativa ni selección explícita de entorno para operaciones de invitación.
+
+Esto refuerza la conclusión: el cliente privilegiado existe únicamente como patrón de ejecución del servidor y no constituye una herramienta de administración. La autenticación administrativa deberá diseñarse por separado y no podrá basarse en CORS, una URL difícil de adivinar o el secreto del bot.
+
