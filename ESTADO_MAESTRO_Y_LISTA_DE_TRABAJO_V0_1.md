@@ -877,3 +877,19 @@ La auditoría previa confirmó que la receta histórica backend `BREAD_HOUSE` si
 No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
 
 **Siguiente trabajo seguro:** simular precios y balance usando solo harina + kit, sin reutilizar los costos V0.1 de ingredientes ni los costos de la antigua Mantecada real. Antes de implementación habrá que aprobar precios y realizar revisión técnica aislada.
+
+
+## Actualización — simulación preliminar de balance harina + kits — 23 de diciembre de 2026
+
+Se creó `SIMULACION_BALANCE_HARINA_KITS_V0_1.md` (commit `5eecf6a27c0e13ceb0daf0ff7eeb3e00a4d5e3ff`) y se registró D-35 en la tabla de decisiones (commit `cefdac8fadca7f7f2caa9fc3e232f55beb774bb7`).
+
+- La simulación usa únicamente harina + un kit por lote y los diez productos ficticios del modelo V0.2.
+- Se construyó un escenario numérico de sensibilidad: harina a 5 monedas/kg como referencia histórica no aprobada para el nuevo catálogo, precios de kits hipotéticos y excedente ilustrativo de 0,6 monedas por minuto. Ninguno de esos valores queda aprobado.
+- Se compararon tres modelos: recuperación exacta de costos; recuperación más excedente por tiempo; y recuperación más un fondo limitado de recompensas.
+- La recuperación exacta no genera excedente monetario recurrente, pero tampoco remunera el tiempo. El excedente por pedido sí emite monedas netas y no debe habilitarse sin control de emisión. El fondo limitado queda como candidato de estudio, pendiente de presupuesto real y métricas.
+- Los perfiles ocasional, regular y frecuente se trataron como escenarios sintéticos, no como telemetría ni predicciones. La simulación no demuestra sostenibilidad ni habilita dinero real, PAN o retiros.
+- No se fijaron precios de kits, recompensas, grants, límites ni presupuesto. No se reutilizaron costos antiguos ni la fórmula real de Mantecada.
+
+**Estado:** trabajo documental preliminar completado; el balance sigue pendiente de decisiones y datos. No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+**Siguiente paso seguro:** revisar la simulación por riesgos de economía y preparar los criterios de medición necesarios antes de proponer cualquier valor definitivo.
