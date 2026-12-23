@@ -169,3 +169,16 @@ Se creó `SIMULACION_SOBRANTES_PERSISTENTES_PERFILES_ACTIVIDAD_V0_1.md` (commit 
 - Se concluye que perder sobrantes automáticamente penalizaría al perfil ocasional; no se recomienda modelar caducidad sin una razón de juego y una prueba separada.
 
 Los perfiles son supuestos de comparación, no datos de jugadores ni una recomendación de actividad. La simulación no fija precios ni demuestra rentabilidad.
+
+
+## 12. Comparación de especialización frente a variedad
+
+Se creó `SIMULACION_MEZCLAS_ESPECIALIZACION_VS_VARIEDAD_V0_1.md` (commit `f87977defbc66cc0483a0d5d85f7650664b85570`). Compara nueve semanas de actividad en tres especializaciones puras (Pan de casa, Galletas y Vasitos de crema) con la mezcla neutral anterior.
+
+- Pan de casa consume 1 kg de harina por lote; la dotación de 12 kg cubre 9 lotes ocasionales, pero el perfil regular de 27 lotes requiere 15 kg adicionales.
+- Galletas consume 500 g de harina por lote; la dotación cubre 9 lotes y el perfil regular de 27 lotes requiere 2 kg adicionales.
+- Vasitos no consume harina en su ficha y necesita leche, fécula, galleta triturada y 12 juegos de vaso+tapa por lote; la dotación de harina no ayuda a ese perfil.
+- Se refuerza que no debe imponerse una cesta idéntica a todos los jugadores ni perder sobrantes automáticamente. Los kits no deberían ser la única vía de compra.
+- El grant inicial de harina no es neutral entre especializaciones; cualquier cambio requiere simulación económica y aprobación posterior.
+
+Los escenarios siguen siendo hipótesis con fichas no aprobadas, sin precios ni recompensas. No usan telemetría ni datos reales.
