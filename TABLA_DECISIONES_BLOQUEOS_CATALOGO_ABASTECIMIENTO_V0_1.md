@@ -1,0 +1,290 @@
+# Tabla de decisiones y bloqueos — catálogo y abastecimiento — V0.1
+
+**Fecha:** 23 de diciembre de 2026  
+**Estado:** documento de preparación; ninguna receta, unidad, compra, precio, recompensa o política queda aprobada por esta tabla.  
+**Proyecto:** YESMAN BAKERY, juego web / Telegram Mini App.  
+**Alcance:** nueve recetas ficticias candidatas. La mantecada es la única receta real y queda expresamente fuera de esta fase.
+
+## 1. Cómo leer los estados
+
+- **Definido documentalmente:** existe una propuesta concreta y coherente, pero no implica aprobación.
+- **Parcialmente definido:** hay cantidades o diseño inicial, pero falta una decisión o validación relevante.
+- **Bloqueado:** falta información o aprobación que impide cerrar el contrato.
+- **Diseño técnico listo, no implementado:** hay un enfoque técnico documentado; requiere decisiones de producto y pruebas antes de programar.
+
+Los costos y precios que aparecen en los documentos relacionados son monedas ficticias internas. No son COP, no son PAN y no representan precios de una panadería real.
+
+## 2. Tabla maestra de decisiones
+
+| ID | Área / decisión | Estado | Qué está definido | Qué falta / dependencia | Criterio de cierre | Quién debe decidir |
+|---|---|---|---|---|---|---|
+| D-01 | Fichas de las nueve recetas | Parcialmente definido | Hay una ficha candidata por producto con ingredientes, cantidades, rendimiento y tiempo de juego. | Aprobación o corrección explícita de las nueve fichas; revisar nombres y cantidades sin inferir datos culinarios. | Una versión firmada documentalmente por producto, con cantidades, unidad, rendimiento, duración y salida inequívocos. | Usuario aprueba el contenido; asistente puede revisar consistencia. |
+| D-02 | Pan de la casa nuevo frente a BREAD_HOUSE histórico | Diseño técnico listo, no implementado | El histórico conserva 2.000 g harina, 1 unidad, 300 s y operación 8. La nueva propuesta es 1.000 g y 20 panes; código sugerido BREAD_HOUSE_GAME_V1 y SKU HOUSE_BREAD_PIECE. | Confirmar la ficha nueva y mantener identificadores nuevos, sin reutilizar BREAD_HOUSE ni sus pedidos. | Prueba de regresión demuestra que el flujo histórico no cambia y el nuevo producto usa códigos propios. | Usuario aprueba ficha; asistente valida separación técnica. |
+| D-03 | Unidad de volumen ml | Diseño técnico listo, no implementado | El esquema inspeccionado acepta grams y units; las recetas necesitan ml para agua, leche y vainilla. El diseño propone grams/ml/units como unidades canónicas separadas. | Revisar restricciones exactas en la base local; preparar migración aditiva para las tres tablas afectadas, sin tocar filas antiguas. | Pruebas locales demuestran aceptación de ml, rechazo de unidades incompatibles y regresión histórica intacta. | Asistente puede preparar y validar en entorno local aislado; no requiere decisión económica del usuario. |
+| D-04 | Catálogo canónico de insumos y SKU | Parcialmente definido | Hay propuestas de códigos para harina de maíz precocida, almidón de yuca, queso rallado, mermelada, fécula, galleta triturada, azúcar pulverizada, levadura, polvo, etc. | Comparar cada código propuesto con el catálogo y los SKU realmente existentes; decidir si azúcar de cobertura/pulverizada y azúcar blanca comparten inventario o son artículos separados. | Matriz única sin duplicados semánticos, con código inmutable, nombre, unidad canónica y estado. | Asistente puede reconciliar; usuario decide solo distinciones de producto que cambien el juego. |
+| D-05 | Paquetes de abastecimiento | Parcialmente definido | Diseño de paquetes cerrados con contenido, unidad, precio entero, versión e idempotencia. Compra debe debitar monedas y aumentar inventario atómicamente. | Definir tamaño y precio interno de cada paquete, disponibilidad y límites. El flujo actual de harina es especial: 5 monedas/kg, 1–10 kg por solicitud; no extrapolarlo a otros insumos. | Tabla aprobada de paquetes/versiones; compras, saldo, inventario y ledger cuadran en pruebas. | Usuario aprueba precios/tamaños cuando se presente una propuesta comparativa; asistente prepara escenarios. |
+| D-06 | Aceite de churros | Bloqueado | La ficha contempla 1 lote imputado con costo de referencia de 4 monedas; no hay consumo físico medido. | Elegir entre costo imputado por lote o insumo inventariable en ml. No convertir «1 lote» a ml sin dato; operación debe excluir aceite si se cobra por separado. | Una sola contabilización, sin doble cargo, y pruebas de costo/stock coherentes. | Usuario decide el modelo de juego después de ver la comparación; asistente documenta impactos. |
+| D-07 | Vasitos: empaque | Parcialmente definido | La ficha propone 12 vasitos y 12 juegos de vaso+tapa por lote; el costo de referencia ya incluye esos 12 juegos. | Confirmar si el SKU será un juego indivisible vaso+tapa y el tamaño/precio del paquete de compra. La operación debe excluir el empaque. | Cada lote descuenta exactamente 12 juegos; sin doble conteo en costo operativo; compra repone unidades enteras. | Usuario aprueba presentación; asistente valida la aritmética y contrato. |
+| D-08 | Vasitos: galleta triturada | Bloqueado | Se propone consumir 180 g de galleta triturada por lote. | Decidir si se compra como insumo terminado o se fabrica como producto intermedio desde otro SKU. La segunda opción agrega receta, estación, tiempo, rendimiento y costo. | Una única ruta de abastecimiento y un SKU/unidad definidos; sin duplicar costo o proceso. | Usuario decide la experiencia de juego; asistente prepara comparación simple. |
+| D-09 | Brazo de reina y torta: salida por porción | Parcialmente definido | Las fichas proponen un rollo y una torta con 12 porciones cada uno. La recomendación documental es inventariar 12 porciones al terminar un solo lote. | Confirmar si el jugador vende/entrega por porción o por producto completo; decidir si hay empaque o merma, sin agregarlos por suposición. | SKU de salida, unidad comercial, rendimiento y cantidad descontada por pedido definidos de forma inequívoca. | Usuario decide la presentación del juego; asistente verifica consistencia de inventario/pedidos. |
+| D-10 | Estaciones y costos operativos | Parcialmente definido | Hay estaciones sugeridas y costos agrupados por lote. Para churros se propone freidora; para vasitos, estufa y enfriado; para los demás, horno/porcionado según ficha. | Desglosar qué incluye cada costo operativo y evitar contar aceite o empaque dos veces. No imputar mano de obra oculta al jugador. | Cada receta tiene costo operativo explicado por componentes del juego, con consumibles separados y una única contabilización. | Asistente puede proponer desglose; usuario aprueba el modelo de juego. |
+| D-11 | Precisión de cantidades y moneda | Bloqueado | Ingredientes y reservas están diseñados con cantidades enteras. Los cálculos preliminares incluyen fracciones en algunos costos. | Verificar tipos, restricciones y redondeos de billetera/ledger antes de fijar si se usan solo monedas enteras o precisión decimal. No asumir que la precisión de los cálculos cabe en el contrato actual. | Política única de precisión y redondeo; pruebas de suma, débito, crédito, idempotencia y ledger sin pérdida acumulada. | Asistente puede auditar y recomendar; usuario aprueba la regla económica final. |
+| D-12 | Pedidos nuevos y tablero | Diseño técnico listo, no implementado | El sistema actual tiene seis pedidos iniciales históricos, máximo seis abiertos, reloj global de cuatro horas y como máximo una reposición materializada por consulta cuando hay espacio. Si está lleno, el reloj no avanza; no hay acumulación de pedidos perdidos. | Definir cómo entran recetas nuevas después del tramo histórico sin alterar pedidos, reloj, capacidad ni recompensas actuales. | Política versionada y simulada; el tramo histórico reproduce exactamente su comportamiento. | Asistente puede comparar modelos; usuario aprueba la política antes de implementación. |
+| D-13 | Asignación, rotación y desbloqueos | Parcialmente definido | El protocolo propone comparar elección libre, aleatorio uniforme, rotación, ponderado anti-repetición y elección limitada. | Decidir qué recetas son elegibles por nivel/estación/stock y cómo evitar concentración sin penalizar inactividad. Rotación solo puede incluir recetas aprobadas, desbloqueadas y abastecibles. | Reglas transparentes, versionadas y probadas con perfiles ocasional, regular y frecuente. | Asistente prepara simulaciones; usuario aprueba reglas de progresión. |
+| D-14 | Balance económico y recompensas | Bloqueado | Hay costos ficticios y comparadores matemáticos; el +7 por lote procede de la fórmula costo + 7 y no prueba equilibrio. | Cerrar fichas, paquetes, operación, unidades y política de pedidos; después simular recompensas variables, abastecimiento, emisión y perfiles. | Resultados reproducibles a 7/30/90 días, con saldo e inventario separados, percentiles y escenarios de actividad/inactividad; luego decisión explícita de recompensas. | Asistente simula; usuario aprueba el balance. |
+| D-15 | Pruebas técnicas de compra y producción | Diseño técnico listo, no implementado | Hay matriz de pruebas para ml, unidades incompatibles, stock insuficiente, rollback, idempotencia, concurrencia, compra, entrega y regresión BREAD_HOUSE. | Ejecutar solo en PostgreSQL/Supabase local desechable, con datos sintéticos y rollback; revisar duplicación con tests existentes. | Suites completas pasan localmente y se conserva evidencia; ninguna migración remota ni despliegue. | Asistente puede preparar y ejecutar localmente cuando los bloqueos de producto estén cerrados. |
+| D-16 | Separación de mantecada | Definido como límite | Mantecada es la única receta real; no forma parte de las nueve candidatas ficticias. | Sus propios datos ambiguos (leche/agua y esencia aproximada) siguen pendientes en una fase separada. | Mantenerla fuera de este catálogo y no inferir variante, identidad de esencia ni cantidad exacta. | No requiere decisión en esta fase; cualquier revisión futura será independiente. |
+
+## 3. Catálogo de insumos: reconciliación pendiente
+
+Los siguientes son **candidatos a verificar**, no confirmación de que falten todos en la base:
+
+| Insumo | Unidad propuesta | Verificación necesaria |
+|---|---|---|
+| Harina de trigo | grams | Confirmar SKU histórico y compatibilidad con el inventario existente. |
+| Agua | ml | Añadir como SKU solo después de habilitar ml. |
+| Leche | ml | SKU, paquete y precio interno. |
+| Harina de maíz precocida | grams | Confirmar si existe; no sustituir por harina de trigo. |
+| Almidón de yuca | grams | Confirmar SKU propio. |
+| Queso rallado | grams | Confirmar SKU y si se comparte entre recetas. |
+| Mermelada | grams | Confirmar SKU y paquete. |
+| Fécula de maíz | grams | Confirmar SKU propio, distinto de almidón de yuca. |
+| Galleta triturada | grams | Resolver compra lista o producto intermedio antes de crear SKU definitivo. |
+| Azúcar pulverizada | grams | Resolver si se almacena separada del azúcar blanca. |
+| Azúcar de cobertura | grams | Resolver si se usa el SKU de azúcar blanca o una existencia separada. |
+| Levadura seca, polvo de hornear y sal | grams | Confirmar códigos canónicos y presentaciones. |
+| Vainilla | ml | Confirmar que aplica solo a las recetas ficticias que la nombran; no trasladar esa identidad a la esencia de mantecada. |
+| Juego de vaso+tapa | units | SKU indivisible recomendado, pendiente de aprobación. |
+| Aceite de fritura | Sin unidad definida | No crear SKU inventariable hasta decidir si deja de ser costo imputado por lote. |
+
+## 4. Orden de cierre recomendado
+
+1. **Producto:** cerrar fichas, rendimientos y unidad de salida de las nueve recetas.
+2. **Catálogo:** reconciliar los SKU existentes y definir unidades canónicas, incluido ml.
+3. **Presentación:** resolver aceite, empaque, galleta triturada y porciones.
+4. **Abastecimiento:** definir paquetes, contenido, precio ficticio y versión.
+5. **Costos:** justificar operación y precisión monetaria sin doble conteo.
+6. **Pedidos:** decidir elegibilidad, asignación y progresión conservando las reglas históricas.
+7. **Economía:** ejecutar simulación reproducible de perfiles y escenarios antes de aprobar recompensas.
+8. **Técnica:** solo después, implementar en rama aislada y probar en entorno local desechable.
+
+Este orden evita fijar recompensas sobre ingredientes, unidades o presentaciones que todavía podrían cambiar.
+
+## 5. Qué puede avanzar sin pedir decisiones al usuario
+
+- Reconciliar los códigos propuestos contra el catálogo real existente.
+- Revisar restricciones y tipos de datos del esquema en la rama documental/aislada.
+- Preparar una propuesta comparativa de paquetes sin activarla ni asignarle precios definitivos.
+- Diseñar escenarios de aceite imputado frente a aceite inventariable, y galleta comprada frente a producto intermedio.
+- Preparar una matriz de costo operativo que identifique inclusiones y exclusiones.
+- Corregir contradicciones documentales y actualizar el estado maestro.
+
+## 6. Puertas de aprobación del usuario
+
+No hace falta responder ahora ni elegir todos los puntos a la vez. Las decisiones de producto que sí necesitarán aprobación explícita antes de cerrar diseño son:
+
+1. Aprobar o corregir las fichas y rendimientos de las nueve recetas.
+2. Elegir el tratamiento del aceite de churros y la ruta de la galleta triturada.
+3. Confirmar porciones de brazo/torta y presentación del empaque de vasitos.
+4. Aprobar paquetes/precios ficticios y después la política de pedidos/recompensas.
+
+Los detalles técnicos de migración aditiva, compatibilidad, idempotencia, rollback y pruebas locales pueden prepararse y verificarse sin modificar el preview ni servicios remotos.
+
+## 7. Límites de seguridad y alcance
+
+- No se modifica código activo, rama de preview, interfaz aprobada, partida, pedidos, marketplace ni economía activa.
+- No se importa el workbook de recetas de panadería comercial.
+- No se toca PR #59.
+- No se conecta ni modifica Supabase remoto.
+- No se ejecutan migraciones remotas, no se hace merge y no se despliega a producción.
+- No se activa ninguna de las nueve recetas ni se aprueban precios o recompensas.
+- No se incorpora PAN, wallet, depósitos o retiros.
+- La simulación posterior será sintética y reproducible; no representa actividad real hasta que existan datos de jugadores medidos.
+
+
+## 8. Reconciliación estática inicial con el código actual (solo lectura)
+
+Se revisaron en la rama `fix/telegram-resource-feedback-visual-v2` las migraciones de esquema inicial, inventario inicial, producción, reservas genéricas y marketplace. Este alcance permite confirmar lo siguiente, pero no equivale a una búsqueda exhaustiva de todos los módulos del repositorio:
+
+| Elemento | Evidencia confirmada | Implicación |
+|---|---|---|
+| Inventario inicial | La migración de dotación inicial inserta explícitamente `WHEAT_FLOUR` con 12.000 grams. | Harina de trigo es el único SKU de inventario inicial confirmado en los archivos revisados. No concluir que los demás SKU no existan en otras rutas. |
+| Receta de producción activa en las migraciones revisadas | La migración de producción registra `BREAD_HOUSE` versión 1, salida `BREAD_HOUSE` × 1, 2.000 g de harina, operación 8 y duración 300 s. | Mantener intacto el contrato histórico. |
+| Unidades de inventario y recetas | `player_inventory`, `recipe_ingredients` y `production_job_inputs` restringen unidad a `grams` o `units`; las cantidades de ingredientes/reservas son enteras. | `ml` requiere ampliar restricciones de forma aditiva y probar compatibilidad. |
+| Reserva genérica | La reserva compara SKU y unidad entre receta e inventario, bloquea inventario y registra inputs; conserva compatibilidad con `WHEAT_FLOUR`. | La base de reserva multiingrediente ya existe como fundamento; no demuestra que las nuevas recetas o SKU estén cargados. |
+| Marketplace | La migración de catálogo comercial registra explícitamente `BREAD_HOUSE` como artículo intercambiable; la unidad permitida allí también es grams/units. | No asumir que nuevos productos ya son comerciables. Marketplace futuro requiere alta aprobada y pruebas separadas. |
+| Producción y entrega | La producción acredita salida en `units`; el contrato de entrega conserva compatibilidad especial con `BREAD_HOUSE` histórico. | Las salidas por porción de brazo/torta deben tener SKU y cantidad de salida explícitos, sin cambiar el pedido histórico. |
+
+**Conclusión limitada:** en las migraciones inspeccionadas, el inventario inicial explícito es harina de trigo y los catálogos activos identificados corresponden al producto histórico `BREAD_HOUSE`. Los códigos propuestos para los otros ingredientes siguen pendientes de reconciliación exhaustiva con seeds, handlers y catálogo completo; no se declaran inexistentes todavía.
+
+No se modificó código ni base de datos. No se ejecutaron pruebas ni migraciones; no se consultó Supabase remoto.
+
+
+## 9. Reconciliación completa del árbol del commit estable y propuesta de paquetes
+
+Se creó `MATRIZ_RECONCILIACION_SKU_Y_PROPUESTA_PAQUETES_ABASTECIMIENTO_V0_1.md`, basada en lectura estática del árbol completo del commit estable (190 entradas), migraciones, handlers, cliente Telegram, demo local y pruebas.
+
+Hallazgos adicionales:
+
+- La rama estable no contiene un archivo de seeds/catálogo de ingredientes que registre las nueve recetas ficticias. En migraciones, el único SKU de inventario inicial confirmado es `WHEAT_FLOUR`; el único registro de receta de producción es `BREAD_HOUSE` versión 1.
+- La arquitectura de reservas multiingrediente ya fue probada con fixtures SQL (`COOKIE_BUTTER`, `COOKIE_SUGAR`, `TEST_COOKIE_FLOW`, `TEST_MULTI_INPUT`). Son datos sintéticos de test, no SKU/recetas de jugadores.
+- `COOKIES_HOME` aparece en la demo local BrowserBakeryDemo y como contador/etiqueta en Telegram, pero el cliente Telegram actual envía siempre `BREAD_HOUSE` versión 1 al endpoint de producción. No hay una receta backend activa `COOKIES_HOME` en las migraciones inspeccionadas.
+- La compra existente solo abastece `WHEAT_FLOUR`; no hay endpoint genérico para paquetes de otros ingredientes. El marketplace actual solo permite publicar `BREAD_HOUSE`.
+- Se propusieron tamaños de paquetes de prueba sin precio: azúcar 500 g, margarina 500 g, huevos 6 unidades, polvo 50 g, sal 100 g, leche 1.000 ml, harina de maíz 1 kg, almidón de yuca 1 kg, queso 500 g, levadura 50 g, vainilla 50 ml, mermelada 250 g, fécula 500 g, galleta triturada 250 g y 12 juegos vaso+tapa. Son hipótesis de simulación, no decisiones aprobadas ni empaques comerciales.
+- Se compararán compra por insumo y kits por receta; se recomienda usar compra por insumo como referencia de economía y kit opcional como onboarding, sin implementarlos todavía.
+
+| ID | Área / decisión | Estado | Qué falta / criterio de cierre |
+|---|---|---|---|
+| D-17 | Compra genérica de ingredientes | Bloqueado | Hoy solo existe compra específica de harina. Diseñar catálogo de paquetes versionado, precio definido en servidor, acreditación multi-SKU atómica, límites, ledger, idempotencia, concurrencia y rollback. Cerrar con tests locales antes de implementar. |
+| D-18 | Separación demo / backend / fixtures de cookies | Definido como límite | `COOKIES_HOME` de demo y los códigos de tests no son catálogo activo. No promoverlos a backend ni a marketplace sin ficha aprobada, SKU reales, receta, compra y contrato Telegram explícitos. |
+
+El detalle de cada candidato, su unidad, estado, recetas que lo usan y tamaño de paquete para simulación está en la matriz nueva. Las cantidades sugeridas no fijan precios y pueden cambiar tras aprobar fichas.
+
+No se modificó código, rama preview, UI, partida, base de datos, economía activa, pedidos, marketplace, PR #59, Supabase remoto, PAN, CI ni despliegue. No se ejecutaron pruebas ni migraciones.
+
+
+## 10. Primera simulación de cobertura de paquetes (sin precios)
+
+Se creó `SIMULACION_COBERTURA_PAQUETES_UNO_LOTE_CADA_RECETA_V0_1.md` (commit `486c2eb283bc99386dada4588bf602bb28467c2e`). El escenario agrega la demanda de un lote de cada una de las nueve recetas ficticias y calcula paquetes/sobrantes con los tamaños candidatos.
+
+- Harina de trigo: 3.980 g agregados; 4 paquetes de 1 kg dejan 20 g, mientras 1 paquete de 5 kg deja 1.020 g.
+- Leche: 2.430 ml agregados; 3 paquetes de 1 litro dejan 570 ml.
+- Huevos: 18 unidades; 3 paquetes de 6 cubren exactamente la demanda.
+- Fécula de maíz: 120 g; un paquete de 500 g deja 380 g. Almidón de yuca: 600 g; un paquete de 1 kg deja 400 g.
+- El agua, el aceite, la esencia no identificada y el azúcar pulverizada quedan fuera del cálculo de compra hasta cerrar sus decisiones.
+- El escenario no asigna precios, no simula perfiles ni rentabilidad y no supone que los sobrantes se pierdan. Solo prueba cobertura y sobrantes para nueve lotes.
+
+Esta primera simulación no aprueba tamaños de paquete ni recetas. Para pasar a perfiles ocasional/regular/frecuente hacen falta fichas aprobadas, reglas de persistencia/merma y patrones de mezcla de productos.
+
+
+## 11. Simulación de sobrantes persistentes por perfiles sintéticos
+
+Se creó `SIMULACION_SOBRANTES_PERSISTENTES_PERFILES_ACTIVIDAD_V0_1.md` (commit `4a9bbcd954fda55641d84ce8fb8b7fc22a1bd3d4`). Compara nueve semanas con mezcla neutral de un lote por receta y por ciclo:
+
+- Ocasional: 1 lote/semana (9 lotes en 9 semanas).
+- Regular: 3 lotes/semana (27 lotes).
+- Frecuente: 9 lotes/semana (81 lotes).
+- Mantiene sobrantes entre semanas y parte de 12 kg de harina inicial, sin inventar otros grants. No incorpora caducidad, precios, rewards, colas ni pedidos.
+- La dotación de harina cubre los perfiles ocasional y regular en esta mezcla (sobran 8,02 kg y 60 g respectivamente). El frecuente requiere 23,82 kg adicionales: 24 paquetes de 1 kg o, con paquetes de 5 kg, 5 paquetes y 1,18 kg de sobrante final.
+- Se concluye que perder sobrantes automáticamente penalizaría al perfil ocasional; no se recomienda modelar caducidad sin una razón de juego y una prueba separada.
+
+Los perfiles son supuestos de comparación, no datos de jugadores ni una recomendación de actividad. La simulación no fija precios ni demuestra rentabilidad.
+
+
+## 12. Comparación de especialización frente a variedad
+
+Se creó `SIMULACION_MEZCLAS_ESPECIALIZACION_VS_VARIEDAD_V0_1.md` (commit `f87977defbc66cc0483a0d5d85f7650664b85570`). Compara nueve semanas de actividad en tres especializaciones puras (Pan de casa, Galletas y Vasitos de crema) con la mezcla neutral anterior.
+
+- Pan de casa consume 1 kg de harina por lote; la dotación de 12 kg cubre 9 lotes ocasionales, pero el perfil regular de 27 lotes requiere 15 kg adicionales.
+- Galletas consume 500 g de harina por lote; la dotación cubre 9 lotes y el perfil regular de 27 lotes requiere 2 kg adicionales.
+- Vasitos no consume harina en su ficha y necesita leche, fécula, galleta triturada y 12 juegos de vaso+tapa por lote; la dotación de harina no ayuda a ese perfil.
+- Se refuerza que no debe imponerse una cesta idéntica a todos los jugadores ni perder sobrantes automáticamente. Los kits no deberían ser la única vía de compra.
+- El grant inicial de harina no es neutral entre especializaciones; cualquier cambio requiere simulación económica y aprobación posterior.
+
+Los escenarios siguen siendo hipótesis con fichas no aprobadas, sin precios ni recompensas. No usan telemetría ni datos reales.
+
+
+## 13. Dirección de abastecimiento y elegibilidad de pedidos — 23 de diciembre de 2026
+
+Se creó `PROPUESTA_OPCIONES_DOTACION_INICIAL_Y_ELEGIBILIDAD_PEDIDOS_V0_1.md`. La preferencia de producto comunicada por el usuario es conservar la compra de ingredientes, mantener la compra actual de harina y ofrecer kits como opción. Esto define la dirección de diseño, no autoriza implementación ni fija composición/precios.
+
+| ID | Área / decisión | Estado | Qué está definido / qué falta | Criterio de cierre |
+|---|---|---|---|---|
+| D-19 | Modelo de abastecimiento | Dirección de producto confirmada; contrato técnico pendiente | Compra de ingredientes individuales como vía principal; conservar el flujo actual de harina; kits opcionales que acrediten los mismos SKU al inventario. Faltan SKU, unidades, tamaños, precios, catálogo versionado y endpoint genérico. | Compra individual y kit producen inventario equivalente; no hay doble cobro, fragmentación de SKU ni obligación de comprar kits. Pruebas locales de atomicidad, idempotencia y rollback. |
+| D-20 | Dotación inicial | Mantener estado actual como línea base; alternativas sin aprobar | Mantener 120 monedas y 12 kg de harina como grants separados. No añadir cesta gratuita por ahora. Comparar cualquier alternativa de cesta, kit inicial o apoyo gradual solo en simulaciones. | Escenarios por perfiles muestran saldo, inventario, sobrantes y acceso por especialización; aprobación explícita antes de cambiar grants. |
+| D-21 | Elegibilidad y asignación de pedidos | Diseño en preparación; no aprobado ni implementado | Separar receta desbloqueada, abastecible y producible con stock actual. Solo asignar recetas aprobadas con SKU/unidades, compra y producción funcionales. Mantener reglas históricas de seis pedidos, reloj global 4h y una reposición materializada por consulta. | Simulación de stock cero/parcial/suficiente, desbloqueos, falta de SKU, compra, kits y concurrencia; política transparente, versionada y aprobada antes de código. |
+
+La preferencia de abastecimiento no cambia el estado técnico: la compra genérica de ingredientes y los kits todavía no están implementados. La compra de harina existente debe conservar su contrato histórico.
+
+
+## 14. Compra individual y kits opcionales — simulación por especialización
+
+Se creó `SIMULACION_COMPRA_INDIVIDUAL_VS_KITS_POR_ESPECIALIZACION_V0_1.md` (commit `861744cd03316e3c56cab5bfaa46391d4ba89964`). La comparación cubre Pan de la casa, Galletas caseras y Vasitos de crema, sin activar recetas ni fijar precios.
+
+| ID | Área / decisión | Estado | Qué está definido / qué falta | Criterio de cierre |
+|---|---|---|---|---|
+| D-22 | Kit completo frente a kit de reposición | Propuesta comparativa; no aprobada | Se comparan kit exacto por lote y kit que acredita solo el déficit de inventario. El segundo reduce duplicación y respeta sobrantes, pero exige cálculo y compra transaccional bajo concurrencia. | Pruebas demuestran que el inventario final coincide con los ingredientes faltantes, sin duplicación, doble débito ni carrera con producción/compra. |
+| D-23 | Precio relativo de kits | Bloqueado por datos | No hay precios aprobados para los nuevos SKU. No se puede afirmar si un kit cabe en 120 monedas ni si conviene frente a paquetes individuales. | Catálogo/SKU, unidades, tamaños y precios individuales aprobados; precio de kit transparente y comparado contra equivalente individual. |
+| D-24 | Comparación de presupuesto idéntico | Preparación parcial | Se conserva como referencia la billetera actual de 120 monedas y los 12 kg de harina, pero sin precios no es posible calcular gasto, saldo ni lotes comprables. | Simulación reproducible con el mismo presupuesto, mismos grants y mismos patrones de actividad para compra individual, kit completo y kit de reposición. |
+
+Conclusiones limitadas:
+- La compra individual sigue siendo el sistema base y siempre disponible.
+- Los kits son opcionales y deben acreditar los mismos SKU/unidades que una compra equivalente.
+- El kit de reposición es una alternativa de diseño para inventario parcial; no está aprobado ni implementado.
+- El kit no desbloquea recetas, no mejora prioridad de pedidos ni aumenta recompensas.
+- No se asignaron precios, no se calculó rentabilidad y no se modificó código o economía activa.
+
+
+## 15. Preparación de costeo de paquetes y kits
+
+Se creó `MATRIZ_PREPARACION_COSTEO_PAQUETES_Y_BLOQUEOS_V0_1.md` (commit `08a5c542241f505bc1df8011a85a337672681a06`). La matriz separa los datos confirmados de los candidatos que solo pueden modelarse con hipótesis.
+
+| ID | Área / decisión | Estado | Qué falta / criterio de cierre |
+|---|---|---|---|
+| D-25 | Preparación de precios y paquetes | Auditoría documental; no aprobada | Confirmar SKU, unidad, presentación y precio interno de cada paquete. Solo harina conserva contrato de compra operativo confirmado. |
+| D-26 | Insumos bloqueados por unidad o identidad | Bloqueado | Resolver ml para leche/agua/vainilla; política de agua; ruta de galleta triturada; identidad de esencia de vasitos; azúcar pulverizada; tratamiento de aceite y presentación vaso+tapa. No costear como compras operativas antes de cerrar estos puntos. |
+| D-27 | Regla de precio individual y kit | Bloqueado por catálogo | Definir fórmula/redondeo por paquete y precio equivalente de kit. Cualquier descuento se debe tratar como escenario explícito y separado. |
+
+Criterio: no ejecutar la comparación económica con presupuesto idéntico hasta que los SKU incluidos tengan identidad, unidad, presentación y precio definidos. Mantener 120 monedas y 12 kg de harina como línea base, sin añadir grants.
+
+
+## 16. Priorización de dependencias y puertas de aprobación
+
+Se creó `HOJA_RUTA_PRIORIZADA_CIERRE_DISENO_ANTES_IMPLEMENTACION_V0_1.md`. Ordena el trabajo en nueve bloques, desde preservar el contrato actual hasta una eventual implementación aislada.
+
+| ID | Área / decisión | Estado | Qué está definido / qué falta | Criterio de cierre |
+|---|---|---|---|---|
+| D-28 | Orden de cierre del diseño | Ruta documental definida; ejecución pendiente | P0 preservar referencia; P1 fichas; P2 SKU/unidades; P3 paquetes/kits; P4 costeo; P5 pedidos; P6 balance; P7 contrato técnico; P8 implementación aislada. | Cada bloque debe cumplir sus entregables y dependencias antes de abrir el siguiente; no saltar a implementación por tener documentos preliminares. |
+| D-29 | Puertas de aprobación | Regla de gobierno definida | Las preferencias generales no aprueban fichas, unidades, precios, composición de kits, grants, pedidos ni recompensas. Las acciones técnicas sensibles mantienen autorización separada. | Registrar aprobación explícita de cada decisión de producto y autorización concreta para cualquier cambio de código, servicio remoto, merge o despliegue. |
+
+La ruta mantiene como dirección confirmada compra individual + harina existente + kits opcionales. Los 120 monedas y 12 kg de harina siguen como línea base separada. Los precios y recompensas permanecen bloqueados hasta cerrar fichas, SKU, unidades y paquetes.
+
+No se modificó código, UI, rama preview, partida, base de datos ni economía activa; no se consultó Supabase remoto ni se ejecutaron pruebas o migraciones. No hubo merge ni despliegue.
+
+
+## 17. Revisión cruzada de contradicciones entre fichas, SKU y pedidos
+
+Se creó `REVISION_CRUZADA_CONTRADICCIONES_FICHAS_SKU_PEDIDOS_V0_1.md` (commit `394ed79c7ebc4f292b9f970215092d9431b1c73b`). Se registran doce hallazgos X-01 a X-12.
+
+| ID | Área / decisión | Estado | Criterio de cierre |
+|---|---|---|---|
+| D-30 | Reconciliación cruzada de catálogo | X-01 a X-04 corregidos y verificados; X-05 pendiente | Se retiró el kit de masa duplicable; se corrigió el mapa de harina y azúcar; se normalizaron Torta sencilla y Vasitos de crema. Falta elegir un único código candidato nuevo para Pan de la casa, sin tocar BREAD_HOUSE histórico. |
+| D-31 | Unidad de salida y trazabilidad de mantecada | Bloqueado por datos/decisión | Mantener mantecada visible como décimo producto, sin inventar variante leche/agua ni exactitud de esencia; aprobar unidad de salida de brazo y torta antes de pedidos. |
+| D-32 | Consumibles, empaque y elegibilidad | Bloqueado por contrato | Resolver aceite de churros sin doble conteo, identidad de esencia de vasitos, modelo de vaso+tapa y cursor de rotación sobre recetas elegibles/versionadas. |
+
+La revisión también identifica riesgo de formato numérico ambiguo y necesidad de una única matriz receta → SKU → unidad → paquete → consumo → salida. No se han corregido aún las fichas maestras ni se han aprobado recetas, unidades, precios, recompensas o pedidos.
+
+No se modificó código, UI, rama preview, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue.
+
+
+### Seguimiento de correcciones documentales — 23 de diciembre de 2026
+
+La revisión cruzada registra que X-01 a X-04 fueron corregidos en el catálogo maestro y la matriz SKU. X-05 a X-12 permanecen abiertos/bloqueados. Los cambios se limitaron a retirar una referencia de kit duplicable, corregir dos mapas de ingredientes y normalizar dos nombres visibles; no se alteraron cantidades ni recetas.
+
+
+## 18. Kits completos de ingredientes para los diez productos
+
+Se creó `MATRIZ_MAESTRA_TRAZABILIDAD_RECETA_SKU_UNIDAD_PAQUETE_SALIDA_V0_1.md` (commit `363fab05cf11ceb2fca0a822a40a9b18f32e34e2`). Se registra la decisión de diseño de contemplar un kit completo por cada uno de los diez productos, con cantidades equivalentes a un lote de la receta.
+
+| ID | Área / decisión | Estado | Qué queda definido / qué falta | Criterio de cierre |
+|---|---|---|---|---|
+| D-33 | Kit completo por receta para los diez productos | Preferencia de diseño registrada; composición transaccional y precios pendientes | Cada kit agrupa todos los ingredientes de la ficha y acredita sus SKU/unidades individuales. Incluye la harina que la receta realmente use. No se agrega harina a Vasitos de crema; Pan de queso usa almidón de yuca; Pan calentano usa harina de maíz precocida y harina de trigo. La compra individual permanece como alternativa. | Aprobar fichas, identidades SKU, unidades (incluido ml), cantidades exactas y componentes bloqueados; definir precios/versiones y validar compra atómica e idempotente antes de implementar. |
+
+La mantecada queda contemplada como kit, pero no puede cerrarse transaccionalmente hasta resolver «leche/agua» y la esencia aproximada. Churros conserva pendiente el aceite imputado; Vasitos de crema mantiene pendientes la identidad de esencia, la galleta triturada y el empaque. No se fijaron precios, descuentos ni tamaños comerciales. Los kits no están implementados.
+
+No se modificó código, rama preview, UI, partida, economía activa, backend ni Supabase remoto. No se ejecutaron pruebas ni migraciones; no hubo merge ni despliegue.
+
+
+## 19. Simplificación a harina + kits y retirada de la fórmula real de mantecada — 23 de diciembre de 2026
+
+Se creó `MODELO_SIMPLIFICADO_HARINA_Y_KITS_DIEZ_PRODUCTOS_V0_2.md` (commit `07f201552b60066ef0b81c1d4ec0020006edf6ac`). Se sustituyeron los contenidos vigentes de los avisos del catálogo y la matriz V0.1 para dirigir al nuevo modelo.
+
+| ID | Área / decisión | Estado | Qué queda definido / criterio |
+|---|---|---|---|
+| D-34 | Abastecimiento simplificado y Mantecada ficticia | Dirección de diseño explícita; pendiente de implementación y balance | Solo se compran harina y kits. Cada lote consume un kit y una cantidad de harina. Los complementos del kit son temáticos, no SKU ni inventario. Las diez recetas de juego son ficticias; la fórmula real y el rendimiento real de Mantecada quedan fuera del juego. |
+
+Se definieron diez kits temáticos y cantidades iniciales de harina. Mantecada se reemplaza en el juego por una versión ficticia de 1.000 g de harina + `KIT_MANTECADA_V2`, 24 porciones y 10 minutos. Estos son parámetros de juego inventados, no una receta real. El modelo también deja claro que harina es un recurso abstracto universal para simplificar, incluso en productos que no llevarían harina en una fórmula culinaria real.
+
+Los documentos V0.1 con ingredientes desglosados, costeo de insumos individuales y fórmula real de Mantecada pasan a ser históricos/de referencia; no se usarán como especificación vigente para el juego. No se borran archivos de recetas de la panadería real.
+
+No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
