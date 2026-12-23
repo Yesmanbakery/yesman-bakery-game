@@ -327,3 +327,16 @@ Se creó `PLAN_LINEA_BASE_ECONOMIA_HARINA_KITS_V0_1.md` en la rama documental.
 El plan distingue costo imputado de gasto real, inventario gratuito de compras, movimientos P2P de sumideros y datos transaccionales de telemetría. No se propone contar las consultas automáticas del estado como actividad significativa. No se usarán IP ni identificadores directos en reportes.
 
 No se consultó Supabase remoto, no se ejecutaron SQL, pruebas ni migraciones. No se modificó código, UI, partida, backend, rama preview, economía activa, PAN ni PR #59; no hubo merge ni despliegue.
+
+
+## 23. Fixtures sintéticos de conciliación económica — 23 de diciembre de 2026
+
+Se creó `FIXTURES_SINTETICOS_CONCILIACION_ECONOMIA_V0_1.md` en la rama documental.
+
+| ID | Área / decisión | Estado | Qué queda definido / criterio |
+|---|---|---|---|
+| D-38 | Casos sintéticos de conciliación harina + kits | Especificación documental completada; ejecución local pendiente | Se definen seis fixtures para grants e inventario gratuito, compra/consumo de harina y kit, recompensa ilustrativa, marketplace P2P, reserva/devolución, idempotencia y separación de XP. Los importes del nuevo modelo son datos ficticios de prueba, no precios ni recompensas aprobados. No se declara que el código pase los casos: aún no se ejecutaron. |
+
+Los criterios exigen conciliar saldos y cantidades por separado, cancelar los movimientos P2P en el agregado, no contar reservas como gasto monetario, evitar doble conteo y excluir XP del ledger de monedas.
+
+No se modificó código, UI, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron SQL, pruebas ni migraciones. No hubo merge ni despliegue; no se tocó la rama preview, PAN ni PR #59.
