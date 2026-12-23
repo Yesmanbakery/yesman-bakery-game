@@ -756,3 +756,18 @@ Se creó `SIMULACION_MEZCLAS_ESPECIALIZACION_VS_VARIEDAD_V0_1.md` (commit `f8797
 - No se han fijado precios ni recompensas; no se han utilizado datos de jugadores ni se ha modificado código, preview, partida, base de datos o economía activa.
 
 **Siguiente fase documental:** convertir estos hallazgos en opciones de abastecimiento inicial y elegibilidad de pedidos por receta, sin escoger todavía una política ni alterar el backend.
+
+
+## Actualización — abastecimiento y elegibilidad de pedidos — 23 de diciembre de 2026
+
+Se creó `PROPUESTA_OPCIONES_DOTACION_INICIAL_Y_ELEGIBILIDAD_PEDIDOS_V0_1.md` y se amplió `TABLA_DECISIONES_BLOQUEOS_CATALOGO_ABASTECIMIENTO_V0_1.md` con D-19 a D-21.
+
+- La dirección de producto comunicada es mantener la compra de ingredientes individuales como vía principal, conservar la compra de harina existente y permitir kits opcionales. Los kits no deben ser obligatorios ni ocultar el inventario individual.
+- La compra genérica de ingredientes y los kits siguen sin estar implementados; no se fijaron precios, tamaños ni composición definitiva.
+- Se conserva como línea base la dotación existente: +120 monedas y 12 kg de harina por jugador, como apoyos separados. No se propone añadir una cesta inicial gratuita en esta fase.
+- Se distingue elegibilidad de una receta por desbloqueo, existencia de rutas de abastecimiento y stock suficiente para producir ahora. La falta temporal de stock no equivale a receta bloqueada.
+- Los pedidos nuevos solo deberían asignarse cuando la receta esté aprobada, desbloqueada, tenga SKU/unidades válidos y pueda abastecerse y producirse mediante flujos funcionales.
+- Se mantienen intactas las reglas históricas de `BREAD_HOUSE`: seis pedidos iniciales, máximo seis abiertos, reloj global de cuatro horas y como máximo una reposición materializada por consulta.
+- Las alternativas de dotación y los modelos de asignación siguen pendientes de simulación y aprobación. No se cambió código, UI, partida, preview, base de datos, economía activa ni Supabase remoto. No se ejecutaron pruebas o migraciones, no hubo merge ni despliegue, y no se tocó PAN ni PR #59.
+
+**Siguiente paso seguro:** simular el acceso por especialización con compra individual frente a kits opcionales, manteniendo idéntico el presupuesto inicial y comparando sobrantes, compras necesarias y capacidad de recibir pedidos. No implementar hasta cerrar fichas, SKU, unidades y precios.
