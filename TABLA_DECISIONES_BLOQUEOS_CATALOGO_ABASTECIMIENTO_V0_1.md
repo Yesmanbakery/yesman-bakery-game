@@ -355,3 +355,15 @@ No se modificó código, UI, partida, backend, base de datos ni economía activa
 - No hay métricas reales ni prueba de carga que validen los umbrales. No proponer cifras globales hasta medir.
 
 **Criterio de cierre:** diseñar métricas y límites globales por capacidad/coste, alertas y degradación segura; probarlos en entorno aislado. No usar IP para bloquear jugadores ni familias que compartan conexión. Cualquier instrumentación o cambio de producción requiere autorización separada.
+
+
+## D-42 — preparación real de la Mini App de Telegram
+
+**Estado:** base de Mini App existente; nueva economía y preparación de lanzamiento pendientes.
+
+- El repositorio de referencia ya contiene cliente Telegram y backend histórico; el preview web anterior fue confirmado READY, pero eso no certifica bot publicado ni la nueva economía.
+- Diez productos ficticios, kits, compra/consumo conjunto, producción y pedidos nuevos siguen en diseño documental, no activos en backend.
+- Precios, grants y recompensas siguen sin aprobación; faltan pruebas locales transaccionales y protección global/circuit breaker.
+- Configuración final del bot, URL Web App, dominio y recorrido end-to-end dentro de Telegram no están verificados.
+
+**Criterio de cierre:** diseño/balance aprobado; implementación aislada; pruebas locales y regresión satisfactorias; protecciones verificadas; preview READY; configuración del bot y beta privada probadas desde Telegram móvil. No lanzar al público antes de superar estas puertas.
