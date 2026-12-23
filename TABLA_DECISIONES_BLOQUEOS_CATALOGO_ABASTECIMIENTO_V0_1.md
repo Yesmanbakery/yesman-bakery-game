@@ -155,3 +155,17 @@ Se creó `SIMULACION_COBERTURA_PAQUETES_UNO_LOTE_CADA_RECETA_V0_1.md` (commit `4
 - El escenario no asigna precios, no simula perfiles ni rentabilidad y no supone que los sobrantes se pierdan. Solo prueba cobertura y sobrantes para nueve lotes.
 
 Esta primera simulación no aprueba tamaños de paquete ni recetas. Para pasar a perfiles ocasional/regular/frecuente hacen falta fichas aprobadas, reglas de persistencia/merma y patrones de mezcla de productos.
+
+
+## 11. Simulación de sobrantes persistentes por perfiles sintéticos
+
+Se creó `SIMULACION_SOBRANTES_PERSISTENTES_PERFILES_ACTIVIDAD_V0_1.md` (commit `4a9bbcd954fda55641d84ce8fb8b7fc22a1bd3d4`). Compara nueve semanas con mezcla neutral de un lote por receta y por ciclo:
+
+- Ocasional: 1 lote/semana (9 lotes en 9 semanas).
+- Regular: 3 lotes/semana (27 lotes).
+- Frecuente: 9 lotes/semana (81 lotes).
+- Mantiene sobrantes entre semanas y parte de 12 kg de harina inicial, sin inventar otros grants. No incorpora caducidad, precios, rewards, colas ni pedidos.
+- La dotación de harina cubre los perfiles ocasional y regular en esta mezcla (sobran 8,02 kg y 60 g respectivamente). El frecuente requiere 23,82 kg adicionales: 24 paquetes de 1 kg o, con paquetes de 5 kg, 5 paquetes y 1,18 kg de sobrante final.
+- Se concluye que perder sobrantes automáticamente penalizaría al perfil ocasional; no se recomienda modelar caducidad sin una razón de juego y una prueba separada.
+
+Los perfiles son supuestos de comparación, no datos de jugadores ni una recomendación de actividad. La simulación no fija precios ni demuestra rentabilidad.
