@@ -800,3 +800,19 @@ Se creó `MATRIZ_PREPARACION_COSTEO_PAQUETES_Y_BLOQUEOS_V0_1.md` (commit `08a5c5
 - No se modificó código, UI, rama preview, partida, base de datos, economía activa ni Supabase remoto. No se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue y no se tocó PAN ni PR #59.
 
 **Siguiente trabajo seguro:** preparar una hoja de ruta de cierre por dependencias, separando decisiones de producto que requieren aprobación de las verificaciones técnicas que pueden prepararse después. Mantener precios y recompensas bloqueados hasta que las fichas y unidades estén aprobadas.
+
+
+## Actualización — hoja de ruta priorizada y puertas de aprobación — 23 de diciembre de 2026
+
+Se creó `HOJA_RUTA_PRIORIZADA_CIERRE_DISENO_ANTES_IMPLEMENTACION_V0_1.md` (commit `97952fe668c42d4639679dcbb89914d6f3443319`) y se amplió la tabla de decisiones con D-28 y D-29 (commit de tabla `d360ddd2782fe54b844eeae9ce494de182c22d5a`).
+
+- Se ordenaron las dependencias: preservar el contrato actual; cerrar fichas; cerrar SKU/unidades; cerrar paquetes y kits; costear; definir elegibilidad/asignación de pedidos; cerrar balance; completar contrato técnico; y solo después evaluar implementación aislada.
+- Se separaron las tareas documentales que pueden continuar sin decisiones nuevas de los puntos que requieren aprobación expresa.
+- Se registraron bloqueos que impiden costear con rigor: unidades ml, política de agua, galleta triturada, esencia de vasitos, azúcar pulverizada, aceite y presentación vaso+tapa.
+- Se establecieron criterios de equidad: compra individual suficiente, kits sin duplicación, sobrantes conservados, no sesgar por especialización y no asignar pedidos de recetas que no estén realmente abastecibles y producibles.
+- La preferencia de abastecimiento se mantiene: compra individual como vía principal, harina existente sin cambios y kits opcionales. Los 120 monedas y 12 kg de harina siguen como grants separados de referencia.
+- Precios, recompensas, recetas, grants, política de pedidos e implementación permanecen sin aprobar cuando corresponda.
+
+**Siguiente paso seguro:** revisión cruzada de contradicciones entre fichas, SKU, paquetes y pedidos, documentando bloqueos concretos antes de proponer decisiones.
+
+No se modificó código, UI, rama preview, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
