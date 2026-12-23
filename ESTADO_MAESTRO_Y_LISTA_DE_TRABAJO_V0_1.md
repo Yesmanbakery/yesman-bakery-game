@@ -500,3 +500,15 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - No se modificó código, rama preview, pedidos activos, reloj, economía, partida, PAN, Supabase remoto ni despliegue.
 
 **Resultado de esta fase:** diseño económico ordenado y documentado, pero no cerrado para implementación. El siguiente trabajo es una calibración por escenarios de esencia y operación, manteniendo todos los parámetros como variables y sin inventar precios reales.
+
+
+## Actualización de avance — sensibilidad combinada de esencia y operación — 23 de diciembre de 2026
+
+- Se comparó el costo total al combinar esencia a 5/10/15 🪙 por 10 ml con operación al 75/100/125 % del valor provisional.
+- La mantecada es especialmente sensible: la variación de esencia cambia 60 🪙 por lote, mientras la prueba ±25 % de operación cambia 4 🪙.
+- Galletas, brazo de reina, torta y vasitos también dependen materialmente del supuesto de esencia.
+- Se aclaró que los rangos son escenarios matemáticos arbitrarios, no cotizaciones, intervalos probables ni precios aprobados.
+- Nuevo documento: `SENSIBILIDAD_COMBINADA_ESENCIA_Y_OPERACION_V0_1.md`.
+- No se cambiaron recetas, precios, costos activos, inventario, código ni despliegue.
+
+**Siguiente decisión de diseño:** definir si la esencia se trata como un insumo ficticio común o si hay una razón demostrable para separar categorías. Antes de solicitar decisión, documentar el efecto sobre inventario, costos y simplicidad.
