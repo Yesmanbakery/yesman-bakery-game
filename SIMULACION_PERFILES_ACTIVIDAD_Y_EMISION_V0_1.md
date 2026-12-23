@@ -34,7 +34,7 @@ No se ha modificado ni ejecutado el backend. Esta es una simulación de las regl
 
 ## 3. Perfiles de actividad comparados
 
-Se utiliza una ventana ilustrativa de 30 días. Las visitas de cada día activo se suponen separadas al menos cuatro horas, el jugador mantiene espacio en el tablero y completa un pedido por visita cuando existe uno disponible.
+Se utiliza una ventana ilustrativa de 30 días **después de la sesión inicial de incorporación**. Se supone que el tablero ya fue inicializado antes de comenzar la ventana y que el jugador completó los seis pedidos iniciales `BREAD_HOUSE` en esa sesión (30 minutos de producción secuencial, con la dotación inicial). Así, los perfiles cuentan únicamente las reposiciones y entregas posteriores. Las visitas de cada día activo se suponen separadas al menos cuatro horas, el jugador mantiene espacio en el tablero y completa un pedido por visita cuando existe uno disponible.
 
 | Perfil | Días sin conexión | Días activos | Visitas por día activo | Pedidos iniciales | Reposiciones hipotéticas | Total de pedidos |
 |---|---:|---:|---:|---:|---:|---:|
