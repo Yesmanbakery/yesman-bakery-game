@@ -1,3 +1,5 @@
+> **AVISO DE VIGENCIA — 23 de diciembre de 2026:** este costeo queda como registro histórico de hipótesis V0.1/V0.2 y NO es válido para el modelo vigente del juego. El diseño fue simplificado a harina + kits; no se compran ni costean ingredientes individuales. La Mantecada del juego ahora es ficticia y la fórmula real, sus cantidades y su rendimiento quedan excluidos. No reutilizar los costos de Mantecada ni los costos por ingrediente para definir precios o recompensas. La fuente vigente es `MODELO_SIMPLIFICADO_HARINA_Y_KITS_DIEZ_PRODUCTOS_V0_2.md`.
+
 # Costeo consolidado de las diez recetas — V0.2
 
 **Fecha:** 22 de diciembre de 2026  
