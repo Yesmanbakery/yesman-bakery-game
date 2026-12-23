@@ -512,3 +512,14 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - No se cambiaron recetas, precios, costos activos, inventario, código ni despliegue.
 
 **Siguiente decisión de diseño:** definir si la esencia se trata como un insumo ficticio común o si hay una razón demostrable para separar categorías. Antes de solicitar decisión, documentar el efecto sobre inventario, costos y simplicidad.
+
+
+## Aclaración documental — vainilla y esencia de mantecada — 23 de diciembre de 2026
+
+- La sensibilidad combinada confirma que la esencia es un parámetro de costo dominante, especialmente en mantecada.
+- Se añadió una recomendación provisional: mantener «vainilla» de las recetas ficticias separada de «esencia de mantecada (tipo por confirmar)». El nombre real de la receta no autoriza a asumir que la esencia sea vainilla.
+- El escenario de precios 5/10/15 🪙 por 10 ml para mantecada es únicamente sensibilidad matemática; no fija identidad, SKU, precio ni consumo.
+- No se crea inventario nuevo ni se modifica ninguna receta o costo activo.
+- Documento actualizado: `SENSIBILIDAD_COMBINADA_ESENCIA_Y_OPERACION_V0_1.md`.
+
+**Siguiente paso:** cerrar la calibración documental de operación (qué incluye y qué excluye por producto), manteniendo aceite y empaque en una sola partida cada uno. No hace falta pedir al usuario que configure nada; la esencia de mantecada seguirá bloqueada hasta que haya dato suficiente.
