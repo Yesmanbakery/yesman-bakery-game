@@ -143,3 +143,16 @@ Antes de cerrar el modelo:
 - definir límites de emisión solo después de tener una línea base y sin confundir seis espacios con un tope diario.
 
 **Límite:** simulación documental bajo supuestos explícitos. No modifica código, UI, visuales aprobados, partida, economía activa, reloj de pedidos, marketplace, PAN, Supabase remoto ni despliegue. No aprueba recetas, precios, recompensas ni límites nuevos.
+
+
+## 11. Escenario máximo de estrés
+
+Los perfiles casual/frecuente/intensivo anteriores no representan el máximo teórico del reloj de cuatro horas. Se añadió una prueba independiente con hasta seis reposiciones diarias, si el jugador completa un pedido y libera un espacio antes de cada vencimiento:
+
+- 180 reposiciones hipotéticas en 30 días;
+- 1.602 minutos (26 h 42 min) de producción secuencial acumulada;
+- 1.334,90 🪙 de neto hipotético por jugador, usando el promedio preliminar de 7,4161 🪙 por lote.
+
+Este escenario no es un límite diario configurado ni una predicción de comportamiento. Muestra que el reloj de cuatro horas, por sí solo, no constituye una política suficiente de emisión. Ver `SIMULACION_ESCENARIO_MAXIMO_EMISION_V0_1.md`.
+
+No se modifica la regla actual ni se aprueba un límite de emisión.
