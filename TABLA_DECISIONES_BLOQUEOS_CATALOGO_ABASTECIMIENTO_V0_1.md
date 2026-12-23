@@ -314,3 +314,16 @@ Se creó `REVISION_RIESGOS_Y_METRICAS_BALANCE_HARINA_KITS_V0_1.md` (commit `4c56
 Se aclaró que los grants y sobrantes pueden cubrir lotes sin gasto de billetera en ese momento; el costo imputado no equivale al débito real. Las compras a la tienda son sumideros internos, no ingresos externos del negocio. El marketplace es una transferencia P2P, no un sumidero neto. Los parámetros históricos de `BREAD_HOUSE` no se trasladan al nuevo catálogo.
 
 No se instrumentaron métricas ni se modificó código, UI, rama preview, partida, backend, base de datos o economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+
+## 22. Línea base observacional de la economía harina + kits — 23 de diciembre de 2026
+
+Se creó `PLAN_LINEA_BASE_ECONOMIA_HARINA_KITS_V0_1.md` en la rama documental.
+
+| ID | Área / decisión | Estado | Qué queda definido / criterio |
+|---|---|---|---|
+| D-37 | Línea base observacional harina + kits | Plan documental completado; validación local y consultas reales bloqueadas por separado | Se mapean ledger, billetera, inventario, producción, pedidos, XP, sesiones y marketplace a las métricas propuestas. La economía histórica permite medir buena parte de los movimientos transaccionales; los kits y las diez recetas nuevas aún no existen en el código de referencia. Aperturas sin acción, tiempo real en primer plano y errores analíticos persistentes no están cubiertos. Antes de aprobar balance se requiere conciliación con datos sintéticos y, para datos reales, autorización expresa de consulta agregada de solo lectura. |
+
+El plan distingue costo imputado de gasto real, inventario gratuito de compras, movimientos P2P de sumideros y datos transaccionales de telemetría. No se propone contar las consultas automáticas del estado como actividad significativa. No se usarán IP ni identificadores directos en reportes.
+
+No se consultó Supabase remoto, no se ejecutaron SQL, pruebas ni migraciones. No se modificó código, UI, partida, backend, rama preview, economía activa, PAN ni PR #59; no hubo merge ni despliegue.
