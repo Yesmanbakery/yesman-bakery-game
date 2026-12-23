@@ -832,3 +832,17 @@ Se creó `REVISION_CRUZADA_CONTRADICCIONES_FICHAS_SKU_PEDIDOS_V0_1.md` (commit `
 **Siguiente paso seguro:** aplicar únicamente las correcciones documentales inequívocas de nombres/mapas/kit residual y volver a verificar los documentos afectados. Las decisiones que requieren aprobación siguen abiertas.
 
 No se modificó código, UI, rama preview, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+
+## Actualización — primeras correcciones cruzadas verificadas — 23 de diciembre de 2026
+
+Se corrigieron cuatro contradicciones documentales inequívocas y se registró el resultado en `REVISION_CRUZADA_CONTRADICCIONES_FICHAS_SKU_PEDIDOS_V0_1.md` y la tabla de decisiones (actualización de tabla, commit `b5bf3b739cc75c2f942a293af8f100c2e797fab3`).
+
+- Catálogo maestro: eliminada la referencia de Pan de la casa a «kit de masa básico» como insumo adicional; la ficha queda con sus seis ingredientes individuales. Los kits se describen únicamente como compra opcional que acredita esos mismos ingredientes.
+- Matriz SKU: Pan de queso se retiró del mapa de harina de trigo porque su ficha usa almidón de yuca.
+- Matriz SKU: Pan de la casa y Pan calentano se añadieron al mapa de uso de azúcar blanca, conforme a sus fichas.
+- Catálogo maestro: nombres normalizados a «Torta sencilla» y «Vasitos de crema».
+
+X-05 a X-12 continúan pendientes o bloqueados. No se eligió un código definitivo para Pan de la casa; no se resolvieron unidades de salida, mantecada, aceite, esencia, empaque, formato numérico ni política de rotación. No se cambiaron cantidades, rendimientos, precios ni recompensas.
+
+No se modificó código, UI, rama preview, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
