@@ -1031,3 +1031,16 @@ Se creó `AUDITORIA_ESTATICA_AUTENTICACION_Y_SESIONES_TELEGRAM_BETA_PRIVADA_V0_1
 - Riesgo pendiente: el handler hace upsert del jugador y no muestra una comprobación explícita de allowlist antes de inicializar recursos/crear sesión. El acceso de una cuenta nueva depende también del default/triggers de players.status, aún no verificados. Por tanto, la privacidad de la beta NO está demostrada.
 - Próxima verificación: localizar migración de players.status y revisar todas las rutas de autenticación; después diseñar pruebas negativas y una allowlist server-side. No invitar familiares todavía.
 - La auditoría fue estática. No se consultó Supabase remoto, no se ejecutaron pruebas ni SQL/migraciones, y no se modificó código, UI, backend, bot, token, partida, preview o rama estable.
+
+
+## Actualización — creación de jugadores y rutas de beta privada — 23 de diciembre de 2026
+
+Se creó `ADDENDUM_AUDITORIA_CREACION_JUGADORES_Y_RUTAS_BETA_PRIVADA_V0_1.md`.
+
+- Confirmado en la migración inicial: `players.status` tiene `DEFAULT 'active'`.
+- Confirmado en `player-session/handler.js`: el upsert ocurre antes de revisar el estado; después se inicializan wallet, inventario y pedidos y finalmente se crea sesión. No aparece comprobación explícita de invitación en esa secuencia.
+- Confirmado por inspección estática: `buy-flour`, `enqueue-production`, `fulfill-order`, `get-bakery-state`, `marketplace` y `update-player-profile` usan `resolvePlayerSession` antes de sus operaciones protegidas.
+- Riesgo confirmado en el código: una identidad Telegram válida nueva puede ser insertada con estado activo por el default y superar el chequeo de estado. Esto no prueba el comportamiento del Supabase desplegado.
+- No se encontró en el listado de migraciones de la rama una migración posterior que cambie el default o añada allowlist. No descarta configuración externa o diferencias del entorno remoto.
+- Recomendación: comprobar invitación activa en servidor antes del upsert y de inicializar recursos; la revocación debe invalidar sesiones existentes. No se ha implementado.
+- No hubo cambios de código/DB, pruebas, Supabase remoto, BotFather, token, partida, preview ni despliegue. No invitar familiares todavía.
