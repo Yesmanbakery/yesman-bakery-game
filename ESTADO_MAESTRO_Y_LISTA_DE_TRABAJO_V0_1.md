@@ -715,3 +715,17 @@ Se creó `MATRIZ_RECONCILIACION_SKU_Y_PROPUESTA_PAQUETES_ABASTECIMIENTO_V0_1.md`
 - No se modificó código, rama preview, UI, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue.
 
 **Siguiente fase segura:** convertir las cantidades candidatas de paquetes en escenarios de consumo y sobrantes por perfil de jugador, todavía sin asignar precios. Después podrá prepararse una propuesta de precios internos comparables, una vez que las fichas y los SKU se aprueben.
+
+
+## Actualización — simulación de cobertura de paquetes — 23 de diciembre de 2026
+
+Se creó `SIMULACION_COBERTURA_PAQUETES_UNO_LOTE_CADA_RECETA_V0_1.md` (commit `486c2eb283bc99386dada4588bf602bb28467c2e`) y se añadió su resultado a la tabla de decisiones.
+
+- Escenario sintético: un lote de cada una de las nueve recetas ficticias; calcula demanda agregada, paquetes candidatos y sobrantes, sin precios ni rentabilidad.
+- Harina: 4 × 1 kg dejan 20 g; 1 × 5 kg deja 1.020 g. Leche: 3 × 1 L dejan 570 ml. Huevos: 3 × 6 cubren 18 exactos.
+- Fécula: 500 g dejan 380 g; almidón de yuca: 1 kg deja 400 g. El inventario sobrante se conserva en el escenario; no se simula caducidad/merma.
+- Agua, aceite, esencia no identificada y azúcar pulverizada quedan pendientes de decisión y no se asigna paquete.
+- No es simulación por perfiles, ni aprobación de tamaños, ni balance económico. Todas las cifras de paquete son propuestas internas sin precio.
+- No se modificó código, rama preview, UI, partida, base de datos ni economía activa. No se consultó Supabase remoto ni se ejecutaron pruebas o migraciones.
+
+**Siguiente paso:** preparar una simulación sintética de sobrantes persistentes para perfiles de actividad con supuestos explícitos, manteniendo los resultados como hipótesis hasta aprobar las fichas y las reglas de inventario.
