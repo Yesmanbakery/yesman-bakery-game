@@ -1,0 +1,879 @@
+# Estado maestro y lista de trabajo del proyecto — YESMAN BAKERY V0.1
+
+**Fecha de corte:** 22 de diciembre de 2026  
+**Repositorio:** `Yesmanbakery/yesman-bakery-game`  
+**Rama de este inventario:** `docs/catalogo-recetas-ficticias-v0-1`  
+**Rama del preview de juego:** `fix/telegram-resource-feedback-visual-v2`  
+**Commit del preview revisado:** `42a03ef8e2af8bf67fdafe22ec04995008ff2abc`  
+**Estado:** inventario documental y técnico preliminar. No es una certificación integral de producción.
+
+## 1. Para qué sirve este documento
+
+Este es el punto de control del proyecto. Su propósito es evitar saltar de una tarea a otra, perder pendientes o confundir documentos de diseño con funciones realmente terminadas.
+
+A partir de ahora cada etapa tendrá:
+1. alcance definido;
+2. entregables concretos;
+3. revisión de coherencia;
+4. pruebas adecuadas;
+5. verificación del resultado;
+6. estado actualizado en este inventario antes de empezar la siguiente etapa.
+
+**Regla de avance:** no se abre una tarea nueva hasta cerrar la anterior o registrar explícitamente qué bloqueo impide cerrarla. Un documento escrito no convierte una función en implementada; una implementación sin pruebas tampoco se considera terminada.
+
+## 2. Alcance y separación de proyectos
+
+Este repositorio corresponde al **juego web YESMAN BAKERY / Telegram Mini App**, una simulación ficticia de administración de panadería.
+
+- No es el software comercial para administrar panaderías reales.
+- La única receta real aportada para este juego es la mantecada.
+- Las otras nueve recetas del catálogo son propuestas ficticias creadas para el juego.
+- No importar el recetario de 14 fórmulas del otro proyecto ni mezclar sus costos, ingredientes o procesos.
+- Las monedas internas son ficticias y no son COP ni PAN.
+- PAN es un proyecto separado y futuro; no hay depósitos, retiros, pagos ni conexión de wallet habilitados en el juego.
+
+## 3. Inventario del repositorio revisado
+
+En la rama documental se inspeccionó el árbol Git completo:
+- 224 entradas de árbol;
+- 197 archivos versionados;
+- 78 documentos Markdown;
+- 38 archivos SQL;
+- 36 archivos JavaScript;
+- 13 archivos TypeScript;
+- 11 archivos TSX;
+- además de configuraciones, scripts, estilos, HTML y un recurso 3D.
+
+El árbol no estaba truncado. Esto confirma el tamaño del repositorio en esa rama, no que cada archivo haya sido auditado línea por línea.
+
+También se observaron **45 pull requests abiertos** en la consulta de GitHub; los resultados estaban marcados como borrador. Hay ramas y propuestas históricas de varias etapas visuales, frontend, backend y QA. No deben tratarse como 45 tareas vigentes: primero habrá que clasificarlas, identificar dependencias y descartar duplicaciones. No cerrar ni fusionar ninguna automáticamente.
+
+## 4. Escala de estados
+
+- **HECHO — DOCUMENTADO:** existe una especificación o análisis; no significa que esté programado.
+- **IMPLEMENTADO EN RAMA:** hay código en una rama o PR, pero aún no está integrado en la rama principal.
+- **CI VERIFICADA:** una ejecución identificada terminó correctamente; no sustituye pruebas reales en Telegram.
+- **PRUEBA MANUAL CONFIRMADA:** existe confirmación de una prueba humana en el entorno indicado.
+- **PENDIENTE DE VALIDAR:** falta una prueba o revisión necesaria.
+- **NO INICIADO:** no hay implementación ni diseño suficiente.
+- **BLOQUEADO / NO AUTORIZADO:** requiere decisión, acceso o autorización separada.
+
+## 5. Estado general por áreas
+
+### A. Identidad, alcance y visión del juego
+**Estado: HECHO — DOCUMENTADO**
+
+- Juego de simulación de una panadería propia por jugador.
+- Experiencia principal prevista para Telegram Mini Apps y teléfonos.
+- Progreso individual persistente en servidor como objetivo de arquitectura.
+- Separación de la demo de navegador y el juego autenticado de Telegram.
+- Separación de este juego frente al software comercial de panaderías.
+- Reglas de no prometer ganancias, no depender de PAN y avanzar por etapas.
+
+**Falta:** convertir el plan maestro antiguo en una hoja de ruta actualizada que refleje las diferencias entre demo local, preview y Mini App real. Este inventario inicia esa actualización, pero no reemplaza todos los documentos históricos.
+
+### B. Prototipo web y experiencia visual
+**Estado: IMPLEMENTADO EN RAMAS / PREVIEW DISPONIBLE; VALIDACIÓN DE LANZAMIENTO PENDIENTE**
+
+- Existe una demo de navegador con partida local y reglas simplificadas.
+- Existe un cliente separado para Telegram con llamadas al backend.
+- Hay una dirección visual 3D de panadería y varias iteraciones de escena, cámara, mobiliario, personajes, animaciones y legibilidad.
+- El usuario aprobó previamente la dirección visual y pidió no alterar la estética aprobada sin autorización.
+- La rama de preview `fix/telegram-resource-feedback-visual-v2` está asociada al commit indicado arriba.
+- En la revisión de GitHub de este corte, el commit `42a03ef...` tiene cuatro ejecuciones de Actions completadas con resultado `success`: validación de sandbox local WalletTg, build/publicación del prototipo web, validación de emulador upstream y pruebas de base de datos Supabase.
+
+**Falta:**
+- Mantener la estética aprobada sin cambios no solicitados.
+- Prueba manual actualizada de rendimiento, encuadre y legibilidad en Android/Telegram sobre la versión exacta que se quiera abrir al público.
+- Consolidar la cadena de PR visuales antiguos; varios siguen abiertos como borradores y no se deben asumir integrados.
+- Confirmar en una revisión posterior el estado actual del deployment antes de declarar un preview listo. La CI exitosa no es, por sí sola, prueba de despliegue READY.
+
+### C. Backend, identidad y persistencia
+**Estado: IMPLEMENTADO EN RAMAS / CI DOCUMENTADA; INTEGRACIÓN Y PRUEBA REAL PENDIENTES**
+
+La documentación y el código revisados describen:
+- validación de identidad de Telegram mediante firma HMAC de `initData`;
+- sesiones opacas y almacenamiento del hash del token;
+- límites de frecuencia y límite de sesiones activas;
+- billetera, inventario, recetas, producción, pedidos y ledger;
+- operaciones económicas transaccionales, idempotencia y controles para evitar saldos negativos;
+- funciones de servidor para compra de harina, producción y entrega de pedidos.
+
+**Falta:**
+- Revisar y cerrar de forma ordenada los PR de base de datos y frontend antes de cualquier integración.
+- Preparar un entorno de prueba desechable y aislado.
+- Probar el ciclo completo autenticado desde Telegram real con una instancia de prueba aprobada.
+- Verificar persistencia entre dispositivos/sesiones y recuperación ante fallos.
+- No conectar Supabase remoto, ejecutar migraciones remotas ni desplegar sin autorización específica.
+
+### D. Producción, ingredientes, inventario y pedidos
+**Estado: MVP DE PAN IMPLEMENTADO EN RAMAS; EXPANSIÓN MULTIPRODUCTO PENDIENTE**
+
+Reglas actuales inspeccionadas para `BREAD_HOUSE`:
+- lote de 2 kg de harina;
+- costo operativo de 8 monedas;
+- duración de 5 minutos;
+- una unidad producida por lote;
+- seis pedidos iniciales por jugador;
+- recompensa de 25 monedas y 10 XP por entrega;
+- reposición con reloj global de cuatro horas, hasta seis pedidos abiertos;
+- cola máxima de seis trabajos activos, pero solo un trabajo en procesamiento a la vez;
+- entrega transaccional que vincula pedido, lote e inventario y evita reutilizar lotes.
+
+**Falta:**
+- Definir y aprobar el catálogo final de productos.
+- Resolver unidades de producción, presentación, inventario y abastecimiento de cada producto.
+- Resolver recetas, ingredientes y costos bloqueantes.
+- Recalcular márgenes y precios después de cerrar las fichas.
+- Implementar y probar la producción multiingrediente y multiproducto en Telegram.
+- Definir y probar cómo se asignan pedidos sin concentrarlos injustamente en el producto más rentable por minuto.
+- No alterar la economía activa hasta aprobar el nuevo balance y su plan de migración.
+
+### E. Catálogo de recetas
+**Estado: BORRADOR DOCUMENTADO; NO APROBADO NI ACTIVO**
+
+- Hay un catálogo de diez productos propuestos.
+- La mantecada es la única receta real del juego.
+- Los otros nueve productos son ficticios.
+- Se han creado fichas, costeo preliminar, matrices de unidades y sensibilidad de costos.
+
+**Falta:**
+- Cotejar y aprobar las fichas de los nueve productos ficticios.
+- Confirmar datos pendientes de la mantecada sin inventar equivalencias ni unidades.
+- Resolver ingredientes, unidades de compra, unidades de consumo y rendimiento.
+- Resolver presentaciones y empaques.
+- Congelar una versión de catálogo coherente.
+- Validar de nuevo costos y márgenes con datos de entrada revisados.
+- Mantener desactivadas las recetas que no superen todos los bloqueos.
+
+**Advertencia:** los valores de costeo y las recompensas de simulación son supuestos de juego, no precios de mercado confirmados ni balance final.
+
+### F. Economía interna y marketplace
+**Estado: AUDITORÍA DOCUMENTAL Y FUNDACIÓN TÉCNICA PARCIAL; BALANCE FINAL PENDIENTE**
+
+Confirmado en el alcance de código inspeccionado:
+- dotación inicial de 120 monedas;
+- harina a 5 monedas/kg;
+- costo operativo de 8 monedas por lote de pan;
+- recompensa de 25 monedas por pedido inicial;
+- XP separada de las monedas;
+- marketplace de pan donde comprador y vendedor transfieren el mismo precio; comisión observada de 0%;
+- el marketplace redistribuye saldo, no crea ingresos agregados para el sistema.
+
+**Falta:**
+- Validar el balance con todas las recetas y costos aprobados.
+- Definir sumideros útiles, voluntarios y transparentes solo cuando exista una utilidad real para el jugador.
+- Medir concentración de saldo, emisión, gastos, actividad y comportamiento de mercado.
+- Ampliar el marketplace a productos y presentaciones solo después de aprobar unidades, inventario y seguridad.
+- Completar pruebas de concurrencia, cancelación, rollback e idempotencia en entorno desechable.
+- No introducir comisiones o cargos artificiales para destruir monedas.
+
+### G. Progresión, niveles, mejoras, personal y misiones
+**Estado: DISEÑO DOCUMENTADO Y PROGRESIÓN XP PARCIAL; SISTEMAS COMPLETOS PENDIENTES**
+
+- Existe XP de servidor por entregas en el alcance inspeccionado.
+- Hay propuestas de progresión hasta nivel 100 y documentos de desbloqueos.
+- La demo de navegador contiene algunas mecánicas locales de misiones/mejoras, pero no debe confundirse con sistemas ya habilitados en Telegram.
+
+**Falta:**
+- Conciliar la curva de XP, ritmo de niveles y transición de jugadores existentes.
+- Aprobar qué desbloquea cada nivel.
+- Diseñar e implementar mejoras de hornos/equipos en servidor.
+- Diseñar e implementar personal/empleados y sus límites.
+- Definir misiones persistentes, criterios de reclamación e idempotencia.
+- Probar que las ventajas no rompan el equilibrio económico ni obliguen a jugar continuamente.
+
+### H. Comunidad, eventos y temporadas
+**Estado: PRINCIPIOS Y PLAN DE COMUNIDAD DOCUMENTADOS; OPERACIÓN NO INICIADA**
+
+Ya existe un plan de construcción comunitaria con:
+- canal de anuncios;
+- grupo de conversación y ayuda;
+- recepción de sugerencias y errores;
+- bienvenida y seguridad;
+- moderación, apelaciones y transparencia;
+- indicadores de salud comunitaria;
+- apertura gradual y voluntaria.
+
+**Falta:**
+- Confirmar si ya existen canales oficiales y quién los administra.
+- Aprobar reglas, responsables y capacidad de moderación.
+- Diseñar el programa de eventos y temporadas.
+- Diseñar el calendario y formatos de participación.
+- Preparar mensajes oficiales y onboarding.
+- Hacer un piloto pequeño y medirlo antes de abrir ampliamente.
+
+**Importante:** no se han creado grupos, canales, bots, eventos ni premios mediante este trabajo documental.
+
+### I. Recompensas y fondo de comunidad
+**Estado: PROPUESTA DOCUMENTADA; SIN PRESUPUESTO NI PREMIOS ACTIVOS**
+
+Se diseñó una escalera de valor: progreso interno, reputación, eventos, contribuciones con acuerdos y, mucho más adelante, posibles beneficios vinculados a PAN.
+
+**Falta:**
+- Definir responsable y jurisdicciones.
+- Contar con ingresos externos cobrados y presupuesto disponible antes de ofrecer premios externos.
+- Definir reglas, elegibilidad, controles y apelaciones.
+- Revisar obligaciones legales, fiscales, laborales y de privacidad.
+- No fijar un porcentaje de fondo comunitario sin estados financieros y reservas reales.
+
+### J. Medición, analítica y retención
+**Estado: AUDITORÍA Y DISEÑO MÍNIMO DOCUMENTADOS; INSTRUMENTACIÓN NUEVA NO IMPLEMENTADA**
+
+- Hay registros transaccionales para parte de la actividad económica.
+- Existe tabla de sesiones; la columna `last_used_at` no se observó actualizada en el flujo revisado.
+- Se definieron por separado aperturas y actividad significativa, así como retención D1/D7/D30.
+- Se recomendó no registrar pulsos constantes ni segundos conectados.
+
+**Falta:**
+- Validar localmente consultas agregadas y conciliación de fuentes.
+- Elegir si basta un agregado diario de aperturas.
+- Definir retención, privacidad y acceso.
+- Aprobar cualquier instrumentación antes de implementarla.
+- No conectar Supabase remoto ni recopilar datos nuevos en esta etapa.
+
+### K. Seguridad y protección contra abuso
+**Estado: CONTROLES BÁSICOS IMPLEMENTADOS EN RAMAS; REVISIÓN Y PRUEBAS COMPLETAS PENDIENTES**
+
+- Se describen validación de Telegram, sesiones, rate limits, permisos del servidor, ledger e idempotencia.
+- Hay políticas y documentos de cuentas/uso justo.
+- PR #58 propone restringir permisos de ejecución de un helper automático de RLS y probarlo en un entorno local desechable.
+
+**Falta:**
+- Revisar PR #58 y confirmar sus pruebas en el contexto correcto.
+- Completar revisión de permisos, políticas RLS y límites globales/IP.
+- Verificar la limpieza programada de sesiones y rate limits; la limpieza está descrita como implementada, pero el programador automático sigue pendiente.
+- Hacer pruebas de abuso, multicuentas, reintentos, concurrencia y recuperación.
+- Revisar privacidad, retención y procedimientos de apelación.
+
+### L. PAN y economía externa
+**Estado: ARQUITECTURA Y SALVAGUARDAS DOCUMENTADAS; INTEGRACIÓN FINANCIERA NO INICIADA**
+
+- PAN está separado de monedas y bienes virtuales.
+- No se observó wallet conectada, depósito, retiro, pago ni circulación activa de PAN.
+- Se definieron puertas económicas, operativas, de liquidez, seguridad y legales para una eventual evaluación.
+
+**Falta:** demostrar utilidad, ingresos externos, reservas, liquidez, auditoría, cumplimiento legal y capacidad operativa. No es una tarea de la fase actual y no debe activarse por alcanzar una cantidad de usuarios.
+
+### M. Pruebas, staging y lanzamiento
+**Estado: CI PARCIALMENTE VERIFICADA; PRUEBA INTEGRAL Y LANZAMIENTO PENDIENTES**
+
+- El commit del preview revisado tiene cuatro ejecuciones de Actions exitosas.
+- La documentación de QA separa pruebas automatizadas de pruebas manuales.
+- El README indica que los PR principales siguen en borrador y no se han fusionado en `main`.
+- No hay confirmación en este inventario de un entorno remoto de producción configurado.
+
+**Falta:**
+- Elegir y revisar una rama de integración temporal.
+- Preparar staging aislado y de bajo costo.
+- Ejecutar pruebas de extremo a extremo desde Telegram real.
+- Probar persistencia, concurrencia, seguridad, rendimiento y recuperación.
+- Resolver fallos y obtener aceptación manual.
+- Hacer revisión final de despliegue.
+- Solo con aprobación explícita, decidir merge o despliegue; no se autoriza aquí.
+
+## 6. Estado de pull requests que requieren atención especial
+
+La consulta de GitHub encontró 45 PR abiertos, todos mostrados como borrador en los resultados. Esta lista no equivale a una aprobación para fusionar o cerrar.
+
+| PR | Estado observado | Tratamiento |
+|---|---|---|
+| #56 — feedback de producción y pedidos | Abierto, borrador; head `fix/telegram-resource-feedback-visual-v2`, commit `42a03ef...` | Preview de referencia. Revisar y probar; no mergear todavía. |
+| #59 — catálogo expandido | Abierto, borrador; head `feat/recipe-catalog-expansion-v1` | **Aislado y bloqueado:** contiene el recetario de 14 fórmulas del otro proyecto. No integrar, no usar como fuente del juego y no modificar sin decisión expresa. |
+| #58 — permisos del helper RLS | Abierto, borrador | Revisar como tarea de seguridad separada; sus pruebas locales no certifican ACL remotas. |
+| #54 y cadena visual anterior | Abiertos, borradores | Antecedentes de la rama de preview; no asumir que cada PR debe fusionarse por separado. Revisar la historia antes de cualquier integración. |
+| #1–#3, #15–#16, #25–#26 y otros PR antiguos | Abiertos, borradores | Material de backend, frontend, QA y demo. Clasificar dependencias y duplicaciones antes de decidir su destino. |
+
+**Regla:** no hacer merge, cerrar PR, cambiar ramas activas ni tocar el PR #59 como parte de esta auditoría.
+
+## 7. Orden obligatorio de trabajo restante
+
+Este orden evita construir funciones sobre decisiones todavía abiertas.
+
+### Etapa 1 — Cerrar inventario y gobierno del proyecto
+- [x] Inspeccionar el árbol versionado de la rama documental.
+- [x] Revisar el plan maestro, README, mapa económico, catálogo, asignación de pedidos y plan comunitario.
+- [x] Registrar qué está documentado, implementado, probado y pendiente.
+- [x] Registrar los PR que requieren cuidado especial.
+- [ ] Revisar y aprobar este inventario como referencia única de estado.
+- [ ] Clasificar los 45 PR abiertos en activos, históricos, duplicados, bloqueados o descartables.
+
+### Etapa 2 — Cerrar el diseño del juego antes de programar expansión
+- [ ] Aprobar catálogo y fichas de productos.
+- [ ] Cerrar unidades, rendimiento, presentaciones y abastecimiento.
+- [ ] Recalcular costos, tiempos, precios y márgenes.
+- [ ] Recalcular de forma reproducible las simulaciones de pedidos; no usar como prueba las cifras sintéticas que no hayan sido ejecutadas independientemente.
+- [ ] Aprobar el modelo de asignación de pedidos y sus reglas de equidad.
+- [ ] Cerrar la progresión y desbloqueos que dependan de productos y economía.
+
+### Etapa 3 — Cerrar contrato técnico de expansión
+- [ ] Completar el contrato de producción multiingrediente y multiproducto.
+- [ ] Cerrar API, migración aditiva, unidades y reservas.
+- [ ] Completar matriz de pruebas y reconciliación.
+- [ ] Revisar compatibilidad histórica de `BREAD_HOUSE`.
+- [ ] Preparar implementación solo en rama aislada, sin tocar el preview estable.
+
+### Etapa 4 — Implementar y validar el ciclo de juego ampliado
+- [ ] Implementar catálogo aprobado y producción.
+- [ ] Implementar inventario y abastecimiento.
+- [ ] Implementar pedidos y asignación.
+- [ ] Implementar marketplace multiproducto si supera las pruebas.
+- [ ] Probar idempotencia, concurrencia, rollback y límites.
+- [ ] Completar pruebas manuales en entorno de Telegram aislado.
+
+### Etapa 5 — Progresión y contenido de largo plazo
+- [ ] Integrar niveles y desbloqueos aprobados.
+- [ ] Integrar mejoras y personal.
+- [ ] Integrar misiones persistentes.
+- [ ] Probar equilibrio para jugadores ocasionales, regulares y frecuentes.
+
+### Etapa 6 — Comunidad y temporadas
+- [ ] Aprobar estructura, reglas y responsables.
+- [ ] Diseñar eventos y temporadas.
+- [ ] Preparar onboarding, anuncios y soporte.
+- [ ] Ejecutar un piloto pequeño.
+- [ ] Evaluar participación, retorno, equidad y carga de moderación.
+
+### Etapa 7 — Medición y sostenibilidad
+- [ ] Validar analítica mínima local.
+- [ ] Aprobar privacidad y retención.
+- [ ] Medir actividad y economía con datos suficientes.
+- [ ] Revisar recompensas externas solo si hay fondos reales reservados.
+- [ ] Mantener PAN fuera hasta cumplir sus puertas independientes.
+
+### Etapa 8 — Preparación de lanzamiento
+- [ ] Resolver seguridad, staging, QA y pruebas reales.
+- [ ] Aceptación final de la experiencia móvil/Telegram.
+- [ ] Revisar costos operativos y soporte.
+- [ ] Presentar decisión de lanzamiento por separado.
+- [ ] Merge y producción solo con aprobación explícita.
+
+## 8. Trabajo de inventario completado y verificación
+
+Completado:
+- árbol Git completo de la rama documental inspeccionado, sin truncamiento;
+- conteo de archivos y documentos registrado;
+- README y plan maestro consultados;
+- áreas funcionales clasificadas por estado;
+- inventario actualizado con los 45 PR abiertos y su relación de ramas;
+- CI del commit de preview `42a03ef...`: cuatro ejecuciones completadas con `success`;
+- CI del PR #58: ejecución de base de datos completada con `success`;
+- CI del PR #59: build y pruebas de base de datos completadas con `success`, pero el PR sigue bloqueado por mezclar fórmulas del proyecto comercial ajeno a este juego.
+
+No se hizo merge, cierre de PR, despliegue, migración remota, conexión a Supabase remoto, cambio de código activo, creación de canales comunitarios, eventos, premios, wallets ni operaciones PAN.
+
+## 9. Siguiente tarea obligatoria
+
+La Etapa 1 (inventario y gobierno de ramas) queda **documentalmente clasificada**, pero no autoriza limpieza ni integración automática. La siguiente tarea es cerrar el diseño del juego: catálogo correcto (mantecada real + recetas ficticias aprobadas), unidades, presentaciones, abastecimiento, costos, simulaciones económicas y reglas de asignación de pedidos. No comenzar eventos/temporadas todavía; corresponden a una etapa posterior.
+
+**Conclusión:** existen fundamentos técnicos, demo, preview y diseño documentado. El juego completo todavía no está terminado. Las brechas principales son cerrar el diseño de productos/economía, completar el contrato técnico multiingrediente/multiproducto, implementar y probar el ciclo ampliado, progresión, comunidad, medición, QA y staging.
+
+## 10. Clasificación detallada de los 45 PR abiertos — corte 23 dic 2026
+
+La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `open` y `draft=true`. La tabla clasifica su función y el tratamiento recomendado. La clasificación no equivale a aprobar cambios ni a demostrar que todos los commits estén presentes en el preview.
+
+| PR | Tema | Rama base → rama propuesta | Clasificación y tratamiento |
+|---:|---|---|---|
+| #1 | Esquema económico y backend inicial | `main` → `backend/schema-foundation` | Fundación backend. CI de build y base de datos pasó en su SHA. Mantener como base histórica pendiente de revisión e integración controlada; no mergear a `main`. |
+| #2 | Cliente Telegram Mini App | `main` → `frontend/telegram-shell` | Fundación frontend. Build CI pasó en su SHA. Dependiente del backend y configuración de staging; mantener aislado. |
+| #3 | Checklist de preparación Telegram | `main` → `docs/deployment-readiness` | Documentación QA/staging. Base de los documentos de preparación; conservar como referencia, no integrar sin revisión documental. |
+| #8 | Progreso y cuenta regresiva de producción | `frontend/telegram-shell` → `frontend/production-progress-v2` | Feature dependiente de #2. No tratar como lista para integración; revisar si su funcionalidad está superada por la implementación actual. |
+| #9 | Diseño de progresión y mejoras | `docs/deployment-readiness` → `design/progression-system` | Diseño de progresión. Provisional; consolidar con los documentos económicos actuales antes de implementar. |
+| #10 | XP del jugador en servidor | `backend/schema-foundation` → `backend/progression-xp-v1` | Backend de progresión. Dependiente de #1; existe XP en el backend actual según auditoría, pero esta rama antigua no debe integrarse sin comparación de commits. |
+| #11 | Visualización de nivel y XP | `frontend/telegram-shell` → `frontend/progression-display-v1` | Frontend dependiente de #2 y #10. Comparar con la rama actual; no integrar en paralelo. |
+| #12 | Balance de primera mejora de horno | `design/progression-system` → `design/upgrade-balance-v1` | Simulación de diseño. Valores hipotéticos, no aprobados; conservar como referencia y recalcular con el modelo económico vigente. |
+| #13 | Ritmo de progresión XP | `design/progression-system` → `design/xp-pace-analysis` | Simulación de diseño. Supuestos provisionales; recalcular después de cerrar pedidos y actividad. |
+| #14 | Arquitectura segura de mejoras | `design/progression-system` → `design/upgrade-technical-spec-v1` | Especificación técnica documental. Útil como referencia; actualizar después de aprobar reglas y costos. |
+| #15 | Manual QA del juego | `main` → `qa/full-gameplay-test-plan-v1` | QA documental. Conservar y reconciliar con el plan de pruebas maestro actual. |
+| #16 | Guía de staging seguro | `main` → `qa/staging-environment-runbook-v1` | QA/staging documental. Conservar; no ejecutar configuración ni conectar servicios remotos sin aprobación específica. |
+| #25 | Demo interactiva de navegador | `integration/validation-target-v1` → `integration/playable-bakery-v1` | Prototipo de navegador local. Rama histórica distinta del juego autenticado Telegram; no confundir ni usar como estado real del backend. |
+| #26 | Informe de prueba manual de demo | `integration/playable-bakery-v1` → `docs/manual-playtest-findings-v1` | Documentación histórica de la demo. Conservar como evidencia contextual, no como aceptación del juego Telegram. |
+| #27 | Navegación y feedback de demo | `integration/playable-bakery-v1` → `fix/ux-navigation-feedback-v1` | UX de demo antigua. No integrar en la rama Telegram ni modificar la estética aprobada. |
+| #28 | Contadores y feedback de demo | `integration/playable-bakery-v1` → `fix/progress-and-feedback-v1` | UX de demo antigua. Comparar solo si una necesidad actual lo requiere; no integrar en paralelo. |
+| #29 | Renovación visual fase 1 | `fix/progress-and-feedback-v1` → `design/visual-renewal-phase-1` | Inicio de cadena visual 3D antigua. Referencia histórica; no reabrir ni sustituir la estética aprobada. |
+| #30 | Escena 3D de panadería | `design/visual-renewal-phase-1` → `design/true-3d-bakery-scene-v1` | Cadena visual histórica. No integrar por separado. |
+| #31 | Horno rotatorio, fuego y mascota | `design/true-3d-bakery-scene-v1` → `design/animated-rotary-oven-v1` | Cadena visual histórica. No integrar por separado. |
+| #32 | Mundo 3D ampliado | `design/animated-rotary-oven-v1` → `design/immersive-bakery-world-v2` | Cadena visual histórica. No integrar por separado. |
+| #33 | Colores y atmósfera | `design/immersive-bakery-world-v2` → `design/vibrant-living-bakery-v3` | Cadena visual histórica. No integrar por separado. |
+| #34 | Café ilustrado con personal | `design/vibrant-living-bakery-v3` → `design/illustrated-bakery-world-v4` | Cadena visual histórica. No integrar por separado. |
+| #35 | Ciclos de trabajo y horno | `design/illustrated-bakery-world-v4` → `gameplay/animated-bakery-actions-v5` | Animación de demo/escena. No confundir con producción autoritativa del backend. |
+| #36 | Atención al cliente y entrega animada | `gameplay/animated-bakery-actions-v5` → `gameplay/animated-customer-service-v6` | Animación de demo/escena. No integrar como lógica de pedidos. |
+| #37 | Visitantes y stock visible | `gameplay/animated-customer-service-v6` → `gameplay/live-bakery-stock-v7` | Simulación visual. No equivale a inventario real persistente. |
+| #38 | Contador de pedidos sobre caja | `gameplay/live-bakery-stock-v7` → `gameplay/live-order-counter-v8` | Fin de cadena de demo/escena. Mantener como antecedente; no asumir que es contador backend. |
+| #39 | Pipeline de personajes Mixamo | `gameplay/live-order-counter-v8` → `docs/mixamo-character-integration-v1` | Documentación de assets. Conservar solo si se decide retomar personajes externos. |
+| #40 | Cargador FBX Mixamo | `gameplay/live-order-counter-v8` → `integration/mixamo-fbx-loader-v1` | Integración técnica opcional. Requiere assets FBX reales y pruebas; no está aprobada para la escena vigente. |
+| #41 | Pausar render 3D en segundo plano | `integration/mixamo-fbx-loader-v1` → `performance/pause-3d-when-hidden-v1` | Optimización de escena. Validación real en Android pendiente; candidata solo si se retoma esa cadena visual. |
+| #42 | Resiliencia ante clips Mixamo fallidos | `performance/pause-3d-when-hidden-v1` → `fix/mixamo-optional-animation-resilience-v1` | Corrección de cargador. Requiere assets reales y pruebas; mantener aislada. |
+| #43 | Animaciones Mixamo de visitantes | `fix/mixamo-optional-animation-resilience-v1` → `integration/mixamo-visitor-actor-v1` | Integración visual dependiente de FBX reales. No aprobar hasta disponer de assets y validar rendimiento móvil. |
+| #44 | Horno GLB opcional | `integration/mixamo-visitor-actor-v1` → `integration/mint-oven-glb-v1` | Asset externo pendiente de URL/archivo real. El PR indica que el GLB no está alojado; no es funcionalmente aceptable todavía. |
+| #45 | Zoom móvil de escena | `integration/mint-oven-glb-v1` → `fix/mobile-bakery-zoom-v1` | Control visual de cámara. Parte de la cadena visual antigua; no integrar aislado. |
+| #46 | Visibilidad, encuadre y color | `fix/mobile-bakery-zoom-v1` → `fix/bakery-scene-framing-color-v1` | Corrección visual de cadena antigua; no reabrir contra la estética aprobada. |
+| #47 | Dirección visual acogedora | `fix/bakery-scene-framing-color-v1` → `visual/cozy-bakery-coffeegarden-v1` | Cadena visual antigua; referencia, no tarea activa. |
+| #48 | Asientos de cafetería | `visual/cozy-bakery-coffeegarden-v1` → `visual/cozy-bakery-seating-polish-v1` | Cadena visual antigua; referencia, no tarea activa. |
+| #49 | Contraste de textos | `visual/cozy-bakery-seating-polish-v1` → `visual/bakery-contrast-fix-v1` | Cadena visual antigua; no aplicar sin solicitud explícita. |
+| #50 | Pizarra de menú | `visual/bakery-contrast-fix-v1` → `visual/bakery-menu-board-v1` | Cadena visual antigua; referencia, no tarea activa. |
+| #51 | Movimiento libre de cámara | `visual/bakery-menu-board-v1` → `fix/bakery-camera-pan-v1` | Cadena visual antigua; no integrar aislado. |
+| #52 | Rediseño menú y horno | `fix/bakery-camera-pan-v1` → `visual/bakery-menu-oven-redesign-v1` | Cadena visual antigua; no sustituir visual aprobado. |
+| #53 | Contraste de monedas | `visual/bakery-menu-oven-redesign-v1` → `fix/store-coin-contrast-and-ui-audit-v1` | Antecedente visual/UX de la cadena que llega a #54. No cherry-pick aislado. |
+| #54 | Separación estantería y plantas | `fix/store-coin-contrast-and-ui-audit-v1` → `fix/bakery-shelf-plant-clearance-v1` | Antecedente inmediato de la rama preview. La rama actual #56 toma esta rama como base; no integrar #54 por separado ni modificar la escena aprobada. |
+| #56 | Feedback de producción y pedidos | `fix/bakery-shelf-plant-clearance-v1` → `fix/telegram-resource-feedback-visual-v2` | Rama de preview vigente. Su SHA `42a03ef...` tiene cuatro workflows CI completados con `success` y el preview previamente verificado `READY`. Mantener como referencia estable; PR sigue draft y no mergear. |
+| #58 | Restringir permisos del helper RLS | `fix/bakery-shelf-plant-clearance-v1` → `test/restrict-rls-auto-enable-ci` | QA/seguridad candidata para revisión controlada. CI de base de datos pasó; no demuestra ACL remota ni autoriza migración hosted. Mantener aislada hasta revisar diferencias y rollback. |
+| #59 | Catálogo ampliado de recetas | `fix/telegram-resource-feedback-visual-v2` → `feat/recipe-catalog-expansion-v1` | **Bloqueado: no integrar.** Contiene 14 fórmulas del recetario comercial ajeno a este juego. Sus checks de build y base de datos pasaron, pero el éxito técnico no corrige la mezcla de proyectos. Mantener fuera del juego y no reutilizar su catálogo. |
+
+### Resumen de tratamiento
+- **Rama vigente:** #56. No mergear; conservar el preview actual.
+- **Seguridad pendiente de revisión aislada:** #58. CI local aprobada, pero no aplicar migración remota.
+- **Bloqueado por contaminación de proyecto:** #59. No integrar ni reutilizar sus fórmulas.
+- **Fundaciones backend/frontend y documentación de staging:** #1–#3, #8–#16. Requieren reconciliación con el código actual antes de cualquier integración.
+- **Prototipo de navegador y su cadena visual/gameplay:** #25–#54. Mayoritariamente históricos o dependientes; no mezclar con la Mini App Telegram ni reabrir visuales aprobados.
+- **Assets/personajes externos:** #39–#44. Opcionales y pendientes de archivos reales, pruebas de rendimiento y decisión visual.
+
+**Límite de esta clasificación:** se contrastaron estado, títulos, descripciones, ramas base/head y CI de los commits clave. No se realizó diff exhaustivo archivo por archivo de los 45 PR, ni comparación completa de ancestros para certificar que cada cambio esté contenido en el preview. Por eso ninguna fila autoriza merge, cierre, cherry-pick o eliminación de ramas.
+
+## Actualización de avance — 23 de diciembre de 2026
+
+- El usuario confirmó conservar los nueve productos ficticios como candidatos del catálogo. No aprobó todavía sus fichas, cantidades, rendimientos, costos, precios, unidades ni reglas de pedido.
+- Se actualizó el catálogo maestro y la matriz de reconciliación para reflejar esa distinción.
+- Se registraron propuestas no aprobadas para evitar colisiones con BREAD_HOUSE, unificar la ficha de galletas, tratar el aceite de churros sin doble conteo, representar brazo de reina y torta por porciones, mantener mantecada bloqueada mientras falten datos y contabilizar empaque de vasitos.
+- No se modificó código, rama del preview, partida, economía activa, CI, despliegue ni Supabase remoto.
+
+**Siguiente sub-tarea:** revisar y cerrar el modelo de costos ficticios (especialmente esencia y costos operativos) sin confundirlo con precios reales en COP. Después se simularán pedidos mixtos y perfiles de actividad antes de congelar las reglas.
+
+## Actualización de avance — auditoría del costeo ganar-ganar — 23 de diciembre de 2026
+
+- Se revisaron el catálogo maestro, el costeo consolidado V0.2, el costeo interno preliminar, el análisis por unidad y la sensibilidad de esencia.
+- La comprobación independiente no encontró errores aritméticos materiales en las multiplicaciones y sumas publicadas; se identificaron diferencias menores de presentación por redondeo.
+- Se documentó que el margen fijo aproximado de +7 monedas por lote no equivale a una recompensa equilibrada: los lotes tienen rendimientos de 12 a 92 unidades y tiempos de 5 a 15 minutos. El neto por minuto provisional varía de aproximadamente 0,53 a 1,42 monedas.
+- Se registraron riesgos pendientes: precio ficticio de esencia dominante, costos operativos no medidos, posible doble conteo del aceite si no se separa de operación, empaque, merma, rendimiento y tratamiento de porciones de mantecada.
+- Se creó `AUDITORIA_COSTEO_Y_CRITERIO_GANAR_GANAR_V0_1.md` con los principios de recuperación de costos, recompensa razonable y control de emisión global.
+- Ningún precio, costo operativo, margen, receta ficticia o rendimiento queda aprobado. No se modificaron código, preview, partida, economía activa, PAN, Supabase remoto ni despliegue.
+
+**Siguiente tarea:** comparar documentalmente tres modelos de recompensa (neto fijo por pedido, ajuste por tiempo/tamaño comercial y presupuesto global por periodo) bajo una demanda total constante; medir resultados para jugadores casuales, frecuentes e inactivos antes de proponer reglas.
+
+
+## Actualización de avance — comparación de modelos de recompensa — 23 de diciembre de 2026
+
+- Se revisaron las simulaciones existentes de pedidos mixtos, actividad/inactividad, asignación de pedidos, especialización y reposición del tablero.
+- Se compararon tres modelos de recompensa: neto fijo por pedido; neto proporcional al tiempo; presupuesto neto fijo para un bloque de seis pedidos distribuido por tiempo.
+- En tres mezclas de seis pedidos, el neto fijo genera aproximadamente 44,50 🪙 en cada mezcla; el modelo proporcional al tiempo genera entre 35,00 y 50,83 🪙; el presupuesto por bloque conserva 44,50 🪙, pero el pago por pedido depende de la composición de la cesta.
+- Se detectó que el presupuesto por bloque no controla por sí solo la emisión a lo largo del tiempo; para un límite diario habría que cambiar y aprobar expresamente la regla actual. Se mantiene la distinción entre seis espacios simultáneos y un supuesto límite diario.
+- Se documentó que ninguno de los tres modelos puede aprobarse todavía: los tiempos/rendimientos ficticios y costos operativos siguen sin validación, y no debe penalizarse al jugador ocasional por periodos sin actividad.
+- Nuevo documento: `SIMULACION_COMPARATIVA_MODELOS_RECOMPENSA_GANAR_GANAR_V0_1.md`.
+- No se modificaron código, asignación activa, reloj de pedidos, partida, economía activa, PAN, Supabase remoto ni despliegue.
+
+**Siguiente tarea:** preparar una simulación de perfiles casual, frecuente e intensivo que respete la reposición global real de cuatro horas, seis espacios simultáneos, producción secuencial y días sin actividad. El objetivo es medir la recompensa neta acumulada y la emisión sin inventar un límite diario.
+
+
+## Actualización de avance — perfiles de actividad y emisión — 23 de diciembre de 2026
+
+- Se preparó una simulación de 30 días respetando seis pedidos iniciales, seis espacios simultáneos, reloj global de cuatro horas, una reposición por consulta y producción secuencial.
+- Perfiles hipotéticos: casual (20 días sin conexión, 10 activos, 1 visita/día: 10 reposiciones); frecuente (8 días sin conexión, 22 activos, 2 visitas/día: 44 reposiciones); intensivo (4 días sin conexión, 26 activos, 3 visitas/día: 78 reposiciones).
+- Se separaron los seis pedidos iniciales `BREAD_HOUSE` de las reposiciones hipotéticas del futuro catálogo. La simulación no confunde seis espacios con un límite diario.
+- Con el promedio preliminar de 8,9 minutos por lote, la producción secuencial acumulada estimada es 89, 392 y 694 minutos respectivamente; la carga media por día activo es 8,9, 17,8 y 26,7 minutos. Bajo los supuestos indicados, la producción no parece limitar estos perfiles.
+- Se explicó el subsidio inicial: 12 kg de harina cubren los seis lotes iniciales `BREAD_HOUSE`; el +17 visible por lote usa harina gratuita y no equivale al +7 recurrente después de comprar harina.
+- Nuevo documento: `SIMULACION_PERFILES_ACTIVIDAD_Y_EMISION_V0_1.md`.
+- No se cambiaron reloj, pedidos, cola, código, partida, economía activa, PAN, Supabase remoto ni despliegue.
+
+**Siguiente tarea documental:** revisar el conjunto de conclusiones y redactar una propuesta de balance preliminar que indique qué se puede conservar como principio, qué cifras deben seguir variables y qué datos bloquean la aprobación. No implementar ni activar productos.
+
+
+## Actualización de avance — propuesta de balance preliminar — 23 de diciembre de 2026
+
+- Se consolidaron los principios que pueden conservarse: recuperación transparente de costos, separación del subsidio inicial y la rentabilidad recurrente, inactividad sin deuda de pedidos, demanda global compartida, protección contra especialización, recompensa justa y medición conjunta de fuentes/sumideros.
+- Se clasificaron como variables no aprobadas los precios internos, esencia, aceite, empaque, costos operativos, tiempos, rendimientos y neto objetivo.
+- Se registraron los bloqueos específicos de mantecada, churros, vasitos, brazo de reina y torta sencilla.
+- Se establecieron puertas de aprobación previas a cualquier implementación.
+- Nuevo documento: `PROPUESTA_BALANCE_PRELIMINAR_GANAR_GANAR_V0_1.md`.
+- La propuesta no aprueba ningún precio, receta, recompensa o límite nuevo y no modifica el juego activo.
+
+**Siguiente tarea recomendada:** hacer una última revisión cruzada de los documentos de costeo, simulación y propuesta; corregir contradicciones de terminología o supuestos y dejar un único estado claro de qué está listo para decidir y qué sigue bloqueado. Después presentar al usuario una sola decisión concreta si realmente hace falta. No implementar todavía.
+
+
+## Cierre de revisión cruzada del balance — 23 de diciembre de 2026
+
+- Se contrastaron catálogo, costos, sensibilidad de esencia, simulaciones de pedidos mixtos, asignación, actividad, modelos de recompensa y propuesta ganar-ganar.
+- Se confirmó que la aritmética de ingredientes publicada no presenta errores materiales; las cifras siguen siendo hipótesis y no validan precios ni recetas.
+- Se aclaró que +7 por lote es solo un escenario, que seis espacios simultáneos no equivalen a seis pedidos diarios y que un presupuesto por bloque de seis no es un límite temporal de emisión.
+- Se corrigió la premisa de la simulación de perfiles: la ventana de 30 días empieza después de completar los seis pedidos iniciales `BREAD_HOUSE` en la sesión de incorporación; las reposiciones son hipotéticas y posteriores.
+- Se registraron como bloqueos: datos pendientes de mantecada, fichas/rendimientos ficticios, esencia, aceite, operación, empaque/merma, unidades de salida y precisión decimal monetaria.
+- Nuevo documento: `REVISION_CRUZADA_BALANCE_GANAR_GANAR_V0_1.md`.
+- No se modificó código, rama preview, pedidos activos, reloj, economía, partida, PAN, Supabase remoto ni despliegue.
+
+**Resultado de esta fase:** diseño económico ordenado y documentado, pero no cerrado para implementación. El siguiente trabajo es una calibración por escenarios de esencia y operación, manteniendo todos los parámetros como variables y sin inventar precios reales.
+
+
+## Actualización de avance — sensibilidad combinada de esencia y operación — 23 de diciembre de 2026
+
+- Se comparó el costo total al combinar esencia a 5/10/15 🪙 por 10 ml con operación al 75/100/125 % del valor provisional.
+- La mantecada es especialmente sensible: la variación de esencia cambia 60 🪙 por lote, mientras la prueba ±25 % de operación cambia 4 🪙.
+- Galletas, brazo de reina, torta y vasitos también dependen materialmente del supuesto de esencia.
+- Se aclaró que los rangos son escenarios matemáticos arbitrarios, no cotizaciones, intervalos probables ni precios aprobados.
+- Nuevo documento: `SENSIBILIDAD_COMBINADA_ESENCIA_Y_OPERACION_V0_1.md`.
+- No se cambiaron recetas, precios, costos activos, inventario, código ni despliegue.
+
+**Siguiente decisión de diseño:** definir si la esencia se trata como un insumo ficticio común o si hay una razón demostrable para separar categorías. Antes de solicitar decisión, documentar el efecto sobre inventario, costos y simplicidad.
+
+
+## Aclaración documental — vainilla y esencia de mantecada — 23 de diciembre de 2026
+
+- La sensibilidad combinada confirma que la esencia es un parámetro de costo dominante, especialmente en mantecada.
+- Se añadió una recomendación provisional: mantener «vainilla» de las recetas ficticias separada de «esencia de mantecada (tipo por confirmar)». El nombre real de la receta no autoriza a asumir que la esencia sea vainilla.
+- El escenario de precios 5/10/15 🪙 por 10 ml para mantecada es únicamente sensibilidad matemática; no fija identidad, SKU, precio ni consumo.
+- No se crea inventario nuevo ni se modifica ninguna receta o costo activo.
+- Documento actualizado: `SENSIBILIDAD_COMBINADA_ESENCIA_Y_OPERACION_V0_1.md`.
+
+**Siguiente paso:** cerrar la calibración documental de operación (qué incluye y qué excluye por producto), manteniendo aceite y empaque en una sola partida cada uno. No hace falta pedir al usuario que configure nada; la esencia de mantecada seguirá bloqueada hasta que haya dato suficiente.
+
+
+## Actualización de avance — auditoría de operación y consumibles — 23 de diciembre de 2026
+
+- Se comparó el costo operativo por minuto de las diez fichas; la relación provisional varía entre 0,80 y 1,60 monedas/minuto, sin desglose que explique las diferencias.
+- Se propuso una frontera clara: ingredientes por cantidad física; aceite como consumible específico; vaso+tapa como empaque por unidad; operación sin duplicar consumibles; mano de obra del jugador fuera de un costo oculto; salarios futuros como partida separada.
+- Para churros, la operación debe excluir expresamente los 4 🪙 de aceite imputado. Para vasitos, la operación debe excluir los 12 juegos de empaque.
+- La operación de mantecada queda como escenario de juego sin desglosar, porque no se debe inventar un proceso real.
+- Nuevo documento: `AUDITORIA_COSTO_OPERATIVO_Y_CONSUMIBLES_V0_1.md`.
+- Ningún costo fue aprobado ni aplicado; no hubo cambios de código, economía activa, inventario o despliegue.
+
+**Siguiente paso:** preparar la propuesta de parámetros que el usuario podrá revisar en una sola decisión: mantenerlos como hipótesis, reducir el alcance a productos con datos suficientes o pedir confirmación de los pocos datos bloqueantes. No solicitar datos todavía si la comparación puede completarse documentalmente.
+
+
+## Actualización de avance — escenario máximo de emisión — 23 de diciembre de 2026
+
+- Se amplió la simulación más allá de los perfiles de 1, 2 y 3 visitas diarias.
+- Bajo el supuesto extremo de una reposición cada cuatro horas, espacio libre y pedido completado en cada ciclo, el máximo teórico es 6 reposiciones/día y 180 en 30 días.
+- Con el promedio preliminar de 7,4161 🪙 netas y 8,9 minutos por lote, eso representa 1.334,90 🪙 netas y 1.602 minutos de producción por jugador en 30 días.
+- Es un estrés matemático, no una regla configurada ni una predicción. El resultado muestra que el reloj de cuatro horas no basta para controlar la emisión agregada.
+- Nuevo documento: `SIMULACION_ESCENARIO_MAXIMO_EMISION_V0_1.md`.
+- Se añadió la referencia a la simulación de perfiles. No se cambió el backend, el reloj, los pedidos ni las recompensas.
+
+**Conclusión de balance:** antes de habilitar más recetas se necesita medir emisión real y definir una salvaguarda que no castigue al jugador casual. El presupuesto de seis pedidos no controla por sí mismo la emisión a lo largo de múltiples bloques.
+
+
+## Aclaración de emisión — ciclo activo frente al catálogo candidato — 23 de diciembre de 2026
+
+- Se añadió al escenario de estrés la comparación separada con el BREAD_HOUSE activo: +7 🪙 netas recurrentes por pedido, hasta 1.260 🪙 por jugador en 30 días en el supuesto extremo de 180 entregas.
+- El catálogo candidato, aún no aprobado, daría 1.334,90 🪙 en el mismo escenario usando el promedio matemático preliminar de 7,4161 🪙.
+- Ambas cifras son máximos teóricos condicionados a liberar un espacio y completar un pedido en cada ciclo de cuatro horas; no son datos reales ni límites configurados.
+- Se actualizó `PROPUESTA_BALANCE_PRELIMINAR_GANAR_GANAR_V0_1.md` para exigir una política de emisión antes de activar recetas nuevas, sin penalizar automáticamente la inactividad.
+
+
+## Próximo punto de control — revisión de fichas antes de cualquier implementación
+
+La fase de costeo y emisión queda documentada como análisis preliminar, no como balance aprobado.
+
+Orden recomendado para el siguiente trabajo:
+1. Preparar una revisión breve de las fichas ficticias que tienen conflictos con prototipos históricos: Pan de la casa y Galletas caseras.
+2. Después revisar las fichas restantes por unidades, rendimientos, consumibles y presentación.
+3. Mantener mantecada bloqueada hasta resolver sin inferencias la variante leche/agua y el dato de esencia aproximada.
+4. Solo después de la aprobación explícita de fichas, cerrar el abastecimiento y el balance por lote.
+5. No tocar la rama del preview, código activo, economía, partida, Supabase remoto, PAN ni despliegue.
+
+**No se requiere ninguna acción técnica del usuario ahora.** La siguiente intervención del usuario solo será necesaria cuando haya una ficha concreta y resumida que deba aprobar o corregir.
+
+## Actualización — revisión documental de Pan de la casa y Galletas (23 dic 2026)
+
+Se creó `REVISION_FICHAS_PAN_CASA_Y_GALLETAS_V0_2.md` (commit inicial `8b7f583fe56bb940f4f894839d76832fd1b47792`; contenido verificado después de guardarse).
+
+- **Pan de la casa:** ficha candidata 1.000 g de harina, ingredientes desglosados, 20 panes y 5 min de juego. Se mantiene separado del `BREAD_HOUSE` histórico (2.000 g, una unidad, 300 s y operación 8). Se detectó una contradicción textual en el catálogo: la lista detalla ingredientes, pero otra línea menciona «kit de masa básico». La revisión recomienda retirar esa referencia al kit y usar únicamente las seis líneas desglosadas. Código provisional recomendado en el nuevo documento: `BREAD_HOUSE_GAME_V1`; SKU `HOUSE_BREAD_PIECE`.
+- **Galletas:** ficha candidata 500 g de harina, ingredientes desglosados, 20 galletas y 6 min. El prototipo histórico de 1 kg + kit queda solo como antecedente; no se suma el kit. Código provisional `COOKIES_HOME_V1`; SKU `HOME_COOKIE`.
+- Costos simulados de referencia: Pan 15,905 monedas por lote; Galletas 19,881. Los precios de prueba y netos no están aprobados. El costo de vainilla depende de un supuesto ficticio.
+- Ambas fichas requieren unidades `ml`, aún no admitidas por el esquema existente auditado, por lo que no están listas para activarse. También falta aprobación expresa de cantidades, rendimientos, tiempos y balance.
+- No se tocó código, rama preview, economía activa, partida, pedidos, Supabase remoto, PAN, PR #59 ni despliegue. No se ejecutaron pruebas.
+
+**Siguiente paso documental:** revisar Pan agridulce y Pan calentano con el mismo criterio. No se requiere acción técnica del usuario ahora.
+
+## Actualización — propuesta integral de diez recetas y economía ganar-ganar (23 dic 2026)
+
+Se creó `PROPUESTA_INTEGRAL_INTEGRACION_DIEZ_RECETAS_GANAR_GANAR_V0_1.md` (commit `65627962bc1828914868615c33e8233972c6df8f`; contenido verificado tras guardarse, 22.489 caracteres).
+
+El documento consolida las diez recetas, sus salidas y decisiones recomendadas; estaciones de producción; unidades grams/ml/units; abastecimiento en paquetes; reservas multiingrediente atómicas; cola; pedidos; rotación; inventario por porciones; marketplace; progresión; métricas y puertas de prueba.
+
+Principales criterios:
+- No cambiar el `BREAD_HOUSE` histórico ni aumentar los seis pedidos abiertos o alterar el reloj de cuatro horas para añadir variedad.
+- Mantener las galletas en ficha detallada de 500 g, sin sumar el kit histórico.
+- Proponer salidas por porción para brazo de reina y torta; 12 vasitos con 12 juegos de empaque.
+- Mantener churros con aceite imputado por lote hasta medir consumo, sin doble conteo.
+- Mantener mantecada bloqueada por «leche/agua» y esencia aproximada.
+- No aplicar +7 monedas netas por lote como regla universal; balancear por costo, rendimiento, unidad, tiempo, dificultad y telemetría.
+- No ampliar marketplace hasta cerrar SKU y contrato de inventario.
+- Incluir investigación pública de Unity, Game Developer, artículo académico y Lostgarden como metodología, no como validación numérica del juego.
+
+**Estado:** propuesta integral documental, no aprobada ni implementada. No se tocó código, rama preview, partida, economía activa, Supabase remoto, PAN, PR #59, CI ni despliegue. No se ejecutaron pruebas.
+
+**Siguiente trabajo:** continuar revisando las fichas restantes en orden: Pan agridulce y Pan calentano; luego Churros y Pan de queso; después Brazo de reina, Torta sencilla y Vasitos de crema. Consolidar unidades y economía después de resolver fichas. No se requiere acción técnica del usuario ahora.
+
+## Actualización — revisión de Pan agridulce y Pan calentano (23 dic 2026)
+
+Se creó `REVISION_FICHAS_PAN_AGRIDULCE_Y_CALENTANO_V0_2.md` (commit `2b0803b6a6a3b7eff0060a9fbcd58ca0c12bc668`).
+
+- Pan agridulce: 1.000 g harina, 500 ml agua, 140 g azúcar, 80 g margarina, 12 g levadura, 15 g sal, 1 huevo; 20 unidades; 7 min. Costo interno simulado 17,578; neto de prueba 7,422.
+- Pan calentano: 700 g harina de maíz precocida, 300 g harina trigo, 350 g queso, 450 ml leche, 80 g margarina, 2 huevos, 30 g azúcar, 12 g polvo, 8 g sal; 16 unidades; 8 min. Costo interno simulado 22,434; neto de prueba 7,566.
+- Ambas fichas tienen ingredientes y rendimientos declarados; requieren aprobación, unidad ml, catálogo de insumos y validación de tiempos/costos. Los netos por lote parecidos no significan equilibrio por unidad o minuto.
+- No se modificó código, rama preview, UI, partida, economía activa, pedidos, marketplace, Supabase remoto, PAN, PR #59 ni despliegue. No se ejecutaron pruebas.
+
+**Siguiente revisión documental:** Churros y Pan de queso.
+
+
+## Actualización documental — 23 de diciembre de 2026: churros y pan de queso
+
+Se añadió `REVISION_FICHAS_CHURROS_Y_PAN_DE_QUESO_V0_2.md` a la rama documental.
+
+- Churros: ficha ficticia de 20 unidades, 8 minutos; costo total simulado 16,548 🪙, precio de comparación 24 🪙 y neto aritmético 7,452 🪙. El aceite queda como costo imputado por lote, sin inventario medido, hasta definir consumo y evitar doble conteo.
+- Pan de queso: ficha ficticia de 16 unidades, 8 minutos; costo total simulado 19,563 🪙, precio de comparación 27 🪙 y neto aritmético aproximado 7,44 🪙. Se identifican almidón de yuca y queso rallado como insumos que deben tener SKUs canónicos.
+- Los dos productos muestran netos por minuto casi iguales en esta simulación (aprox. 0,93 🪙/min), pero no quedan aprobados: faltan abastecimiento, pruebas de pedidos mixtos, estación y validación de unidades.
+- Se conserva el límite global de seis pedidos, la cola y las reglas actuales como supuestos de diseño; no se aumenta la demanda ni se modifica el juego.
+- Sigue pendiente incorporar `ml` de forma aditiva y probarlo en entorno local aislado. No se ejecutó migración ni prueba remota.
+
+**Siguiente trabajo:** revisión documental de brazo de reina, torta sencilla y vasitos de crema. No tocar código activo, preview, partida, economía activa, marketplace, PR #59, Supabase remoto, PAN ni despliegue.
+
+
+## Actualización documental — 23 de diciembre de 2026: brazo de reina, torta y vasitos
+
+Se añadió `REVISION_FICHAS_BRAZO_TORTA_Y_VASITOS_V0_2.md`.
+
+- Brazo de reina: 1 rollo / 12 porciones, 12 minutos; costo simulado 25,170 🪙, precio comparador 33 🪙, neto aritmético 7,83 🪙 y neto aproximado 0,6525 🪙 por minuto.
+- Torta sencilla: 1 torta / 12 porciones, 15 minutos; costo simulado 38,100 🪙, precio comparador 46 🪙, neto aritmético 7,90 🪙 y neto aproximado 0,5267 🪙 por minuto.
+- Vasitos de crema: 12 vasitos, 10 minutos; costo simulado 30,660 🪙 incluyendo 12 juegos de vaso+tapa, precio comparador 38 🪙, neto aritmético 7,34 🪙 y neto aproximado 0,7340 🪙 por minuto.
+- Se recomienda como diseño que brazo y torta generen 12 porciones inventariables por lote terminado, sin convertir cada porción en un trabajo separado. Sigue pendiente aprobación.
+- Vasitos requiere descontar 12 juegos de empaque por lote. La galleta triturada necesita definir si se compra lista o se fabrica como producto intermedio. La esencia tiene un peso alto en el costo bajo el precio ficticio actual.
+- No se aprobaron precios, costos, fichas ni recompensas. No se tocó código, preview, partida, economía activa, marketplace, PR #59, Supabase remoto, PAN ni despliegue.
+
+**Siguiente paso:** consolidar las nueve recetas ficticias en una matriz comparativa, mostrar bloqueos comunes y preparar decisiones concretas de producto antes de una especificación técnica. La mantecada permanece bloqueada mientras sigan sin resolverse leche/agua, esencia aproximada y presentación del lote.
+
+
+
+## Actualización — matriz comparativa de las nueve recetas ficticias — 23 de diciembre de 2026
+
+Se creó y verificó `MATRIZ_COMPARATIVA_NUEVE_RECETAS_FICTICIAS_V0_1.md`.
+
+- Consolida para las nueve recetas ficticias el rendimiento, tiempo, costo de ingredientes/consumibles, operación, costo total, precio comparador, neto por lote, neto por unidad y neto por minuto.
+- La mantecada permanece excluida de la matriz y bloqueada como única receta real del proyecto.
+- Se confirmó que el neto por lote de aproximadamente 7–8 monedas es un efecto de la fórmula comparadora `techo(costo + 7)`, no evidencia de equilibrio.
+- El neto/minuto preliminar varía desde 0,5267 (torta sencilla) hasta 1,4190 (pan de la casa); por tanto, asignar pedidos libremente por rentabilidad podría incentivar especialización. Estas cifras siguen siendo hipótesis, no predicciones.
+- La matriz identifica bloqueos de unidades `ml`, abastecimiento/SKUs, aceite de churros, empaques, galleta triturada, estaciones, presentaciones y precisión decimal.
+- Recomendación documental: resolver primero bloqueos de estructura y consumibles; después simular pedidos mixtos y recompensas variables. No pedir todavía al usuario que elija precios o recompensas.
+- No se modificó código, rama preview, UI, partida, economía activa, pedidos, marketplace, Supabase remoto, PAN, PR #59, CI ni despliegue. No se ejecutaron pruebas ni migraciones.
+
+**Siguiente fase segura:** preparar una especificación documental de los bloqueos comunes de unidades/abastecimiento y de la medición necesaria para una simulación de pedidos mixtos. Mantener todas las nueve recetas como candidatas no aprobadas y no activas.
+
+
+## Actualización — protocolo corregido de simulación — 23 de diciembre de 2026
+
+Se creó `PROTOCOLO_SIMULACION_PEDIDOS_MIXTOS_NUEVE_RECETAS_V0_1.md` y se verificó en la rama documental.
+
+- Corrige una simplificación de simulaciones anteriores: seis espacios abiertos no equivalen a seis pedidos diarios. El backend usa seis pedidos abiertos como capacidad, un reloj global de cuatro horas y como máximo una reposición materializada por consulta cuando hay espacio.
+- Incluye el límite de seis trabajos activos y un solo trabajo procesándose a la vez.
+- Separa los seis pedidos iniciales históricos `BREAD_HOUSE` del futuro tramo hipotético de recetas nuevas; no reinterpreta pedidos ni inventario histórico.
+- Excluye expresamente la mantecada y contempla solo las nueve recetas ficticias.
+- Define comparación de cinco modelos de asignación, perfiles sintéticos ocasional/regular/frecuente, horizontes de 7/30/90 días, escenarios de inactividad, abastecimiento, tablero lleno y cola ocupada.
+- Exige medir compras reales de paquetes dentro del modelo, saldo e inventario por separado, neto recurrente después del abastecimiento, mediana/percentiles y concentración de recetas.
+- La simulación todavía no se ejecutó. No se consultaron datos reales ni Supabase remoto. No se modificó código, preview, UI, partida, economía, pedidos, marketplace, PAN, PR #59 ni despliegue.
+
+**Siguiente paso documental:** convertir los bloqueos de catálogo y abastecimiento en una tabla de decisiones con estado, dependencia y criterio de cierre. Después de cerrar esos datos se podrá ejecutar una simulación sintética reproducible. No activar recetas ni cambiar recompensas.
+
+
+## Actualización — tabla de decisiones de catálogo y abastecimiento — 23 de diciembre de 2026
+
+Se creó `TABLA_DECISIONES_BLOQUEOS_CATALOGO_ABASTECIMIENTO_V0_1.md` (commit `4aa542346a9a5ad37df43216a685b0bb254ca8ca`).
+
+- Consolida 16 decisiones/bloqueos: aprobación de fichas; separación de BREAD_HOUSE histórico; unidad ml; catálogo canónico de insumos; paquetes de compra; aceite de churros; empaque y galleta triturada de vasitos; porciones de brazo/torta; estaciones y costos operativos; precisión monetaria; pedidos; asignación/desbloqueos; balance y pruebas locales.
+- Distingue qué está definido documentalmente, qué está parcialmente definido, qué está bloqueado y qué tiene diseño técnico listo pero no implementado.
+- Separa las decisiones de producto que requieren aprobación del usuario de las verificaciones técnicas/documentales que el asistente puede preparar.
+- Orden de cierre: fichas y unidades de salida; SKU/unidades; presentaciones y consumibles; paquetes; costos; pedidos/progresión; simulación económica; pruebas locales aisladas.
+- La tabla no aprueba ninguna receta, precio, costo, recompensa ni política. La mantecada queda excluida y separada.
+- No se modificó código, rama preview, UI, partida, economía activa, pedidos, marketplace, PR #59, Supabase remoto, PAN, CI ni despliegue. No se ejecutaron pruebas ni migraciones.
+
+**Siguiente trabajo documental recomendado:** reconciliar los códigos de insumo propuestos con el catálogo real del código y el esquema, identificando qué SKU ya existen y cuáles sí requieren alta futura. Mantener todas las recetas candidatas no activas.
+
+
+## Actualización — reconciliación estática inicial de SKU y unidades — 23 de diciembre de 2026
+
+Se amplió `TABLA_DECISIONES_BLOQUEOS_CATALOGO_ABASTECIMIENTO_V0_1.md` con evidencia acotada de las migraciones revisadas en `fix/telegram-resource-feedback-visual-v2`.
+
+- Inventario inicial: la migración inspeccionada dota explícitamente `WHEAT_FLOUR` con 12.000 gramos.
+- Receta de producción histórica: `BREAD_HOUSE` versión 1, 2.000 g de harina, salida de una unidad, operación 8 y duración 300 segundos.
+- Inventario, ingredientes de receta y reservas restringen las unidades a `grams` y `units`; cantidades de ingredientes/reservas enteras. `ml` requiere extensión aditiva.
+- Marketplace registra explícitamente `BREAD_HOUSE` como producto intercambiable en los archivos revisados.
+- La reserva multiingrediente genérica ya tiene fundamento en el esquema, pero esto no demuestra que los nuevos SKU o recetas estén registrados.
+- El alcance es estático y limitado a migraciones seleccionadas; no se declara que los demás SKU no existan en otras rutas del repositorio.
+- No se modificó código ni base de datos; no se ejecutaron pruebas, migraciones ni consultas a Supabase remoto.
+
+**Siguiente paso seguro:** completar la reconciliación de los SKU mediante búsqueda de seeds, catálogos y handlers relevantes en la rama estable, manteniendo la revisión solo de lectura. Después preparar el primer borrador de paquetes de abastecimiento, todavía sin fijar precios definitivos.
+
+
+## Actualización — reconciliación de SKU y propuesta preliminar de abastecimiento — 23 de diciembre de 2026
+
+Se creó `MATRIZ_RECONCILIACION_SKU_Y_PROPUESTA_PAQUETES_ABASTECIMIENTO_V0_1.md` (commit `7fa4eb1e0b88c72bd9b4ff8be8b99d60314c04ba`) y se amplió `TABLA_DECISIONES_BLOQUEOS_CATALOGO_ABASTECIMIENTO_V0_1.md` (commit de actualización `4eaf4c36e4b1af2edb6102cdc88eea14213db54f`).
+
+- La lectura estática cubrió el árbol completo de 190 entradas del commit estable `42a03ef8e2af8bf67fdafe22ec04995008ff2abc`, además de migraciones, handlers, cliente Telegram, demo y tests relevantes.
+- SKU operativo confirmado: `WHEAT_FLOUR`. Receta/producto backend confirmado: `BREAD_HOUSE` versión 1. Marketplace solo permite `BREAD_HOUSE`.
+- Los códigos `COOKIE_BUTTER`, `COOKIE_SUGAR`, `TEST_COOKIE_FLOW` y `TEST_MULTI_INPUT` son fixtures SQL sintéticos; no deben convertirse en catálogo de jugadores.
+- `COOKIES_HOME` aparece en demo local y como visualización en Telegram, pero el cliente Telegram actual envía `BREAD_HOUSE` versión 1 al endpoint de producción. No hay receta backend activa de galletas en las migraciones inspeccionadas.
+- La compra actual solo abastece harina; no existe endpoint genérico de paquetes para los demás ingredientes.
+- Se documentaron tamaños de paquete candidatos para simulación sin precios ni aprobación, y se comparó compra por insumo frente a kit de receta. Recomendación documental: compra por insumo como referencia de economía; kit opcional solo como onboarding, sin implementarlo todavía.
+- La tabla maestra de decisiones pasó a 18 puntos, añadiendo compra genérica de ingredientes y separación entre demo, backend y fixtures.
+- No se modificó código, rama preview, UI, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue.
+
+**Siguiente fase segura:** convertir las cantidades candidatas de paquetes en escenarios de consumo y sobrantes por perfil de jugador, todavía sin asignar precios. Después podrá prepararse una propuesta de precios internos comparables, una vez que las fichas y los SKU se aprueben.
+
+
+## Actualización — simulación de cobertura de paquetes — 23 de diciembre de 2026
+
+Se creó `SIMULACION_COBERTURA_PAQUETES_UNO_LOTE_CADA_RECETA_V0_1.md` (commit `486c2eb283bc99386dada4588bf602bb28467c2e`) y se añadió su resultado a la tabla de decisiones.
+
+- Escenario sintético: un lote de cada una de las nueve recetas ficticias; calcula demanda agregada, paquetes candidatos y sobrantes, sin precios ni rentabilidad.
+- Harina: 4 × 1 kg dejan 20 g; 1 × 5 kg deja 1.020 g. Leche: 3 × 1 L dejan 570 ml. Huevos: 3 × 6 cubren 18 exactos.
+- Fécula: 500 g dejan 380 g; almidón de yuca: 1 kg deja 400 g. El inventario sobrante se conserva en el escenario; no se simula caducidad/merma.
+- Agua, aceite, esencia no identificada y azúcar pulverizada quedan pendientes de decisión y no se asigna paquete.
+- No es simulación por perfiles, ni aprobación de tamaños, ni balance económico. Todas las cifras de paquete son propuestas internas sin precio.
+- No se modificó código, rama preview, UI, partida, base de datos ni economía activa. No se consultó Supabase remoto ni se ejecutaron pruebas o migraciones.
+
+**Siguiente paso:** preparar una simulación sintética de sobrantes persistentes para perfiles de actividad con supuestos explícitos, manteniendo los resultados como hipótesis hasta aprobar las fichas y las reglas de inventario.
+
+
+## Actualización — perfiles sintéticos y sobrantes persistentes — 23 de diciembre de 2026
+
+Se creó `SIMULACION_SOBRANTES_PERSISTENTES_PERFILES_ACTIVIDAD_V0_1.md` (commit `4a9bbcd954fda55641d84ce8fb8b7fc22a1bd3d4`) y se incorporó el resultado a la tabla de decisiones.
+
+- Horizonte: nueve semanas. Mezcla neutral: un lote de cada una de las nueve recetas por ciclo de nueve lotes.
+- Perfiles hipotéticos: ocasional 1 lote/semana (9 lotes); regular 3/semana (27); frecuente 9/semana (81).
+- Sobrantes persisten y solo se considera el grant existente de 12 kg de harina. La harina inicial cubre ocasional y regular; el frecuente necesita 23,82 kg adicionales.
+- Con paquetes de 1 kg, el frecuente compra 24 kg y termina con 180 g de harina. Con paquetes de 5 kg, compra 25 kg y termina con 1,18 kg.
+- No se modela caducidad, precios, recompensas, pedidos, colas ni tiempo real. Los perfiles son hipótesis comparativas, no telemetría ni pronóstico.
+- No se modificó código, rama preview, UI, partida, base de datos ni economía activa; no se consultó Supabase remoto ni se ejecutaron pruebas o migraciones.
+
+**Siguiente fase:** comparar mezclas de especialización frente a mezcla neutral, porque los jugadores podrían no producir las nueve recetas por igual. Mantener todos los resultados como escenarios sintéticos y no aprobar precios ni recompensas.
+
+
+## Actualización — especialización frente a variedad — 23 de diciembre de 2026
+
+Se creó `SIMULACION_MEZCLAS_ESPECIALIZACION_VS_VARIEDAD_V0_1.md` (commit `f87977defbc66cc0483a0d5d85f7650664b85570`) y se incorporó a la tabla de decisiones.
+
+- Compara Pan de casa, Galletas y Vasitos de crema como especializaciones frente a la mezcla neutral de nueve recetas, durante nueve semanas y con los mismos perfiles de actividad.
+- El grant inicial de 12 kg de harina cubre 9 lotes de Pan de casa o 24 lotes de Galletas (con 12 kg exactos); no sirve para la especialización en Vasitos, que no consume harina en la ficha.
+- Pan de casa regular (27 lotes) requiere 15 kg de harina adicionales; Galletas regular (27 lotes) requiere 1,5 kg de demanda adicional y compra 2 paquetes de 1 kg, quedando 500 g.
+- Se documenta el riesgo de imponer cestas obligatorias y la necesidad de conservar sobrantes; kits opcionales no deben ocultar el inventario compartido.
+- No se han fijado precios ni recompensas; no se han utilizado datos de jugadores ni se ha modificado código, preview, partida, base de datos o economía activa.
+
+**Siguiente fase documental:** convertir estos hallazgos en opciones de abastecimiento inicial y elegibilidad de pedidos por receta, sin escoger todavía una política ni alterar el backend.
+
+
+## Actualización — abastecimiento y elegibilidad de pedidos — 23 de diciembre de 2026
+
+Se creó `PROPUESTA_OPCIONES_DOTACION_INICIAL_Y_ELEGIBILIDAD_PEDIDOS_V0_1.md` y se amplió `TABLA_DECISIONES_BLOQUEOS_CATALOGO_ABASTECIMIENTO_V0_1.md` con D-19 a D-21.
+
+- La dirección de producto comunicada es mantener la compra de ingredientes individuales como vía principal, conservar la compra de harina existente y permitir kits opcionales. Los kits no deben ser obligatorios ni ocultar el inventario individual.
+- La compra genérica de ingredientes y los kits siguen sin estar implementados; no se fijaron precios, tamaños ni composición definitiva.
+- Se conserva como línea base la dotación existente: +120 monedas y 12 kg de harina por jugador, como apoyos separados. No se propone añadir una cesta inicial gratuita en esta fase.
+- Se distingue elegibilidad de una receta por desbloqueo, existencia de rutas de abastecimiento y stock suficiente para producir ahora. La falta temporal de stock no equivale a receta bloqueada.
+- Los pedidos nuevos solo deberían asignarse cuando la receta esté aprobada, desbloqueada, tenga SKU/unidades válidos y pueda abastecerse y producirse mediante flujos funcionales.
+- Se mantienen intactas las reglas históricas de `BREAD_HOUSE`: seis pedidos iniciales, máximo seis abiertos, reloj global de cuatro horas y como máximo una reposición materializada por consulta.
+- Las alternativas de dotación y los modelos de asignación siguen pendientes de simulación y aprobación. No se cambió código, UI, partida, preview, base de datos, economía activa ni Supabase remoto. No se ejecutaron pruebas o migraciones, no hubo merge ni despliegue, y no se tocó PAN ni PR #59.
+
+**Siguiente paso seguro:** simular el acceso por especialización con compra individual frente a kits opcionales, manteniendo idéntico el presupuesto inicial y comparando sobrantes, compras necesarias y capacidad de recibir pedidos. No implementar hasta cerrar fichas, SKU, unidades y precios.
+
+
+## Actualización — compra individual frente a kits por especialización — 23 de diciembre de 2026
+
+Se creó `SIMULACION_COMPRA_INDIVIDUAL_VS_KITS_POR_ESPECIALIZACION_V0_1.md` (commit `861744cd03316e3c56cab5bfaa46391d4ba89964`) y se añadieron D-22 a D-24 a la tabla maestra.
+
+- Se comparan tres modelos: compra individual, kit completo por receta y kit de reposición que acredita solo lo que falta en inventario.
+- Se evaluaron tres especializaciones sintéticas: Pan de la casa, Galletas caseras y Vasitos de crema. Se conserva el grant actual de 120 monedas y 12 kg de harina como línea base, sin añadir grants.
+- La compra individual sigue como sistema principal; los kits permanecen opcionales y deben acreditar los mismos SKU/unidades, sin ocultar ni duplicar inventario.
+- El kit de reposición puede evitar volver a comprar ingredientes que el jugador ya tiene, pero requiere una operación transaccional protegida frente a compras/producción concurrentes.
+- Sin precios aprobados de los nuevos SKU no es posible comparar gasto, saldo ni determinar qué cabe en 120 monedas. No se inventaron precios ni se estimó rentabilidad.
+- La compra de harina existente, los pedidos históricos y el contrato de `BREAD_HOUSE` permanecen fuera de cambios.
+- No se modificó código, UI, rama preview, partida, base de datos ni economía activa; no se consultó Supabase remoto ni se ejecutaron pruebas/migraciones. No hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+**Siguiente trabajo documental:** preparar un inventario de decisiones mínimas de precio y unidades necesarias para poder ejecutar una comparación económica con presupuesto idéntico. No pedir ni fijar precios todavía; primero separar los SKU listos para costear de los bloqueados por identidad, unidad o presentación.
+
+
+## Actualización — preparación de costeo de paquetes y kits — 23 de diciembre de 2026
+
+Se creó `MATRIZ_PREPARACION_COSTEO_PAQUETES_Y_BLOQUEOS_V0_1.md` (commit `08a5c542241f505bc1df8011a85a337672681a06`) y se añadieron D-25 a D-27 a la tabla maestra.
+
+- Se separó la harina, cuyo contrato de compra actual sí está confirmado, de los demás insumos candidatos que aún no tienen compra operativa.
+- Se clasificaron ingredientes que pueden modelarse con hipótesis y bloqueos que impiden costeo fiable: soporte de ml; política de agua; galleta triturada; identidad de esencia de vasitos; azúcar pulverizada; aceite y presentación de vaso+tapa.
+- Se definió la información mínima para comparar compras y kits: identidad de SKU, unidad canónica, presentación y precio interno por paquete, con redondeo documentado.
+- No se inventaron precios ni se calculó gasto o rentabilidad. Sin precios aprobados no se puede afirmar qué cabe en la billetera de 120 monedas.
+- Se conserva la línea base de 120 monedas y 12 kg de harina, sin ampliar dotación ni cambiar la compra existente.
+- No se modificó código, UI, rama preview, partida, base de datos, economía activa ni Supabase remoto. No se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue y no se tocó PAN ni PR #59.
+
+**Siguiente trabajo seguro:** preparar una hoja de ruta de cierre por dependencias, separando decisiones de producto que requieren aprobación de las verificaciones técnicas que pueden prepararse después. Mantener precios y recompensas bloqueados hasta que las fichas y unidades estén aprobadas.
+
+
+## Actualización — hoja de ruta priorizada y puertas de aprobación — 23 de diciembre de 2026
+
+Se creó `HOJA_RUTA_PRIORIZADA_CIERRE_DISENO_ANTES_IMPLEMENTACION_V0_1.md` (commit `97952fe668c42d4639679dcbb89914d6f3443319`) y se amplió la tabla de decisiones con D-28 y D-29 (commit de tabla `d360ddd2782fe54b844eeae9ce494de182c22d5a`).
+
+- Se ordenaron las dependencias: preservar el contrato actual; cerrar fichas; cerrar SKU/unidades; cerrar paquetes y kits; costear; definir elegibilidad/asignación de pedidos; cerrar balance; completar contrato técnico; y solo después evaluar implementación aislada.
+- Se separaron las tareas documentales que pueden continuar sin decisiones nuevas de los puntos que requieren aprobación expresa.
+- Se registraron bloqueos que impiden costear con rigor: unidades ml, política de agua, galleta triturada, esencia de vasitos, azúcar pulverizada, aceite y presentación vaso+tapa.
+- Se establecieron criterios de equidad: compra individual suficiente, kits sin duplicación, sobrantes conservados, no sesgar por especialización y no asignar pedidos de recetas que no estén realmente abastecibles y producibles.
+- La preferencia de abastecimiento se mantiene: compra individual como vía principal, harina existente sin cambios y kits opcionales. Los 120 monedas y 12 kg de harina siguen como grants separados de referencia.
+- Precios, recompensas, recetas, grants, política de pedidos e implementación permanecen sin aprobar cuando corresponda.
+
+**Siguiente paso seguro:** revisión cruzada de contradicciones entre fichas, SKU, paquetes y pedidos, documentando bloqueos concretos antes de proponer decisiones.
+
+No se modificó código, UI, rama preview, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+
+## Actualización — revisión cruzada de contradicciones — 23 de diciembre de 2026
+
+Se creó `REVISION_CRUZADA_CONTRADICCIONES_FICHAS_SKU_PEDIDOS_V0_1.md` (commit `394ed79c7ebc4f292b9f970215092d9431b1c73b`) y se añadieron D-30 a D-32 a la tabla de decisiones (commit `20f4623f5eb2a97b06c6a0c6b67effe140a7c865`).
+
+- Se registraron 12 hallazgos de consistencia entre catálogo, fichas, SKU, paquetes, presentaciones y asignación de pedidos.
+- Hallazgos importantes: referencia residual a «kit de masa básico» que podría duplicar ingredientes de Pan de la casa; Pan de queso aparece erróneamente como posible consumidor de harina de trigo; el mapa de azúcar omite Pan de la casa y Pan calentano; nombres de Torta sencilla/Vasitos de crema no están normalizados en el catálogo maestro; existen dos códigos candidatos para Pan de la casa.
+- Se señaló que la mantecada debe seguir visible como décimo producto, pero bloqueada para producción digital mientras «leche/agua» y esencia aproximada no tengan representación exacta acordada.
+- Se registraron decisiones pendientes de unidad de salida de brazo/torta, tratamiento del aceite de churros, identidad de esencia de vasitos, modelo de empaque vaso+tapa y rotación de pedidos basada en el conjunto elegible versionado.
+- Se detectó ambigüedad de formato numérico entre documentos y necesidad de una matriz única receta → SKU → unidad → paquete → consumo → salida.
+- No se aplicaron aún correcciones a las fichas maestras para evitar convertir recomendaciones en decisiones aprobadas.
+
+**Siguiente paso seguro:** aplicar únicamente las correcciones documentales inequívocas de nombres/mapas/kit residual y volver a verificar los documentos afectados. Las decisiones que requieren aprobación siguen abiertas.
+
+No se modificó código, UI, rama preview, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+
+## Actualización — primeras correcciones cruzadas verificadas — 23 de diciembre de 2026
+
+Se corrigieron cuatro contradicciones documentales inequívocas y se registró el resultado en `REVISION_CRUZADA_CONTRADICCIONES_FICHAS_SKU_PEDIDOS_V0_1.md` y la tabla de decisiones (actualización de tabla, commit `b5bf3b739cc75c2f942a293af8f100c2e797fab3`).
+
+- Catálogo maestro: eliminada la referencia de Pan de la casa a «kit de masa básico» como insumo adicional; la ficha queda con sus seis ingredientes individuales. Los kits se describen únicamente como compra opcional que acredita esos mismos ingredientes.
+- Matriz SKU: Pan de queso se retiró del mapa de harina de trigo porque su ficha usa almidón de yuca.
+- Matriz SKU: Pan de la casa y Pan calentano se añadieron al mapa de uso de azúcar blanca, conforme a sus fichas.
+- Catálogo maestro: nombres normalizados a «Torta sencilla» y «Vasitos de crema».
+
+X-05 a X-12 continúan pendientes o bloqueados. No se eligió un código definitivo para Pan de la casa; no se resolvieron unidades de salida, mantecada, aceite, esencia, empaque, formato numérico ni política de rotación. No se cambiaron cantidades, rendimientos, precios ni recompensas.
+
+No se modificó código, UI, rama preview, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+
+## Actualización — kits completos para los diez productos — 23 de diciembre de 2026
+
+Se creó `MATRIZ_MAESTRA_TRAZABILIDAD_RECETA_SKU_UNIDAD_PAQUETE_SALIDA_V0_1.md` (commit `363fab05cf11ceb2fca0a822a40a9b18f32e34e2`) y se añadió D-33 a `TABLA_DECISIONES_BLOQUEOS_CATALOGO_ABASTECIMIENTO_V0_1.md`.
+
+- Se registra un kit completo por cada uno de los diez productos, equivalente a las cantidades de ingredientes de un lote de su ficha.
+- La harina se incluye cuando la receta la utiliza. No se agrega harina artificialmente a Vasitos de crema; Pan de queso utiliza almidón de yuca; Pan calentano utiliza harina de maíz precocida y harina de trigo.
+- Los kits acreditarán los ingredientes a sus SKU/unidades individuales; no serán ingredientes abstractos ni productos terminados. La compra individual se conserva como alternativa.
+- No se fijaron precios, descuentos ni tamaños comerciales, y los kits no están implementados.
+- Mantecada sigue bloqueada para kit transaccional exacto por «leche/agua» y esencia aproximada; Churros por el tratamiento del aceite; Vasitos de crema por esencia, galleta triturada y presentación de empaque. También quedan pendientes las identidades SKU, soporte ml y aprobación de fichas/salidas.
+- No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+**Siguiente paso documental:** completar la trazabilidad de los SKU y unidades candidatos contra el inventario/catálogo histórico sin activar nada; después preparar una propuesta de estructura de precios para los kits, manteniendo los bloqueos visibles.
+
+
+## Actualización — simplificación definitiva del diseño de abastecimiento — 23 de diciembre de 2026
+
+Se creó `MODELO_SIMPLIFICADO_HARINA_Y_KITS_DIEZ_PRODUCTOS_V0_2.md` (commit `07f201552b60066ef0b81c1d4ec0020006edf6ac`) y se registró D-34 en la tabla de decisiones.
+
+**Nueva regla de diseño:** solo se compran harina y kits. Cada lote consume un kit de su producto y la cantidad de harina indicada. No se compran ni almacenan ingredientes individuales. Los complementos que aparecen en cada kit son descripciones temáticas, no SKU ni cantidades que el backend deba rastrear.
+
+Los diez productos y kits ficticios se describen en el modelo V0.2. Mantecada deja de usar la fórmula real en el juego: se sustituye por una versión ficticia con 1.000 g de harina abstracta, `KIT_MANTECADA_V2`, 24 porciones y 10 minutos. No se conserva la fórmula real ni el rendimiento real de 92 porciones en la especificación vigente del juego. El nombre Mantecada puede permanecer como producto de juego, pero su fórmula no es real.
+
+Los avisos de `CATALOGO_MAESTRO_RECETAS_JUEGO_V0_1.md` y `MATRIZ_MAESTRA_TRAZABILIDAD_RECETA_SKU_UNIDAD_PAQUETE_SALIDA_V0_1.md` fueron sustituidos para remitir al modelo V0.2. Los documentos de costeo y simulación V0.1 que dependen de ingredientes individuales o de la fórmula real de Mantecada quedan como archivo histórico, no como instrucciones de implementación. No se borran ni modifican las fórmulas reales de panadería ajenas al juego.
+
+La auditoría previa confirmó que la receta histórica backend `BREAD_HOUSE` sigue existiendo por separado. No se modificó ni reutilizó. Los kits V0.2 aún no existen en el backend y el flujo activo de producción no se ha cambiado.
+
+No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+**Siguiente trabajo seguro:** simular precios y balance usando solo harina + kit, sin reutilizar los costos V0.1 de ingredientes ni los costos de la antigua Mantecada real. Antes de implementación habrá que aprobar los precios y ejecutar la revisión técnica aislada.
