@@ -342,3 +342,16 @@ Se creó `FIXTURES_SINTETICOS_CONCILIACION_ECONOMIA_V0_1.md` en la rama document
 Los criterios exigen conciliar saldos y cantidades por separado, cancelar los movimientos P2P en el agregado, no contar reservas como gasto monetario, evitar doble conteo y excluir XP del ledger de monedas.
 
 No se modificó código, UI, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron SQL, pruebas ni migraciones. No hubo merge ni despliegue; no se tocó la rama preview, PAN ni PR #59.
+
+
+## D-41 — límites por jugador y protección operativa global
+
+**Estado:** controles por jugador confirmados en lectura estática; protección global/circuit breaker pendiente.
+
+- Las funciones revisadas limitan sesión Telegram (5/10 min), estado (60/min), producción (20/min), entrega (20/min), compra de harina (10/min) y acciones del marketplace (listar 30/min, publicar 10/min, cancelar 20/min, comprar 20/min).
+- Los contadores son atómicos y usan un hash de alcance lógico por jugador/acción; no se identificó uso de IP como identidad de jugador.
+- Existe tope de cinco sesiones activas por jugador.
+- No se confirmó un límite agregado global, presupuesto de capacidad/coste ni circuit breaker. La función de limpieza existe, pero no se verificó su programación.
+- No hay métricas reales ni prueba de carga que validen los umbrales. No proponer cifras globales hasta medir.
+
+**Criterio de cierre:** diseñar métricas y límites globales por capacidad/coste, alertas y degradación segura; probarlos en entorno aislado. No usar IP para bloquear jugadores ni familias que compartan conexión. Cualquier instrumentación o cambio de producción requiere autorización separada.
