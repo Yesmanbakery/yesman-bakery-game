@@ -993,3 +993,17 @@ Pendientes sustanciales: cerrar balance y reglas de pedidos; implementar catálo
 No se modificó código, UI, partida, backend, base de datos, rama preview ni configuración del bot. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
 
 **Siguiente trabajo seguro:** convertir las puertas del mapa en una lista técnica verificable por componente, manteniendo bloqueadas las acciones de implementación y publicación hasta que se autoricen y prueben.
+
+
+## Actualización — nombre Bakery Dulce Linaje M&R y beta privada familiar — 23 de diciembre de 2026
+
+Se creó `CHECKLIST_TECNICO_BETA_PRIVADA_BAKERY_DULCE_LINAJE_MR_V0_1.md` y se registraron D-43 y D-44 en la tabla de decisiones.
+
+- El nombre visible objetivo del proyecto pasa a ser **Bakery Dulce Linaje M&R**. El cambio todavía no está aplicado en código ni en configuración del bot.
+- El símbolo conceptual del token seguirá siendo el pan. La posibilidad de editar su descripción no está verificada porque aún no se ha confirmado la plataforma/contrato y sus reglas de metadatos. La revisión será documental antes de cualquier operación externa.
+- El objetivo de publicación es una beta privada con algunos familiares, no un lanzamiento público.
+- Se recomienda empezar con 3–5 familiares voluntarios y mantener un mínimo de 30 días desde el primer recorrido completo dentro de Telegram. Al día 30 se evaluará si la muestra y los ciclos de uso son suficientes; podrá extenderse 15–30 días.
+- Se documentaron las puertas técnicas, métricas, privacidad, acceso restringido, end-to-end y condiciones de invitación. La checklist es planificación, no certificación de que estén listas.
+- La Mini App base existe, pero la nueva economía harina + kits, el control de acceso privado, la configuración final del bot y la validación end-to-end siguen pendientes.
+
+No se modificó código, UI, backend, base de datos, rama preview, partida, configuración del bot ni token. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue. No se autorizó lanzamiento público.
