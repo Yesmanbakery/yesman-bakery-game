@@ -44,8 +44,8 @@ Estados:
 
 | Insumo / código candidato | Unidad deseada | Estado | Recetas candidatas que lo usan | Observación |
 |---|---|---|---|---|
-| Harina de trigo — `WHEAT_FLOUR` | grams | Existente en backend | Pan de casa, galletas, agridulce, calentano, churros, pan de queso si se confirma en ficha, brazo, torta | Mantener el código canónico. No crear un segundo SKU de harina de trigo. |
-| Azúcar blanca — `WHITE_SUGAR` (provisional) | grams | Candidato no registrado | Galletas, pan agridulce, churros, brazo, torta, vasitos | Confirmar código definitivo y si azúcar de cobertura es el mismo insumo. |
+| Harina de trigo — `WHEAT_FLOUR` | grams | Existente en backend | Pan de casa, galletas, agridulce, calentano, churros, brazo, torta | Mantener el código canónico. No crear un segundo SKU de harina de trigo. |
+| Azúcar blanca — `WHITE_SUGAR` (provisional) | grams | Candidato no registrado | Pan de casa, galletas, pan agridulce, pan calentano, churros, brazo, torta, vasitos | Confirmar código definitivo y si azúcar de cobertura es el mismo insumo. |
 | Margarina — `MARGARINE` (provisional) | grams | Candidato no registrado | Pan de casa, galletas, agridulce, calentano, churros, pan de queso, torta | No usar `COOKIE_BUTTER`: ese código es fixture de test y no es equivalente confirmado a margarina. |
 | Huevos — `EGG` (provisional) | units | Candidato no registrado | Galletas, agridulce, calentano, pan de queso, brazo, torta | La cantidad es por unidades enteras. |
 | Polvo de hornear — `BAKING_POWDER` (provisional) | grams | Candidato no registrado | Galletas, calentano, pan de queso, brazo, torta | Mantenerlo distinto de levadura. |
