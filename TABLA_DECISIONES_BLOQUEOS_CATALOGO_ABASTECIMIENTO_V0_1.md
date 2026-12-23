@@ -248,10 +248,15 @@ Se creó `REVISION_CRUZADA_CONTRADICCIONES_FICHAS_SKU_PEDIDOS_V0_1.md` (commit `
 
 | ID | Área / decisión | Estado | Criterio de cierre |
 |---|---|---|---|
-| D-30 | Reconciliación cruzada de catálogo | Hallazgos documentados; correcciones pendientes | Corregir kit duplicable de Pan de la casa, mapa de harina/azúcar, nombres visibles y código candidato sin tocar BREAD_HOUSE histórico. Verificar todo contra fichas fuente. |
+| D-30 | Reconciliación cruzada de catálogo | X-01 a X-04 corregidos y verificados; X-05 pendiente | Se retiró el kit de masa duplicable; se corrigió el mapa de harina y azúcar; se normalizaron Torta sencilla y Vasitos de crema. Falta elegir un único código candidato nuevo para Pan de la casa, sin tocar BREAD_HOUSE histórico. |
 | D-31 | Unidad de salida y trazabilidad de mantecada | Bloqueado por datos/decisión | Mantener mantecada visible como décimo producto, sin inventar variante leche/agua ni exactitud de esencia; aprobar unidad de salida de brazo y torta antes de pedidos. |
 | D-32 | Consumibles, empaque y elegibilidad | Bloqueado por contrato | Resolver aceite de churros sin doble conteo, identidad de esencia de vasitos, modelo de vaso+tapa y cursor de rotación sobre recetas elegibles/versionadas. |
 
 La revisión también identifica riesgo de formato numérico ambiguo y necesidad de una única matriz receta → SKU → unidad → paquete → consumo → salida. No se han corregido aún las fichas maestras ni se han aprobado recetas, unidades, precios, recompensas o pedidos.
 
 No se modificó código, UI, rama preview, partida, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue.
+
+
+### Seguimiento de correcciones documentales — 23 de diciembre de 2026
+
+La revisión cruzada registra que X-01 a X-04 fueron corregidos en el catálogo maestro y la matriz SKU. X-05 a X-12 permanecen abiertos/bloqueados. Los cambios se limitaron a retirar una referencia de kit duplicable, corregir dos mapas de ingredientes y normalizar dos nombres visibles; no se alteraron cantidades ni recetas.
