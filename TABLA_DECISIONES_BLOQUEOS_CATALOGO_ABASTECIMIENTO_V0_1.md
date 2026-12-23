@@ -182,3 +182,16 @@ Se creó `SIMULACION_MEZCLAS_ESPECIALIZACION_VS_VARIEDAD_V0_1.md` (commit `f8797
 - El grant inicial de harina no es neutral entre especializaciones; cualquier cambio requiere simulación económica y aprobación posterior.
 
 Los escenarios siguen siendo hipótesis con fichas no aprobadas, sin precios ni recompensas. No usan telemetría ni datos reales.
+
+
+## 13. Dirección de abastecimiento y elegibilidad de pedidos — 23 de diciembre de 2026
+
+Se creó `PROPUESTA_OPCIONES_DOTACION_INICIAL_Y_ELEGIBILIDAD_PEDIDOS_V0_1.md`. La preferencia de producto comunicada por el usuario es conservar la compra de ingredientes, mantener la compra actual de harina y ofrecer kits como opción. Esto define la dirección de diseño, no autoriza implementación ni fija composición/precios.
+
+| ID | Área / decisión | Estado | Qué está definido / qué falta | Criterio de cierre |
+|---|---|---|---|---|
+| D-19 | Modelo de abastecimiento | Dirección de producto confirmada; contrato técnico pendiente | Compra de ingredientes individuales como vía principal; conservar el flujo actual de harina; kits opcionales que acrediten los mismos SKU al inventario. Faltan SKU, unidades, tamaños, precios, catálogo versionado y endpoint genérico. | Compra individual y kit producen inventario equivalente; no hay doble cobro, fragmentación de SKU ni obligación de comprar kits. Pruebas locales de atomicidad, idempotencia y rollback. |
+| D-20 | Dotación inicial | Mantener estado actual como línea base; alternativas sin aprobar | Mantener 120 monedas y 12 kg de harina como grants separados. No añadir cesta gratuita por ahora. Comparar cualquier alternativa de cesta, kit inicial o apoyo gradual solo en simulaciones. | Escenarios por perfiles muestran saldo, inventario, sobrantes y acceso por especialización; aprobación explícita antes de cambiar grants. |
+| D-21 | Elegibilidad y asignación de pedidos | Diseño en preparación; no aprobado ni implementado | Separar receta desbloqueada, abastecible y producible con stock actual. Solo asignar recetas aprobadas con SKU/unidades, compra y producción funcionales. Mantener reglas históricas de seis pedidos, reloj global 4h y una reposición materializada por consulta. | Simulación de stock cero/parcial/suficiente, desbloqueos, falta de SKU, compra, kits y concurrencia; política transparente, versionada y aprobada antes de código. |
+
+La preferencia de abastecimiento no cambia el estado técnico: la compra genérica de ingredientes y los kits todavía no están implementados. La compra de harina existente debe conservar su contrato histórico.
