@@ -5,6 +5,9 @@
 **Rama:** `docs/catalogo-recetas-ficticias-v0-1`  
 **Proyecto:** exclusivamente YESMAN BAKERY, juego web / Telegram Mini App.
 
+## Confirmación del catálogo — 23 de diciembre de 2026
+
+El usuario confirmó que los nueve productos ficticios se mantienen como candidatos del juego. Esta confirmación no aprueba cantidades, rendimientos, costos, precios, unidades de salida ni reglas de pedido. La mantecada continúa siendo la única receta real. Ningún producto nuevo queda habilitado en el juego activo.
 ## 1. Propósito y límites
 
 Este documento reúne en una sola matriz el catálogo de diez productos, la auditoría de diferencias, las unidades de inventario y el costeo preliminar. Su finalidad es identificar qué datos son coherentes, cuáles son propuestas y cuáles bloquean una futura implementación.
