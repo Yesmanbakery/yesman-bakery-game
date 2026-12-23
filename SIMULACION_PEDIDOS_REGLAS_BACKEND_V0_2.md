@@ -48,6 +48,8 @@ Estos son techos matemáticos, no una predicción de actividad real. Requieren q
 
 Supuestos: se entregan los 186 pedidos; se consumen 186 lotes; se utiliza primero toda la harina inicial; después se compra toda la harina necesaria; no hay otras recompensas, gastos ni ventas.
 
+**Separación del saldo inicial:** el backend también concede 120 monedas de billetera al crear al jugador. Esas 120 monedas no están incluidas en las 1.362 monedas netas de esta tabla; son una dotación inicial independiente. Tampoco se valora el XP como moneda.
+
 | Concepto | Cálculo | Resultado |
 |---|---:|---:|
 | Pedidos entregados | 6 iniciales + 180 reposiciones | 186 |
