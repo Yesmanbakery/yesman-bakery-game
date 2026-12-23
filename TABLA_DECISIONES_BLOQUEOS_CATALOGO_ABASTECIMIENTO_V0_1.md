@@ -301,3 +301,16 @@ Se creó `SIMULACION_BALANCE_HARINA_KITS_V0_1.md` (commit `5eecf6a27c0e13ceb0daf
 Conclusión de la simulación: la recuperación exacta de costos evita excedente monetario, pero no remunera el tiempo; pagar un excedente por lote crea emisión neta y requiere control explícito; un fondo limitado es el candidato más prudente para estudiar recompensas adicionales, pero no se puede parametrizar sin presupuesto real y métricas. No hay aprobación de precios ni recompensas.
 
 No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
+
+
+## 21. Riesgos y métricas del balance harina + kits — 23 de diciembre de 2026
+
+Se creó `REVISION_RIESGOS_Y_METRICAS_BALANCE_HARINA_KITS_V0_1.md` (commit `4c56ad485f97ddfec38667487dbe1e9083095bbf`).
+
+| ID | Área / decisión | Estado | Qué queda definido / criterio |
+|---|---|---|---|
+| D-36 | Riesgos y medición económica harina + kits | Propuesta documental; pendiente de instrumentación, línea base y aprobación | Separar costo imputado, gasto real de billetera y flujo agregado del sistema. Medir emisiones, sumideros, grants, transferencias P2P, inventario, accesibilidad, recompensa por tiempo, concentración y fallos de integridad. No fijar precios ni recompensas hasta contar con datos fiables y escenarios por perfiles. |
+
+Se aclaró que los grants y sobrantes pueden cubrir lotes sin gasto de billetera en ese momento; el costo imputado no equivale al débito real. Las compras a la tienda son sumideros internos, no ingresos externos del negocio. El marketplace es una transferencia P2P, no un sumidero neto. Los parámetros históricos de `BREAD_HOUSE` no se trasladan al nuevo catálogo.
+
+No se instrumentaron métricas ni se modificó código, UI, rama preview, partida, backend, base de datos o economía activa. No se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue; no se tocó PAN ni PR #59.
