@@ -1044,3 +1044,13 @@ Se creó `ADDENDUM_AUDITORIA_CREACION_JUGADORES_Y_RUTAS_BETA_PRIVADA_V0_1.md`.
 - No se encontró en el listado de migraciones de la rama una migración posterior que cambie el default o añada allowlist. No descarta configuración externa o diferencias del entorno remoto.
 - Recomendación: comprobar invitación activa en servidor antes del upsert y de inicializar recursos; la revocación debe invalidar sesiones existentes. No se ha implementado.
 - No hubo cambios de código/DB, pruebas, Supabase remoto, BotFather, token, partida, preview ni despliegue. No invitar familiares todavía.
+
+
+## Actualización — revocación de sesiones y allowlist — 23 de diciembre de 2026
+
+La auditoría adicional de migraciones y resolver confirmó:
+- `player_sessions` guarda hashes, tiene RLS y restringe acceso a `service_role`.
+- `resolvePlayerSession` valida token, expiración, revocación y `players.status = active`, pero no verifica invitación.
+- `logout-player` revoca solo el token presentado; la limpieza de retención conserva filas antiguas durante una gracia de 30 días y no revoca acceso.
+- Por tanto, una allowlist segura debe consultarse tanto antes del upsert/inicialización como al resolver cada sesión. La revocación también debe invalidar sesiones activas existentes.
+- Se amplió el addendum documental. No se modificó código ni base de datos, no se ejecutaron pruebas y no se consultó Supabase remoto.
