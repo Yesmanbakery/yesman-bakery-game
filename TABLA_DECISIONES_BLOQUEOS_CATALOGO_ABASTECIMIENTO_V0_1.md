@@ -141,3 +141,17 @@ Hallazgos adicionales:
 El detalle de cada candidato, su unidad, estado, recetas que lo usan y tamaño de paquete para simulación está en la matriz nueva. Las cantidades sugeridas no fijan precios y pueden cambiar tras aprobar fichas.
 
 No se modificó código, rama preview, UI, partida, base de datos, economía activa, pedidos, marketplace, PR #59, Supabase remoto, PAN, CI ni despliegue. No se ejecutaron pruebas ni migraciones.
+
+
+## 10. Primera simulación de cobertura de paquetes (sin precios)
+
+Se creó `SIMULACION_COBERTURA_PAQUETES_UNO_LOTE_CADA_RECETA_V0_1.md` (commit `486c2eb283bc99386dada4588bf602bb28467c2e`). El escenario agrega la demanda de un lote de cada una de las nueve recetas ficticias y calcula paquetes/sobrantes con los tamaños candidatos.
+
+- Harina de trigo: 3.980 g agregados; 4 paquetes de 1 kg dejan 20 g, mientras 1 paquete de 5 kg deja 1.020 g.
+- Leche: 2.430 ml agregados; 3 paquetes de 1 litro dejan 570 ml.
+- Huevos: 18 unidades; 3 paquetes de 6 cubren exactamente la demanda.
+- Fécula de maíz: 120 g; un paquete de 500 g deja 380 g. Almidón de yuca: 600 g; un paquete de 1 kg deja 400 g.
+- El agua, el aceite, la esencia no identificada y el azúcar pulverizada quedan fuera del cálculo de compra hasta cerrar sus decisiones.
+- El escenario no asigna precios, no simula perfiles ni rentabilidad y no supone que los sobrantes se pierdan. Solo prueba cobertura y sobrantes para nueve lotes.
+
+Esta primera simulación no aprueba tamaños de paquete ni recetas. Para pasar a perfiles ocasional/regular/frecuente hacen falta fichas aprobadas, reglas de persistencia/merma y patrones de mezcla de productos.
