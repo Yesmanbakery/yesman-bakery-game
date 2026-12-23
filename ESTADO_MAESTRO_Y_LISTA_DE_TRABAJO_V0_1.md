@@ -670,3 +670,17 @@ Se creó `PROTOCOLO_SIMULACION_PEDIDOS_MIXTOS_NUEVE_RECETAS_V0_1.md` y se verifi
 - La simulación todavía no se ejecutó. No se consultaron datos reales ni Supabase remoto. No se modificó código, preview, UI, partida, economía, pedidos, marketplace, PAN, PR #59 ni despliegue.
 
 **Siguiente paso documental:** convertir los bloqueos de catálogo y abastecimiento en una tabla de decisiones con estado, dependencia y criterio de cierre. Después de cerrar esos datos se podrá ejecutar una simulación sintética reproducible. No activar recetas ni cambiar recompensas.
+
+
+## Actualización — tabla de decisiones de catálogo y abastecimiento — 23 de diciembre de 2026
+
+Se creó `TABLA_DECISIONES_BLOQUEOS_CATALOGO_ABASTECIMIENTO_V0_1.md` (commit `4aa542346a9a5ad37df43216a685b0bb254ca8ca`).
+
+- Consolida 16 decisiones/bloqueos: aprobación de fichas; separación de BREAD_HOUSE histórico; unidad ml; catálogo canónico de insumos; paquetes de compra; aceite de churros; empaque y galleta triturada de vasitos; porciones de brazo/torta; estaciones y costos operativos; precisión monetaria; pedidos; asignación/desbloqueos; balance y pruebas locales.
+- Distingue qué está definido documentalmente, qué está parcialmente definido, qué está bloqueado y qué tiene diseño técnico listo pero no implementado.
+- Separa las decisiones de producto que requieren aprobación del usuario de las verificaciones técnicas/documentales que el asistente puede preparar.
+- Orden de cierre: fichas y unidades de salida; SKU/unidades; presentaciones y consumibles; paquetes; costos; pedidos/progresión; simulación económica; pruebas locales aisladas.
+- La tabla no aprueba ninguna receta, precio, costo, recompensa ni política. La mantecada queda excluida y separada.
+- No se modificó código, rama preview, UI, partida, economía activa, pedidos, marketplace, PR #59, Supabase remoto, PAN, CI ni despliegue. No se ejecutaron pruebas ni migraciones.
+
+**Siguiente trabajo documental recomendado:** reconciliar los códigos de insumo propuestos con el catálogo real del código y el esquema, identificando qué SKU ya existen y cuáles sí requieren alta futura. Mantener todas las recetas candidatas no activas.
