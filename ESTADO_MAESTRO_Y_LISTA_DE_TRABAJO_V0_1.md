@@ -462,3 +462,16 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - No se modificaron código, asignación activa, reloj de pedidos, partida, economía activa, PAN, Supabase remoto ni despliegue.
 
 **Siguiente tarea:** preparar una simulación de perfiles casual, frecuente e intensivo que respete la reposición global real de cuatro horas, seis espacios simultáneos, producción secuencial y días sin actividad. El objetivo es medir la recompensa neta acumulada y la emisión sin inventar un límite diario.
+
+
+## Actualización de avance — perfiles de actividad y emisión — 23 de diciembre de 2026
+
+- Se preparó una simulación de 30 días respetando seis pedidos iniciales, seis espacios simultáneos, reloj global de cuatro horas, una reposición por consulta y producción secuencial.
+- Perfiles hipotéticos: casual (20 días sin conexión, 10 activos, 1 visita/día: 10 reposiciones); frecuente (8 días sin conexión, 22 activos, 2 visitas/día: 44 reposiciones); intensivo (4 días sin conexión, 26 activos, 3 visitas/día: 78 reposiciones).
+- Se separaron los seis pedidos iniciales `BREAD_HOUSE` de las reposiciones hipotéticas del futuro catálogo. La simulación no confunde seis espacios con un límite diario.
+- Con el promedio preliminar de 8,9 minutos por lote, la producción secuencial acumulada estimada es 89, 392 y 694 minutos respectivamente; la carga media por día activo es 8,9, 17,8 y 26,7 minutos. Bajo los supuestos indicados, la producción no parece limitar estos perfiles.
+- Se explicó el subsidio inicial: 12 kg de harina cubren los seis lotes iniciales `BREAD_HOUSE`; el +17 visible por lote usa harina gratuita y no equivale al +7 recurrente después de comprar harina.
+- Nuevo documento: `SIMULACION_PERFILES_ACTIVIDAD_Y_EMISION_V0_1.md`.
+- No se cambiaron reloj, pedidos, cola, código, partida, economía activa, PAN, Supabase remoto ni despliegue.
+
+**Siguiente tarea documental:** revisar el conjunto de conclusiones y redactar una propuesta de balance preliminar que indique qué se puede conservar como principio, qué cifras deben seguir variables y qué datos bloquean la aprobación. No implementar ni activar productos.
