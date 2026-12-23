@@ -429,3 +429,12 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - **Assets/personajes externos:** #39–#44. Opcionales y pendientes de archivos reales, pruebas de rendimiento y decisión visual.
 
 **Límite de esta clasificación:** se contrastaron estado, títulos, descripciones, ramas base/head y CI de los commits clave. No se realizó diff exhaustivo archivo por archivo de los 45 PR, ni comparación completa de ancestros para certificar que cada cambio esté contenido en el preview. Por eso ninguna fila autoriza merge, cierre, cherry-pick o eliminación de ramas.
+
+## Actualización de avance — 23 de diciembre de 2026
+
+- El usuario confirmó conservar los nueve productos ficticios como candidatos del catálogo. No aprobó todavía sus fichas, cantidades, rendimientos, costos, precios, unidades ni reglas de pedido.
+- Se actualizó el catálogo maestro y la matriz de reconciliación para reflejar esa distinción.
+- Se registraron propuestas no aprobadas para evitar colisiones con BREAD_HOUSE, unificar la ficha de galletas, tratar el aceite de churros sin doble conteo, representar brazo de reina y torta por porciones, mantener mantecada bloqueada mientras falten datos y contabilizar empaque de vasitos.
+- No se modificó código, rama del preview, partida, economía activa, CI, despliegue ni Supabase remoto.
+
+**Siguiente sub-tarea:** revisar y cerrar el modelo de costos ficticios (especialmente esencia y costos operativos) sin confundirlo con precios reales en COP. Después se simularán pedidos mixtos y perfiles de actividad antes de congelar las reglas.
