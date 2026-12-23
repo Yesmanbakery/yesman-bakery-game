@@ -684,3 +684,18 @@ Se creó `TABLA_DECISIONES_BLOQUEOS_CATALOGO_ABASTECIMIENTO_V0_1.md` (commit `4a
 - No se modificó código, rama preview, UI, partida, economía activa, pedidos, marketplace, PR #59, Supabase remoto, PAN, CI ni despliegue. No se ejecutaron pruebas ni migraciones.
 
 **Siguiente trabajo documental recomendado:** reconciliar los códigos de insumo propuestos con el catálogo real del código y el esquema, identificando qué SKU ya existen y cuáles sí requieren alta futura. Mantener todas las recetas candidatas no activas.
+
+
+## Actualización — reconciliación estática inicial de SKU y unidades — 23 de diciembre de 2026
+
+Se amplió `TABLA_DECISIONES_BLOQUEOS_CATALOGO_ABASTECIMIENTO_V0_1.md` con evidencia acotada de las migraciones revisadas en `fix/telegram-resource-feedback-visual-v2`.
+
+- Inventario inicial: la migración inspeccionada dota explícitamente `WHEAT_FLOUR` con 12.000 gramos.
+- Receta de producción histórica: `BREAD_HOUSE` versión 1, 2.000 g de harina, salida de una unidad, operación 8 y duración 300 segundos.
+- Inventario, ingredientes de receta y reservas restringen las unidades a `grams` y `units`; cantidades de ingredientes/reservas enteras. `ml` requiere extensión aditiva.
+- Marketplace registra explícitamente `BREAD_HOUSE` como producto intercambiable en los archivos revisados.
+- La reserva multiingrediente genérica ya tiene fundamento en el esquema, pero esto no demuestra que los nuevos SKU o recetas estén registrados.
+- El alcance es estático y limitado a migraciones seleccionadas; no se declara que los demás SKU no existan en otras rutas del repositorio.
+- No se modificó código ni base de datos; no se ejecutaron pruebas, migraciones ni consultas a Supabase remoto.
+
+**Siguiente paso seguro:** completar la reconciliación de los SKU mediante búsqueda de seeds, catálogos y handlers relevantes en la rama estable, manteniendo la revisión solo de lectura. Después preparar el primer borrador de paquetes de abastecimiento, todavía sin fijar precios definitivos.
