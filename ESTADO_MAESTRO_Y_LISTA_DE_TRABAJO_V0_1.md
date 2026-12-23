@@ -655,3 +655,18 @@ Se creó y verificó `MATRIZ_COMPARATIVA_NUEVE_RECETAS_FICTICIAS_V0_1.md`.
 - No se modificó código, rama preview, UI, partida, economía activa, pedidos, marketplace, Supabase remoto, PAN, PR #59, CI ni despliegue. No se ejecutaron pruebas ni migraciones.
 
 **Siguiente fase segura:** preparar una especificación documental de los bloqueos comunes de unidades/abastecimiento y de la medición necesaria para una simulación de pedidos mixtos. Mantener todas las nueve recetas como candidatas no aprobadas y no activas.
+
+
+## Actualización — protocolo corregido de simulación — 23 de diciembre de 2026
+
+Se creó `PROTOCOLO_SIMULACION_PEDIDOS_MIXTOS_NUEVE_RECETAS_V0_1.md` y se verificó en la rama documental.
+
+- Corrige una simplificación de simulaciones anteriores: seis espacios abiertos no equivalen a seis pedidos diarios. El backend usa seis pedidos abiertos como capacidad, un reloj global de cuatro horas y como máximo una reposición materializada por consulta cuando hay espacio.
+- Incluye el límite de seis trabajos activos y un solo trabajo procesándose a la vez.
+- Separa los seis pedidos iniciales históricos `BREAD_HOUSE` del futuro tramo hipotético de recetas nuevas; no reinterpreta pedidos ni inventario histórico.
+- Excluye expresamente la mantecada y contempla solo las nueve recetas ficticias.
+- Define comparación de cinco modelos de asignación, perfiles sintéticos ocasional/regular/frecuente, horizontes de 7/30/90 días, escenarios de inactividad, abastecimiento, tablero lleno y cola ocupada.
+- Exige medir compras reales de paquetes dentro del modelo, saldo e inventario por separado, neto recurrente después del abastecimiento, mediana/percentiles y concentración de recetas.
+- La simulación todavía no se ejecutó. No se consultaron datos reales ni Supabase remoto. No se modificó código, preview, UI, partida, economía, pedidos, marketplace, PAN, PR #59 ni despliegue.
+
+**Siguiente paso documental:** convertir los bloqueos de catálogo y abastecimiento en una tabla de decisiones con estado, dependencia y criterio de cierre. Después de cerrar esos datos se podrá ejecutar una simulación sintética reproducible. No activar recetas ni cambiar recompensas.
