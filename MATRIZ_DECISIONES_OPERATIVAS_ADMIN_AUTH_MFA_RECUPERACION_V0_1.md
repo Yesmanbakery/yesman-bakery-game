@@ -152,3 +152,38 @@ Se necesitará autorización concreta antes de:
 ## 9. Estado operativo
 
 Solo se prepara documentación. No se creó cuenta, principal administrativo, invitación, código ni secreto. No se cambió Auth/MFA, código, SQL, RLS/GRANT, Supabase remoto, BotFather, Telegram, preview o deployment. No se ejecutaron pruebas. La beta familiar continúa cerrada y limitada a diez plazas cuando el control técnico esté implementado y verificado.
+
+
+## 10. Verificación documental oficial de Supabase — 24 de diciembre de 2026
+
+Se revisó el índice vigente del changelog y la documentación oficial de MFA, TOTP, sesiones y cierre de sesión. No se identificó en el changelog consultado un cambio disruptivo reciente de Auth/MFA que altere este diseño; esto no sustituye volver a verificar antes de implementar.
+
+Hallazgos que convierten decisiones abiertas en requisitos comprobables:
+
+1. **AAL no equivale a MFA recién completado.** `aal2` indica que la sesión ha completado un segundo factor. Para exigir frescura, la documentación expone el claim `amr`, con método y timestamp; la política puede exigir que el evento TOTP más reciente esté dentro de una ventana definida. La duración de esa ventana sigue abierta y debe elegirse según el riesgo.
+2. **La UI no protege por sí sola.** Supabase indica que MFA debe exigirse en API/servidor y/o RLS, no solo mostrar un paso MFA en pantalla. La operación administrativa debe verificar el JWT, `aal`, el evento `amr` y el rol vigente en servidor.
+3. **La retirada de un factor puede reflejarse con retraso en un JWT existente.** La documentación indica que el nivel puede bajar después del intervalo de refresh; para actualización inmediata se requiere refrescar la sesión. Por ello, no basta con comprobar un claim viejo sin verificar estado vigente del factor cuando corresponda.
+4. **TOTP está disponible como factor de aplicación.** La guía de proyecto documenta enrollment, challenge y verify; el segundo factor solo debe considerarse válido cuando esté verificado.
+5. **Las sesiones tienen `session_id`.** La guía documenta que cada JWT contiene este identificador, correlacionable con `auth.sessions`. Para una revocación inmediata de una cuenta administrativa, invalidar refresh tokens no basta por sí solo: una operación sensible debe comprobar que la sesión continúa vigente, o aplicar un mecanismo equivalente de revocación efectiva.
+6. **Sign-out global no elimina instantáneamente todos los JWT de acceso.** Los access tokens revocados pueden seguir siendo válidos hasta su expiración. La autorización por operación y la comprobación de sesión deben cubrir ese intervalo.
+7. **Límites de duración/inactividad de sesión dependen del plan.** La guía indica que ciertos controles de duración máxima, inactividad y sesión única están disponibles en planes Pro o superiores. No se asume que el proyecto actual tenga ese plan ni se basa la seguridad únicamente en esos controles.
+
+### Requisitos refinados
+
+- Exigir `aal2` para toda mutación administrativa y para cualquier consulta que revele datos de invitaciones.
+- Exigir que el `amr` más reciente incluya TOTP dentro de una ventana de frescura que se definirá antes de implementar.
+- Verificar en servidor que el factor utilizado siga siendo válido/registrado y que el principal administrativo siga activo.
+- Validar la sesión por `session_id` contra el estado vigente de Auth para las operaciones sensibles; denegar si no puede comprobarse.
+- Mantener la autorización por `auth.uid()` y tabla privada; AAL/MFA no concede por sí mismo el rol.
+- Si se retira o cambia un factor, forzar renovación/revalidación antes de permitir acciones administrativas.
+- Probar revocación de rol, cierre global, token de acceso antiguo, factor retirado, AAL1, AAL2 con TOTP reciente y AAL2 con TOTP fuera de ventana.
+
+### Fuentes oficiales revisadas
+
+- Changelog: https://supabase.com/changelog.md
+- MFA para usuarios del proyecto: https://supabase.com/docs/guides/auth/auth-mfa
+- TOTP: https://supabase.com/docs/guides/auth/auth-mfa/totp
+- Sesiones: https://supabase.com/docs/guides/auth/sessions
+- Cierre de sesión: https://supabase.com/docs/guides/auth/signout
+
+**Conclusión:** Supabase Auth separado sigue siendo técnicamente viable como candidato, pero la autorización administrativa debe comprobar más que `aal2`: necesita frescura MFA, rol vigente y sesión vigente. Ninguna cuenta ni configuración se creó y no se conectó el proyecto remoto.
