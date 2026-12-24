@@ -524,3 +524,12 @@ Documento: `AUDITORIA_ESTATICA_LOCKS_CICLO_PRINCIPAL_SIN_MARKETPLACE_BETA_MAX10_
 - Documento: `ADDENDUM_INVENTARIO_CALLERS_HELPERS_PRIVILEGIADOS_BETA_MAX10_V0_1.md`.
 
 **Pendiente:** descartar consumidores externos/desplegados, revisar permisos efectivos en PostgreSQL local aislado, retirar el wrapper sin caller si la revisión final lo confirma y cerrar bootstrap/allowlist/revocación. No se ejecutó SQL ni se modificó código; beta cerrada.
+
+## D-58 — Cobertura estática de tests existentes frente a P0
+**Estado:** tests existentes revisados estáticamente; ejecución no realizada.
+
+- El repositorio ya contiene pruebas SQL de economía, wallet/ledger, inventario inicial, compra de harina, producción, pedidos/fulfillment, sesiones/cap de cinco, RLS y search_path; también hay pruebas unitarias de Edge handlers.
+- No se encontró cobertura P0 para cupo global 10 concurrente, allowlist/generaciones, bootstrap atómico, revocación total, carreras de revocación, MFA/admin, auditoría/idempotencia administrativa ni lock graph concurrente.
+- Documento: `AUDITORIA_COBERTURA_TESTS_EXISTENTES_VS_P0_BETA_MAX10_V0_1.md`.
+
+**Conclusión:** conservar tests económicos como regresión y añadir suite P0 de admisión antes de beta. La existencia de tests no significa que hayan pasado; no se ejecutó ninguno. Sin cambios de código/DB; beta cerrada.
