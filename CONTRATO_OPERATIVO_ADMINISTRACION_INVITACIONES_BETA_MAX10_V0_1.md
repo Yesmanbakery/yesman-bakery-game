@@ -209,3 +209,17 @@ No pedir ni pegar esos datos por chat. No crear cuentas ni configurar MFA todav�
 ## 11. Estado operativo
 
 Solo documentación. No se modificó código, SQL, migraciones, UI, Supabase remoto, configuración del bot, preview ni deployment. No se crearon administradores ni invitaciones, no se ejecutaron pruebas ni migraciones, no se hizo merge ni despliegue.
+
+
+## Addendum de coherencia con el diseño físico — 24 de diciembre de 2026
+
+La re-invitación debe respetar el modelo físico que propone una sola fila vigente por identidad Telegram:
+
+- No crear una segunda fila concurrente para la misma identidad.
+- Re-invitar significa abrir un **nuevo ciclo lógico** sobre la fila existente: bloquearla, exigir estado `revoked`, comprobar cupo, cambiar a `invited`, limpiar únicamente los campos operativos del ciclo anterior y aumentar un número/generación de ciclo.
+- El historial anterior nunca se borra: `beta_invitation_events` conserva los eventos de creación, activación, revocación y re-invitación, asociados a su generación.
+- La nueva invitación vuelve a reservar una plaza; no habilita login hasta una activación administrativa explícita.
+- La identidad administrativa que ejecuta cada evento se conserva como actor interno; el modelo exacto de referencia a principal queda pendiente de decidir.
+- La clave de idempotencia debe ser única dentro de su ámbito (actor + operación + objetivo + ciclo) y persistirse con el evento/cambio en la misma transacción. Reintentos idénticos devuelven el resultado anterior; reutilización con distinto objetivo se rechaza.
+
+Este addendum aclara la semántica sin decidir todavía nombres definitivos de columnas, restricciones o índices. El diseño físico y este contrato deberán actualizarse juntos al preparar una futura migración local.
