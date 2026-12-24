@@ -556,3 +556,10 @@ Se creó `REVISION_CRUZADA_ESPECIFICACION_P0_BETA_MAX10_V0_1.md` (commit `180a7e
 **Bloqueos abiertos:** prototipo PostgreSQL local desechable y revisión de grants/RLS efectivos; proveedor/claims MFA y frescura; procedimiento seguro de asociación Telegram-invitación; consumidores externos del wrapper `apply_coin_transaction`; pruebas concurrentes/rollback; carreras logout-revocación.
 
 Sin cambios de código/SQL/UI/Edge, Supabase remoto, preview, bot o deployment. No se ejecutaron pruebas; P0-01..P0-32 siguen NOT RUN. No hay administradores ni invitaciones; beta cerrada.
+
+
+## 2026-12-24 — Protocolo de preparación de validación local aislada
+
+Se creó `PROTOCOLO_PREPARACION_VALIDACION_LOCAL_AISLADA_BETA_MAX10_V0_1.md` (commit `f82a1460c469084b21a8d7d3506674d3f8da33bc`). Define prerequisitos, aislamiento, fixtures sintéticos, grupos P0-01..P0-32, concurrencia, evidencia y puertas previas a Telegram móvil.
+
+No se creó ni confirmó entorno local; no se ejecutaron comandos, SQL, migraciones o pruebas. Los 32 casos siguen NOT RUN. No se modificó código, Supabase remoto, preview, bot ni deployment; no hay administradores ni invitaciones y la beta sigue cerrada.
