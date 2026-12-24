@@ -7,7 +7,7 @@
 
 ## 1. Conclusión
 
-La propuesta de allowlist exige administración exclusivamente del lado servidor, pero todavía no define un procedimiento operativo concreto para alta, activación y revocación. Para una beta pequeña de 3–5 familiares no se justifica crear ahora un panel administrativo dentro del juego.
+La propuesta de allowlist exige administración exclusivamente del lado servidor, pero todavía no define un procedimiento operativo concreto para alta, activación y revocación. Para una beta de hasta 10 familiares no se justifica crear ahora un panel administrativo dentro del juego. El cupo máximo de 10 plazas simultáneas debe imponerse de forma atómica en servidor; los criterios consolidados están en `PUERTAS_UNICAS_PREPARACION_BETA_PRIVADA_MAX10_V0_1.md`.
 
 La recomendación es mantener la administración fuera de la Mini App y fuera del bundle del navegador. La opción técnica exacta debe elegirse después de revisar las capacidades existentes del repositorio y del entorno aislado.
 
