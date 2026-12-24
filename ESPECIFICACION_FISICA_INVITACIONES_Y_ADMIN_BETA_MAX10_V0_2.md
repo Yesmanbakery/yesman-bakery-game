@@ -292,3 +292,24 @@ Esta es una especificación documental. No se modificó código, UI, API, Edge F
 La beta permanece cerrada. No invitar familiares hasta que las pruebas P0 y el recorrido real en Telegram estén completos.
 
 **Conclusión:** la arquitectura de invitaciones y administración queda consolidada a nivel de diseño. El siguiente paso seguro es una auditoría estática final de compatibilidad del orden de locks con cada RPC y trigger del ciclo principal, excluyendo marketplace P2P.
+
+
+## Addendum de precisión del grafo de locks — 24 de diciembre de 2026
+
+La auditoría estática posterior del ciclo principal identificó que no existe un único orden universal entre wallet e inventario:
+- `purchase_flour`: jugador → wallet → inventario → ledger;
+- `enqueue_production`: jugador → trabajo → inventario → wallet/ledger;
+- `fulfill_customer_order`: jugador → pedido → trabajo → inventario → ledger/wallet y trigger de XP.
+
+La fila de `players` es el lock común que serializa las operaciones de una misma persona. Por eso la especificación no debe afirmar que inventario siempre precede a wallet. Esta garantía solo se mantiene si ninguna función/helper puede mutar esos recursos sin adquirir primero el lock del jugador y validar la invitación.
+
+También se confirma que:
+- `refresh_bakery_state` bloquea jugador y trabajos; al añadir allowlist debe validar/bloquear invitación antes del jugador.
+- `enqueue_production` invoca refresh antes de su propio lock explícito de jugador; por tanto la autorización debe existir dentro de refresh o en un wrapper que se ejecute antes.
+- `create_player_session` usa advisory lock antes de bloquear jugador; bootstrap y revocación deben bloquear invitación antes de ese advisory lock.
+- `initialize_player_wallet` y `initialize_player_inventory` no deben seguir siendo operaciones independientes; deben ser helpers internos del bootstrap atómico.
+- `update-player-profile` actualiza `players` por REST después de resolver sesión; requiere RPC transaccional con invitación/jugador.
+- `get-bakery-state` ejecuta refresh con efectos laterales; no es una lectura pura.
+- `apply_coin_transaction` genérica tiene EXECUTE para `service_role` y no bloquea jugador; se debe confirmar callers y restringir/eliminar si no hay uso legítimo.
+
+La auditoría detallada está en `AUDITORIA_ESTATICA_LOCKS_CICLO_PRINCIPAL_SIN_MARKETPLACE_BETA_MAX10_V0_1.md`. No se ejecutaron pruebas ni SQL. El orden de locks sigue pendiente de validación concurrente local.
