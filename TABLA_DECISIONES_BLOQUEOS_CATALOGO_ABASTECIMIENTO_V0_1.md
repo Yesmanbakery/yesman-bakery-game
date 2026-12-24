@@ -570,3 +570,23 @@ No se creó ni confirmó entorno local; no se ejecutaron comandos, SQL, migracio
 Se creó `AUDITORIA_ESTADO_IMPLEMENTACION_P0_Y_PUERTAS_BETA_MAX10_V0_1.md` (commit `bf5c3d071715b41893bb0b70ab7c53b3d2b7d56c`). La inspección directa de la rama `fix/telegram-resource-feedback-visual-v2` confirmó: player-session hace upsert antes de validar allowlist y llama inicializadores/sesión en operaciones separadas; el resolver de sesión no consulta invitación/generación; el perfil usa UPDATE directo; no aparece función administrativa ni configuración Auth/MFA en el árbol inspeccionado; las Edge Functions del juego usan sesiones propias con `verify_jwt=false`; package.json no declara script test; no se verificó Telegram móvil.
 
 Se conserva como positivo el initData validado en servidor, token opaco aleatorio almacenado como hash y rate limits existentes. No se ejecutaron tests ni workflows, ni se modificó código, SQL, Supabase remoto, preview, bot o deployment. P0-01..P0-32 siguen NOT RUN; beta cerrada.
+
+
+## 2026-12-24 — Bloqueos refinados de administración Auth/MFA y recuperación
+
+La revisión cruzada de matrices P0 y ADM añade los siguientes bloqueos operativos. No se consideran resueltos por la existencia de documentos o escenarios:
+
+| Bloqueo | Dependencia | Condición para cerrar | Estado |
+|---|---|---|---|
+| ADM-B01 — Principal administrativo | Proveedor Auth separado y modelo de principal/roles | Identidad individual, consulta vigente por servidor y separación total de Telegram/jugador | ABIERTO |
+| ADM-B02 — Assurance y frescura MFA | Verificación de claims AAL/AMR reales | AAL2, método permitido y timestamp dentro de ventana aprobada; prueba de token antiguo | ABIERTO |
+| ADM-B03 — Revocación de sesión Auth | Compatibilidad de consulta session_id/estado vigente | Access token aún no expirado debe denegarse tras revocación; fallo de consulta cierra acceso | ABIERTO |
+| ADM-B04 — Vinculación Telegram | Flujo de solicitud y prueba initData | ID derivado solo de initData validado; solicitud no crea jugador/recursos/sesión ni activa invitación | ABIERTO |
+| ADM-B05 — Recuperación | Principal alterno o procedimiento fuera de banda | Recuperación auditada, independiente y sin bypass MFA ni autoasignación | ABIERTO |
+| ADM-B06 — Entorno aislado | Protocolo local y ausencia demostrable de URL/credenciales remotas | Fixtures sintéticos, reloj controlable, base recreable y cero acceso remoto | ABIERTO |
+| ADM-B07 — Privacidad de logs | Política de logging/redacción | Prueba demuestra ausencia de JWT, refresh token, TOTP, secreto e initData completo | ABIERTO |
+| ADM-B08 — Cobertura consolidada | Dos matrices complementarias | Mantener 32 P0 y 25 ADM con IDs y evidencia individual; no inferir PASS por solapamiento | ABIERTO |
+
+**Regla:** los escenarios P0-01..P0-32 y ADM-T01..ADM-T25 siguen NOT RUN. La documentación no demuestra implementación, compatibilidad de Auth ni aislamiento local.
+
+No se modificó código, SQL, RLS, GRANT, Auth, Supabase remoto, preview, bot o deployment. No se crearon administradores ni invitaciones. La beta familiar permanece cerrada.
