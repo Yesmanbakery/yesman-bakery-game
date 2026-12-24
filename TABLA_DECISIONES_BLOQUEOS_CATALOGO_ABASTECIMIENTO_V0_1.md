@@ -417,3 +417,17 @@ No se modificó código, UI, partida, backend, base de datos ni economía activa
 **Criterio de cierre:** el flujo P2P no está accesible desde cliente ni servidor en la beta; las funciones centrales siguen operativas; las pruebas negativas confirman denegación. La reactivación será una fase futura independiente, después de pruebas de locks, concurrencia, idempotencia, rollback y conciliación.
 
 No se modificó código, UI, API, Edge Functions, SQL, migraciones, pruebas, Supabase remoto, rama preview ni deployment. No se ejecutaron pruebas ni migraciones.
+
+
+## D-50 — Contrato operativo de administración de invitaciones
+
+**Estado:** contrato documental preparado; proveedor, operador, MFA y recuperación siguen sin decidirse.
+
+- Se definieron permisos mínimos separados para consultar cupo, crear, activar y revocar invitaciones.
+- El actor se deriva de identidad administrativa verificada en servidor; no se acepta un actor_id enviado por el cliente ni se reutiliza sesión de jugador.
+- Se especificaron MFA/autenticación reciente, autorización vigente por operación, idempotencia persistente, protección CSRF/replay, rate limit, auditoría append-only y denegación por defecto.
+- La revocación debe invalidar todas las sesiones y cambiar estado/liberar plaza dentro de una sola transacción. Si falla auditoría o invalidación, rollback completo.
+- Se definieron pruebas negativas, de reintento, cupo concurrente, activación/revocación, bootstrap/revocación y fallo de auditoría.
+- Documento: `CONTRATO_OPERATIVO_ADMINISTRACION_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+**Criterio de cierre:** proveedor y política de autenticación decididos; contrato físico y locks revisados; pruebas locales concurrentes y rollback satisfactorias. No se crearon cuentas, no se configuró MFA ni se implementó código.
