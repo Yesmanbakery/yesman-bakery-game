@@ -448,7 +448,6 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - Se creó `AUDITORIA_COSTEO_Y_CRITERIO_GANAR_GANAR_V0_1.md` con los principios de recuperación de costos, recompensa razonable y control de emisión global.
 - Ningún precio, costo operativo, margen, receta ficticia o rendimiento queda aprobado. No se modificaron código, preview, partida, economía activa, PAN, Supabase remoto ni despliegue.
 **Siguiente tarea:** comparar documentalmente tres modelos de recompensa (neto fijo por pedido, ajuste por tiempo/tamaño comercial y presupuesto global por periodo) bajo una demanda total constante; medir resultados para jugadores casuales, frecuentes e inactivos antes de proponer reglas.## Actualización de avance — comparación de modelos de recompensa — 23 de diciembre de 2026
-
 - Se revisaron las simulaciones existentes de pedidos mixtos, actividad/inactividad, asignación de pedidos, especialización y reposición del tablero.
 - Se compararon tres modelos de recompensa: neto fijo por pedido; neto proporcional al tiempo; presupuesto neto fijo para un bloque de seis pedidos distribuido por tiempo.
 - En tres mezclas de seis pedidos, el neto fijo genera aproximadamente 44,50 🪙 en cada mezcla; el modelo proporcional al tiempo genera entre 35,00 y 50,83 🪙; el presupuesto por bloque conserva 44,50 🪙, pero el pago por pedido depende de la composición de la cesta.
@@ -898,7 +897,6 @@ Se creó `REVISION_RIESGOS_Y_METRICAS_BALANCE_HARINA_KITS_V0_1.md` (commit `4c56
 - Las compras de harina/kits son sumideros internos, no ingresos externos del negocio. El marketplace transfiere monedas entre jugadores y no reduce el total.- La economía histórica `BREAD_HOUSE` (incluidos sus 25 de recompensa, 8 de operación y parámetros de harina) permanece separada; no se traslada automáticamente al catálogo nuevo.
 - Se definió una propuesta de métricas agregadas: emisiones, sumideros, grants, saldos, inventario, compras/consumos por kit, recompensa por minuto, acceso por receta, concentración por cohortes y errores de integridad.- Las métricas no se instrumentaron y no se afirma que existan actualmente. Los umbrales de actividad y objetivos de balance quedan pendientes de datos observados.
 - No se fijaron precios, recompensas, grants, límites ni presupuestos. No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa; no se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue. No se tocó PAN ni PR #59.
-
 **Siguiente paso seguro:** preparar un plan de línea base observacional: qué archivos/eventos del sistema actual permiten medir cada métrica, qué datos faltan y qué puede comprobarse solo mediante lectura estática, sin instrumentar ni cambiar el juego.
 
 
@@ -1351,3 +1349,14 @@ Se creó `REVISION_CRUZADA_MATRICES_P0_Y_ADMIN_AUTH_MFA_V0_1.md`.
 **Estado operativo:** revisión documental solamente. No se ejecutaron pruebas, SQL, migraciones ni workflows. No se modificó código, Auth, Supabase remoto, preview, bot o deployment. La beta familiar sigue cerrada.
 
 **Siguiente paso seguro:** actualizar la lista de bloqueos y dependencias de administración con los gaps concretos identificados, para que no se pierdan entre las matrices ni se confundan con decisiones ya cerradas.
+
+## 2026-12-24 — Registro de bloqueos refinados de administración
+
+Se añadió a `TABLA_DECISIONES_BLOQUEOS_CATALOGO_ABASTECIMIENTO_V0_1.md` un registro ADM-B01..ADM-B08 para principal administrativo, assurance/frescura MFA, revocación de sesión, vinculación Telegram, recuperación, entorno aislado, privacidad de logs y trazabilidad de las matrices.
+
+- Todos los bloqueos permanecen ABIERTO; no se convierten en decisiones cerradas por documentar pruebas.
+- Se mantiene el total de 32 casos P0 y 25 casos ADM, con solapamientos documentados y evidencia individual.
+- La revisión cruzada no encontró contradicción documental evidente y conserva ambas matrices separadas.
+- Los 57 IDs nominales siguen NOT RUN.
+
+**Estado operativo:** documentación únicamente. No hubo cambios de código, SQL, Auth, Supabase remoto, pruebas, bot, preview o deployment. No se crearon administradores/invitaciones. La beta continúa cerrada.
