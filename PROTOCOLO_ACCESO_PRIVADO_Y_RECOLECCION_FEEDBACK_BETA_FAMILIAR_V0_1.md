@@ -23,7 +23,7 @@ La beta se considerará privada únicamente cuando el servidor impida iniciar o 
 
 ## 3. Invitación y participación
 
-- Empezar con 3–5 familiares voluntarios.
+- La beta podrá admitir hasta 10 familiares voluntarios. El límite de plazas autorizadas simultáneamente es 10 y se hace cumplir en servidor; la lista consolidada de puertas P0/P1/P2 está en `PUERTAS_UNICAS_PREPARACION_BETA_PRIVADA_MAX10_V0_1.md` y prevalece sobre referencias anteriores a 3–5 participantes.
 - Explicar que es una versión de prueba, que puede contener errores y que el progreso o los datos podrían reiniciarse al corregir problemas.
 - Aclarar que las monedas son elementos ficticios del juego, sin promesa de ganancias, retiros ni valor monetario.
 - Compartir el acceso individualmente; pedir que no reenvíen el enlace.
