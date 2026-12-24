@@ -1,0 +1,211 @@
+# Contrato operativo de administración de invitaciones — beta privada máximo 10
+
+**Fecha:** 24 de diciembre de 2026  
+**Repositorio:** `Yesmanbakery/yesman-bakery-game`  
+**Rama de código auditada (solo lectura):** `fix/telegram-resource-feedback-visual-v2`  
+**Commit de referencia:** `42a03ef8e2af8bf67fdafe22ec04995008ff2abc`  
+**Rama documental:** `docs/catalogo-recetas-ficticias-v0-1`  
+**Estado:** contrato de diseño; pendiente de decisión final, implementación y pruebas. No crea administradores ni endpoints.
+
+## 1. Propósito
+
+Definir el comportamiento mínimo de las operaciones administrativas necesarias para gestionar una beta familiar cerrada de máximo diez plazas, sin construir un panel complejo ni reutilizar credenciales de jugador.
+
+Este documento complementa:
+- `COMPARACION_AUTENTICACION_ADMINISTRATIVA_BETA_PRIVADA_MAX10_V0_1.md`;
+- `DISENO_FISICO_INVITACIONES_CUPO_RLS_GRANTS_BETA_MAX10_V0_1.md`;
+- `CONTRATO_CONSOLIDADO_ADMISION_AUTORIZACION_LOCKS_REVOCACION_BETA_MAX10_V0_2.md`;
+- `ESPECIFICACION_ATOMICA_CUPO_10_INVITACIONES_BETA_V0_1.md`;
+- `DECISION_APLAZAR_MARKETPLACE_P2P_BETA_FAMILIAR_V0_1.md`.
+
+El contrato consolidado de admisión prevalece en la semántica de estados y cupo. Este documento no cambia esas reglas.
+
+## 2. Separación de identidades y autorización
+
+1. La identidad de administrador es independiente de Telegram y de la identidad del jugador.
+2. La opción provisional preferida sigue siendo Supabase Auth separado, con MFA, pero no se ha elegido proveedor, cuenta, operador ni método MFA.
+3. La identidad autenticada no concede privilegios por sí sola. El servidor debe consultar el estado y rol administrativo vigente en una fuente privada controlada por servidor.
+4. No confiar en `user_metadata`, claims antiguos, email sin verificación, username, ID enviado por el cliente, CORS, URL oculta, secreto compartido o sesión de jugador.
+5. Cada operación administrativa vuelve a validar en servidor sesión vigente, usuario no revocado, rol y permiso específico.
+6. Las acciones sensibles requieren autenticación reciente/MFA reciente; el vencimiento exacto se fijará antes de implementar. Si el proveedor no permite acreditar el nivel requerido, se deniega.
+7. El navegador nunca recibe `service_role`, claves privilegiadas, secretos ni acceso SQL directo.
+8. No habrá autoasignación de rol ni operación de invitaciones que pueda crear o promover administradores.
+
+## 3. Permisos mínimos
+
+Para la primera beta se propone un único rol operativo restringido con cuatro permisos separados:
+
+| Acción | Permiso requerido | Efecto |
+|---|---|---|
+| Consultar cupo | `beta.capacity.read` | Devuelve solo plazas ocupadas/reservadas y libres, sin revelar identidades ajenas. |
+| Crear invitación | `beta.invitation.create` | Crea estado `invited` y reserva una plaza. |
+| Activar invitación | `beta.invitation.activate` | Cambia `invited → active`; habilita el primer acceso, no aumenta cupo. |
+| Revocar invitación | `beta.invitation.revoke` | Cambia a `revoked`, invalida todas las sesiones y libera plaza solo al commit. |
+
+La re-invitación no es una transición automática: se registra como un nuevo ciclo explícito, sujeto a cupo y permiso de creación. El actor no puede concederse a sí mismo permisos ni modificar la lista de administradores mediante estas cuatro operaciones.
+
+Para diez personas no se recomienda añadir roles complejos, delegación, invitaciones por enlace público, panel administrativo dentro de la Mini App ni edición manual libre de tablas.
+
+## 4. Contrato común de solicitud
+
+Cada operación mutante debe recibir conceptualmente:
+- identidad del objetivo, validada y normalizada en servidor;
+- clave de idempotencia única para el actor y tipo de operación;
+- motivo breve opcional y no sensible, cuando sea útil;
+- token de protección CSRF/origen de sesión, si la interfaz usa cookies;
+- contexto de autenticación verificado por servidor, nunca reconstruido desde campos de cliente.
+
+El actor se deriva exclusivamente de la sesión administrativa verificada. El servidor no acepta un `actor_id` arbitrario como autoridad.
+
+Las claves de idempotencia deben:
+- estar vinculadas a actor, acción y objetivo;
+- devolver el resultado original ante un reintento idéntico;
+- rechazar reutilización para otra acción/objetivo;
+- persistirse dentro de la misma transacción que el cambio y el evento de auditoría.
+
+No devolver tokens, initData, credenciales ni información sobre otras identidades.
+
+## 5. Semántica por operación
+
+### 5.1 Crear invitación
+
+Precondiciones:
+- administrador autenticado y autorizado;
+- MFA/nivel de autenticación vigente;
+- identidad objetivo validada en servidor por un procedimiento que no dependa de username;
+- no existe una invitación vigente incompatible;
+- cupo disponible.
+
+Transacción:
+1. adquirir el lock global de capacidad;
+2. comprobar que `invited + active < 10`;
+3. bloquear/consultar la identidad de invitación;
+4. crear nuevo ciclo `invited`;
+5. guardar evento de auditoría con actor, objetivo interno, clave idempotente y resultado;
+6. commit.
+
+El estado `invited` reserva plaza pero no permite login, bootstrap ni creación de recursos. No emitir un enlace público que por sí solo conceda acceso.
+
+### 5.2 Activar invitación
+
+Precondiciones:
+- invitación existente en estado `invited`;
+- administrador autorizado con autenticación reciente.
+
+Transacción:
+1. bloquear la fila de invitación;
+2. verificar estado y asociación de identidad;
+3. cambiar a `active`;
+4. registrar evento de auditoría;
+5. commit.
+
+La activación no crea jugador, wallet, inventario, pedidos ni sesión. El bootstrap del jugador ocurre después, y solo acepta estado `active`.
+
+### 5.3 Revocar invitación
+
+Precondiciones:
+- invitación `invited` o `active`;
+- confirmación explícita de la acción;
+- administrador autorizado con MFA/nivel de autenticación reciente.
+
+Transacción:
+1. adquirir lock global de capacidad;
+2. bloquear invitación;
+3. localizar jugador asociado, si existe;
+4. tomar advisory lock de sesiones según el orden canónico;
+5. invalidar todas las sesiones activas;
+6. marcar invitación `revoked`;
+7. registrar evento de auditoría;
+8. commit y solo entonces considerar libre la plaza.
+
+Si falla la invalidación de una sesión, falla la actualización de estado, falla la auditoría o hay timeout, se revierte todo. No puede liberarse cupo dejando sesiones anteriores válidas.
+
+### 5.4 Re-invitar
+
+La re-invitación crea un ciclo nuevo explícito para una identidad revocada. Requiere permiso de creación, cupo disponible, nueva clave idempotente y un evento que relacione el ciclo nuevo con el anterior sin reactivar sesiones antiguas. El historial no se borra ni se reutiliza como si fuera una invitación nueva.
+
+## 6. Protección web y contra repetición
+
+Si se crea una interfaz administrativa web:
+- HTTPS obligatorio;
+- cookies de sesión `HttpOnly`, `Secure`, `SameSite` apropiado si se usan cookies;
+- protección CSRF en toda mutación;
+- comprobación de Origin como defensa adicional, nunca como autenticación;
+- no incluir credenciales en URL, query string, localStorage ni logs;
+- protección contra replay mediante nonce/CSRF y clave idempotente;
+- rate limit por actor y operación;
+- reautenticación para revocación y cambios de privilegio;
+- respuestas genéricas para identidades que no pertenecen a la beta;
+- evitar que errores revelen si una cuenta concreta existe o fue invitada.
+
+Si se opta por bearer token en lugar de cookie, deberá documentarse almacenamiento, expiración, revocación y protección contra XSS antes de implementarlo. No mezclar mecanismos parcialmente.
+
+## 7. Auditoría y privacidad
+
+Cada evento administrativo debe registrar dentro de la misma transacción:
+- identificador interno del actor;
+- acción;
+- identificador interno del objetivo;
+- ciclo de invitación afectado;
+- resultado;
+- clave idempotente (o hash seguro si la política lo exige);
+- timestamp de servidor;
+- motivo normalizado, si se utiliza;
+- identificador de correlación.
+
+No registrar:
+- initData Telegram;
+- token de jugador o de administrador;
+- cookies, JWT completos, códigos MFA o secretos;
+- números de teléfono, correos u otros datos que no sean necesarios;
+- payloads completos de autenticación.
+
+El historial es append-only para el rol operativo. La consulta administrativa muestra solo lo necesario para operar; no muestra wallet, inventario, ledger, pedidos privados ni datos de otros familiares.
+
+## 8. Fallos, reintentos y carreras
+
+La política es denegar por defecto. Error de proveedor de identidad, timeout, autorización no verificable, MFA ausente/vencido, auditoría fallida, conflicto de estado o error de DB significa no ejecutar la mutación.
+
+Pruebas requeridas antes de beta:
+- administrador sin MFA no puede crear, activar ni revocar;
+- jugador autenticado no puede invocar operaciones administrativas;
+- administrador revocado no puede seguir operando con JWT/claims antiguos;
+- rol eliminado mientras existe sesión administrativa impide la siguiente operación;
+- reintento idéntico devuelve el resultado sin duplicar evento ni invitación;
+- clave idempotente reutilizada con otro objetivo se rechaza;
+- dos creaciones simultáneas para la última plaza no pueden producir una undécima reserva;
+- activación concurrente con revocación tiene resultado serializable;
+- revocación concurrente con bootstrap/login no deja sesión utilizable;
+- fallo forzado al escribir auditoría revierte el cambio;
+- error al invalidar cualquier sesión revierte revocación y no libera cupo;
+- re-invitación después de revocación no revive sesiones antiguas.
+
+Las pruebas deben ejecutarse en PostgreSQL local desechable con dos sesiones reales y datos sintéticos. No se han ejecutado.
+
+## 9. Decisiones aún abiertas
+
+No se decide en este documento:
+- quién será administrador ni cuántos administradores existirán;
+- cuenta, correo o identidad concreta;
+- proveedor y política exacta de MFA;
+- dominio/interfaz de administración;
+- periodo exacto de sesión y frescura de MFA;
+- procedimiento de recuperación de acceso;
+- proceso de verificación de la identidad Telegram objetivo durante el alta;
+- política de retención del log administrativo.
+
+No pedir ni pegar esos datos por chat. No crear cuentas ni configurar MFA todavía.
+
+## 10. Puertas de implementación
+
+1. Resolver las decisiones abiertas sin compartir secretos.
+2. Revisar el contrato físico de tablas/RLS/GRANT frente a este flujo.
+3. Cerrar el orden real de locks, incluyendo advisory locks, triggers y operaciones de jugador.
+4. Preparar pruebas unitarias del handler y pruebas SQL concurrentes/rollback.
+5. Implementar solo en rama aislada y entorno local desechable, después de autorización específica.
+6. Verificar rechazo por defecto, idempotencia, auditoría y revocación.
+7. Mantener beta cerrada hasta completar P0 y recorrer la Mini App real en Telegram.
+
+## 11. Estado operativo
+
+Solo documentación. No se modificó código, SQL, migraciones, UI, Supabase remoto, configuración del bot, preview ni deployment. No se crearon administradores ni invitaciones, no se ejecutaron pruebas ni migraciones, no se hizo merge ni despliegue.
