@@ -49,7 +49,7 @@ Así se evita que una sesión emitida antes de revocar siga funcionando hasta cu
 
 ### 4. Administración de invitaciones
 
-Para la beta inicial pequeña (3–5 familiares), evitar una pantalla pública de registro o auto-invitación. La incorporación y revocación deben realizarse mediante una operación administrativa controlada en servidor, nunca desde el cliente del juego.
+Para la beta inicial de hasta 10 familiares, evitar una pantalla pública de registro o auto-invitación. El límite de 10 plazas autorizadas simultáneamente debe validarse de forma atómica en servidor; consultar `PUERTAS_UNICAS_PREPARACION_BETA_PRIVADA_MAX10_V0_1.md` para los criterios consolidados. La incorporación y revocación deben realizarse mediante una operación administrativa controlada en servidor, nunca desde el cliente del juego.
 
 No incluir identificadores Telegram en logs de aplicación, mensajes de error visibles ni documentos compartidos con participantes. Si se necesita mostrar quién está invitado, hacerlo solo en un canal administrativo privado.
 
