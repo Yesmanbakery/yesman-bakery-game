@@ -187,3 +187,17 @@ Hallazgos que convierten decisiones abiertas en requisitos comprobables:
 - Cierre de sesión: https://supabase.com/docs/guides/auth/signout
 
 **Conclusión:** Supabase Auth separado sigue siendo técnicamente viable como candidato, pero la autorización administrativa debe comprobar más que `aal2`: necesita frescura MFA, rol vigente y sesión vigente. Ninguna cuenta ni configuración se creó y no se conectó el proyecto remoto.
+
+
+## 11. Propuesta de procedimiento de recuperación — 24 de diciembre de 2026
+
+Se añadió `PROPUESTA_PROCEDIMIENTO_RECUPERACION_ADMINISTRATIVA_BETA_MAX10_V0_1.md` como propuesta separada, sin cerrar ADM-02 ni ADM-07.
+
+- Modelo a evaluar: dos principales individuales, con MFA, dispositivos y canales de recuperación independientes; sin cuentas compartidas.
+- Si un principal se pierde, el alterno conserva únicamente sus permisos. La recuperación de la identidad no restaura automáticamente el rol.
+- La pérdida de factor suspende privilegios; no se permite bypass por Telegram, códigos compartidos ni secreto maestro.
+- La recuperación de privilegios requiere verificación fuera de banda y doble aprobación por identidades distintas; nadie aprueba su propia reincorporación.
+- Si ambos principales quedan inaccesibles, se bloquean las mutaciones y se exige una contingencia externa con dos verificadores independientes. La espera propuesta de 24–48 horas está pendiente de decisión.
+- Auditoría append-only, revocación de sesiones/factores y fail-closed forman parte del flujo.
+
+**Decisiones todavía abiertas:** personas, proveedor, canales, verificadores, evidencia, periodo de espera, permisos y retención. No se crean principales ni se configura Auth.
