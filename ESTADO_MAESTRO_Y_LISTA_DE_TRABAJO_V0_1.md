@@ -1238,3 +1238,15 @@ Se creó `MATRIZ_PRUEBAS_P0_ADMISION_BOOTSTRAP_REVOCACION_BETA_MAX10_V0_1.md` co
 - La ejecución futura exige autorización específica y PostgreSQL local desechable sin conexión remota.
 
 **Estado operativo:** solo documentación. No se ejecutaron pruebas, SQL ni migraciones; no se tocó código, UI, rama preview, Supabase remoto, bot, PAN, wallets ni deployment. La beta permanece cerrada.
+
+## 2026-12-24 — Inventario de callers de helpers privilegiados
+Se creó `ADDENDUM_INVENTARIO_CALLERS_HELPERS_PRIVILEGIADOS_BETA_MAX10_V0_1.md`.
+
+- Los inicializadores de wallet/inventario/pedidos y creación de sesión son llamados por separado desde `player-session`.
+- Refresh de estado/pedidos se invoca desde `get-bakery-state`; producción llama refresh internamente.
+- Compra de harina y fulfillment usan Edge Functions dedicadas.
+- No se encontró caller versionado del wrapper `apply_coin_transaction`; el permiso declarado es exclusivo de `service_role`, no de clientes. Se documenta como superficie privilegiada disponible, no como ruta activa conocida.
+- Se encontraron callers SQL transitivos de `apply_coin_transaction_internal` desde wallet inicial, producción, compra de harina y fulfillment.
+- No se encontró caller versionado de `consume_ton_proof_challenge`.
+
+**Estado operativo:** inventario estático del commit de referencia; no se modificó código/SQL, no se consultó Supabase remoto ni se ejecutaron pruebas. La beta sigue cerrada. Falta descartar procesos externos, comprobar grants efectivos en local y cerrar las puertas P0.
