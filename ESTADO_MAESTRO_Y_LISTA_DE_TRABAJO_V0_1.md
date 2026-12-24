@@ -1054,3 +1054,18 @@ La auditoría adicional de migraciones y resolver confirmó:
 - `logout-player` revoca solo el token presentado; la limpieza de retención conserva filas antiguas durante una gracia de 30 días y no revoca acceso.
 - Por tanto, una allowlist segura debe consultarse tanto antes del upsert/inicialización como al resolver cada sesión. La revocación también debe invalidar sesiones activas existentes.
 - Se amplió el addendum documental. No se modificó código ni base de datos, no se ejecutaron pruebas y no se consultó Supabase remoto.
+
+
+## Actualización — consolidación de puertas de beta privada para máximo 10 familiares — 23 de diciembre de 2026
+
+Se creó `PUERTAS_UNICAS_PREPARACION_BETA_PRIVADA_MAX10_V0_1.md` y se actualizaron la checklist, el protocolo de acceso y los documentos de diseño de allowlist/administración.
+
+- Decisión actual: beta privada de Telegram para **hasta 10 familiares**, con máximo de 10 plazas autorizadas simultáneamente.
+- Las plazas `invited` y `active` cuentan para el límite; el servidor debe impedir atómicamente una undécima plaza, incluso ante altas concurrentes.
+- Una plaza revocada solo puede reutilizarse después de completar la revocación de las sesiones anteriores y registrar la operación administrativa.
+- Se consolidaron puertas P0 (bloqueantes), P1 (operación) y P2 (evaluación), con criterios y evidencias de aceptación.
+- Se corrigieron referencias anteriores a 3–5 participantes en la checklist, protocolo de acceso, propuesta de allowlist y addendum administrativo. El nuevo límite de 10 prevalece.
+- Bloqueos actuales: allowlist antes de crear jugadores/recursos, cupo atómico de 10, revocación de todas las sesiones, autenticación administrativa y pruebas negativas/concurrentes no están implementados ni verificados.
+- No se modificó código, SQL, UI, rama preview, partida, bot, token ni deployment. No se consultó Supabase remoto ni se ejecutaron pruebas o migraciones. No se invitó a familiares.
+
+**Estado:** decisión y criterios documentados; beta todavía cerrada hasta superar las puertas P0 y contar con evidencia en entorno aislado.
