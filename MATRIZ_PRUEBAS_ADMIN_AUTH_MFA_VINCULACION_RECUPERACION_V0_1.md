@@ -112,3 +112,16 @@ Ningún bloqueo se resuelve creando cuentas, usando datos familiares o conectand
 **25 escenarios documentados; todos NOT RUN.** Esta matriz no certifica implementación ni preparación de beta.
 
 No se modificó código, SQL, RLS, GRANT, Edge Functions, Auth, Supabase remoto, BotFather, Telegram, preview ni deployment. No se crearon identidades, administradores o invitaciones. La beta privada sigue cerrada hasta que todos los controles P0 aplicables estén implementados y probados, y se confirme el recorrido real en Telegram.
+
+
+## 10. Aclaraciones de aceptación para recuperación — 24 de diciembre de 2026
+
+Se conserva ADM-T19..ADM-T21 en **NOT RUN** y se precisa su interpretación según la propuesta `PROPUESTA_PROCEDIMIENTO_RECUPERACION_ADMINISTRATIVA_BETA_MAX10_V0_1.md`:
+
+- **ADM-T19:** el principal alterno opera solo con sus permisos; recuperar la identidad del principal primario no restaura su rol; reincorporación requiere aprobación independiente.
+- **ADM-T20:** denegar autoasignación, aprobación propia, dos sesiones de una misma identidad presentadas como doble control y recuperación sin verificadores independientes.
+- **ADM-T21:** suspender privilegios tras pérdida de factor; denegar bypass; invalidar sesiones/factores anteriores y exigir MFA nuevo verificado más aprobación independiente.
+- Para pérdida de ambos principales, agregar al plan de ejecución un escenario de bloqueo total hasta completar verificación fuera de banda por dos personas distintas. No se crea un nuevo ID ni se declara ejecutado.
+- Cualquier fallo de auditoría o revocación mantiene la exigencia de rollback completo de ADM-T22/T23.
+
+La propuesta de espera de 24–48 horas no es criterio aprobado; ADM-T19..ADM-T21 permanecen NOT RUN.
