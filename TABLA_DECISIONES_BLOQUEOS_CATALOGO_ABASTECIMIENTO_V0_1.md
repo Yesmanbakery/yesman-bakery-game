@@ -511,3 +511,16 @@ Documento: `AUDITORIA_ESTATICA_LOCKS_CICLO_PRINCIPAL_SIN_MARKETPLACE_BETA_MAX10_
 - Documento: `MATRIZ_PRUEBAS_P0_ADMISION_BOOTSTRAP_REVOCACION_BETA_MAX10_V0_1.md`.
 
 **Criterio de cierre:** todos los casos aplicables PASS en entorno aislado, regresión del ciclo principal y recorrido real en Telegram móvil. No se ejecutaron pruebas ni se modificó código/DB; beta cerrada.
+
+## D-57 — Inventario de callers de helpers privilegiados
+**Estado:** callers versionados conocidos documentados; no se confirma despliegue ni privilegios efectivos.
+
+- `initialize_player_wallet`, `initialize_player_inventory`, `initialize_player_orders` y `create_player_session` son invocados por `player-session` como RPC separadas.
+- Refresh de estado/pedidos se invoca desde `get-bakery-state`; producción invoca refresh de estado internamente.
+- Compra de harina y fulfillment tienen sus Edge Functions dedicadas.
+- No se encontró caller versionado del wrapper `apply_coin_transaction`; su EXECUTE declarado es para `service_role`, no para clientes. El riesgo es superficie backend privilegiada si otro proceso lo invoca.
+- El helper interno de ledger tiene callers SQL transitivos en wallet inicial, producción, compra de harina y fulfillment.
+- No se encontró caller versionado de `consume_ton_proof_challenge`.
+- Documento: `ADDENDUM_INVENTARIO_CALLERS_HELPERS_PRIVILEGIADOS_BETA_MAX10_V0_1.md`.
+
+**Pendiente:** descartar consumidores externos/desplegados, revisar permisos efectivos en PostgreSQL local aislado, retirar el wrapper sin caller si la revisión final lo confirma y cerrar bootstrap/allowlist/revocación. No se ejecutó SQL ni se modificó código; beta cerrada.
