@@ -401,3 +401,19 @@ No se modificó código, UI, partida, backend, base de datos ni economía activa
 
 
 | D-48 | Revocación completa y autorización en cada sesión | Requisito técnico confirmado en auditoría estática | El resolver común valida token, expiración, revocación y estado active, pero no allowlist. Logout revoca solo el token presentado; la retención de filas no equivale a revocación. | Consultar invitación activa antes de crear jugador/recursos y en cada resolución de sesión; al revocar, invalidar todas las sesiones del jugador; probar revocación con sesiones concurrentes. | Una invitación revocada impide nuevos logins y hace fallar inmediatamente todas las sesiones previas en cada ruta. | Propuesta documental; implementación y pruebas requieren autorización concreta. |
+
+
+## D-49 — Marketplace P2P fuera del alcance de la beta familiar
+
+**Estado:** aplazamiento recomendado y documentado; no se ha deshabilitado ni eliminado código.
+
+- La revisión estática confirma que el marketplace cruza UI Telegram, navegación, API cliente, Edge Function, tres tablas, tres RPC, ledger, inventario, billeteras, migraciones y pruebas.
+- La compra P2P mueve simultáneamente saldo comprador/vendedor, publicación, inventario y ledger. La RPC de compra todavía necesita resolver el bloqueo transaccional del vendedor y coordinarlo con allowlist/revocación sin deadlocks.
+- El marketplace no es necesario para validar el ciclo principal de la panadería. La compra de recursos al sistema, producción, pedidos, entregas y recompensas del sistema no se consideran marketplace y deben conservarse.
+- Se recomienda excluir de beta listar, publicar, reservar, comprar y cancelar publicaciones entre jugadores, además de transferencias P2P.
+- La retirada técnica requiere revisión por capas de cliente, API/Edge y exposición SQL. No borrar migraciones históricas ni tablas sin conocer el estado de cada entorno; preservar billetera, ledger, inventario, producción y pedidos.
+- Documento: `DECISION_APLAZAR_MARKETPLACE_P2P_BETA_FAMILIAR_V0_1.md`.
+
+**Criterio de cierre:** el flujo P2P no está accesible desde cliente ni servidor en la beta; las funciones centrales siguen operativas; las pruebas negativas confirman denegación. La reactivación será una fase futura independiente, después de pruebas de locks, concurrencia, idempotencia, rollback y conciliación.
+
+No se modificó código, UI, API, Edge Functions, SQL, migraciones, pruebas, Supabase remoto, rama preview ni deployment. No se ejecutaron pruebas ni migraciones.
