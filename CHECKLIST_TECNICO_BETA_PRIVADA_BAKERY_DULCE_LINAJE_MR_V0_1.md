@@ -2,7 +2,7 @@
 
 **Fecha:** 23 de diciembre de 2026  
 **Proyecto:** juego web / Telegram Mini App, anteriormente identificado como YESMAN BAKERY.  
-**Destino:** beta privada con un grupo pequeño de familiares; no lanzamiento público.  
+**Destino:** beta privada de Telegram para un máximo de 10 familiares; no lanzamiento público. La regla de cupo y las puertas de aceptación consolidadas están en [PUERTAS_UNICAS_PREPARACION_BETA_PRIVADA_MAX10_V0_1.md](PUERTAS_UNICAS_PREPARACION_BETA_PRIVADA_MAX10_V0_1.md).  
 **Modelo de juego vigente:** diez productos ficticios; abastecimiento limitado a harina y kits, según el documento V0.2. El símbolo previsto del token continúa siendo el pan.  
 **Estado:** planificación documental. El cambio de nombre y el plan de beta no implican que la aplicación, el bot, el token o la economía ya hayan sido modificados.
 
@@ -12,7 +12,7 @@ La beta solo comenzará cuando exista una versión aislada y verificable, con ac
 
 **Duración recomendada:** mínimo 30 días desde que el primer familiar complete el recorrido real dentro de Telegram. No contar días de preparación como días de prueba. Al día 30 se revisarán la cantidad de sesiones útiles, errores, bloqueos, progreso y respuestas de los participantes. Si la muestra es pequeña o hay cambios importantes durante la prueba, extenderla 15–30 días. La duración es una recomendación inicial, no una garantía estadística.
 
-**Tamaño inicial sugerido:** 3–5 familiares, si están disponibles y aceptan participar. Es suficiente para descubrir fricciones evidentes, no para afirmar que el juego está equilibrado para todo tipo de público.
+**Tamaño máximo autorizado para el diseño de beta:** 10 familiares. La cantidad real de participantes podrá ser menor si no hay suficientes voluntarios; nunca se superará el límite de 10 cuentas autorizadas simultáneamente. La muestra no permite afirmar que el juego esté equilibrado para todo tipo de público.
 
 ## 2. Checklist por componente
 
@@ -42,7 +42,7 @@ La beta solo comenzará cuando exista una versión aislada y verificable, con ac
 2. **Implementación aislada:** solo en una rama nueva, nunca sobre la rama estable ni la partida actual.
 3. **Validación técnica:** pruebas automatizadas y locales con datos sintéticos; regresión del flujo histórico.
 4. **Preview privada:** deployment READY aislado, autenticación y acceso restringido comprobados.
-5. **Piloto familiar:** 3–5 participantes iniciales, invitación individual y recorrido guiado.
+5. **Piloto familiar:** hasta 10 participantes, invitación individual y recorrido guiado; el servidor debe reservar y hacer cumplir el cupo máximo de forma atómica.
 6. **Observación mínima de 30 días:** registro semanal de métricas y opiniones.
 7. **Evaluación:** corregir y extender si hace falta; no convertir automáticamente la beta en lanzamiento público.
 
@@ -56,7 +56,7 @@ La beta solo comenzará cuando exista una versión aislada y verificable, con ac
 - Opinión voluntaria sobre claridad, diversión, dificultad, tiempos y qué cambiarían.
 - Incidencias críticas abiertas y tiempo hasta resolución.
 
-No se debe interpretar una muestra de 3–5 familiares como prueba estadística de mercado ni como validación de sostenibilidad económica.
+No se debe interpretar una muestra de hasta 10 familiares como prueba estadística de mercado ni como validación de sostenibilidad económica.
 
 ## 5. Condiciones para invitar al primer familiar
 
@@ -73,4 +73,4 @@ Este documento no autoriza cambios de código, despliegues, publicación/configu
 
 La revisión de la descripción del token será primero documental. El usuario deberá identificar o confirmar la plataforma exacta si no puede determinarse de forma segura desde el proyecto. El símbolo del pan se conserva como decisión visual; no se asume que pueda editarse el ticker o el símbolo on-chain.
 
-**Estado actual:** la base de Mini App existe, pero la nueva economía harina + kits, su validación end-to-end y el acceso privado familiar todavía no están listos. Esta checklist organiza el trabajo; no certifica que las puertas estén cerradas.
+**Estado actual:** la base de Mini App existe, pero la nueva economía harina + kits, su validación end-to-end y el acceso privado familiar todavía no están listos. El límite acordado es de hasta 10 familiares. La lista consolidada y priorizada está en [PUERTAS_UNICAS_PREPARACION_BETA_PRIVADA_MAX10_V0_1.md](PUERTAS_UNICAS_PREPARACION_BETA_PRIVADA_MAX10_V0_1.md), que prevalece sobre referencias anteriores a 3–5 participantes. Esta checklist organiza el trabajo; no certifica que las puertas estén cerradas.
