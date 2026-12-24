@@ -1203,3 +1203,16 @@ Hallazgos confirmados por lectura del commit de referencia:
 **Bloqueos P0:** bootstrap atómico, invitación antes de cada lock/mutación, helpers protegidos, perfil por RPC, refresh transaccional, grants mínimos y pruebas locales concurrentes.
 
 No se ejecutaron tests ni SQL, no se consultó Supabase remoto, no se modificó código ni rama preview, y no se desplegó nada. Beta cerrada.
+
+## 2026-12-24 — Revisión final de coherencia de especificación y locks
+Se creó `REVISION_COHERENCIA_FINAL_ESPECIFICACION_Y_LOCKS_BETA_MAX10_V0_1.md` y se corrigió la sección 7 de `ESPECIFICACION_FISICA_INVITACIONES_Y_ADMIN_BETA_MAX10_V0_2.md`.
+
+- Se contrastaron especificación física, contrato operativo, contrato consolidado, revisión previa y auditoría estática del ciclo principal.
+- Se corrigió el orden de locks: no hay secuencia universal inventario → wallet. Compra de harina bloquea wallet antes de inventario; producción y fulfillment tienen secuencias diferentes.
+- El lock de jugador es el serializador común únicamente si todos los callers/helpers lo adquieren primero y validan invitación. Los helpers privilegiados que lo omitan rompen esa garantía.
+- Se mantienen P0 abiertos: bootstrap atómico, invitación antes de toda mutación, inicializadores internos, refresh transaccional, perfil por RPC, revisión de callers/grants/owners y pruebas locales concurrentes/rollback.
+- MFA, claims AAL/frescura y permisos efectivos deben verificarse con la versión real del proveedor antes de implementar.
+
+**Estado operativo:** documentación solamente. No se modificó código, UI, API, SQL, migraciones, Supabase remoto, bot, PAN, wallets, rama preview ni deployment. No se ejecutaron pruebas ni hubo merge/despliegue. La beta permanece cerrada.
+
+**Siguiente trabajo seguro:** auditoría estática de callers, grants y propietarios de helpers privilegiados y preparación de una matriz de pruebas P0 locales.
