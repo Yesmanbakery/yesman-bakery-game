@@ -181,3 +181,21 @@ No conviene empezar por el panel administrativo o la interfaz de invitación: pr
 - No se debe hacer merge, desplegar producción ni abrir la beta por el hecho de que exista este documento.
 
 **Conclusión:** la prioridad inmediata es convertir el contrato de invitaciones/cupo y el contrato de concurrencia/autorización en una implementación verificable, pero la implementación queda fuera de esta tarea documental. La beta privada de Bakery Dulce Linaje M&R, con máximo diez familiares, permanece cerrada hasta superar G0–G4.
+
+
+## Addendum de coherencia P0 — estados y bootstrap — 23 de diciembre de 2026
+
+**Este addendum prevalece sobre cualquier frase incompatible en esta matriz.**
+
+La máquina de estados autorizada para el diseño es:
+- `invited`: reserva plaza; no puede iniciar sesión, hacer bootstrap ni crear jugador/recursos.
+- `active`: única condición de invitación que permite bootstrap y juego.
+- `revoked`: no permite acceso; libera plaza solo después de invalidar todas las sesiones en el mismo commit.
+
+La transición `invited → active` requiere acción administrativa explícita autenticada. El bootstrap acepta solo `active` y nunca activa invitaciones. Por tanto, T-02 debe usar invitación ya `active`; T-01 debe añadir explícitamente que `invited` no crea jugador, wallet, inventario, pedidos, ledger ni sesión. La matriz de cupo cuenta `invited + active`, ambas reservan plaza.
+
+El bloqueo global se usa para crear/re-invitar y liberar plazas. Bootstrap de invitación activa no necesita bloquear el contador global: debe serializarse con revocación bloqueando invitación y jugador en el orden común. Activación administrativa puede usar el lock global por uniformidad, aunque no cambia el total.
+
+Una identidad revocada solo puede volver mediante nueva invitación administrativa explícita, una única plaza vigente y cupo libre. La autenticación administrativa independiente es una decisión P0 aún pendiente.
+
+El orden de locks propuesto no se considera listo para implementar hasta reconciliarlo con advisory locks, triggers y todas las RPC existentes, incluyendo marketplace. No se han ejecutado pruebas ni implementado cambios.
