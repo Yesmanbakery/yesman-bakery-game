@@ -489,3 +489,15 @@ Documento: `AUDITORIA_ESTATICA_LOCKS_CICLO_PRINCIPAL_SIN_MARKETPLACE_BETA_MAX10_
 - Documento: `REVISION_COHERENCIA_FINAL_ESPECIFICACION_Y_LOCKS_BETA_MAX10_V0_1.md`.
 
 **Pendiente:** revisión de callers/grants/owners, validación de MFA y RLS efectivos, pruebas en PostgreSQL local desechable y recorrido real en Telegram. No se implementó código ni SQL, no se consultó Supabase remoto y la beta permanece cerrada.
+
+## D-55 — Auditoría estática de helpers privilegiados y grants
+**Estado:** hallazgos de funciones privilegiadas documentados; callers exhaustivos y privilegios efectivos aún pendientes.
+
+- `initialize_player_wallet` y `initialize_player_inventory` tienen EXECUTE para `service_role` y no bloquean la fila del jugador; ambas se invocan por separado desde el bootstrap actual.
+- `initialize_player_orders` sí bloquea jugador, pero también se invoca como RPC separada; no hace atómico el bootstrap.
+- `apply_coin_transaction` es un wrapper SECURITY DEFINER con EXECUTE para `service_role`, bloquea wallet mediante helper interno pero no bloquea jugador ni valida invitación. No se afirma que carezca de callers; se exige inventariarlos antes de cambiar permisos.
+- `create_player_session` toma advisory lock antes de bloquear jugador; la futura puerta de invitación debe preceder ese orden.
+- El resolver de sesión no consulta invitación; perfil usa UPDATE REST; logout revoca solo token actual.
+- Documento: `AUDITORIA_ESTATICA_HELPERS_PRIVILEGIADOS_Y_GRANTS_BETA_MAX10_V0_1.md`.
+
+**Criterio de cierre:** callers y dependencias inventariados, permisos efectivos/owners verificados en PostgreSQL local aislado, helpers internos subordinados al bootstrap/lock común y pruebas concurrentes/rollback aprobadas. No se ejecutó SQL ni se consultó Supabase remoto; beta cerrada.
