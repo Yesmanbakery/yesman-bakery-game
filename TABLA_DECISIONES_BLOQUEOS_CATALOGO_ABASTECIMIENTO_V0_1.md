@@ -590,3 +590,10 @@ La revisión cruzada de matrices P0 y ADM añade los siguientes bloqueos operati
 **Regla:** los escenarios P0-01..P0-32 y ADM-T01..ADM-T25 siguen NOT RUN. La documentación no demuestra implementación, compatibilidad de Auth ni aislamiento local.
 
 No se modificó código, SQL, RLS, GRANT, Auth, Supabase remoto, preview, bot o deployment. No se crearon administradores ni invitaciones. La beta familiar permanece cerrada.
+
+
+### ADM-B05 — detalle de recuperación administrativa — 24 de diciembre de 2026
+
+Se documentó una propuesta de dos principales individuales, MFA y canales separados, recuperación fuera de banda, doble aprobación para restaurar privilegios y bloqueo fail-closed si ambos principales se pierden.
+
+**Sigue ABIERTO.** Faltan seleccionar personas, proveedor, verificadores, canal, evidencia aceptable, espera, permisos y retención. La propuesta no autoriza crear identidades ni configurar Auth. ADM-T19..ADM-T21 continúan NOT RUN.
