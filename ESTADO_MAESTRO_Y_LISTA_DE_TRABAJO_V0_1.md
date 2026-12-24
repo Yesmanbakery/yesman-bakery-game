@@ -1293,3 +1293,10 @@ Sin cambios de código/SQL/UI/Edge, Supabase remoto, preview, bot o deployment. 
 Se creó `PROTOCOLO_PREPARACION_VALIDACION_LOCAL_AISLADA_BETA_MAX10_V0_1.md` (commit `f82a1460c469084b21a8d7d3506674d3f8da33bc`). Define prerequisitos, aislamiento, fixtures sintéticos, grupos P0-01..P0-32, concurrencia, evidencia y puertas previas a Telegram móvil.
 
 No se creó ni confirmó entorno local; no se ejecutaron comandos, SQL, migraciones o pruebas. Los 32 casos siguen NOT RUN. No se modificó código, Supabase remoto, preview, bot ni deployment; no hay administradores ni invitaciones y la beta sigue cerrada.
+
+
+## 2026-12-24 — Auditoría estática de brechas P0 en código y puertas beta
+
+Se creó `AUDITORIA_ESTADO_IMPLEMENTACION_P0_Y_PUERTAS_BETA_MAX10_V0_1.md` (commit `bf5c3d071715b41893bb0b70ab7c53b3d2b7d56c`). La inspección directa de la rama `fix/telegram-resource-feedback-visual-v2` confirmó: player-session hace upsert antes de validar allowlist y llama inicializadores/sesión en operaciones separadas; el resolver de sesión no consulta invitación/generación; el perfil usa UPDATE directo; no aparece función administrativa ni configuración Auth/MFA en el árbol inspeccionado; las Edge Functions del juego usan sesiones propias con `verify_jwt=false`; package.json no declara script test; no se verificó Telegram móvil.
+
+Se conserva como positivo el initData validado en servidor, token opaco aleatorio almacenado como hash y rate limits existentes. No se ejecutaron tests ni workflows, ni se modificó código, SQL, Supabase remoto, preview, bot o deployment. P0-01..P0-32 siguen NOT RUN; beta cerrada.
