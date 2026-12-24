@@ -1229,3 +1229,12 @@ Se creó `AUDITORIA_ESTATICA_HELPERS_PRIVILEGIADOS_Y_GRANTS_BETA_MAX10_V0_1.md`.
 **Estado operativo:** auditoría estática y documentación. No se modificó código, SQL, UI, Edge Functions, rama preview, Supabase remoto, bot, PAN, wallets ni deployment. No se ejecutaron pruebas ni hubo merge/despliegue. Beta cerrada.
 
 **Siguiente trabajo seguro:** cerrar inventario de callers/owners/grants de funciones privilegiadas y construir matriz ejecutable de pruebas P0 para PostgreSQL local desechable.
+
+## 2026-12-24 — Matriz P0 de admisión, bootstrap y revocación
+Se creó `MATRIZ_PRUEBAS_P0_ADMISION_BOOTSTRAP_REVOCACION_BETA_MAX10_V0_1.md` con 32 escenarios de aceptación.
+
+- Incluye cupo concurrente, invitaciones, re-invitación, bootstrap, revocación total, carreras con compra/producción/fulfillment/perfil, auditoría/rollback, MFA, idempotencia, grants, helpers privilegiados, logout, cap de sesiones, refresh GET y triggers.
+- Cada escenario se clasifica PASS, FAIL, BLOCKED o NOT RUN. Actualmente todos están NOT RUN; no se presenta la matriz como evidencia de ejecución.
+- La ejecución futura exige autorización específica y PostgreSQL local desechable sin conexión remota.
+
+**Estado operativo:** solo documentación. No se ejecutaron pruebas, SQL ni migraciones; no se tocó código, UI, rama preview, Supabase remoto, bot, PAN, wallets ni deployment. La beta permanece cerrada.
