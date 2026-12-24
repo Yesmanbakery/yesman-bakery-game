@@ -1093,3 +1093,17 @@ Se identificó y resolvió documentalmente la contradicción entre la especifica
 Se añadió esta resolución como addendum autoritativo a la propuesta RPC, propuesta allowlist y matriz consolidada. La especificación atómica de cupo ya expresaba esta regla y no requiere cambio semántico.
 
 Pendientes P0 de diseño: elegir autenticación administrativa independiente y cerrar el grafo real de bloqueos con advisory locks, triggers y RPC P2P. No se implementó código/SQL, no se ejecutaron pruebas, no se consultó Supabase remoto, no se tocó rama preview, bot, token, wallets ni deployment. La beta sigue cerrada.
+
+
+## 2026-12-24 — Contrato consolidado de admisión, autorización, locks y revocación
+
+Se creó y verificó `CONTRATO_CONSOLIDADO_ADMISION_AUTORIZACION_LOCKS_REVOCACION_BETA_MAX10_V0_2.md` en la rama documental.
+
+- Commit de creación: `010fccfbf3812df3beae47abe50c7dc2e1ed0cbb`.
+- El documento consolida los estados `invited` / `active` / `revoked`, el cupo máximo de diez, el bootstrap atómico, autorización transaccional por mutación, revocación total y coordinación P2P.
+- Prevalece sobre cualquier borrador anterior contradictorio: `invited` reserva plaza pero no inicia sesión; solo administración activa. Bootstrap nunca activa invitaciones.
+- Se propone un orden canónico de locks, pero queda pendiente de validación completa contra todas las RPC, helpers, triggers, constraints e índices. En particular, `create_player_session` deberá adaptarse para respetar invitación → advisory lock de sesión → jugador.
+- La autenticación administrativa y el diseño físico de allowlist/cupo siguen sin decidirse.
+- No se implementó código/SQL, no se ejecutaron pruebas, no se consultó Supabase remoto, no se tocó la rama preview, bot, token, wallets ni deployment. No se invitó a familiares.
+
+**Siguiente etapa segura:** auditar constraints, índices únicos, triggers y dependencias transitivas de las RPC frente al orden consolidado. La beta continúa cerrada hasta implementar y probar todas las puertas P0 en entorno local aislado.
