@@ -1259,3 +1259,19 @@ Se creó `AUDITORIA_COBERTURA_TESTS_EXISTENTES_VS_P0_BETA_MAX10_V0_1.md`.
 - Los tests fueron inspeccionados, no ejecutados. No se declara PASS.
 
 **Estado operativo:** documentación solamente. Sin cambios de código/SQL/UI, sin Supabase remoto, sin despliegue y sin merge. Beta cerrada.
+
+
+## 2026-12-24 — Especificación de implementación P0 allowlist/bootstrap/revocación
+
+Se creó y verificó `ESPECIFICACION_IMPLEMENTACION_P0_ALLOWLIST_BOOTSTRAP_REVOCACION_BETA_MAX10_V0_1.md`.
+
+- Commit de creación: `3d64556536394fbb8036491f282adfb60a06dd75`; blob SHA verificado: `8db2e3b09e3868a2395c55cbb3be24c99d4a1024`.
+- Convierte los contratos y auditorías previos en fronteras transaccionales, responsabilidades, checklist de RLS/GRANT y secuencia de implementación propuesta.
+- Incluye bootstrap atómico, autorización en cada mutación, perfil por RPC, refresh mutador, revocación total, logout separado y tratamiento de helpers privilegiados.
+- Corrige expresamente que no existe un orden universal inventario→wallet; el lock de jugador solo serializa si todos los helpers/callers lo adquieren primero.
+- Mapea los 32 casos P0 existentes a requisitos concretos; todos siguen NOT RUN.
+- Marketplace P2P y TON/PAN quedan fuera de alcance de esta beta.
+
+**Estado operativo:** documentación solamente. No se modificó código, SQL, UI, Edge Functions, Supabase remoto, rama preview, bot, wallets ni deployment. No se ejecutaron pruebas ni migraciones, no se crearon administradores/invitaciones y la beta permanece cerrada.
+
+**Siguiente paso seguro:** revisión cruzada de coherencia de esta especificación con contratos, esquema físico, matriz P0 y auditorías de callers/locks antes de solicitar cualquier autorización de implementación local.
