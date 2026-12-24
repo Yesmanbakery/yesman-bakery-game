@@ -533,3 +533,15 @@ Documento: `AUDITORIA_ESTATICA_LOCKS_CICLO_PRINCIPAL_SIN_MARKETPLACE_BETA_MAX10_
 - Documento: `AUDITORIA_COBERTURA_TESTS_EXISTENTES_VS_P0_BETA_MAX10_V0_1.md`.
 
 **Conclusión:** conservar tests económicos como regresión y añadir suite P0 de admisión antes de beta. La existencia de tests no significa que hayan pasado; no se ejecutó ninguno. Sin cambios de código/DB; beta cerrada.
+
+
+## D-59 — Especificación de implementación P0 allowlist/bootstrap/revocación
+
+**Estado:** especificación de diseño creada y verificada; no implementada ni probada.
+
+- Se preparó `ESPECIFICACION_IMPLEMENTACION_P0_ALLOWLIST_BOOTSTRAP_REVOCACION_BETA_MAX10_V0_1.md`, con fronteras transaccionales, responsabilidades, permisos, locks, helpers, secuencia de implementación y mapeo de P0-01 a P0-32.
+- Se documenta que el lock de jugador es el serializador común solo si todos los callers/helpers lo adquieren; no se impone un orden universal inventario→wallet.
+- Bootstrap atómico, autorización por mutación, perfil transaccional, refresh, revocación total y pruebas siguen pendientes.
+- Todos los 32 casos P0 siguen NOT RUN. Marketplace P2P y TON/PAN están fuera del alcance beta.
+
+**Criterio de cierre:** revisión cruzada aprobada, decisiones abiertas de Auth/MFA resueltas, entorno local desechable verificado y autorización específica antes de implementar o ejecutar pruebas. No se tocó código/DB, Supabase remoto, preview, bot ni deployment; beta cerrada.
