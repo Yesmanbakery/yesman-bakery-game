@@ -1184,3 +1184,22 @@ Se creó `ESPECIFICACION_FISICA_INVITACIONES_Y_ADMIN_BETA_MAX10_V0_2.md` en la r
 - Marketplace P2P queda aplazado y fuera del alcance de la beta; compra de recursos al sistema, producción, pedidos y entregas siguen siendo parte del juego.
 
 **Estado operativo:** solo documentación. No se modificó código, SQL, migraciones, Supabase remoto, UI, BotFather, token, wallets, preview ni deployment. No se crearon cuentas/invitaciones ni se ejecutaron pruebas. La beta continúa cerrada.
+
+
+## 2026-12-24 — Auditoría del grafo de locks del ciclo principal sin marketplace
+
+Se creó `AUDITORIA_ESTATICA_LOCKS_CICLO_PRINCIPAL_SIN_MARKETPLACE_BETA_MAX10_V0_1.md` y se añadió una precisión al diseño físico V0.2.
+
+Hallazgos confirmados por lectura del commit de referencia:
+- El bootstrap Telegram realiza upsert de jugador y después inicializaciones separadas de wallet, inventario, pedidos y sesión; no es atómico ni comprueba invitación.
+- Wallet e inventario iniciales no bloquean jugador de forma común; deben convertirse en helpers internos del bootstrap autorizado.
+- Refresh de producción y pedidos bloquean jugador y pueden mutar estado; la futura invitación debe bloquearse antes del jugador, incluso cuando el refresh es llamado por un GET o desde producción.
+- El perfil se actualiza por REST fuera de una transacción común de autorización.
+- La compra de harina bloquea wallet antes de inventario, mientras producción reserva inventario antes de wallet; el lock común de jugador serializa operaciones del mismo jugador, pero cualquier helper que omita ese lock rompe la garantía.
+- La RPC genérica `apply_coin_transaction` tiene EXECUTE para `service_role` y no bloquea jugador; se requiere revisar callers y restringirla si no tiene uso legítimo.
+- El trigger de fulfillment que genera XP y el trigger de inputs de producción forman parte del grafo transitivo.
+- Marketplace P2P queda fuera del alcance P0.
+
+**Bloqueos P0:** bootstrap atómico, invitación antes de cada lock/mutación, helpers protegidos, perfil por RPC, refresh transaccional, grants mínimos y pruebas locales concurrentes.
+
+No se ejecutaron tests ni SQL, no se consultó Supabase remoto, no se modificó código ni rama preview, y no se desplegó nada. Beta cerrada.
