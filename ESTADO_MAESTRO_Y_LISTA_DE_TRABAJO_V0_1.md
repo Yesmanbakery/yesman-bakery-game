@@ -1082,3 +1082,14 @@ Se creó y verificó `MATRIZ_CONSOLIDADA_CORRECCIONES_Y_PRUEBAS_BETA_PRIVADA_MAX
 La matriz separa correcciones P0 bloqueantes, controles P1 y mejoras P2; identifica archivos/rutas afectadas, dependencias, criterios de terminado, pruebas concurrentes T-01 a T-11 y puertas G0 a G4. Reitera que la beta permanece cerrada: no hay allowlist/cupo máximo 10 implementado ni verificado, el bootstrap y la revocación transaccionales siguen pendientes, y las pruebas locales no se han ejecutado.
 
 **Siguiente etapa segura:** revisar coherencia entre la matriz, el contrato RPC de bootstrap/revocación, el contrato de concurrencia y la especificación de cupo. Cualquier implementación o ejecución de pruebas requiere una autorización específica y un entorno local desechable verificado. No modificar la rama de preview, no consultar Supabase remoto, no mergear ni desplegar.
+
+
+## 2026-12-23 — Resolución de coherencia de contratos beta privada máximo 10
+
+Se creó y verificó `REVISION_COHERENCIA_CONTRATOS_BETA_PRIVADA_MAX10_V0_1.md` (commit `1806b6003a8ce6c3e3b4df0d8483a99e6e1b31f4`; blob SHA `2e3d75943f7a95777ff0fa83e00206c7a7942572`).
+
+Se identificó y resolvió documentalmente la contradicción entre la especificación de cupo y la propuesta RPC: `invited` reserva plaza, pero no permite login ni bootstrap; solo una acción administrativa explícita puede activar la invitación. El bootstrap acepta exclusivamente `active` y no cambia estados. La revocación invalida todas las sesiones y libera la plaza solo al commit completo. La re-invitación de una identidad revocada requiere acción administrativa explícita y cupo disponible.
+
+Se añadió esta resolución como addendum autoritativo a la propuesta RPC, propuesta allowlist y matriz consolidada. La especificación atómica de cupo ya expresaba esta regla y no requiere cambio semántico.
+
+Pendientes P0 de diseño: elegir autenticación administrativa independiente y cerrar el grafo real de bloqueos con advisory locks, triggers y RPC P2P. No se implementó código/SQL, no se ejecutaron pruebas, no se consultó Supabase remoto, no se tocó rama preview, bot, token, wallets ni deployment. La beta sigue cerrada.
