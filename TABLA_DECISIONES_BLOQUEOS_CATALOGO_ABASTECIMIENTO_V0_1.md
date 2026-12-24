@@ -444,3 +444,18 @@ No se modificó código, UI, API, Edge Functions, SQL, migraciones, pruebas, Sup
 - Documento: `REVISION_COHERENCIA_DISENO_FISICO_Y_ADMIN_INVITACIONES_BETA_MAX10_V0_1.md`.
 
 **Criterio de cierre:** especificación física única y coherente, seguida de revisión completa de locks y pruebas locales concurrentes/rollback. No se implementó código ni SQL.
+
+
+## D-52 — Especificación física consolidada de invitaciones y administración
+
+**Estado:** diseño V0.2 documentado; no implementado ni probado.
+
+- Se consolida el esquema propuesto de cupo, invitaciones, principales administrativos y eventos append-only.
+- Se fija una fila vigente por identidad Telegram y generación lógica por re-invitación.
+- Se recomienda Supabase Auth separado con MFA y RPC administrativa bajo JWT de usuario autenticado, derivando actor de `auth.uid()`; no se acepta actor_id enviado por cliente ni se usa service_role como identidad administrativa.
+- Se especifican permisos, idempotencia persistente, RLS/GRANT, auditoría y rollback.
+- Se ajusta el orden de locks al alcance de beta sin marketplace P2P.
+- Se detallan 18 pruebas P0 requeridas en PostgreSQL local desechable.
+- Documento: `ESPECIFICACION_FISICA_INVITACIONES_Y_ADMIN_BETA_MAX10_V0_2.md`.
+
+**Pendiente:** operador/provisión administrativa, MFA y frescura verificables, retención de auditoría, restricciones definitivas, revisión del grafo real y ejecución local de pruebas. No se ejecutó SQL ni se tocó Supabase remoto.
