@@ -1360,3 +1360,19 @@ Se añadió a `TABLA_DECISIONES_BLOQUEOS_CATALOGO_ABASTECIMIENTO_V0_1.md` un reg
 - Los 57 IDs nominales siguen NOT RUN.
 
 **Estado operativo:** documentación únicamente. No hubo cambios de código, SQL, Auth, Supabase remoto, pruebas, bot, preview o deployment. No se crearon administradores/invitaciones. La beta continúa cerrada.
+
+
+## 2026-12-24 — Propuesta de recuperación administrativa
+
+Se creó y vinculó `PROPUESTA_PROCEDIMIENTO_RECUPERACION_ADMINISTRATIVA_BETA_MAX10_V0_1.md`.
+
+- Se propone evaluar dos principales individuales e independientes, cada uno con MFA propio y canales/dispositivos separados; no se comparten cuentas ni factores.
+- La recuperación de una identidad no restaura automáticamente sus permisos. La reincorporación requiere verificación independiente y doble aprobación.
+- La pérdida de factor suspende privilegios; no existe bypass por Telegram ni secreto maestro.
+- Si ambos principales se pierden, las mutaciones administrativas quedan bloqueadas hasta una recuperación fuera de banda con dos verificadores distintos. La espera propuesta de 24–48 horas queda abierta.
+- Se aclararon los criterios de ADM-T19..ADM-T21 sin cambiar sus estados NOT RUN y se amplió ADM-B05, que permanece ABIERTO.
+- Siguen sin decidirse las personas, el proveedor, los canales, los verificadores, la evidencia y la retención.
+
+**Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. No se crearon cuentas, principales, factores, invitaciones o secretos. No se modificó código, SQL, Auth, Supabase remoto, BotFather, Telegram, preview o deployment. No se ejecutaron pruebas. La beta familiar permanece cerrada.
+
+**Siguiente trabajo seguro:** revisar la coherencia de esta propuesta con el modelo de permisos administrativos granulares y la política de auditoría/retención, sin seleccionar personas ni configurar servicios.
