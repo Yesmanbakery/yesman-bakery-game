@@ -1216,3 +1216,16 @@ Se creó `REVISION_COHERENCIA_FINAL_ESPECIFICACION_Y_LOCKS_BETA_MAX10_V0_1.md` y
 **Estado operativo:** documentación solamente. No se modificó código, UI, API, SQL, migraciones, Supabase remoto, bot, PAN, wallets, rama preview ni deployment. No se ejecutaron pruebas ni hubo merge/despliegue. La beta permanece cerrada.
 
 **Siguiente trabajo seguro:** auditoría estática de callers, grants y propietarios de helpers privilegiados y preparación de una matriz de pruebas P0 locales.
+
+## 2026-12-24 — Auditoría de helpers privilegiados y grants
+Se creó `AUDITORIA_ESTATICA_HELPERS_PRIVILEGIADOS_Y_GRANTS_BETA_MAX10_V0_1.md`.
+
+- Se verificó estáticamente que wallet e inventario inicial tienen EXECUTE para `service_role` y no toman lock de jugador; pedidos sí bloquea jugador, pero la inicialización completa continúa fragmentada.
+- `apply_coin_transaction` es un wrapper SECURITY DEFINER con EXECUTE para `service_role`; protege wallet/ledger mediante helper interno, pero no bloquea jugador ni valida invitación. Se debe inventariar todo caller antes de restringirlo.
+- `create_player_session` toma advisory lock antes de la fila jugador; bootstrap/revocación deben validar y bloquear invitación antes de ese paso.
+- El resolver de sesión no consulta invitación; el perfil se actualiza por REST y logout revoca solo el token presentado.
+- Se mantiene como P0 el bootstrap atómico y la autorización dentro de cada transacción; no basta con validación en Edge handler.
+
+**Estado operativo:** auditoría estática y documentación. No se modificó código, SQL, UI, Edge Functions, rama preview, Supabase remoto, bot, PAN, wallets ni deployment. No se ejecutaron pruebas ni hubo merge/despliegue. Beta cerrada.
+
+**Siguiente trabajo seguro:** cerrar inventario de callers/owners/grants de funciones privilegiadas y construir matriz ejecutable de pruebas P0 para PostgreSQL local desechable.
