@@ -1069,3 +1069,16 @@ Se creó `PUERTAS_UNICAS_PREPARACION_BETA_PRIVADA_MAX10_V0_1.md` y se actualizar
 - No se modificó código, SQL, UI, rama preview, partida, bot, token ni deployment. No se consultó Supabase remoto ni se ejecutaron pruebas o migraciones. No se invitó a familiares.
 
 **Estado:** decisión y criterios documentados; beta todavía cerrada hasta superar las puertas P0 y contar con evidencia en entorno aislado.
+
+
+## 2026-12-23 — Consolidación de bloqueos de beta privada máximo 10
+
+Se creó y verificó `MATRIZ_CONSOLIDADA_CORRECCIONES_Y_PRUEBAS_BETA_PRIVADA_MAX10_V0_1.md` en esta rama documental.
+
+- Commit de creación: `1fb82d6d5c7fe2c7eb5d74867e8702c84f5b957d`.
+- Blob SHA verificado: `ec10b6460b219ee5a643e9ed98419452629dc522`.
+- Documento: [Matriz consolidada de correcciones y pruebas](https://github.com/Yesmanbakery/yesman-bakery-game/blob/docs/catalogo-recetas-ficticias-v0-1/MATRIZ_CONSOLIDADA_CORRECCIONES_Y_PRUEBAS_BETA_PRIVADA_MAX10_V0_1.md).
+
+La matriz separa correcciones P0 bloqueantes, controles P1 y mejoras P2; identifica archivos/rutas afectadas, dependencias, criterios de terminado, pruebas concurrentes T-01 a T-11 y puertas G0 a G4. Reitera que la beta permanece cerrada: no hay allowlist/cupo máximo 10 implementado ni verificado, el bootstrap y la revocación transaccionales siguen pendientes, y las pruebas locales no se han ejecutado.
+
+**Siguiente etapa segura:** revisar coherencia entre la matriz, el contrato RPC de bootstrap/revocación, el contrato de concurrencia y la especificación de cupo. Cualquier implementación o ejecución de pruebas requiere una autorización específica y un entorno local desechable verificado. No modificar la rama de preview, no consultar Supabase remoto, no mergear ni desplegar.
