@@ -1,4 +1,4 @@
-# Estado maestro y lista de trabajo del proyecto — YESMAN BAKERY V0.1
+# Estado maestro y lista de trabajo del proyecto — Bakery Dulce Linaje M&R V0.1
 
 **Fecha de corte:** 22 de diciembre de 2026  
 **Repositorio:** `Yesmanbakery/yesman-bakery-game`  
@@ -23,7 +23,7 @@ A partir de ahora cada etapa tendrá:
 
 ## 2. Alcance y separación de proyectos
 
-Este repositorio corresponde al **juego web YESMAN BAKERY / Telegram Mini App**, una simulación ficticia de administración de panadería.
+Este repositorio corresponde al **juego web Bakery Dulce Linaje M&R / Telegram Mini App**, una simulación ficticia de administración de panadería.
 
 - No es el software comercial para administrar panaderías reales.
 - La única receta real aportada para este juego es la mantecada.
@@ -1166,3 +1166,21 @@ Se creó `REVISION_COHERENCIA_DISENO_FISICO_Y_ADMIN_INVITACIONES_BETA_MAX10_V0_1
 - No se modificó código ni SQL, no se crearon identidades, no se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones. La beta continúa cerrada.
 
 **Siguiente paso seguro:** consolidar la especificación física de invitaciones, ciclo de vida, principal administrativo, permisos y auditoría; después realizar revisión estática final del grafo de locks.
+
+
+## 2026-12-24 — Nombre oficial y especificación física consolidada beta
+
+**Nombre oficial del proyecto:** Bakery Dulce Linaje M&R.  
+El nombre técnico del repositorio GitHub se mantiene por ahora como `Yesmanbakery/yesman-bakery-game`; esto no significa que la interfaz, el bot, el dominio ni los metadatos externos ya se hayan renombrado.
+
+Se creó `ESPECIFICACION_FISICA_INVITACIONES_Y_ADMIN_BETA_MAX10_V0_2.md` en la rama documental.
+
+- Consolida tablas propuestas `beta_capacity`, `beta_invitations`, `beta_admin_principals` y `beta_invitation_events`.
+- Define una sola fila vigente por identidad Telegram, generaciones de re-invitación e historial append-only.
+- Recomienda identidad administrativa Supabase Auth separada, autorización basada en `auth.uid()` y principal/rol consultado en servidor, sin aceptar actor arbitrario ni confiar en claims antiguos.
+- Define MFA verificable, idempotencia vinculada a actor/acción/clave/huella, RLS/GRANT restrictivos y operaciones atómicas.
+- Ajusta el orden de locks al alcance beta sin marketplace P2P.
+- Incluye 18 pruebas P0 requeridas; ninguna se ha ejecutado.
+- Marketplace P2P queda aplazado y fuera del alcance de la beta; compra de recursos al sistema, producción, pedidos y entregas siguen siendo parte del juego.
+
+**Estado operativo:** solo documentación. No se modificó código, SQL, migraciones, Supabase remoto, UI, BotFather, token, wallets, preview ni deployment. No se crearon cuentas/invitaciones ni se ejecutaron pruebas. La beta continúa cerrada.
