@@ -448,7 +448,6 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - Se creó `AUDITORIA_COSTEO_Y_CRITERIO_GANAR_GANAR_V0_1.md` con los principios de recuperación de costos, recompensa razonable y control de emisión global.
 - Ningún precio, costo operativo, margen, receta ficticia o rendimiento queda aprobado. No se modificaron código, preview, partida, economía activa, PAN, Supabase remoto ni despliegue.
 **Siguiente tarea:** comparar documentalmente tres modelos de recompensa (neto fijo por pedido, ajuste por tiempo/tamaño comercial y presupuesto global por periodo) bajo una demanda total constante; medir resultados para jugadores casuales, frecuentes e inactivos antes de proponer reglas.
-
 ## Actualización de avance — comparación de modelos de recompensa — 23 de diciembre de 2026
 
 - Se revisaron las simulaciones existentes de pedidos mixtos, actividad/inactividad, asignación de pedidos, especialización y reposición del tablero.
@@ -897,8 +896,7 @@ Se creó `SIMULACION_BALANCE_HARINA_KITS_V0_1.md` (commit `5eecf6a27c0e13ceb0daf
 
 Se creó `REVISION_RIESGOS_Y_METRICAS_BALANCE_HARINA_KITS_V0_1.md` (commit `4c56ad485f97ddfec38667487dbe1e9083095bbf`) y se registró D-36 en la tabla de decisiones (commit `95f20b6f377f8bcaf2b81e828ed7f42a6d9fdb85`).
 - Se revisaron los riesgos de emisión neta, grants gratuitos, precios de kits, receta dominante, concentración de recompensas, transferencias del marketplace, cambios retroactivos, duplicación y falta de stock.- Se aclaró la diferencia entre costo económico imputado, gasto real de billetera y flujo monetario agregado. El inventario inicial o gratuito puede financiar un lote sin débito de monedas en ese momento.
-- Las compras de harina/kits son sumideros internos, no ingresos externos del negocio. El marketplace transfiere monedas entre jugadores y no reduce el total.
-- La economía histórica `BREAD_HOUSE` (incluidos sus 25 de recompensa, 8 de operación y parámetros de harina) permanece separada; no se traslada automáticamente al catálogo nuevo.
+- Las compras de harina/kits son sumideros internos, no ingresos externos del negocio. El marketplace transfiere monedas entre jugadores y no reduce el total.- La economía histórica `BREAD_HOUSE` (incluidos sus 25 de recompensa, 8 de operación y parámetros de harina) permanece separada; no se traslada automáticamente al catálogo nuevo.
 - Se definió una propuesta de métricas agregadas: emisiones, sumideros, grants, saldos, inventario, compras/consumos por kit, recompensa por minuto, acceso por receta, concentración por cohortes y errores de integridad.
 - Las métricas no se instrumentaron y no se afirma que existan actualmente. Los umbrales de actividad y objetivos de balance quedan pendientes de datos observados.
 - No se fijaron precios, recompensas, grants, límites ni presupuestos. No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa; no se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue. No se tocó PAN ni PR #59.
@@ -1325,3 +1323,18 @@ Se actualizó `MATRIZ_DECISIONES_OPERATIVAS_ADMIN_AUTH_MFA_RECUPERACION_V0_1.md`
 **Conclusión técnica refinada:** Auth separado sigue como candidato, pero las operaciones administrativas deben exigir AAL2, TOTP reciente, principal/rol vigente y sesión vigente. La matriz incluye las fuentes oficiales y los casos que deberán probarse localmente.
 
 **Estado operativo:** documentación y consulta de documentación pública únicamente. No se conectó Supabase remoto, no se configuró Auth/MFA, no se crearon cuentas, no se ejecutaron pruebas ni se modificó código/SQL/preview/deployment. Beta cerrada.
+
+## 2026-12-24 — Matriz de aceptación administrativa Auth/MFA, vinculación y recuperación
+
+Se creó `MATRIZ_PRUEBAS_ADMIN_AUTH_MFA_VINCULACION_RECUPERACION_V0_1.md` con 25 escenarios ADM-T01..ADM-T25.
+
+- Cubre sesión ausente, usuario sin principal, principal/rol revocado con JWT antiguo, AAL1, AAL2 sin TOTP reciente, frescura vencida, factor retirado, sesión revocada, fallo al consultar Auth, permisos granulares y replay.
+- Cubre initData inválido/manipulado, ID Telegram declarado por cliente, solicitud pendiente sin bootstrap, activación no autorizada y re-invitación sin revivir sesiones anteriores.
+- Cubre recuperación independiente, pérdida de factor, autoasignación de rol, auditoría atómica, rollback, aislamiento de entorno y ausencia de secretos en logs.
+- Complementa, no reemplaza, la matriz P0 de 32 escenarios de admisión/bootstrap/revocación.
+- Los 25 casos están NOT RUN; no se ejecutó ninguna prueba ni se creó evidencia de PASS.
+- La ventana de frescura MFA, el proveedor, el método de recuperación y la vinculación concreta Telegram-invitación permanecen como decisiones abiertas.
+
+**Estado operativo:** documentación solamente. Sin código/SQL/RLS/GRANT/Edge changes, sin Auth configurado, sin Supabase remoto, sin cuentas ni invitaciones, sin tests ni despliegue. La beta familiar permanece cerrada.
+
+**Siguiente paso seguro:** revisar que los 25 escenarios y los 32 P0 existentes no se contradigan, detectar duplicaciones y producir un único índice de aceptación con referencias cruzadas, manteniendo todos los estados NOT RUN.
