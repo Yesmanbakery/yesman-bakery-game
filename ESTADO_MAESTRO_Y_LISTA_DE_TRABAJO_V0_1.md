@@ -447,8 +447,7 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - Se registraron riesgos pendientes: precio ficticio de esencia dominante, costos operativos no medidos, posible doble conteo del aceite si no se separa de operación, empaque, merma, rendimiento y tratamiento de porciones de mantecada.
 - Se creó `AUDITORIA_COSTEO_Y_CRITERIO_GANAR_GANAR_V0_1.md` con los principios de recuperación de costos, recompensa razonable y control de emisión global.
 - Ningún precio, costo operativo, margen, receta ficticia o rendimiento queda aprobado. No se modificaron código, preview, partida, economía activa, PAN, Supabase remoto ni despliegue.
-**Siguiente tarea:** comparar documentalmente tres modelos de recompensa (neto fijo por pedido, ajuste por tiempo/tamaño comercial y presupuesto global por periodo) bajo una demanda total constante; medir resultados para jugadores casuales, frecuentes e inactivos antes de proponer reglas.
-## Actualización de avance — comparación de modelos de recompensa — 23 de diciembre de 2026
+**Siguiente tarea:** comparar documentalmente tres modelos de recompensa (neto fijo por pedido, ajuste por tiempo/tamaño comercial y presupuesto global por periodo) bajo una demanda total constante; medir resultados para jugadores casuales, frecuentes e inactivos antes de proponer reglas.## Actualización de avance — comparación de modelos de recompensa — 23 de diciembre de 2026
 
 - Se revisaron las simulaciones existentes de pedidos mixtos, actividad/inactividad, asignación de pedidos, especialización y reposición del tablero.
 - Se compararon tres modelos de recompensa: neto fijo por pedido; neto proporcional al tiempo; presupuesto neto fijo para un bloque de seis pedidos distribuido por tiempo.
@@ -897,8 +896,7 @@ Se creó `SIMULACION_BALANCE_HARINA_KITS_V0_1.md` (commit `5eecf6a27c0e13ceb0daf
 Se creó `REVISION_RIESGOS_Y_METRICAS_BALANCE_HARINA_KITS_V0_1.md` (commit `4c56ad485f97ddfec38667487dbe1e9083095bbf`) y se registró D-36 en la tabla de decisiones (commit `95f20b6f377f8bcaf2b81e828ed7f42a6d9fdb85`).
 - Se revisaron los riesgos de emisión neta, grants gratuitos, precios de kits, receta dominante, concentración de recompensas, transferencias del marketplace, cambios retroactivos, duplicación y falta de stock.- Se aclaró la diferencia entre costo económico imputado, gasto real de billetera y flujo monetario agregado. El inventario inicial o gratuito puede financiar un lote sin débito de monedas en ese momento.
 - Las compras de harina/kits son sumideros internos, no ingresos externos del negocio. El marketplace transfiere monedas entre jugadores y no reduce el total.- La economía histórica `BREAD_HOUSE` (incluidos sus 25 de recompensa, 8 de operación y parámetros de harina) permanece separada; no se traslada automáticamente al catálogo nuevo.
-- Se definió una propuesta de métricas agregadas: emisiones, sumideros, grants, saldos, inventario, compras/consumos por kit, recompensa por minuto, acceso por receta, concentración por cohortes y errores de integridad.
-- Las métricas no se instrumentaron y no se afirma que existan actualmente. Los umbrales de actividad y objetivos de balance quedan pendientes de datos observados.
+- Se definió una propuesta de métricas agregadas: emisiones, sumideros, grants, saldos, inventario, compras/consumos por kit, recompensa por minuto, acceso por receta, concentración por cohortes y errores de integridad.- Las métricas no se instrumentaron y no se afirma que existan actualmente. Los umbrales de actividad y objetivos de balance quedan pendientes de datos observados.
 - No se fijaron precios, recompensas, grants, límites ni presupuestos. No se modificó código, UI, rama preview, partida, backend, base de datos ni economía activa; no se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no hubo merge ni despliegue. No se tocó PAN ni PR #59.
 
 **Siguiente paso seguro:** preparar un plan de línea base observacional: qué archivos/eventos del sistema actual permiten medir cada métrica, qué datos faltan y qué puede comprobarse solo mediante lectura estática, sin instrumentar ni cambiar el juego.
@@ -1338,3 +1336,18 @@ Se creó `MATRIZ_PRUEBAS_ADMIN_AUTH_MFA_VINCULACION_RECUPERACION_V0_1.md` con 25
 **Estado operativo:** documentación solamente. Sin código/SQL/RLS/GRANT/Edge changes, sin Auth configurado, sin Supabase remoto, sin cuentas ni invitaciones, sin tests ni despliegue. La beta familiar permanece cerrada.
 
 **Siguiente paso seguro:** revisar que los 25 escenarios y los 32 P0 existentes no se contradigan, detectar duplicaciones y producir un único índice de aceptación con referencias cruzadas, manteniendo todos los estados NOT RUN.
+
+## 2026-12-24 — Revisión cruzada de matrices P0 y administración Auth/MFA
+
+Se creó `REVISION_CRUZADA_MATRICES_P0_Y_ADMIN_AUTH_MFA_V0_1.md`.
+
+- Se compararon los 32 casos P0 de admisión/bootstrap/revocación con los 25 casos ADM-T01..ADM-T25.
+- Se identificaron solapamientos parciales y directos sin eliminar casos ni confundir sus criterios de aceptación.
+- Se aclaró que P0-18 no sustituye la comprobación de sesión Auth vigente; P0-20 debe comprobar AAL, método y frescura MFA; P0-19 no sustituye validación de initData; idempotencia no sustituye anti-replay.
+- Se registraron gaps específicos de recuperación/factor perdido, aislamiento de entorno, secretos en logs y validación explícita de initData/ID Telegram.
+- Se recomienda conservar ambas matrices separadas y usar fixtures comunes solo cuando cada ID mantenga sus asserts y evidencia individual.
+- Los 57 IDs nominales siguen NOT RUN; hay solapamientos, por lo que no representan 57 pruebas independientes.
+
+**Estado operativo:** revisión documental solamente. No se ejecutaron pruebas, SQL, migraciones ni workflows. No se modificó código, Auth, Supabase remoto, preview, bot o deployment. La beta familiar sigue cerrada.
+
+**Siguiente paso seguro:** actualizar la lista de bloqueos y dependencias de administración con los gaps concretos identificados, para que no se pierdan entre las matrices ni se confundan con decisiones ya cerradas.
