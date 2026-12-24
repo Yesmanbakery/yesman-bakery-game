@@ -478,3 +478,14 @@ No se modificó código, UI, API, Edge Functions, SQL, migraciones, pruebas, Sup
 Documento: `AUDITORIA_ESTATICA_LOCKS_CICLO_PRINCIPAL_SIN_MARKETPLACE_BETA_MAX10_V0_1.md`.
 
 **Criterio de cierre:** bootstrap único, invitación antes de jugador, perfil y refresh transaccionales, helpers subordinados, permisos mínimos y pruebas concurrentes/rollback locales. No se ejecutaron pruebas ni SQL.
+
+## D-54 — Revisión final de coherencia de invitaciones y locks
+**Estado:** coherencia documental revisada y especificación corregida; bloqueos P0 siguen abiertos.
+
+- Se contrastaron la especificación física V0.2, el contrato operativo, el contrato consolidado, la revisión de coherencia y la auditoría estática del ciclo principal.
+- Se corrigió una contradicción: las RPC no siguen un orden universal inventario → wallet. Compra de harina usa wallet antes de inventario; producción y fulfillment usan secuencias distintas.
+- Se reafirma que el lock de jugador es el serializador común solo si todos los callers/helpers lo adquieren y validan invitación; `apply_coin_transaction` y otros helpers privilegiados deben revisarse por callers, owner y EXECUTE efectivo.
+- Se consolidan como P0 el bootstrap atómico, autorización antes de toda mutación, refresh transaccional, perfil protegido, inicializadores internos y pruebas concurrentes/rollback.
+- Documento: `REVISION_COHERENCIA_FINAL_ESPECIFICACION_Y_LOCKS_BETA_MAX10_V0_1.md`.
+
+**Pendiente:** revisión de callers/grants/owners, validación de MFA y RLS efectivos, pruebas en PostgreSQL local desechable y recorrido real en Telegram. No se implementó código ni SQL, no se consultó Supabase remoto y la beta permanece cerrada.
