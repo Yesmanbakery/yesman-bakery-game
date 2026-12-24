@@ -431,3 +431,16 @@ No se modificó código, UI, API, Edge Functions, SQL, migraciones, pruebas, Sup
 - Documento: `CONTRATO_OPERATIVO_ADMINISTRACION_INVITACIONES_BETA_MAX10_V0_1.md`.
 
 **Criterio de cierre:** proveedor y política de autenticación decididos; contrato físico y locks revisados; pruebas locales concurrentes y rollback satisfactorias. No se crearon cuentas, no se configuró MFA ni se implementó código.
+
+
+## D-51 — Coherencia del esquema físico y contrato operativo de invitaciones
+
+**Estado:** revisión documental completada; queda pendiente especificación física consolidada.
+
+- Se compararon diseño físico, contrato consolidado de admisión, autenticación administrativa y contrato operativo.
+- Se identificó una ambigüedad sobre re-invitación: una fila por identidad versus un nuevo ciclo lógico.
+- Se armonizó documentalmente: una sola fila vigente por identidad, re-invitación como nuevo ciclo/generación sobre esa fila, historial append-only en eventos; nueva reserva `invited` requiere activación explícita.
+- Siguen pendientes modelo de principal administrativo, frescura MFA, idempotencia con constraint, generación de ciclo, retención de auditoría, CSRF/replay y grafo final de locks.
+- Documento: `REVISION_COHERENCIA_DISENO_FISICO_Y_ADMIN_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+**Criterio de cierre:** especificación física única y coherente, seguida de revisión completa de locks y pruebas locales concurrentes/rollback. No se implementó código ni SQL.
