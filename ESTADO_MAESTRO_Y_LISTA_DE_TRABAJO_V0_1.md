@@ -1107,3 +1107,19 @@ Se creó y verificó `CONTRATO_CONSOLIDADO_ADMISION_AUTORIZACION_LOCKS_REVOCACIO
 - No se implementó código/SQL, no se ejecutaron pruebas, no se consultó Supabase remoto, no se tocó la rama preview, bot, token, wallets ni deployment. No se invitó a familiares.
 
 **Siguiente etapa segura:** auditar constraints, índices únicos, triggers y dependencias transitivas de las RPC frente al orden consolidado. La beta continúa cerrada hasta implementar y probar todas las puertas P0 en entorno local aislado.
+
+
+## 2026-12-24 — Auditoría de constraints, índices y triggers de beta privada máximo 10
+
+Se creó y verificó `AUDITORIA_ESTATICA_CONSTRAINTS_INDICES_TRIGGERS_BETA_MAX10_V0_1.md` (commit `2716e9d6115bb0f2e95bdd0d985b6ebbe4f78a0b`).
+
+Hallazgos relevantes:
+- `players.telegram_user_id` ya es UNIQUE, pero no existe allowlist ni cupo de diez; el estado inicial sigue teniendo DEFAULT `active`.
+- El cap de cinco sesiones depende del advisory lock de `create_player_session`, no de una constraint única.
+- El trigger de inserción de producción crea `production_job_inputs` dentro de la transacción.
+- El trigger de entrega de pedidos crea un evento XP y actualiza `player_progress`; ambos efectos deben incluirse en el grafo de bloqueos y en rollback.
+- Las claves únicas existentes ayudan a idempotencia, pero no sustituyen autorización transaccional ni control de cupo.
+
+Se actualizó `CONTRATO_CONSOLIDADO_ADMISION_AUTORIZACION_LOCKS_REVOCACION_BETA_MAX10_V0_2.md` con estos efectos transitivos (commit `3149fadc47cfadb377f9739f8c7e3c2aeb61cfd4`).
+
+**Estado:** auditoría documental estática solamente. No se ejecutó SQL, no se consultó Supabase remoto, no se modificó código ni se abrió la beta. Próxima etapa segura: completar el grafo transitivo de cada RPC/helper, con especial atención a fulfillment/XP, producción/inputs, marketplace y sesiones; después revisar diseño físico de invitaciones y autenticación administrativa.
