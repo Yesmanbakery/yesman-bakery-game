@@ -449,7 +449,6 @@ La consulta directa de GitHub devuelve 45 PR abiertos; los 45 están en estado `
 - Ningún precio, costo operativo, margen, receta ficticia o rendimiento queda aprobado. No se modificaron código, preview, partida, economía activa, PAN, Supabase remoto ni despliegue.
 **Siguiente tarea:** comparar documentalmente tres modelos de recompensa (neto fijo por pedido, ajuste por tiempo/tamaño comercial y presupuesto global por periodo) bajo una demanda total constante; medir resultados para jugadores casuales, frecuentes e inactivos antes de proponer reglas.
 
-
 ## Actualización de avance — comparación de modelos de recompensa — 23 de diciembre de 2026
 
 - Se revisaron las simulaciones existentes de pedidos mixtos, actividad/inactividad, asignación de pedidos, especialización y reposición del tablero.
@@ -897,8 +896,7 @@ Se creó `SIMULACION_BALANCE_HARINA_KITS_V0_1.md` (commit `5eecf6a27c0e13ceb0daf
 ## Actualización — revisión de riesgos y métricas del balance harina + kits — 23 de diciembre de 2026
 
 Se creó `REVISION_RIESGOS_Y_METRICAS_BALANCE_HARINA_KITS_V0_1.md` (commit `4c56ad485f97ddfec38667487dbe1e9083095bbf`) y se registró D-36 en la tabla de decisiones (commit `95f20b6f377f8bcaf2b81e828ed7f42a6d9fdb85`).
-- Se revisaron los riesgos de emisión neta, grants gratuitos, precios de kits, receta dominante, concentración de recompensas, transferencias del marketplace, cambios retroactivos, duplicación y falta de stock.
-- Se aclaró la diferencia entre costo económico imputado, gasto real de billetera y flujo monetario agregado. El inventario inicial o gratuito puede financiar un lote sin débito de monedas en ese momento.
+- Se revisaron los riesgos de emisión neta, grants gratuitos, precios de kits, receta dominante, concentración de recompensas, transferencias del marketplace, cambios retroactivos, duplicación y falta de stock.- Se aclaró la diferencia entre costo económico imputado, gasto real de billetera y flujo monetario agregado. El inventario inicial o gratuito puede financiar un lote sin débito de monedas en ese momento.
 - Las compras de harina/kits son sumideros internos, no ingresos externos del negocio. El marketplace transfiere monedas entre jugadores y no reduce el total.
 - La economía histórica `BREAD_HOUSE` (incluidos sus 25 de recompensa, 8 de operación y parámetros de harina) permanece separada; no se traslada automáticamente al catálogo nuevo.
 - Se definió una propuesta de métricas agregadas: emisiones, sumideros, grants, saldos, inventario, compras/consumos por kit, recompensa por minuto, acceso por receta, concentración por cohortes y errores de integridad.
@@ -1313,3 +1311,17 @@ Se creó `MATRIZ_DECISIONES_OPERATIVAS_ADMIN_AUTH_MFA_RECUPERACION_V0_1.md` en l
 **Estado operativo:** documentación solamente. No se crearon identidades, administradores, invitaciones, códigos ni secretos. No se configuró Auth/MFA, no se conectó Supabase remoto, no se modificó código/SQL/RLS/GRANT, no se ejecutaron pruebas ni se tocó preview, BotFather o deployment. La beta continúa cerrada.
 
 **Siguiente paso seguro:** revisar documentación oficial vigente de Supabase Auth/MFA y convertir los requisitos de assurance, frescura, refresh y recuperación en criterios verificables, sin configurar el proyecto ni crear identidades.
+
+## 2026-12-24 — Verificación oficial de Supabase Auth/MFA y refinamiento de criterios
+
+Se actualizó `MATRIZ_DECISIONES_OPERATIVAS_ADMIN_AUTH_MFA_RECUPERACION_V0_1.md` con verificación de documentación oficial vigente.
+
+- Se confirmó que `aal2` indica segundo factor verificado, pero no define por sí solo cuán reciente fue la verificación. El claim `amr` contiene método y timestamp; se requiere definir una ventana de frescura y exigir TOTP reciente en el servidor.
+- La documentación advierte que retirar un factor puede reflejarse en el JWT después del refresh; las operaciones administrativas deben comprobar estado actual del factor y forzar renovación/revalidación cuando corresponda.
+- Cada JWT contiene `session_id` correlacionable con `auth.sessions`. El cierre global invalida refresh tokens, pero un access token ya emitido puede seguir siendo válido hasta expirar; para revocación estricta se exige comprobar la sesión vigente en operaciones sensibles.
+- MFA debe aplicarse en servidor/API/RLS; el paso visual no es un control suficiente.
+- Algunos límites de sesión (duración máxima, inactividad y sesión única) dependen de planes Pro o superiores; no se asume disponibilidad en el proyecto actual.
+
+**Conclusión técnica refinada:** Auth separado sigue como candidato, pero las operaciones administrativas deben exigir AAL2, TOTP reciente, principal/rol vigente y sesión vigente. La matriz incluye las fuentes oficiales y los casos que deberán probarse localmente.
+
+**Estado operativo:** documentación y consulta de documentación pública únicamente. No se conectó Supabase remoto, no se configuró Auth/MFA, no se crearon cuentas, no se ejecutaron pruebas ni se modificó código/SQL/preview/deployment. Beta cerrada.
