@@ -88,3 +88,16 @@ No incluir identificadores Telegram en logs de aplicación, mensajes de error vi
 **Solo propuesta documental.** No se creó migración, no se modificó código, no se ejecutaron pruebas, no se consultó Supabase remoto y no se cambió configuración de Telegram, token, UI, partida, preview ni despliegue.
 
 La implementación debe esperar una autorización concreta después de revisar esta propuesta.
+
+## Addendum obligatorio de estados y bootstrap — 23 de diciembre de 2026
+
+**Esta sección prevalece sobre cualquier frase anterior incompatible.**
+
+- `invited` reserva una plaza, pero no permite iniciar sesión, bootstrap ni crear jugador/recursos.
+- La transición `invited → active` requiere una acción administrativa explícita y autenticada fuera de la Mini App.
+- El handler valida initData y rate limit; luego ejecuta bootstrap transaccional únicamente si la invitación ya está `active`. El bootstrap no activa invitaciones.
+- El bootstrap bloquea invitación y jugador, revalida estado/asociación y crea/recupera jugador, recursos idempotentes y sesión en la misma transacción. Entrega el token solo después del commit.
+- `revoked` bloquea todo acceso; revocar invalida todas las sesiones en el mismo commit. Re-invitar exige acción administrativa explícita y cupo libre; nunca se reactiva por login.
+- El cupo global se serializa al crear/re-invitar y liberar plazas. Las operaciones normales se coordinan por invitación/jugador; el orden final debe reconciliarse con advisory locks y el grafo real de RPC.
+
+La administración y su autenticación independiente siguen sin decidirse. No implementar hasta resolver esa decisión y validar el contrato de bloqueos. No implementado ni probado.
