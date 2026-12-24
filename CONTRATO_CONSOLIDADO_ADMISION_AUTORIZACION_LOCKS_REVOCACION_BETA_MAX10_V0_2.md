@@ -236,3 +236,27 @@ No está autorizado ni iniciado ningún cambio de código, migración, prueba en
 ## 13. Regla operativa
 
 Este contrato es una base coherente para la siguiente revisión técnica, no una aprobación de implementación. No se deben aplicar fragmentos aislados. La siguiente etapa segura es revisar constraints, índices, triggers y el grafo completo de cada RPC/helper frente al orden de 7; luego diseñar el esquema físico y la autenticación administrativa. Solo tras esa revisión podrá prepararse un plan de implementación local aislado para autorización explícita.
+
+
+## 14. Addendum autoritativo — constraints, índices y triggers (24-12-2026)
+
+Se completó una revisión estática complementaria, registrada en `AUDITORIA_ESTATICA_CONSTRAINTS_INDICES_TRIGGERS_BETA_MAX10_V0_1.md`.
+
+Efectos transitivos que deben formar parte del grafo de locks:
+- Al insertar `production_jobs`, el trigger `production_jobs_capture_legacy_flour` inserta `production_job_inputs` dentro de la misma transacción.
+- Al cambiar un pedido de `open` a `fulfilled`, el trigger `customer_order_awards_xp` inserta `player_xp_events` y puede insertar/actualizar `player_progress`. El camino de fulfillment incluye, por tanto, pedido → evento XP → progreso, además de inventario, wallet y ledger.
+- El trigger append-only del ledger impide UPDATE/DELETE; correcciones deben ser compensatorias y las pruebas deben comprobar rollback transaccional.
+
+Constraints confirmadas en migraciones:
+- `players.telegram_user_id` UNIQUE; `player_wallets.player_id` PK; `player_inventory(player_id,item_code)` PK.
+- `production_jobs(player_id,idempotency_key)` UNIQUE y dos índices únicos parciales para cola activa/único processing.
+- `economy_ledger(player_id,idempotency_key)` UNIQUE.
+- `player_sessions.token_hash` UNIQUE; el máximo de cinco sesiones sigue dependiendo del advisory lock, no de una constraint única.
+- `player_xp_events(player_id,source_type,source_id)` UNIQUE.
+- Marketplace tiene idempotencia única para publicación, compra y clave de cancelación.
+
+Estas constraints preservan integridad e idempotencia, pero no sustituyen allowlist, cupo máximo diez ni autorización transaccional. El esquema actual sigue teniendo `players.status DEFAULT 'active'` y no contiene tabla de invitaciones.
+
+La revisión del orden de locks deberá incluir los efectos de triggers y mantener coherencia con la función que los dispara. No se aprueba todavía un orden final ni se ha ejecutado ninguna prueba concurrente.
+
+**Estado:** documento de diseño consolidado actualizado; sin cambios de código/SQL ni pruebas. La beta permanece cerrada.
