@@ -1250,3 +1250,12 @@ Se creó `ADDENDUM_INVENTARIO_CALLERS_HELPERS_PRIVILEGIADOS_BETA_MAX10_V0_1.md`.
 - No se encontró caller versionado de `consume_ton_proof_challenge`.
 
 **Estado operativo:** inventario estático del commit de referencia; no se modificó código/SQL, no se consultó Supabase remoto ni se ejecutaron pruebas. La beta sigue cerrada. Falta descartar procesos externos, comprobar grants efectivos en local y cerrar las puertas P0.
+
+## 2026-12-24 — Cobertura estática de tests existentes
+Se creó `AUDITORIA_COBERTURA_TESTS_EXISTENTES_VS_P0_BETA_MAX10_V0_1.md`.
+
+- Se confirmó que existen pruebas SQL para economía, ledger, inventario, compra de harina, producción, pedidos/fulfillment, sesiones/cap de cinco, RLS y search_path, además de unit tests de Edge handlers.
+- No se encontró cobertura para cupo global de diez concurrente, allowlist y generaciones, bootstrap atómico, revocación total y sus carreras, MFA/admin, auditoría administrativa o concurrencia/rollback integral.
+- Los tests fueron inspeccionados, no ejecutados. No se declara PASS.
+
+**Estado operativo:** documentación solamente. Sin cambios de código/SQL/UI, sin Supabase remoto, sin despliegue y sin merge. Beta cerrada.
