@@ -1138,3 +1138,17 @@ Se creó `DECISION_APLAZAR_MARKETPLACE_P2P_BETA_FAMILIAR_V0_1.md` en la rama doc
 - El marketplace podrá reconsiderarse como fase futura independiente cuando el cupo diez, allowlist, bootstrap y revocación estén probados y existan pruebas reales de concurrencia, idempotencia, rollback y conciliación P2P.
 
 **Estado operativo:** documentación y auditoría estática únicamente. No se modificó código/UI/API/DB, no se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no se modificó rama preview, BotFather, token, wallets o deployment. La beta continúa cerrada y no se ha invitado a familiares.
+
+
+## 2026-12-24 — Contrato operativo de administración de invitaciones beta máximo 10
+
+Se creó `CONTRATO_OPERATIVO_ADMINISTRACION_INVITACIONES_BETA_MAX10_V0_1.md` en la rama documental.
+
+- Se especificaron operaciones mínimas: consultar cupo, crear invitación, activar invitación, revocar con invalidación de todas las sesiones y re-invitar mediante nuevo ciclo explícito.
+- Se separó la identidad administrativa de Telegram/jugador; la opción provisional continúa siendo Supabase Auth separado con MFA, sin seleccionar proveedor, operador ni cuenta.
+- Cada mutación debe validar sesión y rol vigentes, MFA reciente, permiso específico, CSRF/replay cuando aplique, rate limit e idempotencia persistente.
+- El evento de auditoría se escribe dentro de la misma transacción; si falla auditoría o invalidación de sesiones, toda la operación revierte.
+- Se añadieron pruebas requeridas para admin sin MFA, jugador sin rol, rol revocado con JWT antiguo, doble solicitud, última plaza concurrente, bootstrap/revocación y rollback.
+- No se crearon administradores ni invitaciones, no se configuró Auth/MFA, no se implementó código ni SQL, no se consultó Supabase remoto y no se ejecutaron pruebas.
+
+**Siguiente trabajo seguro:** revisar coherencia del contrato operativo con el diseño físico de tablas/RLS/GRANT y el orden canónico de locks; consolidar decisiones abiertas de administración sin recopilar datos personales ni secretos. La beta sigue cerrada.
