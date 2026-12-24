@@ -198,3 +198,14 @@ Para P2P, autorizar ambos jugadores bajo los bloqueos coordinados. Si uno está 
 Este documento no modifica código, SQL, migraciones, UI, base de datos, configuración de Telegram, token, wallet, partida, preview ni deployment. No ejecuta pruebas ni consulta Supabase remoto. No elige administrador ni mecanismo definitivo de autenticación administrativa.
 
 **Estado:** propuesta de contrato transaccional para revisión. No está implementada ni validada. El cupo de diez sigue siendo un requisito documental; no abrir la beta ni invitar familiares.
+
+
+## Addendum de coherencia — 23 de diciembre de 2026
+
+**Esta sección prevalece sobre cualquier frase anterior incompatible.** La invitación `invited` reserva plaza, pero no permite bootstrap ni inicio de sesión. Solo una acción administrativa explícita puede cambiar `invited → active`. El bootstrap acepta exclusivamente una invitación `active`, nunca cambia estados administrativos y no toma el bloqueo global de cupo por el mero hecho de iniciar sesión: bloquea invitación y jugador en el orden común, revalida la asociación y crea recursos/sesión en una transacción. Si la revocación gana esos bloqueos, bootstrap rechaza; si bootstrap gana, revocación espera y luego invalida la sesión creada.
+
+La máquina autorizada es: crear `invited`; activar administrativamente `active`; revocar a `revoked` con invalidación de todas las sesiones en el mismo commit. Re-invitar a una identidad revocada exige una acción administrativa explícita, una sola plaza vigente por identidad y cupo disponible. No existe reactivación automática.
+
+El bloqueo global de cupo se requiere para crear/re-invitar y liberar plazas; la activación puede usarlo también por uniformidad, pero no cambia el número de plazas. El bootstrap de una invitación ya activa no necesita el lock global. El orden final de locks sigue sujeto al grafo real, advisory locks y RPC existentes; no copiar la propuesta sin revisión.
+
+La autenticación administrativa permanece como decisión bloqueante pendiente. No se elige operador ni mecanismo en este addendum. No implementado ni probado.
