@@ -1152,3 +1152,17 @@ Se creó `CONTRATO_OPERATIVO_ADMINISTRACION_INVITACIONES_BETA_MAX10_V0_1.md` en 
 - No se crearon administradores ni invitaciones, no se configuró Auth/MFA, no se implementó código ni SQL, no se consultó Supabase remoto y no se ejecutaron pruebas.
 
 **Siguiente trabajo seguro:** revisar coherencia del contrato operativo con el diseño físico de tablas/RLS/GRANT y el orden canónico de locks; consolidar decisiones abiertas de administración sin recopilar datos personales ni secretos. La beta sigue cerrada.
+
+
+## 2026-12-24 — Revisión de coherencia de invitaciones y administración
+
+Se creó `REVISION_COHERENCIA_DISENO_FISICO_Y_ADMIN_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+- Se confirmó coherencia de estados, cupo diez, bootstrap, revocación y separación de identidad administrativa.
+- Se aclaró la re-invitación: una sola fila vigente por identidad; cada re-invitación abre un nuevo ciclo lógico/generación y conserva el historial append-only, sin revivir sesiones anteriores.
+- El contrato operativo de administración recibió un addendum con esta semántica y con idempotencia vinculada a actor, operación, objetivo y ciclo.
+- Permanecen abiertos el principal administrativo, MFA/frescura, constraints de idempotencia, retención de auditoría, CSRF/replay y grafo definitivo de locks.
+- La opción preferida sigue siendo Supabase Auth separado con MFA, sin elegir cuenta ni crear administrador.
+- No se modificó código ni SQL, no se crearon identidades, no se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones. La beta continúa cerrada.
+
+**Siguiente paso seguro:** consolidar la especificación física de invitaciones, ciclo de vida, principal administrativo, permisos y auditoría; después realizar revisión estática final del grafo de locks.
