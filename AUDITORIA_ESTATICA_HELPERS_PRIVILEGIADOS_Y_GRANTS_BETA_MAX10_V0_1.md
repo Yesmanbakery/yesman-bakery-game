@@ -109,3 +109,10 @@ Esta matriz refleja GRANT declarados en las migraciones de referencia, no una le
 Solo lectura y documentación. No se modificó código, SQL, migraciones, UI, Edge Functions, rama preview, Supabase remoto, bot, PAN, wallets ni deployment. No se ejecutaron pruebas, no se crearon administradores ni invitaciones y no hubo merge.
 
 **Conclusión:** los helpers privilegiados son un punto de control central para la futura allowlist. La beta no debe abrirse hasta que bootstrap, permisos y revocación queden transaccionalmente cerrados y las pruebas locales demuestren denegación y rollback.
+
+## Addendum de precisión — inventario de callers
+La búsqueda posterior de callers en el árbol versionado del commit de referencia no encontró invocaciones JS/TS a `apply_coin_transaction` (wrapper). Por tanto, el wrapper tiene EXECUTE declarado para `service_role`, pero no tiene caller conocido en el código versionado inspeccionado. No debe describirse como una ruta actualmente utilizada ni como exposición directa a `authenticated`; el riesgo es superficie privilegiada disponible para procesos backend con service_role. Se recomienda eliminar/revocar de forma aditiva si el inventario posterior confirma que no hay consumidor externo legítimo.
+
+Se localizaron callers transitivos SQL de `apply_coin_transaction_internal` desde inicialización de wallet, producción, compra de harina y fulfillment. No se encontró caller versionado de `consume_ton_proof_challenge`.
+
+Ver: `ADDENDUM_INVENTARIO_CALLERS_HELPERS_PRIVILEGIADOS_BETA_MAX10_V0_1.md`. El inventario cubre los archivos versionados inspeccionados, no procesos externos ni privilegios efectivos desplegados.
