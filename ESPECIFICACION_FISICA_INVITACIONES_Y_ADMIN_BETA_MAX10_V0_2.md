@@ -209,28 +209,33 @@ Si falla la invalidación de cualquier sesión o la auditoría, rollback total; 
 
 El marketplace P2P queda aplazado y fuera del alcance funcional de esta beta. No debe añadirse complejidad de locks comprador/vendedor a la puerta P0. Si en el futuro se reactiva, tendrá un contrato independiente y una revisión nueva.
 
-Orden base para las operaciones que sí forman parte de beta:
-1. `beta_capacity`, solo crear/re-invitar/revocar;
+**No existe un orden universal inventariado → wallet para todas las RPC actuales.** La auditoría estática encontró secuencias distintas:
+- `purchase_flour`: jugador → wallet → inventario → ledger;
+- `enqueue_production`: jugador → trabajo de producción → inventario → wallet/ledger;
+- `fulfill_customer_order`: jugador → pedido → trabajo → inventario → ledger/wallet y efectos de XP.
+La fila de `players` es hoy el lock común que serializa las mutaciones del mismo jugador. Esa garantía solo es válida si cada caller y helper privilegiado adquiere primero ese lock y valida la invitación; un helper que lo omita rompe la serialización.
+
+Orden de admisión y sesión propuesto:
+1. `beta_capacity`, únicamente crear/re-invitar/revocar cuando cambie la reserva;
 2. `beta_invitations`;
-3. advisory lock de sesiones, solo bootstrap/crear sesión/revocar;
+3. advisory lock de sesiones, únicamente en bootstrap/creación o revocación de sesiones;
 4. fila `players`;
-5. recurso del juego (pedido, trabajo de producción, estado de panadería);
-6. inventario en orden `item_code`;
-7. wallet;
-8. ledger y eventos derivados.
+5. recursos de negocio y filas relacionadas según la operación;
+6. inventario y wallet en el orden específico ya establecido por cada RPC, sin imponer un orden global falso;
+7. ledger, triggers y eventos derivados dentro de la misma transacción.
 
 Reglas:
-- No adquirir un lock de nivel anterior después de uno posterior.
-- Operaciones de un jugador bloquean primero invitación y luego jugador; después recursos de negocio.
-- Bootstrap y revocación siguen invitación → advisory sesión → jugador.
-- Todas las funciones auxiliares y triggers deben respetar el orden transitivo.
+- No adquirir después un lock de nivel anterior una vez tomado uno posterior.
+- Operaciones del jugador validan/bloquean primero invitación y luego jugador; el orden exacto entre advisory lock y jugador debe seguir el contrato de sesión: invitación → advisory → jugador.
+- Crear/re-invitar/revocar serializa primero la capacidad global; la revocación continúa con invitación → advisory → jugador y libera plaza solo al commit.
+- Todas las funciones auxiliares y triggers deben respetar el grafo transitivo y no mutar wallet/inventario saltándose el lock común del jugador.
 - Los refresh HTTP GET que mutan estado se consideran mutaciones y deben validar autorización en su transacción.
 - Las RPC de perfil, producción, compra de recursos al sistema, pedidos y recompensas deben revalidar invitación activa.
 - Compra de recursos al sistema y venta/entrega al sistema no son marketplace y se mantienen en el ciclo principal.
-- El inventario se bloquea por código de artículo ascendente cuando se afectan varios artículos.
-- Las wallets se bloquean por UUID ascendente si una operación futura afecta más de una.
+- Cuando una operación afecte varias filas de inventario, bloquearlas por `item_code` ascendente; si afecta varias wallets, por UUID ascendente.
+- Los efectos de triggers de inputs de producción y XP/progreso de pedidos forman parte de la misma transacción y del grafo de locks.
 
-El orden es una propuesta para verificar contra el grafo real; no se considera probado hasta ejecutar pruebas concurrentes en PostgreSQL local desechable.
+El orden es una propuesta corregida por auditoría estática, no una garantía probada. No se debe implementar hasta revisar callers, propietarios y EXECUTE efectivo de helpers; la prueba final requiere PostgreSQL local desechable con concurrencia y rollback.
 
 ## 8. Seguridad web administrativa
 
