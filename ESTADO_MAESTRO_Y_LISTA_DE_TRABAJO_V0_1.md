@@ -1123,3 +1123,18 @@ Hallazgos relevantes:
 Se actualizó `CONTRATO_CONSOLIDADO_ADMISION_AUTORIZACION_LOCKS_REVOCACION_BETA_MAX10_V0_2.md` con estos efectos transitivos (commit `3149fadc47cfadb377f9739f8c7e3c2aeb61cfd4`).
 
 **Estado:** auditoría documental estática solamente. No se ejecutó SQL, no se consultó Supabase remoto, no se modificó código ni se abrió la beta. Próxima etapa segura: completar el grafo transitivo de cada RPC/helper, con especial atención a fulfillment/XP, producción/inputs, marketplace y sesiones; después revisar diseño físico de invitaciones y autenticación administrativa.
+
+
+## 2026-12-24 — Decisión de aplazar marketplace P2P de la beta familiar
+
+Se creó `DECISION_APLAZAR_MARKETPLACE_P2P_BETA_FAMILIAR_V0_1.md` en la rama documental.
+
+- Se inspeccionaron estáticamente el panel P2P, su navegación y acceso desde `TelegramGame`, API cliente, Edge Function, migraciones, RPC y suite pgTAP en el commit de referencia `42a03ef8e2af8bf67fdafe22ec04995008ff2abc`.
+- El marketplace atraviesa UI, API, servidor y base de datos; no es solo una pantalla. La compra P2P modifica billeteras de ambos jugadores, publicación, inventario y ledger.
+- La RPC de compra bloquea al comprador y la publicación, pero lee al vendedor sin bloquear su fila. Integrar invitación/revocación exige corregir y probar el grafo de locks de ambos participantes.
+- Se recomienda aplazar marketplace fuera de la beta familiar y validar primero el ciclo principal: acceso, recursos del sistema, producción, pedidos, entregas, monedas y progreso.
+- Deben mantenerse separadas las ventas a pedidos del sistema y compras a la tienda del juego: esas funciones no son marketplace P2P.
+- La retirada no se ha implementado. Antes de modificar nada hay que confirmar el historial de migraciones de cada entorno; no editar migraciones históricas ni eliminar billeteras, ledger, inventario, producción o pedidos. La Edge Function y las RPC privilegiadas deben quedar inaccesibles si se aprueba deshabilitar la función.
+- El marketplace podrá reconsiderarse como fase futura independiente cuando el cupo diez, allowlist, bootstrap y revocación estén probados y existan pruebas reales de concurrencia, idempotencia, rollback y conciliación P2P.
+
+**Estado operativo:** documentación y auditoría estática únicamente. No se modificó código/UI/API/DB, no se consultó Supabase remoto, no se ejecutaron pruebas ni migraciones, no se modificó rama preview, BotFather, token, wallets o deployment. La beta continúa cerrada y no se ha invitado a familiares.
