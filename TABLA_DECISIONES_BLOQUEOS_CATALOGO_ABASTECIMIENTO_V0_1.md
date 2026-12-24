@@ -501,3 +501,13 @@ Documento: `AUDITORIA_ESTATICA_LOCKS_CICLO_PRINCIPAL_SIN_MARKETPLACE_BETA_MAX10_
 - Documento: `AUDITORIA_ESTATICA_HELPERS_PRIVILEGIADOS_Y_GRANTS_BETA_MAX10_V0_1.md`.
 
 **Criterio de cierre:** callers y dependencias inventariados, permisos efectivos/owners verificados en PostgreSQL local aislado, helpers internos subordinados al bootstrap/lock común y pruebas concurrentes/rollback aprobadas. No se ejecutó SQL ni se consultó Supabase remoto; beta cerrada.
+
+## D-56 — Matriz ejecutable de pruebas P0 para beta máximo 10
+**Estado:** matriz documental preparada; 32 casos NOT RUN.
+
+- Se especifican escenarios de cupo concurrente, duplicados, re-invitación, bootstrap, revocación, carrera con operaciones de juego, auditoría/rollback, MFA, idempotencia, grants, helpers, logout, límite de sesiones, deadlocks, refresh y triggers.
+- Se separan explícitamente PASS, FAIL, BLOCKED y NOT RUN; la documentación no equivale a pruebas aprobadas.
+- La ejecución requiere autorización específica, PostgreSQL local desechable y verificación de ausencia de conexión remota.
+- Documento: `MATRIZ_PRUEBAS_P0_ADMISION_BOOTSTRAP_REVOCACION_BETA_MAX10_V0_1.md`.
+
+**Criterio de cierre:** todos los casos aplicables PASS en entorno aislado, regresión del ciclo principal y recorrido real en Telegram móvil. No se ejecutaron pruebas ni se modificó código/DB; beta cerrada.
