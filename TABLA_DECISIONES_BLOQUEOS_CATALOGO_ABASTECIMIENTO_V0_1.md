@@ -459,3 +459,22 @@ No se modificó código, UI, API, Edge Functions, SQL, migraciones, pruebas, Sup
 - Documento: `ESPECIFICACION_FISICA_INVITACIONES_Y_ADMIN_BETA_MAX10_V0_2.md`.
 
 **Pendiente:** operador/provisión administrativa, MFA y frescura verificables, retención de auditoría, restricciones definitivas, revisión del grafo real y ejecución local de pruebas. No se ejecutó SQL ni se tocó Supabase remoto.
+
+
+## D-53 — Auditoría estática del ciclo principal sin marketplace
+
+**Estado:** auditoría documental completada; los bloqueos P0 siguen abiertos.
+
+- Se revisaron bootstrap Telegram, refresh de estado/pedidos, compra de harina, producción, fulfillment, perfil, wallet, inventario, ledger y sesiones.
+- Bootstrap actual hace upsert y varias RPC independientes sin allowlist ni transacción única.
+- `initialize_player_wallet` y `initialize_player_inventory` no comparten lock de jugador y deben quedar subordinadas al bootstrap.
+- `refresh_bakery_state` bloquea jugador antes de la futura invitación; la autorización debe preceder ese lock, incluso cuando se invoca desde `enqueue_production` o GET.
+- `update-player-profile` actualiza por REST fuera de la transacción de autorización.
+- `get-bakery-state` produce efectos laterales; cada refresh debe revalidar invitación dentro de su transacción.
+- `apply_coin_transaction` genérica tiene EXECUTE para `service_role` y no bloquea jugador; revisar callers y restringir/eliminar si no se necesita.
+- El orden wallet/inventario varía entre RPC; la serialización depende del lock común de jugador. No imponer un orden universal sin revisar callers.
+- Marketplace P2P queda fuera de la beta y del grafo P0.
+
+Documento: `AUDITORIA_ESTATICA_LOCKS_CICLO_PRINCIPAL_SIN_MARKETPLACE_BETA_MAX10_V0_1.md`.
+
+**Criterio de cierre:** bootstrap único, invitación antes de jugador, perfil y refresh transaccionales, helpers subordinados, permisos mínimos y pruebas concurrentes/rollback locales. No se ejecutaron pruebas ni SQL.
