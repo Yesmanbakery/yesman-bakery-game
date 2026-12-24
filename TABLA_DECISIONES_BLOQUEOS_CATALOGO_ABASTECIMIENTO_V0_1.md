@@ -545,3 +545,14 @@ Documento: `AUDITORIA_ESTATICA_LOCKS_CICLO_PRINCIPAL_SIN_MARKETPLACE_BETA_MAX10_
 - Todos los 32 casos P0 siguen NOT RUN. Marketplace P2P y TON/PAN están fuera del alcance beta.
 
 **Criterio de cierre:** revisión cruzada aprobada, decisiones abiertas de Auth/MFA resueltas, entorno local desechable verificado y autorización específica antes de implementar o ejecutar pruebas. No se tocó código/DB, Supabase remoto, preview, bot ni deployment; beta cerrada.
+
+
+## 2026-12-24 — Revisión cruzada de especificación P0
+
+Se creó `REVISION_CRUZADA_ESPECIFICACION_P0_BETA_MAX10_V0_1.md` (commit `180a7e33c38d6cb6bf558208fd1411d6f5033cf3`). La revisión comparó especificación de implementación, contrato consolidado V0.2, esquema físico V0.2, auditoría de locks, matriz P0, autenticación administrativa y revisión histórica de coherencia.
+
+**Resultado:** no se encontró contradicción nueva frente al contrato consolidado y esquema físico V0.2. La vieja contradicción de activación automática durante primer login está resuelta por el contrato consolidado; prevalece activación administrativa explícita. Se precisan condiciones para locks, re-invitación, revocación de invitación sin jugador, bootstrap y MFA pendiente.
+
+**Bloqueos abiertos:** prototipo PostgreSQL local desechable y revisión de grants/RLS efectivos; proveedor/claims MFA y frescura; procedimiento seguro de asociación Telegram-invitación; consumidores externos del wrapper `apply_coin_transaction`; pruebas concurrentes/rollback; carreras logout-revocación.
+
+Sin cambios de código/SQL/UI/Edge, Supabase remoto, preview, bot o deployment. No se ejecutaron pruebas; P0-01..P0-32 siguen NOT RUN. No hay administradores ni invitaciones; beta cerrada.
