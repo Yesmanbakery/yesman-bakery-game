@@ -223,3 +223,12 @@ La re-invitación debe respetar el modelo físico que propone una sola fila vige
 - La clave de idempotencia debe ser única dentro de su ámbito (actor + operación + objetivo + ciclo) y persistirse con el evento/cambio en la misma transacción. Reintentos idénticos devuelven el resultado anterior; reutilización con distinto objetivo se rechaza.
 
 Este addendum aclara la semántica sin decidir todavía nombres definitivos de columnas, restricciones o índices. El diseño físico y este contrato deberán actualizarse juntos al preparar una futura migración local.
+
+
+## 12. Revisión complementaria de permisos y auditoría — 25 de diciembre de 2026
+
+Se contrastó este contrato con `MATRIZ_PROPUESTA_PERMISOS_ADMINISTRATIVOS_GRANULARES_BETA_MAX10_V0_1.md` y `REVISION_CRUZADA_PERMISOS_RECUPERACION_AUDITORIA_CONTRATOS_BETA_MAX10_V0_1.md`.
+
+Se mantiene el alcance mínimo ya definido: consultar cupo, crear invitación, activar invitación y revocar invitación, con permisos separados. Las capacidades de administrar principales, cambiar privilegios, recuperar cuentas y exportar auditoría son controles del plano administrativo, no funciones adicionales del flujo de invitaciones. No se añaden roles múltiples ni delegación al MVP.
+
+La auditoría continúa siendo obligatoria dentro de la transacción de cada mutación, con actor, objetivo interno, clave idempotente y resultado. La propuesta ampliada no cambia estados, cupo, bootstrap ni orden de locks del contrato consolidado.
