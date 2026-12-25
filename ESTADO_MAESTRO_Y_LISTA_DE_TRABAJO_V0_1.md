@@ -1391,3 +1391,19 @@ Se creó y verificó `MATRIZ_PROPUESTA_PERMISOS_ADMINISTRATIVOS_GRANULARES_BETA_
 **Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. Sin cambios de código, SQL, RLS, GRANT, Auth, Supabase remoto, bot, preview o deployment. Sin cuentas, principales, invitaciones o secretos. La beta familiar sigue cerrada.
 
 **Siguiente trabajo seguro:** realizar una revisión cruzada de consistencia entre el contrato de invitaciones, la propuesta de recuperación, el catálogo de permisos y los requisitos de auditoría, sin seleccionar personas ni configurar servicios.
+
+
+## 2026-12-25 — Revisión cruzada de permisos, recuperación y auditoría
+
+Se creó `REVISION_CRUZADA_PERMISOS_RECUPERACION_AUDITORIA_CONTRATOS_BETA_MAX10_V0_1.md`.
+
+- Se contrastaron contrato operativo, contrato consolidado, addendum de administración, propuesta de recuperación, matriz granular, decisiones Auth/MFA y matriz de aceptación.
+- Se confirmó coherencia de estados invited/active/revoked, cupo máximo 10, activación explícita, bootstrap, reinvitación y revocación de sesiones.
+- Se acotó un posible exceso de alcance: el MVP conserva cuatro permisos operativos (consultar cupo, crear, activar y revocar). Las capacidades avanzadas de principales, recuperación y exportación de auditoría quedan separadas.
+- La doble aprobación se reserva para cambios de privilegios y recuperación de principales; no se añade automáticamente a cada operación de invitación.
+- Se añadió ADM-B11, que permanece ABIERTO. ADM-B01..ADM-B10 y las decisiones ADM-01..ADM-09 continúan abiertos según corresponda.
+- Los 32 escenarios P0 y 25 ADM siguen NOT RUN.
+
+**Estado operativo:** revisión y documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. No se modificó código, SQL, RLS, GRANT, Auth, Supabase remoto, bot, preview o deployment. No se crearon principales ni invitaciones. No se ejecutaron pruebas. La beta continúa cerrada.
+
+**Siguiente trabajo seguro:** revisión final de la política de auditoría para especificar minimización, retención, eliminación y respaldo sin fijar plazos arbitrarios ni almacenar datos personales innecesarios.
