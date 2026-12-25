@@ -127,3 +127,13 @@ Adoptar como base de discusión dos principales individuales con MFA independien
 ## 10. Estado operativo
 
 Solo se añadió esta propuesta documental en la rama aislada. No se crearon cuentas, principales, factores, secretos, invitaciones ni códigos. No se modificó código, SQL, Auth, Supabase remoto, BotFather, Telegram, preview o deployment. No se ejecutaron pruebas. La beta continúa cerrada.
+
+
+## 12. Revisión complementaria de permisos y auditoría — 25 de diciembre de 2026
+
+Se creó `MATRIZ_PROPUESTA_PERMISOS_ADMINISTRATIVOS_GRANULARES_BETA_MAX10_V0_1.md` para concretar el principio de mínimo privilegio.
+
+- Se separan capacidades de lectura, creación, activación, revocación y re-invitación; administrar invitaciones no concede administración de principales.
+- Restaurar principales o cambiar permisos requiere doble aprobación de identidades distintas; la revocación urgente solo puede reducir acceso.
+- La auditoría propuesta registra actor, aprobador, operación, objetivo minimizado, resultado, entorno y correlación; prohíbe secretos y payloads sensibles.
+- La retención y la asignación de capacidades siguen abiertas. La matriz no asigna permisos a personas ni implementa roles.
