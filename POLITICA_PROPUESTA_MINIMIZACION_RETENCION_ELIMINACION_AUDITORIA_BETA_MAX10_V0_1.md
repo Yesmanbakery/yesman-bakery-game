@@ -168,3 +168,10 @@ Aprobar primero las clases de datos y campos allowlisted; después decidir plazo
 ## 12. Estado operativo
 
 Solo documentación en la rama aislada. No se implementaron logs, tablas, jobs, purgas, backups ni configuración. No se modificó código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se ejecutaron pruebas. No se crearon cuentas ni invitaciones. La beta familiar permanece cerrada.
+
+
+## 13. Matriz de campos por evento de invitación — 25 de diciembre de 2026
+
+Se creó `MATRIZ_CAMPOS_EVENTOS_AUDITORIA_INVITACIONES_BETA_MAX10_V0_1.md` como complemento. La matriz detalla los campos mínimos de creación, activación, revocación, reinvitación, lecturas privilegiadas y eventos administrativos.
+
+Se aclara que la auditoría transaccional de éxito revierte junto con la operación. Los diagnósticos de rechazo/rollback, si se implementan, deben usar un canal separado, redactado y sin capacidad de mutar el estado. No registrar Telegram ID ni hashes simples enumerables. Esta separación no habilita logging real ni define plazos.
