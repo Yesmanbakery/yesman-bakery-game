@@ -168,3 +168,12 @@ Usar el catálogo de capacidades como base, mantener la lectura separada de la e
 ## 11. Estado operativo
 
 Solo documentación en la rama aislada. No se modificó código, SQL, RLS, GRANT, Auth, Supabase remoto, BotFather, Telegram, preview o deployment. No se crearon principales, invitaciones ni secretos. No se ejecutaron pruebas. La beta permanece cerrada.
+
+
+## 12. Acotación del MVP tras revisión cruzada — 25 de diciembre de 2026
+
+La revisión con el contrato operativo de invitaciones confirma que la primera beta debe conservar únicamente cuatro capacidades funcionales: consultar cupo, crear invitación, activar invitación y revocar invitación.
+
+Las capacidades de suspensión/restauración de principales, cambio de permisos y administración/exportación de auditoría pertenecen al plano de seguridad administrativa; no amplían el panel operativo de invitaciones ni se habilitan por defecto. No introducir roles múltiples, delegación ni permisos temporales en la beta inicial.
+
+La propuesta de dos principales no implica que ambos reciban automáticamente todas las capacidades. La asignación concreta sigue pendiente y debe respetar mínimo privilegio. La doble aprobación se reserva para creación/restauración de principales, cambios de privilegios y reincorporación tras compromiso; no se añade como requisito automático a cada operación rutinaria de invitación.
