@@ -630,3 +630,10 @@ Se creó `POLITICA_PROPUESTA_MINIMIZACION_RETENCION_ELIMINACION_AUDITORIA_BETA_M
 La política detallada mantiene exportación deshabilitada en el MVP, separa lectura y exportación, define purga privilegiada y auditada y exige reaplicar purgas pendientes tras restaurar backups.
 
 **ABIERTO.** No se aprobó plazo por clase, política de privacidad, aviso, eliminación, backups ni mecanismo técnico. No se implementó logging, almacenamiento, job o purga.
+
+
+### ADM-B10 — matriz de campos por evento y semántica de rollback — 25 de diciembre de 2026
+
+Se creó `MATRIZ_CAMPOS_EVENTOS_AUDITORIA_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+**ABIERTO.** Se precisó el sobre mínimo y el catálogo de eventos. La auditoría transaccional de éxito revierte con la mutación; un diagnóstico de fallos requiere canal separado, redactado y sin privilegios de mutación. Faltan aprobar event_type/reason_code, referencias internas, HMAC, arquitectura del canal de diagnóstico, retención y pruebas. No hay tablas ni logging implementados.
