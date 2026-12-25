@@ -232,3 +232,14 @@ Se contrastó este contrato con `MATRIZ_PROPUESTA_PERMISOS_ADMINISTRATIVOS_GRANU
 Se mantiene el alcance mínimo ya definido: consultar cupo, crear invitación, activar invitación y revocar invitación, con permisos separados. Las capacidades de administrar principales, cambiar privilegios, recuperar cuentas y exportar auditoría son controles del plano administrativo, no funciones adicionales del flujo de invitaciones. No se añaden roles múltiples ni delegación al MVP.
 
 La auditoría continúa siendo obligatoria dentro de la transacción de cada mutación, con actor, objetivo interno, clave idempotente y resultado. La propuesta ampliada no cambia estados, cupo, bootstrap ni orden de locks del contrato consolidado.
+
+
+## 13. Matriz de campos de auditoría por evento — 25 de diciembre de 2026
+
+Se creó `MATRIZ_CAMPOS_EVENTOS_AUDITORIA_INVITACIONES_BETA_MAX10_V0_1.md` para concretar el sobre común y los eventos de creación, activación, revocación y reinvitación.
+
+La matriz preserva los requisitos del contrato: actor derivado de sesión administrativa verificada, objetivo interno opaco, generación, resultado y huella de idempotencia; la mutación y su evento de éxito se confirman en una sola transacción lógica. No se incluyen Telegram ID, nombres, tokens, initData completo ni payloads.
+
+**Precisión de rollback:** un evento insertado dentro de la transacción revertida también desaparece. Los rechazos/fallos pueden generar diagnóstico redactado por una vía separada de seguridad/telemetría, sin modificar el estado y sin sustituir la auditoría transaccional. Si el registro obligatorio de éxito falla, la mutación se revierte.
+
+La matriz es documental; no se crearon tablas ni eventos. Los campos definitivos, la retención y la vía de diagnóstico siguen pendientes.
