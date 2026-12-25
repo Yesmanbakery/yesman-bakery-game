@@ -79,3 +79,12 @@ No se encontró contradicción en los estados de invitación, cupo, bootstrap, r
 ## 8. Estado operativo
 
 Revisión documental únicamente. No se modificó código, SQL, RLS, GRANT, Auth, Supabase remoto, bot, preview o deployment. No se crearon cuentas, principales, invitaciones ni secretos. No se ejecutaron pruebas. La beta familiar permanece cerrada.
+
+
+## 9. Política de ciclo de vida de auditoría — 25 de diciembre de 2026
+
+Se creó `POLITICA_PROPUESTA_MINIMIZACION_RETENCION_ELIMINACION_AUDITORIA_BETA_MAX10_V0_1.md` para detallar minimización, clases de registros, retención, purga, backups y privacidad.
+
+La política evita fijar días arbitrarios: cada clase requiere finalidad, necesidad, máximo justificado y responsable. La ventana de beta de 30 días no define la retención de logs. La purga debe alcanzar primario, réplicas y exportaciones; backups siguen ciclo separado y las purgas deben reaplicarse tras restauración. Append-only no significa conservación eterna. Exportación no forma parte del MVP.
+
+Quedan pendientes aviso de privacidad, revisión jurídica, plazos por clase, arquitectura de backups, responsables y pruebas. ADM-B07 y ADM-B10 siguen ABIERTO.
