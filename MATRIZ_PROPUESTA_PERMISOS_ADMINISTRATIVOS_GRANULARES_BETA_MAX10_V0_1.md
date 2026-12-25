@@ -177,3 +177,14 @@ La revisión con el contrato operativo de invitaciones confirma que la primera b
 Las capacidades de suspensión/restauración de principales, cambio de permisos y administración/exportación de auditoría pertenecen al plano de seguridad administrativa; no amplían el panel operativo de invitaciones ni se habilitan por defecto. No introducir roles múltiples, delegación ni permisos temporales en la beta inicial.
 
 La propuesta de dos principales no implica que ambos reciban automáticamente todas las capacidades. La asignación concreta sigue pendiente y debe respetar mínimo privilegio. La doble aprobación se reserva para creación/restauración de principales, cambios de privilegios y reincorporación tras compromiso; no se añade como requisito automático a cada operación rutinaria de invitación.
+
+
+## 13. Política detallada de minimización y ciclo de vida — 25 de diciembre de 2026
+
+Se creó `POLITICA_PROPUESTA_MINIMIZACION_RETENCION_ELIMINACION_AUDITORIA_BETA_MAX10_V0_1.md`.
+
+La auditoría se separa por clases (eventos transaccionales, seguridad, telemetría, feedback, backups y evidencia de incidente). Se limitan campos a identificadores internos seudónimos, acción, resultado, hora servidor, correlación y contexto mínimo. Quedan prohibidos tokens, initData completo, secretos MFA, credenciales, documentos personales y payloads completos.
+
+No se fija un plazo universal: cada clase necesita finalidad, necesidad, inicio de cómputo, máximo justificado, responsable, purga, backups y excepciones. La ventana de beta de 30 días no se convierte automáticamente en plazo de logs. Exportación permanece deshabilitada para el MVP. La purga será separada, privilegiada y auditada; los backups tendrán expiración propia y reaplicación de purgas después de restaurar.
+
+La política y el aviso de privacidad siguen pendientes de aprobación y revisión jurídica; no se habilita recolección real bajo esta propuesta.
