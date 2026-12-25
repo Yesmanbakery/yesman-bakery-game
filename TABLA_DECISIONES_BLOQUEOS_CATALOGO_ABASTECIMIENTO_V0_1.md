@@ -617,3 +617,16 @@ Se propuso auditoría append-only y transaccional, consulta separada de exportac
 La revisión cruzada confirmó que el MVP de invitaciones conserva cuatro capacidades: consultar cupo, crear, activar y revocar. Las capacidades avanzadas de principales, recuperación, cambio de permisos y exportación de auditoría deben permanecer fuera del flujo ordinario y sin habilitar por defecto.
 
 **ABIERTO.** Falta aprobar la asignación concreta de las cuatro capacidades y confirmar la separación técnica del plano administrativo. No ampliar el MVP con roles múltiples, delegación o permisos temporales.
+
+
+### ADM-B07 — ampliación de privacidad y ciclo de vida de registros — 25 de diciembre de 2026
+
+Se creó `POLITICA_PROPUESTA_MINIMIZACION_RETENCION_ELIMINACION_AUDITORIA_BETA_MAX10_V0_1.md`.
+
+**ABIERTO.** Se proponen clases separadas para auditoría transaccional, seguridad, telemetría, feedback, backups y evidencia de incidente; campos allowlisted y prohibición de secretos/payloads; retención mínima justificada por clase; purga controlada y ciclo separado de backups. Faltan aviso de privacidad, revisión jurídica, plazos concretos, arquitectura, responsables y pruebas de borrado/restauración. La beta de 30 días no fija la retención de logs.
+
+### ADM-B10 — actualización de minimización, retención y eliminación — 25 de diciembre de 2026
+
+La política detallada mantiene exportación deshabilitada en el MVP, separa lectura y exportación, define purga privilegiada y auditada y exige reaplicar purgas pendientes tras restaurar backups.
+
+**ABIERTO.** No se aprobó plazo por clase, política de privacidad, aviso, eliminación, backups ni mecanismo técnico. No se implementó logging, almacenamiento, job o purga.
