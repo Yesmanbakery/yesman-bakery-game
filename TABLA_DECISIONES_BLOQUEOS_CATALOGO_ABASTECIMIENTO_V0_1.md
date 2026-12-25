@@ -610,3 +610,10 @@ Se documentó el catálogo propuesto de capacidades y las reglas de doble aproba
 Se propuso auditoría append-only y transaccional, consulta separada de exportación, redacción de secretos y registro de acceso/exportación.
 
 **ABIERTO.** Falta aprobar campos definitivos, retención, política de privacidad, eliminación, respaldos y mecanismo de exportación. No se implementó almacenamiento ni logging nuevo.
+
+
+### ADM-B11 — alcance mínimo del plano administrativo — 25 de diciembre de 2026
+
+La revisión cruzada confirmó que el MVP de invitaciones conserva cuatro capacidades: consultar cupo, crear, activar y revocar. Las capacidades avanzadas de principales, recuperación, cambio de permisos y exportación de auditoría deben permanecer fuera del flujo ordinario y sin habilitar por defecto.
+
+**ABIERTO.** Falta aprobar la asignación concreta de las cuatro capacidades y confirmar la separación técnica del plano administrativo. No ampliar el MVP con roles múltiples, delegación o permisos temporales.
