@@ -1407,3 +1407,21 @@ Se creó `REVISION_CRUZADA_PERMISOS_RECUPERACION_AUDITORIA_CONTRATOS_BETA_MAX10_
 **Estado operativo:** revisión y documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. No se modificó código, SQL, RLS, GRANT, Auth, Supabase remoto, bot, preview o deployment. No se crearon principales ni invitaciones. No se ejecutaron pruebas. La beta continúa cerrada.
 
 **Siguiente trabajo seguro:** revisión final de la política de auditoría para especificar minimización, retención, eliminación y respaldo sin fijar plazos arbitrarios ni almacenar datos personales innecesarios.
+
+
+## 2026-12-25 — Política propuesta de minimización, retención y eliminación de auditoría
+
+Se creó y verificó `POLITICA_PROPUESTA_MINIMIZACION_RETENCION_ELIMINACION_AUDITORIA_BETA_MAX10_V0_1.md`.
+
+- Se separaron eventos transaccionales administrativos, seguridad, telemetría, feedback, backups y evidencia de incidentes.
+- Se definieron campos allowlisted y datos prohibidos: JWT/tokens, cookies, TOTP, secretos MFA, initData completo, credenciales, documentos y payloads privados.
+- Se propuso seudonimización con clave separada; se aclara que seudónimo no equivale a anonimización.
+- No se fijaron plazos arbitrarios. Cada clase requiere finalidad, necesidad, evento inicial, máximo justificado, responsable, purga, ciclo de backup y tratamiento de excepciones.
+- La ventana de beta de al menos 30 días no determina la retención de logs.
+- Se detalló purga controlada, verificación de backups y reaplicación de purgas tras restauración. Append-only no significa retención eterna.
+- Exportación queda fuera del MVP. Aviso de privacidad y revisión jurídica siguen pendientes.
+- ADM-B07 y ADM-B10 continúan ABIERTO. No se implementó logging, purga, backup ni prueba.
+
+**Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. Sin cambios de código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se crearon cuentas ni invitaciones. La beta familiar permanece cerrada.
+
+**Siguiente trabajo seguro:** revisar si el contrato operativo de invitaciones exige algún dato de auditoría que contradiga la minimización propuesta y preparar una tabla final de campos por evento, sin implementar ni recolectar datos reales.
