@@ -597,3 +597,16 @@ No se modificó código, SQL, RLS, GRANT, Auth, Supabase remoto, preview, bot o 
 Se documentó una propuesta de dos principales individuales, MFA y canales separados, recuperación fuera de banda, doble aprobación para restaurar privilegios y bloqueo fail-closed si ambos principales se pierden.
 
 **Sigue ABIERTO.** Faltan seleccionar personas, proveedor, verificadores, canal, evidencia aceptable, espera, permisos y retención. La propuesta no autoriza crear identidades ni configurar Auth. ADM-T19..ADM-T21 continúan NOT RUN.
+
+
+### ADM-B09 — granularidad de permisos y separación de funciones — 25 de diciembre de 2026
+
+Se documentó el catálogo propuesto de capacidades y las reglas de doble aprobación en `MATRIZ_PROPUESTA_PERMISOS_ADMINISTRATIVOS_GRANULARES_BETA_MAX10_V0_1.md`.
+
+**ABIERTO.** Falta decidir la distribución concreta de permisos, cuáles acciones de invitación requieren aprobación simple o doble, y cómo se materializa la autorización vigente en servidor. No existen roles/permisos administrativos implementados.
+
+### ADM-B10 — integridad, acceso y retención de auditoría — 25 de diciembre de 2026
+
+Se propuso auditoría append-only y transaccional, consulta separada de exportación, redacción de secretos y registro de acceso/exportación.
+
+**ABIERTO.** Falta aprobar campos definitivos, retención, política de privacidad, eliminación, respaldos y mecanismo de exportación. No se implementó almacenamiento ni logging nuevo.
