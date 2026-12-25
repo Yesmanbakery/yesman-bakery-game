@@ -201,3 +201,10 @@ Se añadió `PROPUESTA_PROCEDIMIENTO_RECUPERACION_ADMINISTRATIVA_BETA_MAX10_V0_1
 - Auditoría append-only, revocación de sesiones/factores y fail-closed forman parte del flujo.
 
 **Decisiones todavía abiertas:** personas, proveedor, canales, verificadores, evidencia, periodo de espera, permisos y retención. No se crean principales ni se configura Auth.
+
+
+## 12. Refinamiento de permisos granulares y auditoría — 25 de diciembre de 2026
+
+Se añadió la referencia a `MATRIZ_PROPUESTA_PERMISOS_ADMINISTRATIVOS_GRANULARES_BETA_MAX10_V0_1.md`.
+
+La propuesta distingue lectura, alta de invitación, activación, revocación, reinvitación, suspensión/revocación de principales, restauración, cambios de permisos y acceso/exportación de auditoría. Los cambios de privilegios y la recuperación requieren doble aprobación independiente; la contención urgente solo reduce acceso. La retención de auditoría y las asignaciones concretas permanecen abiertas. No se crean roles ni identidades.
