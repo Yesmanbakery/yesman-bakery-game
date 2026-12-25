@@ -1376,3 +1376,18 @@ Se creó y vinculó `PROPUESTA_PROCEDIMIENTO_RECUPERACION_ADMINISTRATIVA_BETA_MA
 **Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. No se crearon cuentas, principales, factores, invitaciones o secretos. No se modificó código, SQL, Auth, Supabase remoto, BotFather, Telegram, preview o deployment. No se ejecutaron pruebas. La beta familiar permanece cerrada.
 
 **Siguiente trabajo seguro:** revisar la coherencia de esta propuesta con el modelo de permisos administrativos granulares y la política de auditoría/retención, sin seleccionar personas ni configurar servicios.
+
+
+## 2026-12-25 — Matriz de permisos administrativos y política de auditoría
+
+Se creó y verificó `MATRIZ_PROPUESTA_PERMISOS_ADMINISTRATIVOS_GRANULARES_BETA_MAX10_V0_1.md`.
+
+- Se propuso un catálogo separado para consultar cupo/estado, crear, activar, revocar y reinvitar; suspender y revocar sesiones administrativas; restaurar principales/cambiar permisos; leer y exportar auditoría.
+- Se definió doble aprobación para restaurar principales y cambiar privilegios. La revocación urgente se limita a reducir acceso.
+- Se detallaron eventos, campos mínimos, append-only, atomicidad, separación lectura/exportación y redacción de secretos.
+- La retención, la asignación de capacidades y el método concreto de autorización permanecen abiertos.
+- Se añadieron ADM-B09 y ADM-B10, ambos ABIERTO. No se crearon roles ni se ejecutaron pruebas.
+
+**Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. Sin cambios de código, SQL, RLS, GRANT, Auth, Supabase remoto, bot, preview o deployment. Sin cuentas, principales, invitaciones o secretos. La beta familiar sigue cerrada.
+
+**Siguiente trabajo seguro:** realizar una revisión cruzada de consistencia entre el contrato de invitaciones, la propuesta de recuperación, el catálogo de permisos y los requisitos de auditoría, sin seleccionar personas ni configurar servicios.
