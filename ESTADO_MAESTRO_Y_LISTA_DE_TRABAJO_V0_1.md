@@ -1425,3 +1425,19 @@ Se creó y verificó `POLITICA_PROPUESTA_MINIMIZACION_RETENCION_ELIMINACION_AUDI
 **Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. Sin cambios de código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se crearon cuentas ni invitaciones. La beta familiar permanece cerrada.
 
 **Siguiente trabajo seguro:** revisar si el contrato operativo de invitaciones exige algún dato de auditoría que contradiga la minimización propuesta y preparar una tabla final de campos por evento, sin implementar ni recolectar datos reales.
+
+
+## 2026-12-25 — Matriz de campos por evento de auditoría de invitaciones
+
+Se creó y verificó `MATRIZ_CAMPOS_EVENTOS_AUDITORIA_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+- Se definió sobre común: event_id, hora UTC, event_type, actor interno, objetivo opaco, generación, resultado, motivo categorizado, huella de idempotencia, correlación, versión de política y entorno.
+- Se mapearon eventos de crear, activar, revocar, reinvitar, lecturas privilegiadas y operaciones administrativas.
+- Se prohibió incluir Telegram ID, hashes simples enumerables, nombres, tokens, initData completo, credenciales o payloads.
+- Se corrigió la semántica de rollback: el evento transaccional de éxito revierte junto con la mutación; diagnósticos de fallos requieren canal separado y redactado que no puede mutar el estado.
+- La retención se hereda de la política por clases; no se fijan plazos.
+- ADM-B07 y ADM-B10 siguen ABIERTO. No se crearon tablas, eventos, logs, jobs ni claves; no se ejecutaron pruebas.
+
+**Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. No se modificó código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se crearon cuentas ni invitaciones. La beta sigue cerrada.
+
+**Siguiente trabajo seguro:** hacer una verificación final de que las reglas de idempotencia, generación y auditoría no permitan duplicar eventos de éxito ni exponer la identidad Telegram en errores, sin ejecutar pruebas ni implementar.
