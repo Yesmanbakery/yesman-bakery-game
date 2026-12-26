@@ -1493,3 +1493,19 @@ Se creó y verificó `CONTRATO_RESPUESTAS_ERRORES_REINTENTOS_ADMIN_INVITACIONES_
 **Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. Sin cambios de código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se crearon administradores, invitaciones, claves ni secretos. La beta sigue cerrada.
 
 **Siguiente paso seguro:** revisión cruzada final de los tres documentos de idempotencia, transiciones y errores para eliminar contradicciones antes de considerar un prototipo local aislado, que requerirá autorización específica.
+
+
+## 2026-12-26 — Revisión cruzada final de idempotencia, transiciones y errores
+
+Se creó y verificó `REVISION_CRUZADA_FINAL_IDEMPOTENCIA_TRANSICIONES_ERRORES_BETA_MAX10_V0_1.md`.
+
+- Se contrastaron siete documentos de idempotencia, generaciones, errores, esquema físico y auditoría.
+- Se armonizó la sección original de la tabla de eventos: actor Auth NOT NULL para mutaciones, digest HMAC en vez de clave original y fingerprint separado.
+- No se encontró contradicción conceptual restante entre los contratos después de la armonización.
+- Siguen sin resolver bajo concurrencia: misma clave contra objetivos distintos, orden de locks, replay tras transición posterior, unicidad candidata por generación, rotación HMAC y timeout/commit ambiguo.
+- Se recomienda prototipo transaccional local desechable antes de migración/código; requiere autorización específica. No se ejecutaron pruebas.
+- ADM-B12 continúa ABIERTO. Beta familiar cerrada.
+
+**Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. No se modificó código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se crearon administradores, invitaciones, claves ni secretos.
+
+**Siguiente paso seguro:** preparar únicamente el diseño técnico del prototipo local aislado (tablas sintéticas, transacciones, locks, fallos inducidos y casos concurrentes), sin ejecutarlo hasta autorización expresa.
