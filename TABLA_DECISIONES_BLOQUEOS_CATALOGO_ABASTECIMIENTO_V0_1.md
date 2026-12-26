@@ -658,3 +658,10 @@ Se creó `MATRIZ_TRANSICIONES_GENERACIONES_Y_REINTENTOS_INVITACIONES_BETA_MAX10_
 Se creó `CONTRATO_RESPUESTAS_ERRORES_REINTENTOS_ADMIN_INVITACIONES_BETA_MAX10_V0_1.md`.
 
 **ABIERTO.** Se propusieron códigos separados para replay idéntico, clave reutilizada con otra huella, conflicto de estado/generación, falta de cupo, rate limit y fallo transitorio. Ante timeout o 5xx ambiguo se conserva la misma clave; una clave nueva representa otra operación. Los errores deben omitir identidad, secretos, SQL y payloads. Faltan contrato API definitivo, reconciliación de claves conflictivas y pruebas. No se implementó.
+
+
+### ADM-B12 — revisión cruzada final — 26 de diciembre de 2026
+
+Se creó `REVISION_CRUZADA_FINAL_IDEMPOTENCIA_TRANSICIONES_ERRORES_BETA_MAX10_V0_1.md`.
+
+**ABIERTO.** Se armonizó documentalmente el esquema físico con actor Auth NOT NULL, digest HMAC de clave y fingerprint separado. Los contratos de transición y errores son coherentes a nivel documental. Persisten bloqueos técnicos: misma clave concurrente contra distintos objetivos, orden de locks, replay tras cambios posteriores, unicidad por transición, rotación HMAC y timeout/commit ambiguo. No iniciar prototipo, migración o pruebas hasta autorización específica.
