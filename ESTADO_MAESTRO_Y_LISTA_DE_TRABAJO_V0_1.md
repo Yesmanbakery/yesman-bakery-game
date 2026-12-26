@@ -1540,3 +1540,12 @@ Se creó y verificó documentalmente `ADDENDUM_SEMANTICA_POSTGRESQL_CLAIM_IDEMPO
 - ADM-B12 continúa ABIERTO. El prototipo sigue sin autorización de ejecución.
 
 **Estado operativo:** documentación únicamente en `docs/catalogo-recetas-ficticias-v0-1`. No se modificó código, SQL, migraciones, Auth, Supabase remoto, Telegram, Vercel, preview ni producción. No se crearon secretos, administradores o invitaciones. La beta familiar sigue cerrada.
+
+
+## 2026-12-26 — Registro central de evidencias para aceptación de beta máximo 10
+
+Se creó `REGISTRO_EVIDENCIAS_PRUEBAS_P0_ADM_INTERCALADOS_BETA_MAX10_V0_1.md` (commit `fd0e13cd0227fb34b3c4ebbe42e025ff00465cc9`). Centraliza 69 escenarios: P0-01..P0-32, ADM-T01..ADM-T25 e I-01..I-12. Define estados NOT RUN/BLOCKED/PASS/FAIL, ficha obligatoria por intento, evidencia de versión/entorno, invariantes, limpieza, revisión independiente y reglas para que los solapamientos no transfieran aprobaciones.
+
+**Estado inicial:** los 32 P0, 25 ADM y 12 intercalados permanecen NOT RUN. La puerta de ejecución del laboratorio permanece BLOCKED porque el entorno disponible no tiene PostgreSQL/Docker/Podman y no permite demostrar aislamiento de red. El registro no autoriza ejecución. Beta familiar CERRADA; resultado global NO-GO.
+
+No se modificó código, SQL, UI, Edge Functions, Supabase remoto, Auth, BotFather, Telegram, PAN, wallets, rama preview ni producción. No se ejecutaron pruebas, no hubo merge ni deployment.
