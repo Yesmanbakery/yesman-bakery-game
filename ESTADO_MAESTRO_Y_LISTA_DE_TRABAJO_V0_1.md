@@ -1441,3 +1441,21 @@ Se creó y verificó `MATRIZ_CAMPOS_EVENTOS_AUDITORIA_INVITACIONES_BETA_MAX10_V0
 **Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. No se modificó código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se crearon cuentas ni invitaciones. La beta sigue cerrada.
 
 **Siguiente trabajo seguro:** hacer una verificación final de que las reglas de idempotencia, generación y auditoría no permitan duplicar eventos de éxito ni exponer la identidad Telegram en errores, sin ejecutar pruebas ni implementar.
+
+
+## 2026-12-26 — Revisión de idempotencia, generaciones y auditoría
+
+Se creó y verificó `REVISION_COHERENCIA_IDEMPOTENCIA_GENERACIONES_AUDITORIA_BETA_MAX10_V0_1.md`.
+
+- Se detectó ambigüedad entre el ámbito de idempotencia del contrato y el índice de la especificación física.
+- Se propuso ámbito único actor + tipo de operación + digest HMAC de clave; fingerprint separado liga objetivo, invitación, generación/estado esperado y parámetros.
+- La misma clave con fingerprint distinto se rechaza incluso si cambia objetivo o generación. Toda operación nueva, incluida reinvitación, exige clave nueva.
+- Se detectó que la especificación permite actor nullable y almacena request_key en claro, mientras el contrato exige actor verificado y la política prohíbe persistir la clave original.
+- Se propuso actor Auth NOT NULL para las cuatro mutaciones, digest HMAC sin clave original y fingerprint canónico separado.
+- Se precisó que generación y estado esperado se validan bajo lock; idempotencia no sustituye máquina de estados ni concurrencia.
+- Se añadieron addenda de armonización a la especificación física, contrato operativo y matriz de eventos.
+- ADM-B12 queda ABIERTO. No se implementó código/SQL, no se crearon claves ni se ejecutaron pruebas.
+
+**Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. Sin cambios de código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se crearon administradores ni invitaciones. La beta sigue cerrada.
+
+**Siguiente paso seguro:** revisar el catálogo de transiciones por generación (created/activated/revoked/reinvited), la unicidad de eventos y los errores de reintento para asegurar que una clave antigua nunca pueda operar sobre un ciclo nuevo.
