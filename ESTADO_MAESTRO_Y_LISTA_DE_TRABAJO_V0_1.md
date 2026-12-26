@@ -1526,3 +1526,17 @@ Se creó y verificó `DISENO_PROTOCOLO_PROTOTIPO_LOCAL_IDEMPOTENCIA_INVITACIONES
 **Estado operativo:** documentación únicamente en `docs/catalogo-recetas-ficticias-v0-1`. No se modificó código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se crearon administradores, invitaciones, claves ni secretos.
 
 **Siguiente paso:** esperar autorización específica antes de ejecutar el laboratorio. Mientras tanto, no se necesita ninguna acción del usuario ni se deben tocar servicios o ramas operativas.
+
+
+## 2026-12-26 — Addendum de semántica PostgreSQL para idempotencia y revocación
+
+Se creó y verificó documentalmente `ADDENDUM_SEMANTICA_POSTGRESQL_CLAIM_IDEMPOTENTE_Y_REVOCACION_ADMIN_BETA_MAX10_V0_1.md`.
+
+- Se precisó el caso concurrente de `INSERT ... ON CONFLICT DO NOTHING`: bajo READ COMMITTED, la lectura del claim conflictivo debe hacerse en una sentencia posterior independiente; no depender de un CTE de una sola sentencia.
+- Se distinguieron rollback del claim, replay tras commit, timeout/commit ambiguo, deadlock y error de serialización; si cambia el nivel de aislamiento, el reintento debe abarcar la transacción completa.
+- Se añadió la necesidad de definir el punto de linealización entre mutación y revocación del principal en DB, sin confundirlo con la revocación externa de Auth.
+- Se advirtió que la rotación HMAC no puede permitir dos claims para una misma clave lógica.
+- Se añadieron intercalados concretos para el futuro laboratorio. No se ejecutó ninguno y no se declara PASS.
+- ADM-B12 continúa ABIERTO. El prototipo sigue sin autorización de ejecución.
+
+**Estado operativo:** documentación únicamente en `docs/catalogo-recetas-ficticias-v0-1`. No se modificó código, SQL, migraciones, Auth, Supabase remoto, Telegram, Vercel, preview ni producción. No se crearon secretos, administradores o invitaciones. La beta familiar sigue cerrada.
