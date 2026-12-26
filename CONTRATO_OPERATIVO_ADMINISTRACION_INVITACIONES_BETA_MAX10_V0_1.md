@@ -269,3 +269,12 @@ Se creó `MATRIZ_TRANSICIONES_GENERACIONES_Y_REINTENTOS_INVITACIONES_BETA_MAX10_
 La matriz define las transiciones válidas, la pertenencia de cada evento a su generación y los casos de reintento después de que el estado haya cambiado. Un reintento exacto y autorizado devuelve el resultado confirmado anterior sin repetir mutación/evento; una clave reutilizada con otra huella se rechaza. La validación actual de Auth/MFA/permisos precede a devolver resultados anteriores.
 
 Se propone evaluar unicidad por invitación + generación + tipo de evento, pendiente de prototipo. Las claves concurrentes usadas en objetivos distintos y el orden de locks no se consideran resueltos hasta prueba local. No se implementó ni ejecutó.
+
+
+## 16. Contrato de errores y respuestas seguras — 26 de diciembre de 2026
+
+Se creó `CONTRATO_RESPUESTAS_ERRORES_REINTENTOS_ADMIN_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+Se separan reintento idéntico, clave reutilizada con otra huella, conflicto de estado, conflicto de generación, falta de cupo, rate limit y fallo transitorio. Ante timeout o 5xx ambiguo, el cliente conserva la misma clave; una clave nueva significa una operación lógica nueva. La autorización actual se verifica antes de devolver un resultado idempotente.
+
+Los errores no revelan identidades, claves, fingerprints, tokens, initData, SQL ni detalles del proveedor. Fallo de auditoría o invalidación de sesiones implica rollback; no se declara rollback si el resultado de commit es ambiguo. Códigos/HTTP son propuestas pendientes de diseño API y pruebas.
