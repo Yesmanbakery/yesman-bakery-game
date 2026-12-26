@@ -637,3 +637,10 @@ La política detallada mantiene exportación deshabilitada en el MVP, separa lec
 Se creó `MATRIZ_CAMPOS_EVENTOS_AUDITORIA_INVITACIONES_BETA_MAX10_V0_1.md`.
 
 **ABIERTO.** Se precisó el sobre mínimo y el catálogo de eventos. La auditoría transaccional de éxito revierte con la mutación; un diagnóstico de fallos requiere canal separado, redactado y sin privilegios de mutación. Faltan aprobar event_type/reason_code, referencias internas, HMAC, arquitectura del canal de diagnóstico, retención y pruebas. No hay tablas ni logging implementados.
+
+
+### ADM-B12 — coherencia de idempotencia, actor y generaciones — 26 de diciembre de 2026
+
+Se creó `REVISION_COHERENCIA_IDEMPOTENCIA_GENERACIONES_AUDITORIA_BETA_MAX10_V0_1.md`.
+
+**ABIERTO.** Se recomienda armonizar el ámbito a actor + tipo de operación + digest HMAC de clave; fingerprint canónico vinculado a objetivo y generación; clave nueva para cada operación nueva; actor Auth NOT NULL para mutaciones; y generación/estado esperado validados bajo lock. El esquema físico todavía presenta `request_key` en claro y actor nullable, por lo que no debe trasladarse literalmente a una migración. Faltan decisión de versión/rotación HMAC, compatibilidad del índice y prototipo de concurrencia. No se implementó ni probó.
