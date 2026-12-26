@@ -1509,3 +1509,20 @@ Se creó y verificó `REVISION_CRUZADA_FINAL_IDEMPOTENCIA_TRANSICIONES_ERRORES_B
 **Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. No se modificó código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se crearon administradores, invitaciones, claves ni secretos.
 
 **Siguiente paso seguro:** preparar únicamente el diseño técnico del prototipo local aislado (tablas sintéticas, transacciones, locks, fallos inducidos y casos concurrentes), sin ejecutarlo hasta autorización expresa.
+
+
+## 2026-12-26 — Diseño del prototipo local aislado de idempotencia
+
+Se creó y verificó `DISENO_PROTOCOLO_PROTOTIPO_LOCAL_IDEMPOTENCIA_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+- Se preparó laboratorio conceptual con tablas sintéticas de cupo, invitaciones, solicitudes idempotentes, eventos y sesiones.
+- Se comparan dos estrategias: evento como registro idempotente y claim separado con índice único antes de locks de negocio.
+- La hipótesis para experimentar primero es el claim separado, sin aprobar arquitectura ni orden de locks.
+- Se definieron casos de misma clave/mismo objetivo, misma clave/distintos objetivos, generaciones, transiciones concurrentes, rollback, fallo de auditoría, timeout/commit ambiguo y rotación HMAC.
+- Se definieron puertas obligatorias: PostgreSQL desechable, cero conexión remota demostrable, red externa bloqueada, fixtures sintéticos, sin CI/GitHub Actions.
+- No se creó entorno, base, SQL ni pruebas. La ejecución requiere autorización específica.
+- ADM-B12 permanece ABIERTO. La beta familiar sigue cerrada.
+
+**Estado operativo:** documentación únicamente en `docs/catalogo-recetas-ficticias-v0-1`. No se modificó código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se crearon administradores, invitaciones, claves ni secretos.
+
+**Siguiente paso:** esperar autorización específica antes de ejecutar el laboratorio. Mientras tanto, no se necesita ninguna acción del usuario ni se deben tocar servicios o ramas operativas.
