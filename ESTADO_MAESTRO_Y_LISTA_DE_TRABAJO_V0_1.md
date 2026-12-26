@@ -1549,3 +1549,12 @@ Se creó `REGISTRO_EVIDENCIAS_PRUEBAS_P0_ADM_INTERCALADOS_BETA_MAX10_V0_1.md` (c
 **Estado inicial:** los 32 P0, 25 ADM y 12 intercalados permanecen NOT RUN. La puerta de ejecución del laboratorio permanece BLOCKED porque el entorno disponible no tiene PostgreSQL/Docker/Podman y no permite demostrar aislamiento de red. El registro no autoriza ejecución. Beta familiar CERRADA; resultado global NO-GO.
 
 No se modificó código, SQL, UI, Edge Functions, Supabase remoto, Auth, BotFather, Telegram, PAN, wallets, rama preview ni producción. No se ejecutaron pruebas, no hubo merge ni deployment.
+
+
+## 2026-12-26 — Guía de habilitación del laboratorio aislado
+
+Se creó `GUIA_HABILITACION_Y_ACEPTACION_LABORATORIO_AISLADO_BETA_MAX10_V0_1.md` (commit `fb06f505ae300029612eff0d2d80b0b63ce7982f`). Define fases de preparación offline del artefacto, aislamiento de red, PostgreSQL desechable, pruebas, evidencia y destrucción. Incluye diez puertas L-01..L-10, todas BLOCKED salvo autorización específica PENDIENTE.
+
+La opción preferida es VM/equipo desechable dedicado con PostgreSQL local, red aislada demostrable, fixtures sintéticos y destrucción verificable. No se instalaron servicios ni se creó entorno. P0-01..32, ADM-T01..25 e I-01..12 siguen NOT RUN. Beta CERRADA; NO-GO.
+
+No se modificó código, SQL, UI, Edge Functions, Supabase remoto, Auth, BotFather, Telegram, PAN, wallets, rama preview ni producción.
