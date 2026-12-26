@@ -243,3 +243,20 @@ La matriz preserva los requisitos del contrato: actor derivado de sesión admini
 **Precisión de rollback:** un evento insertado dentro de la transacción revertida también desaparece. Los rechazos/fallos pueden generar diagnóstico redactado por una vía separada de seguridad/telemetría, sin modificar el estado y sin sustituir la auditoría transaccional. Si el registro obligatorio de éxito falla, la mutación se revierte.
 
 La matriz es documental; no se crearon tablas ni eventos. Los campos definitivos, la retención y la vía de diagnóstico siguen pendientes.
+
+
+## 14. Armonización final propuesta de idempotencia — 26 de diciembre de 2026
+
+Se creó `REVISION_COHERENCIA_IDEMPOTENCIA_GENERACIONES_AUDITORIA_BETA_MAX10_V0_1.md`.
+
+Para eliminar la ambigüedad del ámbito:
+- clave única por actor + operación + digest de clave;
+- fingerprint ligado a objetivo normalizado, invitación, generación/estado esperado y parámetros;
+- misma clave/fingerprint devuelve el resultado confirmado sin repetir efecto/evento;
+- misma clave con fingerprint distinto se rechaza, aunque cambie el objetivo o la generación;
+- cada operación nueva, incluida reinvitación, exige clave nueva;
+- rollback no deja resultado idempotente confirmado y permite reintento.
+
+No persistir la clave original: usar digest HMAC y fingerprint canónico separados. Los cuatro eventos de mutación requieren actor Auth verificado y no nulo. La generación se valida bajo lock y se registra en el evento; idempotencia no sustituye la máquina de estados ni los locks.
+
+Esta armonización es propuesta documental y prevalecerá al preparar una futura especificación física/migración, una vez revisada. No se implementó ni probó.
