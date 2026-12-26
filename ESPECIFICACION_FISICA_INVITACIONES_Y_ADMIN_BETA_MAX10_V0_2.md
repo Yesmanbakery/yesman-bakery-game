@@ -318,3 +318,24 @@ También se confirma que:
 - `apply_coin_transaction` genérica tiene EXECUTE para `service_role` y no bloquea jugador; se debe confirmar callers y restringir/eliminar si no hay uso legítimo.
 
 La auditoría detallada está en `AUDITORIA_ESTATICA_LOCKS_CICLO_PRINCIPAL_SIN_MARKETPLACE_BETA_MAX10_V0_1.md`. No se ejecutaron pruebas ni SQL. El orden de locks sigue pendiente de validación concurrente local.
+
+
+## 14. Addendum de coherencia de idempotencia, actor y generaciones — 26 de diciembre de 2026
+
+La revisión `REVISION_COHERENCIA_IDEMPOTENCIA_GENERACIONES_AUDITORIA_BETA_MAX10_V0_1.md` detectó diferencias de precisión entre el campo `request_key`, el ámbito descrito en el contrato y la minimización de datos.
+
+**Regla propuesta que prevalece para el futuro diseño físico:**
+- El ámbito único de idempotencia es principal administrativo + tipo de evento/operación + digest de clave.
+- La huella de solicitud liga ese digest al objetivo normalizado, invitación interna, generación/estado esperado y parámetros permitidos.
+- Misma clave y misma huella devuelve el resultado confirmado anterior sin repetir mutación/evento.
+- Misma clave con otra huella —incluido otro objetivo o generación— se rechaza.
+- Toda operación nueva, incluida reinvitación, usa clave nueva.
+- Rollback no deja evento ni resultado idempotente confirmado y permite reintento.
+
+**Precisión de almacenamiento propuesta:** sustituir `request_key` en claro por `request_key_digest` (HMAC determinista) y mantener `request_fingerprint` para la solicitud canónica. No guardar la clave original ni su secreto HMAC. La rotación requiere versión de clave y compatibilidad de lookup durante el periodo de idempotencia.
+
+**Actor:** los eventos de mutación `created`, `activated`, `revoked` y `reinvited` requieren actor Auth verificado NOT NULL, derivado de `auth.uid()`. Si se requieren eventos de sistema en el futuro, deben modelarse explícitamente y no como mutaciones administrativas con actor nulo.
+
+**Generación:** el evento de reinvitación pertenece a la nueva generación; la huella incorpora estado/generación esperados y resultantes. Las sesiones antiguas no se reactivan. Los locks y la máquina de estados siguen siendo obligatorios: la idempotencia no sustituye el control de transiciones concurrentes.
+
+Este addendum es una corrección de diseño, no una migración aprobada. El esquema anterior que muestra `request_key text` y actor nullable queda pendiente de armonización en una futura revisión física. No ejecutar ni copiar literalmente esas columnas a una migración antes de resolver el addendum.
