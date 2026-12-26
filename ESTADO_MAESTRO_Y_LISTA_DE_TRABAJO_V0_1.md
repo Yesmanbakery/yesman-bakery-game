@@ -1459,3 +1459,20 @@ Se creó y verificó `REVISION_COHERENCIA_IDEMPOTENCIA_GENERACIONES_AUDITORIA_BE
 **Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. Sin cambios de código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se crearon administradores ni invitaciones. La beta sigue cerrada.
 
 **Siguiente paso seguro:** revisar el catálogo de transiciones por generación (created/activated/revoked/reinvited), la unicidad de eventos y los errores de reintento para asegurar que una clave antigua nunca pueda operar sobre un ciclo nuevo.
+
+
+## 2026-12-26 — Matriz de transiciones y reintentos por generación
+
+Se creó y verificó `MATRIZ_TRANSICIONES_GENERACIONES_Y_REINTENTOS_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+- Se definieron las secuencias por generación: created/reinvited, activated opcional y revoked opcional.
+- El evento reinvited pertenece a la generación nueva; la revocación anterior permanece en la generación previa.
+- Un reintento exacto y autorizado devuelve el resultado histórico sin repetir efecto, aunque el estado actual haya cambiado después.
+- Una clave antigua no puede ejecutar operaciones sobre una nueva generación.
+- Se propone evaluar unicidad adicional por invitación + generación + tipo de evento, sin aprobarla todavía.
+- Se identificaron como pendientes las carreras de misma clave contra objetivos distintos, el orden de locks y el manejo de conflictos; requieren prototipo y pruebas locales.
+- ADM-B12 continúa ABIERTO. Todos los casos nuevos siguen NOT RUN.
+
+**Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. Sin cambios de código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se crearon administradores, invitaciones, claves ni secretos. La beta sigue cerrada.
+
+**Siguiente paso seguro:** revisión documental del contrato de errores y respuestas para diferenciar conflicto de estado, clave reutilizada con huella distinta, reintento exacto y fallo transitorio sin filtrar información sobre otras identidades.
