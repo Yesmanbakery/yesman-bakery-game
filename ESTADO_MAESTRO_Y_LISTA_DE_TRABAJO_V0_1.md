@@ -1565,3 +1565,10 @@ No se modificó código, SQL, UI, Edge Functions, Supabase remoto, Auth, BotFath
 Se creó `ADDENDUM_RECONCILIACION_FASES_AUTORIZACION_LABORATORIO_BETA_MAX10_V0_1.md` para armonizar el protocolo de preparación, la guía de aceptación del laboratorio y el checklist GO/NO-GO. Se distingue preparación documental, adquisición/congelación del artefacto, aislamiento, provisionamiento de PostgreSQL, ejecución y destrucción. La autorización se exige antes de cada acción concreta y no se hereda entre fases ni grupos de pruebas.
 
 **Estado:** aclaración documental únicamente. El laboratorio sigue BLOCKED; L-01..L-09 BLOCKED y L-10 PENDIENTE. P0-01..P0-32, ADM-T01..ADM-T25 e I-01..I-12 siguen NOT RUN. No se instaló software, no se creó VM/base, no se ejecutaron comandos/SQL/migraciones/pruebas y no se modificó código, preview, Supabase remoto, Telegram, PAN ni producción. Beta cerrada.
+
+
+## 2026-12-26 — Comparación de alternativas de laboratorio
+
+Se creó `DECISION_ALTERNATIVAS_ENTORNO_LABORATORIO_AISLADO_BETA_MAX10_V0_1.md` con comparación documental de equipo físico dedicado desconectado, VM sobre host dedicado, VM en equipo personal, VM alojada y contenedor. Recomendación provisional: evaluar primero equipo físico dedicado existente; en segundo lugar VM sobre host dedicado con aislamiento comprobado. VM alojada requiere revisión de egress/metadatos y aprobación de coste. Equipo personal diario y contenedor no se aceptan como prueba suficiente de aislamiento.
+
+**Estado:** ninguna alternativa seleccionada ni provisionada. No se compró/alquiló/configuró recurso, no se instaló software ni se transfirieron/ejecutaron artefactos. L-01..L-09 siguen BLOCKED, L-10 PENDIENTE; P0/ADM/I siguen NOT RUN. Beta cerrada.
