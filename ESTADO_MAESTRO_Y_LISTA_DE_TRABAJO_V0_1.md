@@ -1476,3 +1476,20 @@ Se creó y verificó `MATRIZ_TRANSICIONES_GENERACIONES_Y_REINTENTOS_INVITACIONES
 **Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. Sin cambios de código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se crearon administradores, invitaciones, claves ni secretos. La beta sigue cerrada.
 
 **Siguiente paso seguro:** revisión documental del contrato de errores y respuestas para diferenciar conflicto de estado, clave reutilizada con huella distinta, reintento exacto y fallo transitorio sin filtrar información sobre otras identidades.
+
+
+## 2026-12-26 — Contrato de respuestas, errores y reintentos
+
+Se creó y verificó `CONTRATO_RESPUESTAS_ERRORES_REINTENTOS_ADMIN_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+- Se diferenciaron autorización/MFA, permiso, objetivo no disponible, conflicto de estado, conflicto de generación, clave reutilizada con huella distinta, falta de cupo, rate limit y fallo transitorio.
+- Un replay idéntico y autorizado devuelve el resultado confirmado sin repetir mutación ni evento.
+- Ante timeout o 5xx ambiguo se conserva la misma clave; nunca se genera otra automáticamente.
+- Los errores no revelan identidad Telegram, objetivo original, clave/fingerprint, tokens, initData, SQL ni payload.
+- Fallo de auditoría o invalidación implica rollback; no se afirma rollback si el commit es ambiguo.
+- Los códigos HTTP son orientativos y la reconciliación de claves conflictivas sigue pendiente.
+- ADM-B12 continúa ABIERTO. Los escenarios permanecen NOT RUN.
+
+**Estado operativo:** documentación solamente en la rama `docs/catalogo-recetas-ficticias-v0-1`. Sin cambios de código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se crearon administradores, invitaciones, claves ni secretos. La beta sigue cerrada.
+
+**Siguiente paso seguro:** revisión cruzada final de los tres documentos de idempotencia, transiciones y errores para eliminar contradicciones antes de considerar un prototipo local aislado, que requerirá autorización específica.
