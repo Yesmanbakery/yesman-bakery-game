@@ -260,3 +260,12 @@ Para eliminar la ambigüedad del ámbito:
 No persistir la clave original: usar digest HMAC y fingerprint canónico separados. Los cuatro eventos de mutación requieren actor Auth verificado y no nulo. La generación se valida bajo lock y se registra en el evento; idempotencia no sustituye la máquina de estados ni los locks.
 
 Esta armonización es propuesta documental y prevalecerá al preparar una futura especificación física/migración, una vez revisada. No se implementó ni probó.
+
+
+## 15. Transiciones por generación y reintentos tras cambios posteriores — 26 de diciembre de 2026
+
+Se creó `MATRIZ_TRANSICIONES_GENERACIONES_Y_REINTENTOS_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+La matriz define las transiciones válidas, la pertenencia de cada evento a su generación y los casos de reintento después de que el estado haya cambiado. Un reintento exacto y autorizado devuelve el resultado confirmado anterior sin repetir mutación/evento; una clave reutilizada con otra huella se rechaza. La validación actual de Auth/MFA/permisos precede a devolver resultados anteriores.
+
+Se propone evaluar unicidad por invitación + generación + tipo de evento, pendiente de prototipo. Las claves concurrentes usadas en objetivos distintos y el orden de locks no se consideran resueltos hasta prueba local. No se implementó ni ejecutó.
