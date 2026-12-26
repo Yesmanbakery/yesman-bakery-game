@@ -679,3 +679,10 @@ Se creó `DISENO_PROTOCOLO_PROTOTIPO_LOCAL_IDEMPOTENCIA_INVITACIONES_BETA_MAX10_
 Se creó `ADDENDUM_SEMANTICA_POSTGRESQL_CLAIM_IDEMPOTENTE_Y_REVOCACION_ADMIN_BETA_MAX10_V0_1.md`.
 
 **ABIERTO.** Se documentó que, bajo READ COMMITTED, el conflicto de `INSERT ... ON CONFLICT DO NOTHING` debe resolverse con una sentencia posterior independiente para leer el claim confirmado; no se debe asumir que un CTE de una sola sentencia ve la fila concurrente. También se separaron los errores de serialización/deadlock, el commit ambiguo, la revocación del principal en DB y la revocación externa de Auth. La rotación HMAC no debe crear ámbitos de unicidad paralelos. Todo requiere prototipo; no se ejecutó ni probó.
+
+
+### ADM-B13 — trazabilidad central de evidencias P0/ADM/intercalados — 26 de diciembre de 2026
+
+Se creó `REGISTRO_EVIDENCIAS_PRUEBAS_P0_ADM_INTERCALADOS_BETA_MAX10_V0_1.md`, que organiza 69 escenarios con estado individual, evidencia por intento, SHA exacto, entorno, invariantes, limpieza y revisión independiente.
+
+**ABIERTO.** El registro está preparado, pero no contiene resultados de ejecución. P0-01..P0-32, ADM-T01..ADM-T25 e I-01..I-12 siguen NOT RUN. La puerta global del laboratorio permanece BLOCKED por falta de runtime PostgreSQL desechable y aislamiento de red demostrable. No inferir PASS por solapamiento entre escenarios ni por CI/preview. No ejecutar hasta cumplir las puertas de seguridad y contar con autorización específica.
