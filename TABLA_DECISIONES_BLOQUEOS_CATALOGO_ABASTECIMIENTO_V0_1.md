@@ -644,3 +644,10 @@ Se creó `MATRIZ_CAMPOS_EVENTOS_AUDITORIA_INVITACIONES_BETA_MAX10_V0_1.md`.
 Se creó `REVISION_COHERENCIA_IDEMPOTENCIA_GENERACIONES_AUDITORIA_BETA_MAX10_V0_1.md`.
 
 **ABIERTO.** Se recomienda armonizar el ámbito a actor + tipo de operación + digest HMAC de clave; fingerprint canónico vinculado a objetivo y generación; clave nueva para cada operación nueva; actor Auth NOT NULL para mutaciones; y generación/estado esperado validados bajo lock. El esquema físico todavía presenta `request_key` en claro y actor nullable, por lo que no debe trasladarse literalmente a una migración. Faltan decisión de versión/rotación HMAC, compatibilidad del índice y prototipo de concurrencia. No se implementó ni probó.
+
+
+### ADM-B12 — ampliación: transiciones, reintentos y unicidad de eventos — 26 de diciembre de 2026
+
+Se creó `MATRIZ_TRANSICIONES_GENERACIONES_Y_REINTENTOS_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+**ABIERTO.** Se documentaron las transiciones por generación, reintentos después de estados posteriores y una restricción candidata `UNIQUE(invitation_id, generation, event_type)`. Faltan prototipo para misma clave concurrente contra distintos objetivos, orden de locks, respuesta de conflictos, compatibilidad de la constraint y pruebas de rollback/concurrencia. No se modifica el orden de locks ni se aprueba el esquema físico.
