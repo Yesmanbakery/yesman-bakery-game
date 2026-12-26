@@ -700,3 +700,10 @@ Guía documental creada: `GUIA_HABILITACION_Y_ACEPTACION_LABORATORIO_AISLADO_BET
 Se creó `ADDENDUM_RECONCILIACION_FASES_AUTORIZACION_LABORATORIO_BETA_MAX10_V0_1.md` para precisar la secuencia entre preparación documental, obtención/congelación de artefactos, aislamiento, creación de PostgreSQL, ejecución y destrucción. La autorización debe ser específica a cada acción y grupo de pruebas; una autorización general o la aceptación del laboratorio no habilita fases posteriores.
 
 **ABIERTO / BLOCKED.** No cambia el estado de L-01..L-09 (BLOCKED), L-10 (PENDIENTE), ni los 69 escenarios (NOT RUN). No se provisionó ni ejecutó el laboratorio.
+
+
+### LAB-B03 — selección de alternativa de laboratorio — 26 de diciembre de 2026
+
+Se creó `DECISION_ALTERNATIVAS_ENTORNO_LABORATORIO_AISLADO_BETA_MAX10_V0_1.md` para comparar equipo físico dedicado, VM sobre host dedicado, VM en equipo personal, VM alojada y contenedor. Se recomienda evaluar primero equipo físico dedicado existente y, en segundo lugar, VM sobre host dedicado. No se considera que un contenedor o VM en el equipo personal diario demuestre aislamiento por sí solos.
+
+**ABIERTO / BLOCKED.** No se conoce ni se ha confirmado disponibilidad de hardware dedicado; proveedor/coste de nube no seleccionados. No se ha provisionado ningún recurso. L-01..L-09 siguen BLOCKED y L-10 PENDIENTE.
