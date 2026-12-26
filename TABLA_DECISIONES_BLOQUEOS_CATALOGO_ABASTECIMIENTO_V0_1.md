@@ -651,3 +651,10 @@ Se creó `REVISION_COHERENCIA_IDEMPOTENCIA_GENERACIONES_AUDITORIA_BETA_MAX10_V0_
 Se creó `MATRIZ_TRANSICIONES_GENERACIONES_Y_REINTENTOS_INVITACIONES_BETA_MAX10_V0_1.md`.
 
 **ABIERTO.** Se documentaron las transiciones por generación, reintentos después de estados posteriores y una restricción candidata `UNIQUE(invitation_id, generation, event_type)`. Faltan prototipo para misma clave concurrente contra distintos objetivos, orden de locks, respuesta de conflictos, compatibilidad de la constraint y pruebas de rollback/concurrencia. No se modifica el orden de locks ni se aprueba el esquema físico.
+
+
+### ADM-B12 — ampliación: errores, respuestas y reintentos seguros — 26 de diciembre de 2026
+
+Se creó `CONTRATO_RESPUESTAS_ERRORES_REINTENTOS_ADMIN_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+**ABIERTO.** Se propusieron códigos separados para replay idéntico, clave reutilizada con otra huella, conflicto de estado/generación, falta de cupo, rate limit y fallo transitorio. Ante timeout o 5xx ambiguo se conserva la misma clave; una clave nueva representa otra operación. Los errores deben omitir identidad, secretos, SQL y payloads. Faltan contrato API definitivo, reconciliación de claves conflictivas y pruebas. No se implementó.
