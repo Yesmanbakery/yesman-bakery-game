@@ -665,3 +665,10 @@ Se creó `CONTRATO_RESPUESTAS_ERRORES_REINTENTOS_ADMIN_INVITACIONES_BETA_MAX10_V
 Se creó `REVISION_CRUZADA_FINAL_IDEMPOTENCIA_TRANSICIONES_ERRORES_BETA_MAX10_V0_1.md`.
 
 **ABIERTO.** Se armonizó documentalmente el esquema físico con actor Auth NOT NULL, digest HMAC de clave y fingerprint separado. Los contratos de transición y errores son coherentes a nivel documental. Persisten bloqueos técnicos: misma clave concurrente contra distintos objetivos, orden de locks, replay tras cambios posteriores, unicidad por transición, rotación HMAC y timeout/commit ambiguo. No iniciar prototipo, migración o pruebas hasta autorización específica.
+
+
+### ADM-B12 — diseño del prototipo aislado — 26 de diciembre de 2026
+
+Se creó `DISENO_PROTOCOLO_PROTOTIPO_LOCAL_IDEMPOTENCIA_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+**ABIERTO.** Se preparó un plan que compara evento como registro idempotente y claim separado transaccional, con fixtures sintéticos, concurrencia, fallos inducidos y rollback. La hipótesis de claim separado se probará primero solo si se autoriza; no es decisión final. No se creó ni ejecutó entorno local. Se requiere autorización específica y aislamiento demostrable antes de cualquier ejecución.
