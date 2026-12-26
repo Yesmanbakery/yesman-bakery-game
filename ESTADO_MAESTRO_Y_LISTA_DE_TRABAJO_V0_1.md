@@ -1558,3 +1558,10 @@ Se creó `GUIA_HABILITACION_Y_ACEPTACION_LABORATORIO_AISLADO_BETA_MAX10_V0_1.md`
 La opción preferida es VM/equipo desechable dedicado con PostgreSQL local, red aislada demostrable, fixtures sintéticos y destrucción verificable. No se instalaron servicios ni se creó entorno. P0-01..32, ADM-T01..25 e I-01..12 siguen NOT RUN. Beta CERRADA; NO-GO.
 
 No se modificó código, SQL, UI, Edge Functions, Supabase remoto, Auth, BotFather, Telegram, PAN, wallets, rama preview ni producción.
+
+
+## 2026-12-26 — Reconciliación de fases y autorización del laboratorio
+
+Se creó `ADDENDUM_RECONCILIACION_FASES_AUTORIZACION_LABORATORIO_BETA_MAX10_V0_1.md` para armonizar el protocolo de preparación, la guía de aceptación del laboratorio y el checklist GO/NO-GO. Se distingue preparación documental, adquisición/congelación del artefacto, aislamiento, provisionamiento de PostgreSQL, ejecución y destrucción. La autorización se exige antes de cada acción concreta y no se hereda entre fases ni grupos de pruebas.
+
+**Estado:** aclaración documental únicamente. El laboratorio sigue BLOCKED; L-01..L-09 BLOCKED y L-10 PENDIENTE. P0-01..P0-32, ADM-T01..ADM-T25 e I-01..I-12 siguen NOT RUN. No se instaló software, no se creó VM/base, no se ejecutaron comandos/SQL/migraciones/pruebas y no se modificó código, preview, Supabase remoto, Telegram, PAN ni producción. Beta cerrada.
