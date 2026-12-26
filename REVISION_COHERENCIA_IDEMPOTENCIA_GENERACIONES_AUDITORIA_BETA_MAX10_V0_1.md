@@ -135,3 +135,12 @@ Todos permanecen NOT RUN:
 ## 7. Estado operativo
 
 Revisión documental solamente. No se cambió código, SQL, migraciones, UI, Edge Functions, Auth, Supabase remoto, Telegram, preview ni deployment. No se ejecutaron pruebas. No se crearon administradores, invitaciones, claves ni secretos. La beta familiar continúa cerrada.
+
+
+## 8. Addendum de transiciones y reintentos después de estados posteriores — 26 de diciembre de 2026
+
+Se creó `MATRIZ_TRANSICIONES_GENERACIONES_Y_REINTENTOS_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+La revisión complementaria define la secuencia por generación y aclara que un reintento idéntico puede llegar después de una transición posterior. Por ello, tras revalidar la autorización actual, el servidor debe resolver primero el resultado idempotente confirmado y comparar fingerprint antes de comprobar el estado/generación actual para una transición nueva. Nunca debe ejecutar una clave antigua contra una generación nueva.
+
+Se propone `UNIQUE(invitation_id, generation, event_type)` como restricción candidata, aún sin aprobar. El orden de locks para coordinación idempotente concurrente y el conflicto de una misma clave contra objetivos distintos siguen pendientes de prototipo.
