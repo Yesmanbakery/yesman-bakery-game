@@ -339,3 +339,18 @@ La revisión `REVISION_COHERENCIA_IDEMPOTENCIA_GENERACIONES_AUDITORIA_BETA_MAX10
 **Generación:** el evento de reinvitación pertenece a la nueva generación; la huella incorpora estado/generación esperados y resultantes. Las sesiones antiguas no se reactivan. Los locks y la máquina de estados siguen siendo obligatorios: la idempotencia no sustituye el control de transiciones concurrentes.
 
 Este addendum es una corrección de diseño, no una migración aprobada. El esquema anterior que muestra `request_key text` y actor nullable queda pendiente de armonización en una futura revisión física. No ejecutar ni copiar literalmente esas columnas a una migración antes de resolver el addendum.
+
+
+## 15. Matriz de transiciones y reintentos por generación — 26 de diciembre de 2026
+
+Se creó `MATRIZ_TRANSICIONES_GENERACIONES_Y_REINTENTOS_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+Se precisa el ciclo:
+- generación 1: `created`, opcionalmente `activated`, opcionalmente `revoked`;
+- generaciones posteriores: `reinvited`, opcionalmente `activated`, opcionalmente `revoked`;
+- el evento de reinvitación pertenece a la nueva generación;
+- una transición nueva requiere estado/generación esperados y clave nueva;
+- un reintento idéntico debe devolver el resultado histórico confirmado antes de evaluar el estado actual, después de volver a validar actor, sesión, MFA y permiso;
+- una clave antigua nunca opera sobre una generación nueva.
+
+Se propone evaluar `UNIQUE(invitation_id, generation, event_type)` como barrera adicional contra eventos duplicados por transición, sin aprobarla aún. La coordinación de la misma clave concurrente contra objetivos distintos y el orden de locks requieren prototipo y pruebas locales; no se cambia el orden de locks con este documento.
