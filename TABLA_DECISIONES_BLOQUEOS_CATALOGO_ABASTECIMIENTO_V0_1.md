@@ -672,3 +672,10 @@ Se creó `REVISION_CRUZADA_FINAL_IDEMPOTENCIA_TRANSICIONES_ERRORES_BETA_MAX10_V0
 Se creó `DISENO_PROTOCOLO_PROTOTIPO_LOCAL_IDEMPOTENCIA_INVITACIONES_BETA_MAX10_V0_1.md`.
 
 **ABIERTO.** Se preparó un plan que compara evento como registro idempotente y claim separado transaccional, con fixtures sintéticos, concurrencia, fallos inducidos y rollback. La hipótesis de claim separado se probará primero solo si se autoriza; no es decisión final. No se creó ni ejecutó entorno local. Se requiere autorización específica y aislamiento demostrable antes de cualquier ejecución.
+
+
+### ADM-B12 — addendum de semántica PostgreSQL del claim y revocación — 26 de diciembre de 2026
+
+Se creó `ADDENDUM_SEMANTICA_POSTGRESQL_CLAIM_IDEMPOTENTE_Y_REVOCACION_ADMIN_BETA_MAX10_V0_1.md`.
+
+**ABIERTO.** Se documentó que, bajo READ COMMITTED, el conflicto de `INSERT ... ON CONFLICT DO NOTHING` debe resolverse con una sentencia posterior independiente para leer el claim confirmado; no se debe asumir que un CTE de una sola sentencia ve la fila concurrente. También se separaron los errores de serialización/deadlock, el commit ambiguo, la revocación del principal en DB y la revocación externa de Auth. La rotación HMAC no debe crear ámbitos de unicidad paralelos. Todo requiere prototipo; no se ejecutó ni probó.
