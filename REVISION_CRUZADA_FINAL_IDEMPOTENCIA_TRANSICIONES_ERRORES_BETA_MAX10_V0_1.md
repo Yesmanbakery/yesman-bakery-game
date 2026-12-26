@@ -76,3 +76,10 @@ No se encontró contradicción conceptual restante entre los documentos después
 ## 7. Estado operativo
 
 Solo documentación en la rama aislada. No se modificó código, SQL, migraciones, UI, Edge Functions, Auth, Supabase remoto, Telegram, preview ni deployment. No se ejecutaron pruebas. No se crearon administradores, invitaciones, claves ni secretos. La beta familiar continúa cerrada.
+
+
+## 8. Diseño de laboratorio local preparado — 26 de diciembre de 2026
+
+Se creó `DISENO_PROTOCOLO_PROTOTIPO_LOCAL_IDEMPOTENCIA_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+El plan compara evento como registro idempotente frente a claim separado dentro de la transacción. La hipótesis preferida para experimentar es el claim separado, porque una clave única se coordina antes de tomar locks de objetivos distintos; no es una decisión de arquitectura. Se definió un orden candidato para medir, matriz de concurrencia/rollback y puertas estrictas de aislamiento. No se creó ni ejecutó el laboratorio. La ejecución requiere autorización específica y evidencia de que no hay conexión remota.
