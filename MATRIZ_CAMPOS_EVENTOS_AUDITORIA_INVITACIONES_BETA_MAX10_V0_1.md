@@ -106,3 +106,12 @@ Todos los casos permanecen NOT RUN.
 ## 9. Estado operativo
 
 Documento de diseño solamente en rama aislada. No se crearon tablas, eventos, logs, jobs ni claves. No se modificó código, SQL, Auth, Supabase remoto, Telegram, preview o deployment. No se ejecutaron pruebas. La beta familiar sigue cerrada.
+
+
+## 10. Precisión de idempotencia y actor — 26 de diciembre de 2026
+
+La revisión `REVISION_COHERENCIA_IDEMPOTENCIA_GENERACIONES_AUDITORIA_BETA_MAX10_V0_1.md` separa dos valores:
+- `request_key_digest`: HMAC determinista de la clave opaca para lookup/índice único;
+- `request_fingerprint`: huella de la solicitud normalizada, vinculando objetivo, invitación, generación/estado esperado y parámetros.
+
+La clave original no se almacena ni se registra. La unicidad se propone por actor + tipo de operación + digest; reutilizar esa clave con otro objetivo o generación se rechaza. Una operación nueva, incluida reinvitación, usa clave nueva. El actor de mutaciones debe ser Auth verificado y NOT NULL. La idempotencia no reemplaza los locks ni la validación de estado/generación.
