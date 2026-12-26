@@ -100,14 +100,14 @@ Historial append-only:
 - `invitation_id uuid NOT NULL REFERENCES beta_invitations(id) ON DELETE RESTRICT`;
 - `generation bigint NOT NULL CHECK (generation >= 1)`;
 - `event_type text NOT NULL CHECK (event_type IN ('created','activated','revoked','reinvited'))`;
-- `actor_auth_user_id uuid NULL REFERENCES auth.users(id) ON DELETE RESTRICT`;
-- `request_key text NOT NULL`;
-- `request_fingerprint text NOT NULL`;
+- `actor_auth_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT` para los cuatro eventos administrativos de mutación;
+- `request_key_digest text NOT NULL` — HMAC determinista de la clave opaca; nunca almacenar la clave original;
+- `request_fingerprint text NOT NULL` — huella de la solicitud canónica, ligada al objetivo normalizado, invitación, generación/estado esperado y parámetros permitidos;
 - `correlation_id uuid NOT NULL`;
 - `created_at timestamptz NOT NULL`;
 - `metadata jsonb NOT NULL DEFAULT '{}'::jsonb`.
 
-Índice único recomendado: `UNIQUE(actor_auth_user_id, event_type, request_key)`. La huella vincula la clave a identidad objetivo, invitación, generación y parámetros relevantes. Si se reutiliza la misma clave con una huella distinta, se rechaza. Los eventos no se actualizan ni eliminan por roles de aplicación. La metadata solo contiene información operativa mínima y no secretos.
+Índice único recomendado: `UNIQUE(actor_auth_user_id, event_type, request_key_digest)`. La misma clave y huella devuelve el resultado confirmado anterior; la misma clave con otra huella se rechaza, incluso si cambia objetivo o generación. Cada operación lógica nueva usa una clave nueva. La rotación/versionado de la clave HMAC debe mantener lookup de reintentos vigentes y se definirá antes de implementar. Los eventos no se actualizan ni eliminan por roles de aplicación. La metadata solo contiene información operativa mínima y no secretos.
 
 ### 3.5 Idempotencia administrativa
 
