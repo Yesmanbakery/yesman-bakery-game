@@ -117,3 +117,10 @@ Todos los casos están NOT RUN. La matriz debe incorporarse a la futura suite de
 ## 9. Estado operativo
 
 Solo documentación en rama aislada. No se modificó código, SQL, migraciones, UI, Edge Functions, Auth, Supabase remoto, Telegram, preview ni deployment. No se ejecutaron pruebas. No se crearon cuentas, invitaciones, claves ni secretos. La beta familiar continúa cerrada.
+
+
+## 10. Contrato de errores y respuestas — 26 de diciembre de 2026
+
+Se creó `CONTRATO_RESPUESTAS_ERRORES_REINTENTOS_ADMIN_INVITACIONES_BETA_MAX10_V0_1.md`.
+
+La matriz se complementa con códigos separados para clave reutilizada con fingerprint distinto, conflicto de estado, conflicto de generación, falta de cupo, rate limit y fallo transitorio. Un timeout o 5xx ambiguo se reintenta con la misma clave; no se genera otra automáticamente. La autorización vigente se valida antes de reproducir un resultado previo. Los códigos y HTTP siguen siendo orientativos, no API implementada.
