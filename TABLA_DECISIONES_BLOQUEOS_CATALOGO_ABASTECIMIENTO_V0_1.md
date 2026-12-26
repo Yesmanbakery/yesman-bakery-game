@@ -686,3 +686,10 @@ Se creó `ADDENDUM_SEMANTICA_POSTGRESQL_CLAIM_IDEMPOTENTE_Y_REVOCACION_ADMIN_BET
 Se creó `REGISTRO_EVIDENCIAS_PRUEBAS_P0_ADM_INTERCALADOS_BETA_MAX10_V0_1.md`, que organiza 69 escenarios con estado individual, evidencia por intento, SHA exacto, entorno, invariantes, limpieza y revisión independiente.
 
 **ABIERTO.** El registro está preparado, pero no contiene resultados de ejecución. P0-01..P0-32, ADM-T01..ADM-T25 e I-01..I-12 siguen NOT RUN. La puerta global del laboratorio permanece BLOCKED por falta de runtime PostgreSQL desechable y aislamiento de red demostrable. No inferir PASS por solapamiento entre escenarios ni por CI/preview. No ejecutar hasta cumplir las puertas de seguridad y contar con autorización específica.
+
+
+### LAB-B01 — habilitación y aceptación de laboratorio aislado — 26 de diciembre de 2026
+
+Guía documental creada: `GUIA_HABILITACION_Y_ACEPTACION_LABORATORIO_AISLADO_BETA_MAX10_V0_1.md` (commit `fb06f505ae300029612eff0d2d80b0b63ce7982f`). Define diez puertas previas: artefacto exacto, entorno desechable, aislamiento de red, ausencia de endpoints remotos, PostgreSQL local, fixtures sintéticos, conexiones concurrentes, límites, destrucción y autorización específica.
+
+**ABIERTO / BLOCKED.** El runtime actual no dispone de PostgreSQL/Docker/Podman ni permite demostrar aislamiento de red. No instalar, provisionar ni ejecutar desde este entorno. Las diez puertas deben acreditarse antes de ejecutar cualquier prueba. La guía no habilita Supabase remoto, CI, preview ni producción.
