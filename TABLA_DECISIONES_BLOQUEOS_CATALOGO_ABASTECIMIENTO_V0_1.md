@@ -707,3 +707,24 @@ Se creó `ADDENDUM_RECONCILIACION_FASES_AUTORIZACION_LABORATORIO_BETA_MAX10_V0_1
 Se creó `DECISION_ALTERNATIVAS_ENTORNO_LABORATORIO_AISLADO_BETA_MAX10_V0_1.md` para comparar equipo físico dedicado, VM sobre host dedicado, VM en equipo personal, VM alojada y contenedor. Se recomienda evaluar primero equipo físico dedicado existente y, en segundo lugar, VM sobre host dedicado. No se considera que un contenedor o VM en el equipo personal diario demuestre aislamiento por sí solos.
 
 **ABIERTO / BLOCKED.** No se conoce ni se ha confirmado disponibilidad de hardware dedicado; proveedor/coste de nube no seleccionados. No se ha provisionado ningún recurso. L-01..L-09 siguen BLOCKED y L-10 PENDIENTE.
+
+
+## LAB-B04 — preparación del PC y mapa de implementación P0 — 27 de diciembre de 2026
+
+Se añadieron y verificaron seis documentos de preparación y continuidad: plan de ejecución técnica P0, mapa de archivos/dependencias, lista de inspección inicial del PC, addendum de preparación, control de continuidad y revisión cruzada documental.
+
+**Decisión de proceso:** la próxima sesión, si el PC está disponible, comienza con inventario visual/no invasivo. No se presume que el equipo sea dedicado ni apto como laboratorio. La secuencia obligatoria queda: inspección PC → decisión de aptitud/aislamiento → obtención y congelación de artefactos con autorización específica → aislamiento y aceptación L-01..L-10 → pruebas autorizadas por grupo → evaluación GO/NO-GO.
+
+**Hallazgos estáticos P0:** bootstrap actual no es atómico; el resolver de sesión no valida invitación/allowlist; perfil usa UPDATE REST directo; refresh de estado puede tener efectos laterales; logout revoca solo el token presentado. Los inicializadores de wallet/inventario deben quedar internos al bootstrap autorizado. La suite existente no cubre los escenarios P0 críticos de cupo global, invitaciones, bootstrap allowlist, revocación global y concurrencia.
+
+**Estado:** ABIERTO / BLOCKED. No se inspeccionó todavía el PC. No se instaló software, clonó repositorio, cambió configuración de red, creó VM/base, ejecutó comandos, SQL, migraciones ni pruebas. P0-01..P0-32, ADM-T01..ADM-T25 e I-01..I-12 continúan NOT RUN; L-01..L-09 BLOCKED y L-10 pendiente de autorización concreta. Beta familiar cerrada; NO-GO.
+
+**Referencias:**
+- `PLAN_EJECUCION_TECNICA_P0_BETA_MAX10_V0_1.md`
+- `MAPA_ARCHIVOS_Y_DEPENDENCIAS_IMPLEMENTACION_P0_BETA_MAX10_V0_1.md`
+- `LISTA_VERIFICACION_PRIMER_DIA_PC_LABORATORIO_BETA_MAX10_V0_1.md`
+- `ADDENDUM_PREPARACION_PC_Y_MAPA_P0_CORTE_2026-12-27_V0_1.md`
+- `CONTROL_CONTINUIDAD_DOCUMENTAL_PC_Y_P0_CORTE_2026-12-27_V0_1.md`
+- `REVISION_COHERENCIA_DOCUMENTAL_PC_LABORATORIO_P0_CORTE_2026-12-27_V0_1.md`
+
+No se modifica código, SQL, Auth, Supabase remoto, Telegram, PAN, wallets, preview, CI ni producción. No se crean administradores ni invitaciones.
