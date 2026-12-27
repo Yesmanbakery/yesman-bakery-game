@@ -1572,3 +1572,34 @@ Se creó `ADDENDUM_RECONCILIACION_FASES_AUTORIZACION_LABORATORIO_BETA_MAX10_V0_1
 Se creó `DECISION_ALTERNATIVAS_ENTORNO_LABORATORIO_AISLADO_BETA_MAX10_V0_1.md` con comparación documental de equipo físico dedicado desconectado, VM sobre host dedicado, VM en equipo personal, VM alojada y contenedor. Recomendación provisional: evaluar primero equipo físico dedicado existente; en segundo lugar VM sobre host dedicado con aislamiento comprobado. VM alojada requiere revisión de egress/metadatos y aprobación de coste. Equipo personal diario y contenedor no se aceptan como prueba suficiente de aislamiento.
 
 **Estado:** ninguna alternativa seleccionada ni provisionada. No se compró/alquiló/configuró recurso, no se instaló software ni se transfirieron/ejecutaron artefactos. L-01..L-09 siguen BLOCKED, L-10 PENDIENTE; P0/ADM/I siguen NOT RUN. Beta cerrada.
+
+
+## 2026-12-27 — Actualización de estado: preparación del PC y mapa técnico P0
+
+Se actualiza el corte documental del estado maestro al **27 de diciembre de 2026**, sin reescribir los registros históricos anteriores.
+
+### Documentos añadidos y verificados
+- `PLAN_EJECUCION_TECNICA_P0_BETA_MAX10_V0_1.md`: ordena el trabajo futuro desde congelación de versión y revisión de esquema/permisos hasta admin, bootstrap, mutaciones, regresión y Telegram.
+- `MAPA_ARCHIVOS_Y_DEPENDENCIAS_IMPLEMENTACION_P0_BETA_MAX10_V0_1.md`: mapa estático del cliente, Edge Functions, migraciones y pruebas sobre el SHA de referencia `42a03ef8e2af8bf67fdafe22ec04995008ff2abc`.
+- `LISTA_VERIFICACION_PRIMER_DIA_PC_LABORATORIO_BETA_MAX10_V0_1.md`: inspección inicial no invasiva del PC y puertas PC-G01..PC-G06.
+- `ADDENDUM_PREPARACION_PC_Y_MAPA_P0_CORTE_2026-12-27_V0_1.md`: registro del corte y sus entregables.
+- `CONTROL_CONTINUIDAD_DOCUMENTAL_PC_Y_P0_CORTE_2026-12-27_V0_1.md`: límites y punto de reanudación para la siguiente sesión.
+- `REVISION_COHERENCIA_DOCUMENTAL_PC_LABORATORIO_P0_CORTE_2026-12-27_V0_1.md`: revisión cruzada de ocho documentos y secuencia consolidada.
+
+### Hallazgos técnicos estáticos que deben conservarse
+- El flujo `player-session` hace upsert del jugador y después llama inicializadores de wallet/inventario/pedidos y creación de sesión en RPC separadas; se requiere resolver bootstrap atómico y autorización previa.
+- El resolver de sesión no comprueba allowlist/invitación; el perfil usa actualización REST directa; el refresh del estado puede producir efectos laterales; logout revoca el token presentado, no todas las sesiones.
+- Los inicializadores de wallet/inventario deben quedar internos al bootstrap autorizado.
+- Las pruebas existentes cubren partes de economía, producción, pedidos y sesiones, pero no prueban cupo global 10, invitaciones/generaciones, bootstrap allowlist, revocación global ni intercalados P0.
+- El repositorio usa pruebas `node:test`, aunque `package.json` no declara un script `test`; esto no equivale a ausencia de pruebas.
+
+### Secuencia consolidada y límites
+A) Inspección no invasiva del PC. B) Decidir si el equipo y el diseño de aislamiento son aptos. C) Congelar/obtener artefactos únicamente con autorización específica. D) Aislar y acreditar las diez puertas L-01..L-10. E) Ejecutar grupos de pruebas solo con autorización específica y evidencia reproducible. F) Aceptación GO/NO-GO de beta.
+
+La inspección inicial del PC **no se ha realizado** y no se conoce aún si el equipo es dedicado, prestado o de uso diario. No se instalaron herramientas, no se clonó el repositorio, no se alteró la red y no se ejecutaron pruebas ni migraciones. El runtime previamente inspeccionado sigue sin PostgreSQL/Docker/Podman y no permite demostrar aislamiento de red.
+
+**Estado vigente:** beta familiar CERRADA; máximo 10 participantes; resultado global NO-GO. Los 32 escenarios P0, 25 ADM y 12 intercalados (69 en total) siguen NOT RUN. Laboratorio BLOCKED; L-01..L-09 BLOCKED y L-10 pendiente de autorización concreta. No hay administradores ni invitaciones creados.
+
+**Siguiente paso:** cuando el PC esté disponible, realizar únicamente inventario no invasivo según la lista del primer día. No instalar, clonar, configurar aislamiento ni ejecutar nada hasta cerrar las puertas y obtener autorización específica para cada fase.
+
+**Límites reafirmados:** solo documentación aislada en esta rama. Sin cambios de código, SQL, UI, Edge Functions, Supabase remoto, Auth, BotFather, Telegram, PAN, wallets, preview, CI, PR #59, merge ni deployment.
