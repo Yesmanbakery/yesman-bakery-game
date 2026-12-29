@@ -19,7 +19,7 @@ export default function LoadingScreen({ caption = "Preparando tu panadería...",
   }, [complete]);
 
   return (
-    <main className="yb-loading" aria-label="Cargando YESMAN BAKERY">
+    <main className="yb-loading" aria-label="Cargando Bakery Dulce Linaje M&R">
       <div className="yb-loading-sky" aria-hidden="true">
         <span className="yb-cloud yb-cloud-one" />
         <span className="yb-cloud yb-cloud-two" />
@@ -28,9 +28,9 @@ export default function LoadingScreen({ caption = "Preparando tu panadería...",
       </div>
 
       <div className="yb-loading-content">
-        <div className="yb-loading-brand" aria-label="YESMAN BAKERY, tu historia comienza aquí">
+        <div className="yb-loading-brand" aria-label="Bakery Dulce Linaje M&R, tu historia comienza aquí">
           <span className="yb-brand-kicker">UN MUNDO RECIÉN HORNEADO</span>
-          <h1 className="yb-brand-name">YESMAN <em>BAKERY</em></h1>
+          <h1 className="yb-brand-name">DULCE LINAJE <em>M&amp;R</em></h1>
           <span className="yb-brand-subtitle">TU HISTORIA COMIENZA AQUÍ</span>
         </div>
 
