@@ -311,11 +311,11 @@ export default function TelegramGame() {
   }
 
   if (view.status === "error") {
-    return <main className="tg-shell"><div className="tg-brand">🥐 YESMAN <i>BAKERY</i></div><div className="tg-panel"><div className="tg-illustration">🧑‍🍳</div><h1>Un momento, panadero</h1><p>{view.message}</p><button className="tg-primary" onClick={retry}>Intentar de nuevo</button></div></main>;
+    return <main className="tg-shell"><div className="tg-brand">🥐 DULCE LINAJE <i>M&amp;R</i></div><div className="tg-panel"><div className="tg-illustration">🧑‍🍳</div><h1>Un momento, panadero</h1><p>{view.message}</p><button className="tg-primary" onClick={retry}>Intentar de nuevo</button></div></main>;
   }
 
   if (view.status === "logged-out") {
-    return <main className="tg-shell"><div className="tg-brand">🥐 YESMAN <i>BAKERY</i></div><div className="tg-panel"><div className="tg-illustration">👋</div><h1>Sesión cerrada</h1><p>Tu cuenta está protegida. Puedes volver a entrar cuando quieras.</p><button className="tg-primary" onClick={retry}>Volver a entrar</button></div></main>;
+    return <main className="tg-shell"><div className="tg-brand">🥐 DULCE LINAJE <i>M&amp;R</i></div><div className="tg-panel"><div className="tg-illustration">👋</div><h1>Sesión cerrada</h1><p>Tu cuenta está protegida. Puedes volver a entrar cuando quieras.</p><button className="tg-primary" onClick={retry}>Volver a entrar</button></div></main>;
   }
 
   const bakery = view.bakery;
@@ -326,7 +326,7 @@ export default function TelegramGame() {
   return (
     <main className="tg-shell">
       <header className="tg-header">
-        <div className="tg-brand">🥐 YESMAN <i>BAKERY</i></div>
+        <div className="tg-brand">🥐 DULCE LINAJE <i>M&amp;R</i></div>
         <button className="tg-logout" onClick={signOut} disabled={busy}>Salir</button>
       </header>
       <nav className="tg-main-nav" aria-label="Navegación principal">
@@ -386,8 +386,8 @@ export default function TelegramGame() {
 
       <section className="tg-panel tg-invite-panel" aria-label="Invitar amigos y socios">
         <div className="tg-section-title"><div><span className="tg-kicker">CRECEMOS EN COMUNIDAD</span><h2>Invita a tus amigos</h2></div><span>🤝</span></div>
-        <p>Comparte la versión de prueba de YESMAN BAKERY. Este enlace permite conocer el juego; todavía no registra referidos ni comisiones.</p>
-        <a className="tg-secondary tg-invite-link" href="https://t.me/share/url?url=https%3A%2F%2Fproject-8wr0u-git-fix-telegram-resource-fe-696347-yesman-bakery.vercel.app&text=Conoce%20YESMAN%20BAKERY%2C%20nuestro%20juego%20de%20panader%C3%ADa%20en%20versi%C3%B3n%20de%20prueba." target="_blank" rel="noopener noreferrer">Abrir enlace para compartir</a>
+        <p>Comparte la versión de prueba de Bakery Dulce Linaje M&R. Este enlace permite conocer el juego; todavía no registra referidos ni comisiones.</p>
+        <a className="tg-secondary tg-invite-link" href="https://t.me/share/url?url=https%3A%2F%2Fproject-8wr0u-git-fix-telegram-resource-fe-696347-yesman-bakery.vercel.app&text=Conoce%20Bakery%20Dulce%20Linaje%20M%26R%2C%20nuestro%20juego%20de%20panader%C3%ADa%20en%20versi%C3%B3n%20de%20prueba." target="_blank" rel="noopener noreferrer">Abrir enlace para compartir</a>
       </section>
 
       <section id="tg-nav-shop" className="tg-panel">
